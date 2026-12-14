@@ -552,7 +552,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   const share = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickShareActivity.kt');
   // 1.3: a shared video page gets the Quick card at once; its More options opens Download options with the link and the read it holds.
   check('shared video-site page opens the Quick card', /WEB_PAGE && VideoHosts\.videoPage\(applicationContext, cls\.source\) != null\)[\s\S]{0,600}startVideo\(link, viaPage = false, fromPage = fromBrowser, viaAlias = aliasLink != null\)/.test(share));
-  check('the Quick card\'s More options opens Download options and hands its read over', /maglev:\/\/download-options\?url=/.test(read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickVideoFlow.kt')));
+  check('the Quick card\'s More options opens Download options and hands its read over', /edrisdownloader:\/\/download-options\?url=/.test(read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickVideoFlow.kt')));
   check('the share card reads the shared host list, not a copy', !/VIDEO_SITE_HOSTS = listOf/.test(share) && read('modules/maglev-engine/android/src/main/java/com/maglev/engine/videosites/VideoHosts.kt').includes('"videoHosts.json"'));
   // On a phone, R8 stripped commons-compress's reflectively registered zip classes and
   // init failed with "class X is not a concrete class" ("Video sites aren't available in this build").

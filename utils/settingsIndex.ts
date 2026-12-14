@@ -165,13 +165,6 @@ const ALL_SETTINGS: SettingEntry[] = [
     ["reddit", "community", "subreddit", "forum", "chat", "help", "questions", "maglevdownloader"],
   ),
   e(
-    "about-support-maglev",
-    "Support Maglev",
-    "about",
-    "About",
-    ["donate", "sponsor", "sponsors", "support", "tip", "ko-fi", "kofi", "coffee", "upi", "pay", "money", "github", "free", "ad-free"],
-  ),
-  e(
     "about-crash-log",
     "Clear crash log",
     "about",

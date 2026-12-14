@@ -5,7 +5,7 @@
 //   1. copies the generated drawables, colours and mipmaps from assets/app-icons/ (scripts/build-app-icons.py) into
 //      android/app/src/main/res/, and
 //   2. moves MainActivity's MAIN/LAUNCHER intent filter onto one alias per icon. MainActivity keeps every
-//      other filter (maglev:// links, magnet:, .torrent, share), so deep links and shares are unaffected.
+//      other filter (edrisdownloader:// links, magnet:, .torrent, share), so deep links and shares are unaffected.
 //      Only the default icon (teal) starts enabled.
 // The Kotlin side (modules/maglev-engine/.../appicon/AppIconManager.kt) carries the same id list and the same
 // alias names. scripts/test-app-icons.js fails when the two drift.

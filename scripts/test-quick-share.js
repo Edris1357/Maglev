@@ -256,7 +256,7 @@ async function main() {
     check('alias routing: the alias name is the same in the plugin and Kotlin', plugin.OPEN_WEB_LINK === 'com.maglev.OpenWebLink' && qa.includes('"com.maglev.OpenWebLink"') && ol.includes('"com.maglev.OpenWebLink"'));
     check('alias routing: an alias link counts as from a browser (never trusted, never added unasked)', /val fromBrowser = viaAlias \|\|/.test(qa));
     check('alias routing: an alias link is judged by its path, not by text in it', /ShareClassify\.classifyWebLink\(aliasLink/.test(qa) && /fun classifyWebLink/.test(read(ENGINE_KT + 'share/ShareClassify.kt')));
-    check('alias routing: a page goes straight to the browser, with no card and no request', /aliasLink != null && cls\.kind == ShareKind\.WEB_PAGE\) \{\s*launchApp\("maglev:\/\/browser\?url=" \+ Uri\.encode\(aliasLink\)\)/.test(qa));
+    check('alias routing: a page goes straight to the browser, with no card and no request', /aliasLink != null && cls\.kind == ShareKind\.WEB_PAGE\) \{\s*launchApp\("edrisdownloader:\/\/browser\?url=" \+ Uri\.encode\(aliasLink\)\)/.test(qa));
     check('alias routing: a video page gets the browser line on its card', /viaAlias = aliasLink != null/.test(qa) && /openInBrowserLine\) listOf\(VButton\(CardAction\.OPEN_BROWSER/.test(read(ENGINE_KT + 'share/QuickVideoFlow.kt')));
     check('switch: Kotlin turns the alias off with DONT_KILL_APP and skips an unchanged state', /COMPONENT_ENABLED_STATE_DISABLED/.test(ol) && /DONT_KILL_APP/.test(ol) && /if \(state != want\)/.test(ol) && !/SYNCHRONOUS/.test(ol));
     check('switch: the module exposes setOpenLinks and openLinksState', /Function\("setOpenLinks"\)/.test(mod) && /Function\("openLinksState"\)/.test(mod));
@@ -281,7 +281,7 @@ async function main() {
   check('add path reuses addTorrent and addDownload', /EngineHost\.addTorrent\(/.test(add) && /EngineHost\.addDownload\(/.test(add));
   check('add path starts the engine and the service', /EngineHost\.ensureStarted\(\)/.test(add) && /BackgroundStart\.start\(/.test(add));
   check('EngineHost exposes ensureStarted', /fun ensureStarted\(/.test(read(ENGINE_KT + 'EngineHost.kt')));
-  check('routes: browser url and free space', /maglev:\/\/browser\?url=/.test(act) && /maglev:\/\/free-space/.test(act));
+  check('routes: browser url and free space', /edrisdownloader:\/\/browser\?url=/.test(act) && /edrisdownloader:\/\/free-space/.test(act));
   check('Toast text', /Added to Maglev/.test(text));
   check('no Compose in the share code', !/androidx\.compose/.test(act + read(ENGINE_KT + 'share/QuickShareCard.kt')));
   // Issue #162: Soul Browser's hand-off reached the card with "No link in what you shared" while the same link pasted worked.
@@ -308,7 +308,7 @@ async function main() {
     const show = act.slice(act.indexOf('private fun showBar('), act.indexOf('/** The title the sending app put'));
     check('the bar window wraps the bar, lets outside taps through and closes on them; Undo cancels the job, then says Cancelled',
       /setLayout\(ViewGroup\.LayoutParams\.MATCH_PARENT, ViewGroup\.LayoutParams\.WRAP_CONTENT\)/.test(show) && /FLAG_NOT_TOUCH_MODAL or WindowManager\.LayoutParams\.FLAG_WATCH_OUTSIDE_TOUCH/.test(show) &&
-        /MotionEvent\.ACTION_OUTSIDE\) \{\s*finish\(\)/.test(act) && /VideoJobs\.cancel\(app, id\)/.test(show) && /BAR_CANCELLED/.test(show) && /launchApp\("maglev:\/\/from\/notification"\)/.test(show));
+        /MotionEvent\.ACTION_OUTSIDE\) \{\s*finish\(\)/.test(act) && /VideoJobs\.cancel\(app, id\)/.test(show) && /BAR_CANCELLED/.test(show) && /launchApp\("edrisdownloader:\/\/from\/notification"\)/.test(show));
     const barKt = read(ENGINE_KT + 'share/QuickShareBar.kt');
     check('the bar: a Pixelarticons tile, 44 dp buttons, no progress, announced, stays at most as long as Undo can take back an add',
       /IconView\(context, Icon\.VIDEO/.test(barKt) && /minHeight = dp\(44\)/.test(barKt) && /minWidth = dp\(44\)/.test(barKt) && !/ProgressBar|animate\(\)/.test(barKt) &&
@@ -319,7 +319,7 @@ async function main() {
     check('the card shows the Ask each time hint with Change only when the share opened it', /askHint && asks/.test(flow) && /CardAction\.CHANGE_SETTINGS, QuickShareText\.CHANGE/.test(flow) && /settings\/video-sites\?focus=video-sites-quality/.test(flow));
   }
   // Issue #309: Soul Browser sends no action, the link as data and a mime type. 1.1 closed the card on it with nothing shown.
-  check('#309 only a maglev:// route closes the card silently',
+  check('#309 only a edrisdownloader:// route closes the card silently',
     /action == null && original\.data\?\.scheme\.equals\("maglev", ignoreCase = true\)\)\s*\{\s*rejectRoute\(\)/.test(act)
       && !/action == null && original\.data != null\)\s*\{\s*rejectRoute\(\)/.test(act));
   check('#309 a no-action hand-off with data is read as a VIEW',

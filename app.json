@@ -1,14 +1,14 @@
 {
   "expo": {
     "extra": {
-      "homepage": "https://harshdayal.dev/maglev"
+      "homepage": "https://github.com/Edris1357/Maglev"
     },
-    "name": "Maglev",
-    "slug": "maglev",
-    "version": "1.5",
+    "name": "Edris Downloader",
+    "slug": "edris-downloader",
+    "version": "1.5.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "maglev",
+    "scheme": "edrisdownloader",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
@@ -16,7 +16,7 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.maglev.client",
+      "bundleIdentifier": "com.edris.maglev",
       "icon": "./assets/icon.png"
     },
     "android": {
@@ -26,7 +26,7 @@
         "backgroundColor": "#0B2A30"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.maglev",
+      "package": "com.edris.maglev",
       "permissions": [
         "INTERNET",
         "ACCESS_NETWORK_STATE",
@@ -112,7 +112,7 @@
           ]
         }
       ],
-      "versionCode": 10500
+      "versionCode": 10501
     },
     "web": {
       "favicon": "./assets/favicon.png",

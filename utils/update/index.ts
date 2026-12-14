@@ -51,7 +51,7 @@ export function setPlayerOpen(open: boolean): void {
 }
 
 /** Where a copy that can't update itself gets the release build. */
-export const RELEASES_PAGE_URL = 'https://github.com/Kaos599/Maglev/releases/latest';
+export const RELEASES_PAGE_URL = 'https://github.com/Edris1357/Maglev/releases/latest';
 
 /**
  * What the last check said besides its find: why it offered nothing (`unverified`: the newest release's signed

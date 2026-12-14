@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Stack, useRouter, type Href } from 'expo-router';
 import Constants from 'expo-constants';
@@ -14,8 +14,6 @@ import { errorScreenCopy, updateCopy } from '../../constants/copy';
 import { clearCrashLog, copyCrashReport, getCrashLog } from '../../utils/crashLog';
 import * as Clipboard from 'expo-clipboard';
 import { REPO_URL } from '../../components/settings/StarTicket';
-import { AboutCarousel } from '../../components/settings/AboutCarousel';
-import { SupportSheet } from '../../components/settings/SupportSheet';
 import { PixelIcon } from '../../components/PixelIcon';
 import { REDDIT_URL, aboutExtrasCopy } from '../../constants/aboutCopy';
 import { openBugReport } from '../../utils/update/reportBug';
@@ -73,28 +71,17 @@ export default function AboutSettings() {
     }
   };
 
-  const [supportOpen, setSupportOpen] = useState(false);
-  const releaseCarousel = useRef<(() => void) | null>(null);
   const external = <PixelIcon name="external" size={16} color={colors.textFaint} />;
 
   return (
-    <SettingsPage title="About" onScrollBeginDrag={() => releaseCarousel.current?.()}>
+    <SettingsPage title="About">
       <Stack.Screen options={{ headerShown: false }} />
       <View style={s.brand}>
         <MaglevMark height={64} cruising tappable />
         <Wordmark />
         <Text style={s.tagline}>{aboutExtrasCopy.tagline}</Text>
       </View>
-      <AboutCarousel onSupport={() => setSupportOpen(true)} releaseRef={releaseCarousel} />
       <Card>
-        <ListRow
-          title={aboutExtrasCopy.support.row.title}
-          subtitle={aboutExtrasCopy.support.row.subtitle}
-          icon="heart"
-          iconTone="accent"
-          onPress={() => setSupportOpen(true)}
-          accessibilityHint={aboutExtrasCopy.support.row.hint}
-        />
         {hasUpdate && version ? (
           <ListRow title={updateCopy.available(version)} icon="download" onPress={openUpdates} />
         ) : null}
@@ -106,11 +93,11 @@ export default function AboutSettings() {
           onPress={() => setLogWarning(true)}
         />
         <ListRow
-          title="Built by Kaos"
-          subtitle="Source code on GitHub"
+          title="Based on Maglev by Harsh (Kaos599)"
+          subtitle="Edris Downloader fork — source code on GitHub"
           icon="code"
           onPress={() => void Linking.openURL(REPO_URL)}
-          accessibilityHint="Opens the Maglev source code on GitHub"
+          accessibilityHint="Opens the Edris Downloader source code on GitHub"
         />
         <ListRow
           title={aboutExtrasCopy.reddit.title}
@@ -163,7 +150,6 @@ export default function AboutSettings() {
       >
         <Text style={s.footerText}>{`Version ${appVersion} · ${engine}`}</Text>
       </PressableScale>
-      <SupportSheet visible={supportOpen} onClose={() => setSupportOpen(false)} />
       <Dialog
         visible={logWarning}
         onClose={() => setLogWarning(false)}

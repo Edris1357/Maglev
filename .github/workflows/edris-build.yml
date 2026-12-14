@@ -1,0 +1,167 @@
+name: Edris Downloader APK
+
+# Fork build for Edris Downloader (renamed Maglev fork, com.edris.maglev).
+# Builds ONE arm64-v8a release APK: Rust engine via the reusable upstream
+# workflow, then Expo prebuild + Gradle assembleRelease, signed with the
+# fork's own key from GitHub secrets (never committed). No EAS, no upstream
+# release-signing environment, no other ABIs (Actions storage quota).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edris-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-android:
+    name: Rust Android (arm64)
+    uses: ./.github/workflows/_rust-android.yml
+    with:
+      abis: arm64-v8a
+      cache-so: true
+      save-cache: false
+
+  apk:
+    name: Build APK (arm64-v8a)
+    needs: rust-android
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      GRADLE_OPTS: "-Xmx4g -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dorg.gradle.caching=true"
+      MAGLEV_ABIS: arm64-v8a
+      MAGLEV_APP_VARIANT: release
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_COMPILERCHECK: "string:ndk-27.1.12297006"
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_SLOPPINESS: include_file_mtime,include_file_ctime,time_macros
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Restore npm cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - name: Setup Gradle (dependency and build cache)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+
+      - name: Accept Android SDK licenses
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || true
+
+      - name: Install NDK (retries a corrupt download)
+        run: |
+          NDK="ndk;27.1.12297006"
+          for i in 1 2 3; do
+            yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "$NDK" >/dev/null && break
+            echo "NDK install attempt $i failed, retrying"; rm -rf "$ANDROID_HOME/ndk/27.1.12297006"; sleep 15
+          done
+          test -f "$ANDROID_HOME/ndk/27.1.12297006/source.properties" || { echo "NDK install failed"; exit 1; }
+
+      - name: Restore C++ compile cache (ccache)
+        uses: hendrikmuhs/ccache-action@v1.2.26
+        with:
+          key: android-all-abis
+          restore-keys: android-arm64
+          max-size: 2G
+          save: true
+
+      - name: Download jniLibs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: jniLibs-*
+          merge-multiple: true
+          path: modules/maglev-engine/android/src/main/jniLibs
+
+      - name: Verify jniLibs layout (real Rust engine)
+        run: |
+          SO="modules/maglev-engine/android/src/main/jniLibs/arm64-v8a/libmaglev_core.so"
+          test -f "$SO" || { echo "Missing $SO"; find modules/maglev-engine/android/src/main/jniLibs -type f; exit 1; }
+          ls -l "$SO"
+          SIZE=$(stat -c %s "$SO")
+          [ "$SIZE" -ge 3000000 ] || { echo "FAIL: .so $SIZE bytes looks like a stub"; exit 1; }
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+
+      - name: Fetch the filter lists the APK carries
+        run: node scripts/build-filter-lists.js
+
+      - name: Build the scriptlet and redirect resources the APK carries
+        run: node scripts/build-filter-resources.js
+
+      - name: Decode fork signing keystore (secret, never committed)
+        env:
+          EDRIS_KEYSTORE_B64: ${{ secrets.EDRIS_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$EDRIS_KEYSTORE_B64" ]; then echo "::error::EDRIS_KEYSTORE_B64 secret is missing"; exit 1; fi
+          echo "$EDRIS_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/edris-downloader.jks"
+          ls -l "$RUNNER_TEMP/edris-downloader.jks"
+
+      - name: Prebuild Android project
+        run: npx expo prebuild --platform android --clean
+
+      - name: Build release APK (arm64-v8a)
+        env:
+          MAGLEV_KEYSTORE_PATH: ${{ runner.temp }}/edris-downloader.jks
+          MAGLEV_KEYSTORE_PASSWORD: ${{ secrets.EDRIS_KEYSTORE_PASSWORD }}
+          MAGLEV_KEY_ALIAS: edris-downloader
+          MAGLEV_KEY_PASSWORD: ${{ secrets.EDRIS_KEYSTORE_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          bash ../scripts/ci/gradle-retry.sh assembleRelease --stacktrace
+          ccache --show-stats || true
+
+      - name: Verify APK (package, label, version, signer, engine)
+        shell: bash
+        run: |
+          set -euo pipefail
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          ls -l android/app/build/outputs/apk/release/
+          APK=$(ls android/app/build/outputs/apk/release/*arm64-v8a*.apk | head -n 1)
+          echo "APK: $APK"
+          "$APKSIGNER" verify --print-certs "$APK"
+          "$AAPT2" dump badging "$APK" | head -5
+          PKG=$("$AAPT2" dump packagename "$APK")
+          [ "$PKG" = "com.edris.maglev" ] || { echo "::error::package $PKG != com.edris.maglev"; exit 1; }
+          BADGING=$("$AAPT2" dump badging "$APK")
+          grep -q "versionName='1.5.1'" <<<"$BADGING" || { echo "::error::versionName is not 1.5.1"; exit 1; }
+          grep -q "application-label:'Edris Downloader'" <<<"$BADGING" || { echo "::error::label is not Edris Downloader"; exit 1; }
+          unzip -l "$APK" | grep -E "lib/arm64-v8a/libmaglev_core\.so" || { echo "::error::libmaglev_core.so missing from APK"; exit 1; }
+          mkdir -p dist
+          cp "$APK" "dist/Edris-Downloader-Maglev-v1.5.1-arm64-v8a.apk"
+          sha256sum dist/*.apk
+          ls -l dist/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: edris-downloader-v1.5.1-arm64-v8a
+          path: dist/Edris-Downloader-Maglev-v1.5.1-arm64-v8a.apk
+          if-no-files-found: error
+          retention-days: 7

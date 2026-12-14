@@ -38,7 +38,7 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
       if (shared) return redirectSystemPath({ path: shared, initial: false });
     }
     const raw = (path ?? '').trim();
-    // maglev://browser?url= opens that page in a new tab, through the link-tap refusals.
+    // edrisdownloader://browser?url= opens that page in a new tab, through the link-tap refusals.
     const browser = browserIntentRoute(raw);
     // With the Browser tab on, it opens in that tab (tab bar stays); otherwise the /browser stack screen.
     if (browser) return shareBrowserRoute(browser, visibleTabs(getTabPrefs(), { assistantEnabled: false }).includes('browse'));
@@ -51,7 +51,7 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
     }
     // A share with several links leaves its text under a one-time id; only a plain id reaches the route, so a link from
     // anywhere can't smuggle a path or a query into it.
-    const shared = /^(?:maglev:\/\/)?\/?add-links\?(?:.*&)?file=([^&#]*)/i.exec(raw);
+    const shared = /^(?:edrisdownloader:\/\/)?\/?add-links\?(?:.*&)?file=([^&#]*)/i.exec(raw);
     if (shared) return isSafeShareId(shared[1]) ? `/add-links?file=${shared[1]}` : '/';
     if (/^magnet:/i.test(raw)) return addRoute(raw);
     if (/^content:\/\//i.test(raw) || /^file:\/\//i.test(raw)) return addRoute(raw);
@@ -59,13 +59,13 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
     // A shared web link (the share rewrite in plugins/withShareIntents.js hands it over as the intent data).
     // MainActivity has no http(s) filter: a plain link someone opens with Maglev arrives through the share card and the
     // one-shot store, never as this intent's data, so this only ever comes from a share.
-    // Only this branch adds `from=share`, which lets the screen check the link at once. A maglev:// link
+    // Only this branch adds `from=share`, which lets the screen check the link at once. A edrisdownloader:// link
     // (any app or web page can send one) reaches the last line, where every `from` parameter is stripped.
     if (/^https?:\/\//i.test(raw)) return sharedDownloadRoute(raw);
-    // The Quick Settings tile and a notification tap that has no page of its own open maglev://from/tile and
-    // maglev://from/notification: the app shows Transfers, and the launch isn't a plain one (the new-feature dialog waits).
+    // The Quick Settings tile and a notification tap that has no page of its own open edrisdownloader://from/tile and
+    // edrisdownloader://from/notification: the app shows Transfers, and the launch isn't a plain one (the new-feature dialog waits).
     if (/^\/?from\/(tile|notification)\/?$/i.test(appPath(raw).split(/[?#]/)[0])) return '/';
-    // A completed download's notification opens maglev://torrent/dl_<id>.
+    // A completed download's notification opens edrisdownloader://torrent/dl_<id>.
     // It opens that download's own page.
     const dl = /^\/?torrent\/(dl_[0-9a-f]+)$/i.exec(appPath(raw).split(/[?#]/)[0]);
     if (dl) return `/download/${dl[1]}`;
@@ -77,7 +77,7 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
     // Some launchers pass the intent data as a router path with the magnet URI embedded after a slash.
     const embedded = /^\/?(magnet:.*)$/i.exec(raw);
     if (embedded) return addRoute(embedded[1]);
-    // A web page can send a maglev:// link, so every `signIn…` parameter goes too, except the ticket Kotlin issued
+    // A web page can send a edrisdownloader:// link, so every `signIn…` parameter goes too, except the ticket Kotlin issued
     // (it opens the sign-in tab; a page can't make one).
     return stripSignInParams(stripShareMarker(path));
   } catch {

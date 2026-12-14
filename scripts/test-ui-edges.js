@@ -73,9 +73,9 @@ function check(name, cond, extra) {
 
   console.log('[12 plain launch]');
   const H = await import('../utils/highlights.ts');
-  const notPlain = ['magnet:?xt=urn:btih:abc', 'content://x/y.torrent', 'file:///sdcard/a.torrent', 'https://example.com/v', 'maglev://torrent/dl_ab12', 'maglev://settings/updates', 'maglev://share?u=x', 'maglev://add-torrent?source=x', 'maglev://from/tile', 'maglev://from/notification', 'maglev://search?q=x', ' maglev://browser?url=x '];
+  const notPlain = ['magnet:?xt=urn:btih:abc', 'content://x/y.torrent', 'file:///sdcard/a.torrent', 'https://example.com/v', 'edrisdownloader://torrent/dl_ab12', 'edrisdownloader://settings/updates', 'edrisdownloader://share?u=x', 'edrisdownloader://add-torrent?source=x', 'edrisdownloader://from/tile', 'edrisdownloader://from/notification', 'edrisdownloader://search?q=x', ' edrisdownloader://browser?url=x '];
   check('notification taps with a link, shares, magnets, files and deep links are not plain', notPlain.every((u) => !H.isPlainLaunch(u)), notPlain.filter((u) => H.isPlainLaunch(u)).join(','));
-  check('a launcher start is plain', [null, undefined, '', '  ', 'maglev://', 'maglev:///', 'MAGLEV://'].every((u) => H.isPlainLaunch(u)));
+  check('a launcher start is plain', [null, undefined, '', '  ', 'edrisdownloader://', 'edrisdownloader:///', 'MAGLEV://'].every((u) => H.isPlainLaunch(u)));
   const ni = read('app/+native-intent.tsx');
   const rx = /\.test\(appPath\(raw\)/.exec(ni) ? new RegExp('^\\/?from\\/(tile|notification)\\/?$', 'i') : null;
   check('the tile and notification markers open Transfers (native intent maps them to "/")', !!rx && /from\\\/\(tile\|notification\)/.test(ni) && /return '\/';/.test(ni.slice(ni.indexOf('from\\/(tile|notification)'))) && ['/from/tile', '/from/notification'].every((p) => rx.test(p)));

@@ -90,8 +90,14 @@ export function HeaderBar({ actions, selection, cruising = false }: HeaderBarPro
     <View style={styles.bar}>
       <View style={styles.brand}>
         <MaglevMark height={22} cruising={dash} tappable arrive />
-        <Text style={styles.brandTitle} accessibilityRole="header">
-          MAGLEV
+        <Text
+          style={styles.brandTitle}
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+        >
+          Edris Downloader
         </Text>
       </View>
       <View style={styles.actions}>{actions}</View>
@@ -112,7 +118,7 @@ const makeStyles = (c: ThemeColors) =>
     },
     // zIndex: the mark flies over the action buttons when tapped.
     brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingLeft: spacing.sm, zIndex: 1 },
-    brandTitle: { ...type.brand, fontSize: type.size.base, color: c.text },
+    brandTitle: { ...type.brand, fontSize: type.size.base, color: c.text, flexShrink: 1 },
     actions: { flexDirection: 'row', alignItems: 'center' },
     selectedText: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, flex: 1, marginLeft: spacing.xs },
   });

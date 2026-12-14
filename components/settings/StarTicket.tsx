@@ -7,7 +7,7 @@ import { ThemeColors } from '../../constants/theme';
 import { PixelSprite, TicketShell } from './TicketShell';
 import { useReduceMotion } from '../motion';
 
-export const REPO_URL = 'https://github.com/Kaos599/Maglev';
+export const REPO_URL = 'https://github.com/Edris1357/Maglev';
 
 const starTicketCopy = {
   top: 'FREE · NO ADS · OPEN SOURCE',

@@ -197,7 +197,7 @@ export function modelDisplayName(prefs: { presetId: PresetId; model: string; mod
 
 // ---- Attribution (OpenRouter only) ----
 
-const APP_REFERER = 'https://github.com/Kaos599/Maglev';
+const APP_REFERER = 'https://github.com/Edris1357/Maglev';
 const APP_TITLE = 'Maglev';
 
 /** Headers that identify Maglev to OpenRouter. Empty for every other provider: nothing is sent to them. */
