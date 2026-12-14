@@ -3221,10 +3221,10 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "stats-forget",
-    "Forget Stats history",
+    "Stats privacy",
     "stats",
     "Stats",
-    ["forget stats", "delete stats", "clear stats", "stats history", "privacy", "what stats keeps"],
+    ["forget stats", "delete stats", "clear stats", "stats history", "privacy", "what stats keeps", "keep stats", "turn off stats"],
     "App", { route: "/stats?sheet=privacy" },
   ),
   e(

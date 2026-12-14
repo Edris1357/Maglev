@@ -56,9 +56,11 @@ const toName = (s: string | number) => String(s);
 // Notices
 // ---------------------------------------------------------------------------------------------
 export const notices = {
-  statsForgotten: 'Stats history forgotten.',
-  statsForgetFailed: "Stats history couldn't be forgotten. Try again.",
+  statsForgotten: 'Stats history deleted.',
+  statsForgetFailed: "Stats history couldn't be deleted. Try again.",
   statsTicketFailed: "The ticket couldn't be shared. Try again.",
+  statsOff: 'Stats are off. Nothing new is recorded.',
+  statsOn: 'Stats are on again.',
   /** Used by more than one screen. */
   common: {
     retryFailed: "Couldn't try again.",
@@ -1153,20 +1155,25 @@ export const statsCopy = {
   footer: 'Stats stay on this phone.', privacyLink: 'Privacy',
   privacy: {
     title: 'What Stats keeps',
-    rows: { title: 'One row per finished download', keep: '1 year', what: 'Size, time, Wi-Fi and mobile bytes, retries, kind, file name, where it came from, site name (host only), format, length.' },
-    days: { title: 'Daily totals', keep: 'Until you forget them', what: 'Bytes, finished, failed, time spent, ads and trackers blocked (overall only).' },
-    months: { title: 'Monthly totals', keep: 'Until you forget them', what: 'Rows older than 1 year are folded in here.' },
+    lead: 'Everything here stays on this phone.',
+    keep: 'Keep stats',
+    keepSub: 'Off: nothing new is recorded.',
+    rows: { title: 'Finished downloads', keep: '1 year', what: 'Size, time, network, site and quality.' },
+    days: { title: 'Daily and monthly totals', keep: 'Until you delete', what: 'Older downloads are added to these.' },
     names: 'File names stay on this phone. They never go on the shared ticket.',
     never: 'Never kept: page addresses, page titles, search words.',
     backup: 'Stats, new data included, go in a backup when you tick them.',
-    forget: 'Forget history', close: 'Close',
+    forget: 'Delete Stats history',
+    forgetSub: 'Every download, day and month. Your files stay.',
+    close: 'Close',
   },
   forget: {
-    title: 'Forget Stats history?',
+    title: 'Delete Stats history?',
     body: "This removes every recorded download, day and month. Your downloaded files stay. This can't be undone.",
-    confirm: 'Forget history', cancel: 'Cancel',
+    confirm: 'Delete', cancel: 'Cancel',
   },
-  off: { title: 'Stats are off', body: "Maglev isn't keeping stats right now.", turnOn: 'Turn on stats', card: 'Turn on stats to see your downloads here. Nothing is recorded while they are off.' },
+  off: { title: 'Stats are off', body: "Maglev isn't keeping stats right now.", turnOn: 'Turn on stats', card: 'Turn on stats to see your downloads here. Nothing is recorded while they are off.', delete: 'Delete what was kept' },
+  menu: { title: 'Stats', more: 'More options', whatKeeps: 'What Stats keeps', keep: 'Keep stats', keepSub: 'Off records nothing new', delete: 'Delete Stats history' },
   failedRead: { title: "Stats couldn't be read", body: 'Try again later.' },
 } as const;
 

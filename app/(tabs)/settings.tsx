@@ -65,6 +65,13 @@ function StatsRow() {
   return <ListRow icon="grid" title="Stats" value={keep ? 'Your downloads, by day' : 'Off'} onPress={onPress} />;
 }
 
+/** Stats privacy row: opens the Privacy sheet of the Stats screen, which lives outside /settings. */
+function StatsPrivacyRow() {
+  const router = useRouter();
+  const onPress = useCallback(() => router.push('/stats?sheet=privacy' as never), [router]);
+  return <ListRow icon="lock" title="Stats privacy" value="Keep or delete" onPress={onPress} />;
+}
+
 /** Debrid row: what Kotlin saved about the accounts, read again each time Settings comes into view. It makes no call to a service. */
 function DebridRow() {
   const { settings } = useSettings();
@@ -332,6 +339,7 @@ export default function SettingsIndex() {
                   <SettingsRow key={r.route} {...r} />
                 ))}
                 <StatsRow />
+                <StatsPrivacyRow />
                 <SettingsRow {...tipsRow} />
               </Card>
             </View>

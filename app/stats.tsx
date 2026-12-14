@@ -8,9 +8,10 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useTheme } from '../context/ThemeContext';
+import { useEngineActions } from '../context/EngineContext';
 import { ThemeColors, motion, spacing, type } from '../constants/theme';
-import { empty, statsCopy as C } from '../constants/copy';
-import { Button, IconButton, Screen, SegmentedControl } from '../components/ui';
+import { empty, notices, statsCopy as C } from '../constants/copy';
+import { Button, IconButton, ListRow, Screen, SegmentedControl, Sheet, Toggle } from '../components/ui';
 import { PressableScale } from '../components/ui/PressableScale';
 import { useMotion } from '../components/ui/useMotion';
 import { CountUpProvider, useStartCountUp } from '../components/stats/CountUp';
@@ -112,6 +113,7 @@ function StatsBody() {
   const m = useMotion();
   const prefs = useStatsPrefs();
   const off = !prefs.keepStats;
+  const { showNotice } = useEngineActions();
   const today0 = useMemo(() => dayNumber(dayKey(Date.now())), []);
 
   // The screen opens on Week and Overview; neither is remembered after it closes. A route may ask for a section or a sheet.
@@ -120,7 +122,16 @@ function StatsBody() {
   const [section, setSection] = useState<SectionKey>(() => (isSection(params.section) ? params.section : 'overview'));
   const [privacy, setPrivacy] = useState(params.sheet === 'privacy');
   const [forget, setForget] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [ticket, setTicket] = useState(false);
+
+  const changeKeep = useCallback(
+    (next: boolean) => {
+      setStatsPrefs({ keepStats: next });
+      showNotice({ message: next ? notices.statsOn : notices.statsOff }, 3000);
+    },
+    [showNotice],
+  );
 
   const sr: SliceRange = shown.range ? asSliceRange(shown.range) : allRange(today0);
   const { slice: loaded, failed, live, now } = useStatsSlice(sr);
@@ -194,7 +205,7 @@ function StatsBody() {
       </View>
     );
   } else if (off && section !== 'overview') {
-    body = <OffCard s={s} />;
+    body = <OffCard s={s} onTurnOn={() => changeKeep(true)} onDelete={() => setForget(true)} />;
   } else {
     body = (
       <>
@@ -204,7 +215,7 @@ function StatsBody() {
         {section === 'speed' ? <SpeedSection {...props} /> : null}
         {section === 'blocker' ? <BlockerSection {...props} /> : null}
         {section === 'records' ? <RecordsSection {...props} off={off} now={now} onTicket={() => setTicket(true)} /> : null}
-        {off && section === 'overview' ? <OffCard s={s} /> : null}
+        {off && section === 'overview' ? <OffCard s={s} onTurnOn={() => changeKeep(true)} onDelete={() => setForget(true)} /> : null}
       </>
     );
   }
@@ -214,7 +225,12 @@ function StatsBody() {
       title={C.title}
       onBack={() => router.back()}
       edges={['top', 'left', 'right', 'bottom']}
-      actions={offer.ready && !off ? <IconButton icon="share" accessibilityLabel={C.year.shareLabel} onPress={() => setTicket(true)} /> : undefined}
+      actions={
+        <>
+          {offer.ready && !off ? <IconButton icon="share" accessibilityLabel={C.year.shareLabel} onPress={() => setTicket(true)} /> : null}
+          <IconButton icon="more" accessibilityLabel={C.menu.more} onPress={() => setMenu(true)} />
+        </>
+      }
     >
       <Stack.Screen options={{ headerShown: false }} />
       <ScrollView
@@ -292,16 +308,41 @@ function StatsBody() {
       </ScrollView>
 
       <PrivacySheets privacy={privacy} onClosePrivacy={() => setPrivacy(false)} onOpenForget={() => setForget(true)} forget={forget} onCloseForget={() => setForget(false)} />
+      <Sheet visible={menu} onClose={() => setMenu(false)} title={C.menu.title}>
+        <ListRow
+          icon="lock"
+          title={C.menu.whatKeeps}
+          onPress={() => {
+            setMenu(false);
+            setPrivacy(true);
+          }}
+        />
+        <ListRow
+          title={C.menu.keep}
+          subtitle={C.menu.keepSub}
+          accessory={<Toggle value={prefs.keepStats} onValueChange={changeKeep} accessibilityLabel={C.menu.keep} />}
+        />
+        <ListRow
+          icon="trash"
+          title={C.menu.delete}
+          destructive
+          onPress={() => {
+            setMenu(false);
+            setForget(true);
+          }}
+        />
+      </Sheet>
       <TicketSheet visible={ticket} onClose={() => setTicket(false)} now={now} />
     </Screen>
   );
 }
 
-function OffCard({ s }: { s: ReturnType<typeof makeStyles> }) {
+function OffCard({ s, onTurnOn, onDelete }: { s: ReturnType<typeof makeStyles>; onTurnOn: () => void; onDelete: () => void }) {
   return (
     <View style={s.offCard}>
       <Text style={s.offText}>{C.off.card}</Text>
-      <Button label={C.off.turnOn} variant="secondary" onPress={() => setStatsPrefs({ keepStats: true })} />
+      <Button label={C.off.turnOn} variant="secondary" onPress={onTurnOn} />
+      <Button label={C.off.delete} variant="ghost" onPress={onDelete} />
     </View>
   );
 }
