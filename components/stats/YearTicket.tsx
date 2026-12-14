@@ -44,13 +44,18 @@ export function TicketView({ lines, width, viewRef }: { lines: TicketLines; widt
   const R = C.year.rows;
   const value = (label: string) => lines.rows.find((r) => r.label === label)?.value;
   const maxMonth = Math.max(1, ...lines.months);
+  // Aggregate records always have a cell (a dash only when there is no data); a row-backed cell exists only while its
+  // option keeps the row, so a turned-off line leaves no placeholder behind.
+  const rowCells = [
+    { k: R.streak, v: value(R.streak) },
+    { k: R.hour, v: value(R.hour) },
+    { k: R.ads, v: value(R.ads) },
+  ].flatMap((cell) => (cell.v ? [{ ...cell, v: cell.v, cyan: false }] : []));
   const cells = [
-    { k: C.year.cells.biggest, v: lines.biggest, cyan: false },
-    { k: C.year.cells.fastest, v: lines.fastest, cyan: true },
-    { k: C.year.cells.activeDays, v: lines.activeDays == null ? null : String(lines.activeDays), cyan: false },
-    { k: R.streak, v: value(R.streak), cyan: false },
-    { k: R.hour, v: value(R.hour), cyan: false },
-    { k: R.ads, v: value(R.ads), cyan: false },
+    { k: C.year.cells.biggest, v: lines.biggest ?? '—', cyan: false },
+    { k: C.year.cells.fastest, v: lines.fastest ?? '—', cyan: true },
+    { k: C.year.cells.activeDays, v: lines.activeDays == null ? '—' : String(lines.activeDays), cyan: false },
+    ...rowCells,
   ];
   const mix = [
     lines.torrents == null ? null : C.year.torrents(String(lines.torrents)),
@@ -82,12 +87,14 @@ export function TicketView({ lines, width, viewRef }: { lines: TicketLines; widt
         </View>
       </View>
 
-      <View style={t.hero}>
-        <Text style={t.heroN} numberOfLines={1}>
-          {lines.big ?? '—'}
-        </Text>
-        <Text style={t.heroL}>{C.year.downloaded}</Text>
-      </View>
+      {lines.big ? (
+        <View style={t.hero}>
+          <Text style={t.heroN} numberOfLines={1}>
+            {lines.big}
+          </Text>
+          <Text style={t.heroL}>{C.year.downloaded}</Text>
+        </View>
+      ) : null}
       {lines.summary ? <Text style={t.sum1}>{lines.summary}</Text> : null}
       {mix.length > 0 ? <Text style={t.sum2}>{mix.join(' · ')}</Text> : null}
 
@@ -119,12 +126,12 @@ export function TicketView({ lines, width, viewRef }: { lines: TicketLines; widt
 
       <View style={t.grid}>
         {cells.map((cell, i) => (
-          <View key={cell.k} style={[t.cell, i % 3 !== 0 && t.cellLeft, i >= 3 && t.cellTop]}>
+          <View key={cell.k} style={[t.cell, i % 3 !== 0 && t.cellLeft, Math.floor(i / 3) > 0 && t.cellTop]}>
             <Text style={t.cellK} numberOfLines={1}>
               {cell.k}
             </Text>
             <Text style={[t.cellV, cell.cyan && t.cellCyan]} numberOfLines={1}>
-              {cell.v ?? '—'}
+              {cell.v}
             </Text>
           </View>
         ))}
@@ -262,7 +269,7 @@ const makeStyles = (c: ThemeColors) =>
 
 const makeTicketStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    ticket: { backgroundColor: c.surfaceRaised, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, overflow: 'hidden', alignSelf: 'center', padding: spacing.lg },
+    ticket: { backgroundColor: c.bg, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, overflow: 'hidden', alignSelf: 'center', padding: spacing.lg },
     head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     headWords: { flex: 1, minWidth: 0 },
     wordmark: { ...type.brand, fontSize: type.size.lg, color: c.accentText, letterSpacing: 1 },

@@ -109,9 +109,10 @@ export function ticketLines(s: Slice, win: TicketWindow, opts: TicketOptions, no
   const wifi = sum('wifi');
   const mobile = sum('mobile');
   // parts.ts keeps only the torrent kind, so a folded month counts here too.
-  const torrents = opts.total ? (s.parts.torrent?.['']?.count ?? 0) : null;
-  // Folded months keep no link kind, so links are counted from detail rows. A ticket's year is never old enough to fold.
-  const links = opts.total ? s.rows.filter((r) => r.kind !== 'torrent').length : null;
+  const torrentCount = s.parts.torrent?.['']?.count ?? 0;
+  const torrents = opts.total ? torrentCount : null;
+  // Daily rows are never folded, so `finished` is the whole year; links are what is left once the torrents are out.
+  const links = opts.total ? finished - torrentCount : null;
   const months = Array.from({ length: 12 }, () => 0);
   for (const d of s.daily) {
     const i = Number(d.day.slice(5, 7)) - 1;

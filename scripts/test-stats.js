@@ -688,7 +688,9 @@ async function main() {
     const now = Date.UTC(2026, 11, 14, 12);
     const full = TK.ticketLines(slice, win, TK.DEFAULT_TICKET_OPTIONS, now, 0);
     check('ticket: aggregate records always show', full.biggest === F.fmtSize(5 * 1048576) && full.fastest === F.fmtSpeed(10 * 1048576) && full.activeDays === 2, JSON.stringify([full.biggest, full.fastest, full.activeDays]));
-    check('ticket: torrents from parts, links from rows, Wi-Fi share', full.torrents === 1 && full.links === 2 && full.wifiPct === 75, JSON.stringify([full.torrents, full.links, full.wifiPct]));
+    check('ticket: torrents from parts, links finished minus torrents, Wi-Fi share', full.torrents === 1 && full.links === 2 && full.wifiPct === 75, JSON.stringify([full.torrents, full.links, full.wifiPct]));
+    const folded = TK.ticketLines({ ...slice, parts: { ...parts, torrent: { '': { count: 2, bytes: 0, secs: 0 } } } }, win, TK.DEFAULT_TICKET_OPTIONS, now, 0);
+    check('ticket: links are finished minus torrents, folded months included', folded.torrents === 2 && folded.links === 1, JSON.stringify([folded.torrents, folded.links]));
     check('ticket: skyline by month and the route from admitSpan', full.months[0] === 2 && full.months[2] === 1 && full.months.reduce((a, b) => a + b, 0) === 3 && full.route.from === '1 Jan' && full.route.to === '14 Dec', JSON.stringify([full.months, full.route]));
     const bare = TK.ticketLines(slice, win, { total: false, sites: false, hour: false, streak: false, quality: false, ads: false }, now, 0);
     check('ticket: options hide their lines, records stay', bare.big === null && bare.summary === null && bare.torrents === null && bare.links === null && bare.wifiPct === null && bare.rows.length === 0 && bare.biggest !== null && bare.fastest !== null && bare.activeDays === 2);
