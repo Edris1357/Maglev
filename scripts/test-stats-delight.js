@@ -287,8 +287,8 @@ async function main() {
   check('App rows are About, then Updates', appAt > 0 && about > appAt && updates > about);
   check('Stats comes after the appRows', map > updates && statsRow > map);
   check('nothing sits between the appRows and Stats', !/<SettingsRow|<\w+Row \/>/.test(settings.slice(map, statsRow).replace('<SettingsRow key={r.route} {...r} />', '')));
-  // Tips closes the App card, right after Stats.
-  check('Stats is followed only by Tips at the end of the App card', /<StatsRow \/>\s*<SettingsRow \{\.\.\.tipsRow\} \/>\s*<\/Card>/.test(settings.slice(statsRow - 5, statsRow + 100)));
+  // Tips closes the App card, right after Stats and its privacy row.
+  check('Stats is followed by its privacy row and Tips at the end of the App card', /<StatsRow \/>\s*<StatsPrivacyRow \/>\s*<SettingsRow \{\.\.\.tipsRow\} \/>\s*<\/Card>/.test(settings.slice(statsRow - 5, statsRow + 120)));
 
   if (failed) {
     console.error(`\n${failed} check(s) failed`);

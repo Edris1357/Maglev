@@ -660,6 +660,40 @@ async function main() {
     check('vs hidden without a previous range', Dl.vsPrevious([{ day: '2026-11-03', downloaded: 5 }], { kind: 'month', start: DN(2026, 11, 1), end: DN(2026, 11, 30) }, T) === null);
   }
 
+  {
+    // year ticket lines: aggregate records, the total's mix and the route
+    const TK = await import('../utils/stats/ticket.ts');
+    const F = await import('../utils/stats/format.ts');
+    const day = (d, o = {}) => ({ day: d, downloaded: 0, uploaded: 0, mobile: 0, wifi: 0, finished: 0, failed: 0, cancelled: 0, activeSecs: 0, blocked: 0, ...o });
+    const daily = [
+      day('2026-01-05', { downloaded: 2 * 1048576, wifi: 3 * 1048576, finished: 2, activeSecs: 10 }),
+      day('2026-03-09', { downloaded: 1048576, mobile: 1048576, finished: 1, activeSecs: 5, blocked: 4 }),
+      day('2026-03-10', { finished: 0 }),
+    ];
+    const parts = {
+      host: { 'youtube.com': { count: 2, bytes: 0, secs: 0 } },
+      media: { video: { count: 1, bytes: 0, secs: 3600 } },
+      format: { '1080p': { count: 1, bytes: 0, secs: 0 } },
+      wkhr: { [String(2 * 24 + 22)]: { count: 6, bytes: 0, secs: 0 } },
+      torrent: { '': { count: 1, bytes: 0, secs: 0 } },
+    };
+    const slice = {
+      range: { kind: 'year', start: 0, end: 0 }, firstDay: 0, dailyAll: daily, daily,
+      rows: [row('t1', at(2026, 3, 9), { kind: 'torrent' }), row('l1', at(2026, 3, 9)), row('l2', at(2026, 3, 10))],
+      monthly: [], parts,
+      best: { biggest: { value: 5 * 1048576, via: null, host: null, at: 0 }, fastest: { value: 10 * 1048576, via: null, host: null, at: 0 } },
+      milestones: [], blockedSince: null,
+    };
+    const win = { offered: true, year: 2026 };
+    const now = Date.UTC(2026, 11, 14, 12);
+    const full = TK.ticketLines(slice, win, TK.DEFAULT_TICKET_OPTIONS, now, 0);
+    check('ticket: aggregate records always show', full.biggest === F.fmtSize(5 * 1048576) && full.fastest === F.fmtSpeed(10 * 1048576) && full.activeDays === 2, JSON.stringify([full.biggest, full.fastest, full.activeDays]));
+    check('ticket: torrents from parts, links from rows, Wi-Fi share', full.torrents === 1 && full.links === 2 && full.wifiPct === 75, JSON.stringify([full.torrents, full.links, full.wifiPct]));
+    check('ticket: skyline by month and the route from admitSpan', full.months[0] === 2 && full.months[2] === 1 && full.months.reduce((a, b) => a + b, 0) === 3 && full.route.from === '1 Jan' && full.route.to === '14 Dec', JSON.stringify([full.months, full.route]));
+    const bare = TK.ticketLines(slice, win, { total: false, sites: false, hour: false, streak: false, quality: false, ads: false }, now, 0);
+    check('ticket: options hide their lines, records stay', bare.big === null && bare.summary === null && bare.torrents === null && bare.links === null && bare.wifiPct === null && bare.rows.length === 0 && bare.biggest !== null && bare.fastest !== null && bare.activeDays === 2);
+  }
+
   if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
   console.log('\nall stats checks passed');
 }

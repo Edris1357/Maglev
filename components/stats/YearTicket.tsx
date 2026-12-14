@@ -5,6 +5,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { findNodeHandle, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { maglevEngine } from 'maglev-engine';
 import { useTheme } from '../../context/ThemeContext';
 import { useEngineActions } from '../../context/EngineContext';
@@ -13,11 +14,12 @@ import { notices, statsCopy as C } from '../../constants/copy';
 import { Button, Sheet } from '../ui';
 import { PressableScale } from '../ui/PressableScale';
 import { PixelIcon } from '../PixelIcon';
+import { MARK_BODY, MARK_CYAN, MARK_LIME, MARK_LINES, MARK_RATIO, MARK_RAILS, MARK_VIEWBOX } from '../brand/markPaths';
 import { Card, SecHead, type SectionProps, useStatsStyles } from './cards';
 import { getStatsStore } from '../../utils/stats';
 import { asSliceRange, type Slice } from '../../utils/stats/slice';
 import {
-  barcodeBars, getTicketOptions, setTicketOptions, ticketFileName, ticketLines, ticketWindow, yearRange, TICKET_OPTION_KEYS,
+  getTicketOptions, setTicketOptions, ticketFileName, ticketLines, ticketWindow, yearRange, TICKET_OPTION_KEYS,
   type TicketLines, type TicketOptions, type TicketWindow,
 } from '../../utils/stats/ticket';
 
@@ -30,39 +32,130 @@ export function useTicketOffer(daily: Slice['dailyAll'], now: number): TicketWin
   return { ...win, ready: win.offered && yearHasFinishes(daily, win.year) };
 }
 
+const MARK_H = 20;
+const MARK_W = MARK_H * MARK_RATIO;
+
 /** The ticket itself. Always the dark theme, so the shared image looks the same whatever the phone is set to. */
 export function TicketView({ lines, width, viewRef }: { lines: TicketLines; width: number; viewRef?: React.Ref<React.ComponentRef<typeof View>> }) {
   const dark = useMemo(() => buildColors('oled', 'lime'), []);
-  const t = useMemo(() => makeTicketStyles(dark), [dark]);
-  const bars = useMemo(() => barcodeBars(Number(lines.year)), [lines.year]);
+  const { colors } = useTheme();
+  // `dark` never changes, but type.* follows the active font style, so a style change must rebuild these too.
+  const t = useMemo(() => makeTicketStyles(dark), [dark, colors]);
+  const R = C.year.rows;
+  const value = (label: string) => lines.rows.find((r) => r.label === label)?.value;
+  const maxMonth = Math.max(1, ...lines.months);
+  const cells = [
+    { k: C.year.cells.biggest, v: lines.biggest, cyan: false },
+    { k: C.year.cells.fastest, v: lines.fastest, cyan: true },
+    { k: C.year.cells.activeDays, v: lines.activeDays == null ? null : String(lines.activeDays), cyan: false },
+    { k: R.streak, v: value(R.streak), cyan: false },
+    { k: R.hour, v: value(R.hour), cyan: false },
+    { k: R.ads, v: value(R.ads), cyan: false },
+  ];
+  const mix = [
+    lines.torrents == null ? null : C.year.torrents(String(lines.torrents)),
+    lines.links == null ? null : C.year.links(String(lines.links)),
+    lines.wifiPct == null ? null : C.year.wifi(String(lines.wifiPct)),
+  ].filter((x): x is string => x != null);
+  const label = [lines.band, lines.big ? `${C.year.downloaded} ${lines.big}` : null, lines.summary].filter(Boolean).join('. ');
   return (
-    <View ref={viewRef} collapsable={false} style={[t.ticket, { width }]} accessible accessibilityLabel={`${lines.band}. ${lines.admit}`}>
-      <View style={t.band}>
-        <Text style={t.bandText}>{lines.band}</Text>
-        <PixelIcon name="download" size={16} color={dark.bg} />
+    <View ref={viewRef} collapsable={false} style={[t.ticket, { width }]} accessible accessibilityLabel={label}>
+      <View style={t.head}>
+        {/* The ticket is always dark, so the mark keeps its brand colours here: MaglevMark follows the app
+            theme and would turn near-black on a light one. */}
+        <Svg width={MARK_W} height={MARK_H} viewBox={MARK_VIEWBOX}>
+          <Path d={MARK_LINES} fill={MARK_CYAN} />
+          <Path d={MARK_BODY} fill={MARK_LIME} fillRule="evenodd" />
+          <Path d={MARK_RAILS} fill={MARK_CYAN} />
+        </Svg>
+        <View style={t.headWords}>
+          <Text style={t.wordmark} numberOfLines={1}>
+            MAGLEV
+          </Text>
+          <Text style={t.kicker} numberOfLines={1}>
+            {C.year.kicker}
+          </Text>
+        </View>
+        <View style={t.yearBox}>
+          <Text style={t.year}>{lines.year}</Text>
+          <Text style={t.yearSub}>{C.year.yearLabel}</Text>
+        </View>
       </View>
-      <View style={t.body}>
-        <View style={t.main}>
-          <Text style={t.admit}>{lines.admit}</Text>
-          {lines.big ? <Text style={t.big}>{lines.big}</Text> : null}
-          {lines.summary ? <Text style={t.summary}>{lines.summary}</Text> : null}
-          {lines.rows.map((r) => (
-            <View key={r.label} style={t.row}>
-              <Text style={t.rowL}>{r.label}</Text>
-              <Text style={t.rowV}>{r.value}</Text>
-            </View>
-          ))}
+
+      <View style={t.hero}>
+        <Text style={t.heroN} numberOfLines={1}>
+          {lines.big ?? '—'}
+        </Text>
+        <Text style={t.heroL}>{C.year.downloaded}</Text>
+      </View>
+      {lines.summary ? <Text style={t.sum1}>{lines.summary}</Text> : null}
+      {mix.length > 0 ? <Text style={t.sum2}>{mix.join(' · ')}</Text> : null}
+
+      <View style={t.skywrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={t.skyline}>
+          {lines.months.map((n, m) => {
+            const h = n > 0 ? 14 + Math.round((n / maxMonth) * 50) : 6;
+            const rows = Math.max(0, Math.floor((h - 8) / 6));
+            return (
+              <View key={m} style={[t.bldg, { height: h }]}>
+                {Array.from({ length: rows * 2 }, (_, i) => {
+                  const r = Math.floor(i / 2);
+                  const col = i % 2;
+                  const on = n > 0 && (m * 13 + r * 7 + col * 5 + m * r) % 11 < 4;
+                  return <View key={i} style={[t.win, on && t.winOn]} />;
+                })}
+              </View>
+            );
+          })}
         </View>
-        <View style={t.perf} />
-        <View style={t.stub}>
-          <Text style={t.yr}>{lines.year}</Text>
-          {lines.no ? <Text style={t.no}>{lines.no}</Text> : null}
-          <View style={t.barcode}>
-            {bars.map((w, i) => (
-              <View key={i} style={{ width: w, backgroundColor: i % 2 === 0 ? dark.text : 'transparent' }} />
-            ))}
+      </View>
+      <View style={t.months} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {C.year.months.map((m, i) => (
+          <Text key={i} style={t.month}>
+            {m}
+          </Text>
+        ))}
+      </View>
+
+      <View style={t.grid}>
+        {cells.map((cell, i) => (
+          <View key={cell.k} style={[t.cell, i % 3 !== 0 && t.cellLeft, i >= 3 && t.cellTop]}>
+            <Text style={t.cellK} numberOfLines={1}>
+              {cell.k}
+            </Text>
+            <Text style={[t.cellV, cell.cyan && t.cellCyan]} numberOfLines={1}>
+              {cell.v ?? '—'}
+            </Text>
           </View>
+        ))}
+      </View>
+
+      <View style={t.rows}>
+        {[R.sites, R.quality].map((rowLabel) => {
+          const v = value(rowLabel);
+          return v ? (
+            <View key={rowLabel} style={t.row}>
+              <Text style={t.rowL}>{rowLabel}</Text>
+              <Text style={t.rowV} numberOfLines={2}>
+                {v}
+              </Text>
+            </View>
+          ) : null;
+        })}
+      </View>
+
+      <View style={t.foot}>
+        <View style={t.route}>
+          <Text style={t.end}>{lines.route.from.toUpperCase()}</Text>
+          <View style={t.rail}>
+            <View style={[t.dot, t.dotEnd, { left: 0 }]} />
+            <View style={[t.dot, t.dotOn, { left: '34%' }]} />
+            <View style={[t.dot, t.dotOn, { left: '68%' }]} />
+            <View style={[t.dot, t.dotEnd, { right: 0 }]} />
+          </View>
+          <Text style={t.end}>{lines.route.to.toUpperCase()}</Text>
         </View>
+        <Text style={t.id}>{C.year.routeId(lines.year)}</Text>
       </View>
     </View>
   );
@@ -161,28 +254,51 @@ export function TicketSheet({ visible, onClose, now }: { visible: boolean; onClo
   );
 }
 
-const makeStyles = (_c: ThemeColors) =>
+const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-  opt: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
-  optText: { ...type.body, fontSize: type.size.base, flex: 1 },
+    opt: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
+    optText: { ...type.body, fontSize: type.size.base, flex: 1, color: c.text },
   });
 
 const makeTicketStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    ticket: { backgroundColor: c.surfaceRaised, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, overflow: 'hidden', alignSelf: 'center' },
-    band: { backgroundColor: c.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-    bandText: { ...type.mono, fontSize: type.size.sm, color: c.bg, letterSpacing: 0.5 },
-    body: { flexDirection: 'row' },
-    main: { flex: 1, padding: spacing.md, gap: 2 },
-    admit: { ...type.mono, fontSize: type.size.xs, color: c.textMuted },
-    big: { ...type.heading, fontSize: type.size.xl, color: c.text, fontVariant: ['tabular-nums'] },
-    summary: { ...type.body, fontSize: type.size.sm, color: c.textMuted, marginBottom: spacing.xs },
-    row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: 4, borderTopWidth: 1, borderTopColor: c.borderStrong },
+    ticket: { backgroundColor: c.surfaceRaised, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, overflow: 'hidden', alignSelf: 'center', padding: spacing.lg },
+    head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    headWords: { flex: 1, minWidth: 0 },
+    wordmark: { ...type.brand, fontSize: type.size.lg, color: c.accentText, letterSpacing: 1 },
+    kicker: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, marginTop: 2 },
+    yearBox: { alignItems: 'flex-end' },
+    year: { ...type.monoBold, fontSize: type.size.xxl, color: c.text },
+    yearSub: { ...type.mono, fontSize: type.size.xs, color: c.textMuted },
+    hero: { marginTop: spacing.lg },
+    heroN: { ...type.monoBold, fontSize: type.size.display, color: c.accentText, lineHeight: 32 },
+    heroL: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, marginTop: 2 },
+    sum1: { ...type.body, fontSize: type.size.xs, color: c.text, marginTop: spacing.sm, opacity: 0.85 },
+    sum2: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, marginTop: 2 },
+    skywrap: { marginTop: spacing.md, borderBottomWidth: 1, borderBottomColor: c.border },
+    skyline: { height: 64, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+    bldg: { flex: 1, backgroundColor: c.bg, borderWidth: 1, borderBottomWidth: 0, borderColor: c.border, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start', gap: 2, padding: 2, overflow: 'hidden' },
+    win: { width: 3, height: 3, backgroundColor: c.border },
+    winOn: { backgroundColor: c.accent },
+    months: { flexDirection: 'row', gap: 3, marginTop: 2 },
+    month: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, flex: 1, textAlign: 'center' },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border, marginTop: spacing.md },
+    cell: { width: '33.333%', paddingVertical: spacing.sm, paddingHorizontal: spacing.sm, minHeight: 44, justifyContent: 'center' },
+    cellLeft: { borderLeftWidth: 1, borderLeftColor: c.border },
+    cellTop: { borderTopWidth: 1, borderTopColor: c.border },
+    cellK: { ...type.mono, fontSize: type.size.xs, color: c.textMuted },
+    cellV: { ...type.monoBold, fontSize: type.size.base, color: c.text, marginTop: 2 },
+    cellCyan: { color: c.download },
+    rows: { marginTop: spacing.sm },
+    row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: c.border },
     rowL: { ...type.mono, fontSize: type.size.xs, color: c.textMuted },
-    rowV: { ...type.mono, fontSize: type.size.xs, color: c.text, flexShrink: 1, textAlign: 'right' },
-    perf: { width: 2, backgroundColor: c.borderStrong, opacity: 0.6 },
-    stub: { width: 84, padding: spacing.sm, alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
-    yr: { ...type.mono, fontSize: type.size.lg, color: c.text },
-    no: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, textAlign: 'center' },
-    barcode: { flexDirection: 'row', height: 30, gap: 1, alignSelf: 'stretch', overflow: 'hidden' },
+    rowV: { ...type.body, fontSize: type.size.sm, color: c.text, flex: 1, flexShrink: 1, textAlign: 'right' },
+    foot: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
+    route: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    end: { ...type.mono, fontSize: type.size.xs, color: c.textMuted },
+    rail: { flex: 1, height: 1, backgroundColor: c.borderStrong, position: 'relative' },
+    dot: { position: 'absolute', top: -2, width: 5, height: 5, borderRadius: 3 },
+    dotEnd: { backgroundColor: c.text },
+    dotOn: { backgroundColor: c.accent },
+    id: { ...type.mono, fontSize: type.size.xs, color: c.textFaint },
   });

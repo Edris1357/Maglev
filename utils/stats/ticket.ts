@@ -8,7 +8,7 @@ import { statsCopy as C } from '../../constants/copy.ts';
 import { dayKey, dayNumber, dayOfDate, partsOf } from './time.ts';
 import { longestStreakIn, rangeOf } from './insights.ts';
 import { heatOf, qualityOf, savedOf, topSites, type Slice } from './slice.ts';
-import { fmtCount, fmtHour, fmtSize } from './format.ts';
+import { fmtCount, fmtHour, fmtSize, fmtSpeed } from './format.ts';
 
 export interface TicketOptions {
   total: boolean;
@@ -78,22 +78,45 @@ export interface TicketLines {
   no: string | null;
   big: string | null;
   summary: string | null;
+  /** The second summary line: torrents, links and the Wi-Fi share. Hidden with the totals line. */
+  torrents: number | null;
+  links: number | null;
+  wifiPct: number | null;
+  /** Aggregate records over the year: always shown, whatever the options. */
+  biggest: string | null;
+  fastest: string | null;
+  activeDays: number | null;
+  /** Finished downloads per month, January first, for the skyline. */
+  months: number[];
   rows: { label: string; value: string }[];
+  route: { from: string; to: string };
 }
 
-/** Night train: the usual hour is from 21:00 to 04:59. */
-export const isNightHour = (h: number): boolean => h >= 21 || h <= 4;
+/** A day counts as active when it recorded anything: bytes, a finish, a failure, blocked ads or downloading time. */
+const activeDay = (d: Slice['daily'][number]): boolean =>
+  d.downloaded > 0 || d.uploaded > 0 || d.finished > 0 || d.failed > 0 || d.cancelled > 0 || (d.blocked ?? 0) > 0 || d.activeSecs > 0;
 
 /** The lines of the ticket for one year slice. The options decide which appear. */
 export function ticketLines(s: Slice, win: TicketWindow, opts: TicketOptions, nowMs: number, tz?: number): TicketLines {
   const span = admitSpan(win, nowMs, tz);
-  const sum = (k: 'downloaded' | 'finished' | 'blocked') => s.daily.reduce((a, d) => a + Number(d[k] ?? 0), 0);
+  const sum = (k: 'downloaded' | 'finished' | 'blocked' | 'wifi' | 'mobile') => s.daily.reduce((a, d) => a + Number(d[k] ?? 0), 0);
   const finished = sum('finished');
   const saved = savedOf(s);
   const parts = [`${fmtCount(finished)} ${finished === 1 ? 'download' : 'downloads'}`];
   const hours = Math.floor(saved.videoSecs / 3600);
   if (hours > 0) parts.push(`${fmtCount(hours)} h of video`);
   if (saved.songs > 0) parts.push(`${fmtCount(saved.songs)} ${saved.songs === 1 ? 'song' : 'songs'}`);
+  const wifi = sum('wifi');
+  const mobile = sum('mobile');
+  // parts.ts keeps only the torrent kind, so a folded month counts here too.
+  const torrents = opts.total ? (s.parts.torrent?.['']?.count ?? 0) : null;
+  // Folded months keep no link kind, so links are counted from detail rows. A ticket's year is never old enough to fold.
+  const links = opts.total ? s.rows.filter((r) => r.kind !== 'torrent').length : null;
+  const months = Array.from({ length: 12 }, () => 0);
+  for (const d of s.daily) {
+    const i = Number(d.day.slice(5, 7)) - 1;
+    if (i >= 0 && i < 12) months[i] += d.finished;
+  }
   const rows: TicketLines['rows'] = [];
   const R = C.year.rows;
   if (opts.sites) {
@@ -102,7 +125,7 @@ export function ticketLines(s: Slice, win: TicketWindow, opts: TicketOptions, no
   }
   if (opts.hour) {
     const heat = heatOf(s);
-    if (heat.ready && heat.peakHour != null) rows.push({ label: R.hour, value: fmtHour(heat.peakHour) + (isNightHour(heat.peakHour) ? R.nightTrain : '') });
+    if (heat.ready && heat.peakHour != null) rows.push({ label: R.hour, value: fmtHour(heat.peakHour) });
   }
   if (opts.streak) {
     const today = dayNumber(dayKey(nowMs, tz));
@@ -127,7 +150,15 @@ export function ticketLines(s: Slice, win: TicketWindow, opts: TicketOptions, no
     no: opts.total ? C.year.stub.no(fmtCount(finished)) : null,
     big: opts.total ? fmtSize(sum('downloaded')) : null,
     summary: opts.total ? parts.join(' · ') : null,
+    torrents,
+    links,
+    wifiPct: opts.total && wifi + mobile > 0 ? Math.round((wifi / (wifi + mobile)) * 100) : null,
+    biggest: s.best.biggest ? fmtSize(s.best.biggest.value) : null,
+    fastest: s.best.fastest ? fmtSpeed(s.best.fastest.value) : null,
+    activeDays: s.daily.length > 0 ? s.daily.filter(activeDay).length : null,
+    months,
     rows,
+    route: span,
   };
 }
 const winRange = (win: TicketWindow) => yearRange(win.year);

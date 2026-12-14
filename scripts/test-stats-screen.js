@@ -326,7 +326,6 @@ async function main() {
   {
     const SL = await import('../utils/stats/slice.ts');
     const TK = await import('../utils/stats/ticket.ts');
-    const CP = await import('../constants/copy.ts');
     const dir = fs.readdirSync(path.join(root, 'components/stats'));
     for (const f of ['Overview', 'Cargo', 'Saved', 'Speed', 'Blocker', 'Records']) check(`${f}Section is its own file`, dir.includes(`${f}Section.tsx`));
     check('the dropped StatsKit is gone and nothing imports it', !dir.includes('StatsKit.tsx') && !all.includes('StatsKit'));
@@ -357,10 +356,11 @@ async function main() {
     const now = Date.UTC(2026, 11, 5, 12);
     const full = TK.ticketLines(slice, win, TK.DEFAULT_TICKET_OPTIONS, now, 0);
     check('ticket: total, downloads, hours and songs', full.big === '4.0 GB' && full.summary === '6 downloads · 2 h of video · 3 songs' && full.no === 'No. 6', JSON.stringify([full.big, full.summary, full.no]));
-    const sites = full.rows.find((r) => r.label === 'Top stations');
+    const sites = full.rows.find((r) => r.label === 'Top sites');
     check('ticket: top 3 sites never print an IP address and keep debrid names', sites && sites.value === 'youtube.com, Real-Debrid, archive.org', sites && sites.value);
-    check('ticket: usual hour with a night train note', full.rows.some((r) => r.label === 'Usually departs' && r.value === F.fmtHour(22) + CP.statsCopy.year.rows.nightTrain), JSON.stringify(full.rows));
+    check('ticket: busiest hour in plain words', full.rows.some((r) => r.label === 'Busiest hour' && r.value === F.fmtHour(22)), JSON.stringify(full.rows));
     check('ticket: favourite quality and ads blocked', full.rows.some((r) => r.label === 'Favourite quality' && r.value === '1080p · MP3') && full.rows.some((r) => r.label === 'Ads blocked' && r.value === '120'));
+    check('ticket: the skyline counts the year by month and the route spans it', full.months[2] === 6 && full.months.reduce((a, b) => a + b, 0) === 6 && full.route.from === '1 Jan' && full.route.to === '5 Dec');
     const bare = TK.ticketLines(slice, win, { total: false, sites: false, hour: false, streak: false, quality: false, ads: false }, now, 0);
     check('ticket: every line can be turned off, the band and admit stay', bare.rows.length === 0 && bare.big === null && bare.no === null && bare.band === 'MAGLEV · 2026' && bare.admit === 'Admit one · 1 Jan to 5 Dec');
     const noSites = TK.ticketLines(slice, win, { ...TK.DEFAULT_TICKET_OPTIONS, sites: false }, now, 0);
