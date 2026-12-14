@@ -967,7 +967,7 @@ export const statsCopy = {
     video: 'Video', audio: 'Audio only', photo: 'Photos',
     videos: (n: number) => (n === 1 ? 'video' : 'videos'), tracks: (n: number) => (n === 1 ? 'track' : 'tracks'), photosUnit: (n: number) => (n === 1 ? 'photo' : 'photos'),
     lowest: '480p or less', original: 'Original',
-    favouriteNote: 'Lime squares are your favourite in each group.',
+    favouriteNote: 'Teal squares are your favourite in each group.',
   },
   speed: {
     title: 'Speed corner', scope: 'for the nerds',

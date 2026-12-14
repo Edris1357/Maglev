@@ -34,7 +34,7 @@ async function main() {
   const consts = await import('../constants/appIcons.ts');
   const ids = consts.APP_ICONS.map((i) => i.id);
   check('constants list the 20 icon ids in order', same(ids, OWNER_IDS), ids.join(','));
-  check('every icon has a name and a group', consts.APP_ICONS.every((i) => i.name && ['train', 'm', 'extra'].includes(i.group)));
+  check('every icon has a name and a group', consts.APP_ICONS.every((i) => i.name && ['arrow', 'ring', 'extra'].includes(i.group)));
   check('default icon is teal and first', consts.DEFAULT_APP_ICON === 'teal' && ids[0] === 'teal');
   check('ids are unique', new Set(ids).size === ids.length);
 
@@ -80,7 +80,7 @@ async function main() {
     const legacy = read(`${res}/${legacyFile}`);
     check(`${id}: API 24-25 icon is one 48dp vector over a 72 viewport`, /<vector/.test(legacy) && /android:width="48dp"/.test(legacy) && /android:viewportWidth="72"/.test(legacy));
   }
-  check('monochrome drawables are shared per shape (5 shapes for 20 icons)', monoSeen.size === 5, [...monoSeen].join(','));
+  check('monochrome drawables are shared per shape (1 shape for 20 icons)', monoSeen.size === 1, [...monoSeen].join(','));
   const allFiles = ['drawable', 'mipmap-anydpi', 'mipmap-anydpi-v26', 'values'].flatMap((d) => fs.readdirSync(path.join(root, res, d)).map((f) => `${d}/${f}`));
   const orphans = allFiles.filter((f) => !used.has(f));
   check('every generated resource is used by some icon, none is left over', orphans.length === 0, orphans.join(','));
@@ -92,7 +92,7 @@ async function main() {
   const pv = await import('../assets/app-icons/previews.ts');
   check('previews cover the same ids in order', same(Object.keys(pv.APP_ICON_PREVIEWS), OWNER_IDS));
   check('every preview has a tile and artwork layers', OWNER_IDS.every((id) => pv.APP_ICON_PREVIEWS[id].length >= 3 || id.startsWith('m-bare')));
-  check('preview layers are [fill, path, evenodd, transform?]', OWNER_IDS.every((id) => pv.APP_ICON_PREVIEWS[id].every(([f, d, e, t]) => /^#[0-9A-F]{6}$/.test(f) && /^M[\d. HVhvMmLlZz-]+$/.test(d) && typeof e === 'boolean' && (t === undefined || /^(translate\([-\d. ]+\) ?|scale\([-\d. ]+\) ?)+$/.test(t)))));
+  check('preview layers are [fill, path, evenodd, transform?]', OWNER_IDS.every((id) => pv.APP_ICON_PREVIEWS[id].every(([f, d, e, t]) => /^#[0-9A-F]{6}$/.test(f) && /^M[\d. HVhvMmLlZzAaCc-]+$/.test(d) && typeof e === 'boolean' && (t === undefined || /^(translate\([-\d. ]+\) ?|scale\([-\d. ]+\) ?)+$/.test(t)))));
   const dupShapes = new Set(); let layerCount = 0;
   for (const id of OWNER_IDS) for (const l of pv.APP_ICON_PREVIEWS[id]) { layerCount++; dupShapes.add(l[1]); }
   check('previews share shapes instead of repeating them', dupShapes.size < layerCount / 2, `${dupShapes.size} shapes for ${layerCount} layers`);

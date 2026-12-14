@@ -11,7 +11,7 @@ export function useTabBarStyle(): ViewStyle {
   const insets = useSafeAreaInsets();
   return useMemo(
     () => ({
-      backgroundColor: colors.bg,
+      backgroundColor: colors.surface,
       borderTopWidth: 1,
       borderTopColor: colors.border,
       height: TAB_BAR_HEIGHT + insets.bottom,

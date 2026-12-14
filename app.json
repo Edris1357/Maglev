@@ -5,14 +5,14 @@
     },
     "name": "Edris Downloader",
     "slug": "edris-downloader",
-    "version": "1.5.1",
+    "version": "1.5.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "edrisdownloader",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#05070A"
+      "backgroundColor": "#070D1F"
     },
     "ios": {
       "supportsTablet": false,
@@ -23,7 +23,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#0B2A30"
+        "backgroundColor": "#0A1B45"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.edris.maglev",
@@ -112,7 +112,7 @@
           ]
         }
       ],
-      "versionCode": 10501
+      "versionCode": 10502
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -126,10 +126,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#05070A",
+          "backgroundColor": "#070D1F",
           "dark": {
             "image": "./assets/splash-icon.png",
-            "backgroundColor": "#05070A"
+            "backgroundColor": "#070D1F"
           }
         }
       ],

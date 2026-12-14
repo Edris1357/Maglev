@@ -61,35 +61,35 @@ Rules that follow from it:
 
 ### Colour roles
 
-Colours come from `ThemeColors` in `constants/theme.ts`. The table shows the default OLED theme with the default lime accent. The app also has `dim` and `light` themes and eight accents (lime, cyan, pink, orange, violet, blue, amber, mint), so never assume a role is a particular colour. A new role or a changed value must keep the contrast table in `constants/theme.ts` true; `scripts/test-accents.js` enforces the accent rules and the palette contrast limits.
+Colours come from `ThemeColors` in `constants/theme.ts`. The table shows the default OLED theme with the default teal accent. The app also has `dim` and `light` themes and eight accents (lime, cyan, pink, orange, violet, blue, amber, mint), so never assume a role is a particular colour. A new role or a changed value must keep the contrast table in `constants/theme.ts` true; `scripts/test-accents.js` enforces the accent rules and the palette contrast limits.
 
 | Role | OLED value | Use it for |
 |---|---|---|
-| `bg` | `#05070A` | Screen background. |
-| `surface` | `#0D1117` | Cards, sheets, rows. |
-| `surfaceRaised` | `#161B22` | Pressed rows and raised pieces inside a card. |
-| `border` | `#1F2937` | The 1px hairline around cards and between rows. |
-| `borderStrong` | `#6B7280` | Outlines of controls the user can operate (3:1 or better). |
+| `bg` | `#070D1F` | Screen background. |
+| `surface` | `#0E1730` | Cards, sheets, rows. |
+| `surfaceRaised` | `#16224A` | Pressed rows and raised pieces inside a card. |
+| `border` | `#22315E` | The 1px hairline around cards and between rows. |
+| `borderStrong` | `#7C8DB5` | Outlines of controls the user can operate (3:1 or better). |
 | `outline` | `rgba(255, 255, 255, 0.1)` | The thin edge on thumbnails and other images. |
-| `text` | `#F3F4F6` | Primary text. |
-| `textMuted` | `#9CA3AF` | Telemetry, secondary lines, captions. |
-| `textFaint` | `#7D8590` | Disabled and placeholder text only. |
-| `accent` | `#CCFF00` | Primary fills, active state, done. A fill, not a text colour. |
+| `text` | `#F4F7FF` | Primary text. |
+| `textMuted` | `#A7B4D4` | Telemetry, secondary lines, captions. |
+| `textFaint` | `#8B9BC0` | Disabled and placeholder text only. |
+| `accent` | `#2DD4BF` | Primary fills, active state, done. A fill, not a text colour. |
 | `onAccent` | dark on dark themes, white on light | Text and icons on an `accent` fill. |
-| `accentText` | `#CCFF00` | Accent-coloured text and icons on `bg` or `surface`. |
-| `download` | `#00E5FF` | Downloading and inbound speed. Becomes blue when the accent is cyan, so it never matches "active". |
-| `upload` | `#CCFF00` | Uploading, seeding. |
-| `paused` | `#8B949E` | Paused and idle. |
-| `success` | `#3DDC84` | A confirmed good outcome in a `Banner`. |
-| `warning` | `#FFB020` | Something needs attention but nothing is lost. |
-| `danger` | `#FF4D79` | Errors and destructive actions. |
+| `accentText` | `#2DD4BF` | Accent-coloured text and icons on `bg` or `surface`. |
+| `download` | `#2FA8F5` | Downloading and inbound speed. Becomes blue when the accent is cyan, so it never matches "active". |
+| `upload` | `#F5C451` | Uploading, seeding. |
+| `paused` | `#93A4C4` | Paused and idle. |
+| `success` | `#34D399` | A confirmed good outcome in a `Banner`. |
+| `warning` | `#FBBF24` | Something needs attention but nothing is lost. |
+| `danger` | `#FB7185` | Errors and destructive actions. |
 | `onDanger` | dark on dark themes, white on light | Text on a `danger` fill. |
-| `overlay` | `rgba(0, 0, 0, 0.85)` | Scrim behind sheets and dialogs. |
+| `overlay` | `rgba(3, 6, 18, 0.86)` | Scrim behind sheets and dialogs. |
 | `focus` | cyan on dark, teal on light | Keyboard and screen-reader focus ring. |
-| `firstBg` | accent at 10% | Background of the "First" chip. |
+| `firstBg` | accent at 12% | Background of the "First" chip. |
 | `firstFg` | accent text colour | Text of the "First" chip. |
 | `firstBorder` | the accent | Border of the "First" chip. |
-| `selBg` | accent at 8% | Background of a selected option card. |
+| `selBg` | accent at 10% | Background of a selected option card. |
 | `selBorder` | the accent | Border of a selected option card. |
 
 Which role for which job:
@@ -145,10 +145,10 @@ Use the scales, not numbers. Both live in `constants/theme.ts`.
 
 | Radius | dp |
 |---|---|
-| `radius.sm` | 6 |
-| `radius.md` | 10 |
-| `radius.lg` | 14 |
-| `radius.xl` | 20 |
+| `radius.sm` | 8 |
+| `radius.md` | 14 |
+| `radius.lg` | 18 |
+| `radius.xl` | 24 |
 | `radius.pill` | 999 |
 
 Screen gutters and card margins are `spacing.lg`. Cards use `radius.lg`. The minimum touch target is `touch.min` (44).

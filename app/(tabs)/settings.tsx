@@ -32,13 +32,13 @@ import { StopMaglevDialog, StopMaglevRow } from '../../components/settings/StopM
 import { SettingsSearchField, SettingsSearchResults } from '../../components/settings/SettingsSearch';
 
 const ACCENT_LABEL = {
-  lime: 'Lime',
+  lime: 'Teal',
   cyan: 'Cyan',
-  pink: 'Pink',
+  pink: 'Fuchsia',
   orange: 'Orange',
   violet: 'Violet',
-  blue: 'Blue',
-  amber: 'Amber',
+  blue: 'Indigo',
+  amber: 'Gold',
   mint: 'Mint',
 } as const;
 const MODE_LABEL = { oled: 'OLED', dim: 'Dim', light: 'Light', system: 'System' } as const;

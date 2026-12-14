@@ -85,7 +85,7 @@ const hueGap = (a, b) => {
   console.log('not the downloading cyan');
   for (const name of NAMES) {
     if (name === 'cyan' || !accents[name]) continue;
-    check(`${name}.bright hue is 25+ deg from #00E5FF`, hueGap(accents[name].bright, '#00E5FF') >= 25, `${hueGap(accents[name].bright, '#00E5FF').toFixed(0)} deg`);
+    check(`${name}.bright hue is 25+ deg from #2FA8F5`, hueGap(accents[name].bright, '#2FA8F5') >= 25, `${hueGap(accents[name].bright, '#2FA8F5').toFixed(0)} deg`);
   }
 
   console.log('lists agree');

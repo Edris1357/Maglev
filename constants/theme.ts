@@ -12,22 +12,18 @@ import { DEFAULT_FONT_STYLE, fontFamilies, resolveFontStyle, slotAdvance, type F
  * `alpha(colors.accent, 0.15)` for tints. Fonts come from `type`:
  *   spread `...type.mono` for numbers, filenames and telemetry (tabular-nums),
  *   `...type.body` / `...type.bodyStrong` for copy, `...type.heading` for titles,
- *   `...type.brand` for the MAGLEV wordmark only (Silkscreen in every font style). Custom faces have no synthetic bold on
+ *   `...type.brand` for the Edris Downloader wordmark only (Inter Bold in every font style). Custom faces have no synthetic bold on
  *   Android, so never pair fontWeight with them; use the Bold/SemiBold face.
  *
  * CONTRAST (WCAG 2.x, computed by the helper below, verified with node):
- *   mode   text/bg  textMuted/bg  textFaint/bg  accentText(lime)/bg  borderStrong/bg
- *   oled   18.33    7.94          5.41           17.16                4.17
- *   dim    16.00    7.95          5.13           15.82                3.89
- *   light  16.42    6.83          4.46           6.47                 3.48
- * Light role colours on bg (#F5F5F0): download 5.43, upload 6.47, success 4.59, paused 5.51,
- * warning 5.84, danger 5.15; accent fill #4D7C0F is 4.57 on bg and 4.99 with white onAccent text.
- * First chip (light): firstFg on firstBg 12.52. selBg/selBorder are fills, not text.
- * Required: text, textMuted, accentText, download, upload, paused, success,
- * warning, danger >= 4.5 against bg; borderStrong >= 3 (interactive outlines).
- * textFaint is for disabled/placeholder hints only (>= 3 everywhere).
- * On light, accent fills use the darkened accent (white onAccent text) so the
- * fill itself has >= 3:1 against paper; lime on paper would be ~1.1:1.
+ *   mode   text/bg  textMuted/bg  textFaint/bg  accentText(teal)/bg  borderStrong/bg
+ *   oled   18.04    9.32          6.95          10.38                5.83
+ *   dim    16.74    9.33          6.69          9.99                 5.61
+ *   light  15.88    6.98          5.00          6.72                 4.56
+ * Role colours on bg stay >= 4.5 in every mode (download/upload/success/paused/warning/danger).
+ * Edris Downloader identity (fork, v1.5.2): deep navy surfaces, teal signature accent,
+ * sky download blue, gold upload/highlights. Accent ids are kept for stored preferences;
+ * 'lime' is the signature teal and 'amber' the signature gold.
  * firstBg/firstFg/firstBorder style the "First" chip; selBg/selBorder style a selected option card.
  */
 
@@ -81,7 +77,7 @@ export function contrast(a: string, b: string): number {
 /** Tint a #RRGGBB color with an alpha, returning an rgba() string. */
 /** Boost's moving bar: mobile data's chevrons (Wi-Fi's use the download colour), and the debrid bar's light ones. */
 export const flowColors = {
-  mobileDark: '#C4A7FF',
+  mobileDark: '#A78BFA',
   mobileLight: '#6D28D9',
   debridChevron: '#FFFFFF',
 } as const;
@@ -139,29 +135,30 @@ interface Palette {
 }
 
 export const palettes: Record<ThemeMode, Palette> = {
+  // Edris Downloader identity (fork redesign): deep navy, teal/blue accents, gold highlights.
   oled: {
-    bg: '#05070A', surface: '#0D1117', surfaceRaised: '#161B22',
-    border: '#1F2937', borderStrong: '#6B7280', outline: 'rgba(255, 255, 255, 0.1)',
-    text: '#F3F4F6', textMuted: '#9CA3AF', textFaint: '#7D8590',
-    download: '#00E5FF', upload: '#CCFF00', paused: '#8B949E',
-    success: '#3DDC84', warning: '#FFB020', danger: '#FF4D79', onDanger: '#05070A',
-    overlay: 'rgba(0, 0, 0, 0.85)', dark: true,
+    bg: '#070D1F', surface: '#0E1730', surfaceRaised: '#16224A',
+    border: '#22315E', borderStrong: '#7C8DB5', outline: 'rgba(255, 255, 255, 0.1)',
+    text: '#F4F7FF', textMuted: '#A7B4D4', textFaint: '#8B9BC0',
+    download: '#2FA8F5', upload: '#F5C451', paused: '#93A4C4',
+    success: '#34D399', warning: '#FBBF24', danger: '#FB7185', onDanger: '#20060F',
+    overlay: 'rgba(3, 6, 18, 0.86)', dark: true,
   },
   dim: {
-    bg: '#111317', surface: '#181B21', surfaceRaised: '#1F232A',
-    border: '#2A2F38', borderStrong: '#6B7380', outline: 'rgba(255, 255, 255, 0.1)',
-    text: '#ECEEF1', textMuted: '#A3AAB5', textFaint: '#7F8793',
-    download: '#00E5FF', upload: '#CCFF00', paused: '#9AA2AD',
-    success: '#3DDC84', warning: '#FFB020', danger: '#FF4D79', onDanger: '#111317',
-    overlay: 'rgba(8, 9, 11, 0.85)', dark: true,
+    bg: '#0B1226', surface: '#121C38', surfaceRaised: '#1B2A52',
+    border: '#26355F', borderStrong: '#7C8DB5', outline: 'rgba(255, 255, 255, 0.1)',
+    text: '#EEF3FF', textMuted: '#A9B8D8', textFaint: '#8B9BC0',
+    download: '#2FA8F5', upload: '#F5C451', paused: '#9DB0D4',
+    success: '#34D399', warning: '#FBBF24', danger: '#FB7185', onDanger: '#20060F',
+    overlay: 'rgba(4, 8, 22, 0.86)', dark: true,
   },
   light: {
-    bg: '#F5F5F0', surface: '#FFFFFF', surfaceRaised: '#ECECE4',
-    border: '#DAD9CF', borderStrong: '#85837A', outline: 'rgba(0, 0, 0, 0.1)',
-    text: '#15171A', textMuted: '#52555C', textFaint: '#6F7178',
-    download: '#0369A1', upload: '#3F6212', paused: '#5F636B',
-    success: '#15803D', warning: '#8A5200', danger: '#C71F4B', onDanger: '#FFFFFF',
-    overlay: 'rgba(21, 23, 26, 0.55)', dark: false,
+    bg: '#EEF2FB', surface: '#FFFFFF', surfaceRaised: '#DFE9F9',
+    border: '#C3D2EE', borderStrong: '#5B6E94', outline: 'rgba(11, 23, 48, 0.1)',
+    text: '#0B1730', textMuted: '#3E5278', textFaint: '#55688C',
+    download: '#0E7490', upload: '#8A5A00', paused: '#4E6184',
+    success: '#047857', warning: '#92400E', danger: '#BE123C', onDanger: '#FFFFFF',
+    overlay: 'rgba(11, 23, 48, 0.55)', dark: false,
   },
 };
 
@@ -175,14 +172,16 @@ export const palettes: Record<ThemeMode, Palette> = {
  * saturated fills; pink and cyan follow. Mint and amber are the quietest on paper (5.3 and 5.1 on the page).
  */
 export const accents: Record<AccentName, { bright: string; deep: string; deepText: string }> = {
-  lime: { bright: '#CCFF00', deep: '#4D7C0F', deepText: '#3F6212' },
-  cyan: { bright: '#00E5FF', deep: '#00697A', deepText: '#00697A' },
-  pink: { bright: '#F864C8', deep: '#A8137F', deepText: '#A8137F' },
-  orange: { bright: '#FF9F1C', deep: '#9A4F00', deepText: '#9A4F00' },
-  violet: { bright: '#A78BFA', deep: '#6D28D9', deepText: '#6D28D9' },
-  blue: { bright: '#5B8CFF', deep: '#1D4ED8', deepText: '#1D4ED8' },
-  amber: { bright: '#FFC83D', deep: '#8A6100', deepText: '#8A6100' },
-  mint: { bright: '#52F0B8', deep: '#0A7452', deepText: '#0A7452' },
+  // Ids kept for stored preferences; colours are the Edris jewel palette. 'lime' is now the
+  // signature teal, 'amber' the signature gold.
+  lime: { bright: '#2DD4BF', deep: '#0F766E', deepText: '#0B5F57' },
+  cyan: { bright: '#2FA8F5', deep: '#0369A1', deepText: '#075985' },
+  pink: { bright: '#E879F9', deep: '#A21CAF', deepText: '#86198F' },
+  orange: { bright: '#FB923C', deep: '#C2410C', deepText: '#9A3412' },
+  violet: { bright: '#A78BFA', deep: '#6D28D9', deepText: '#5B21B6' },
+  blue: { bright: '#818CF8', deep: '#4338CA', deepText: '#3730A3' },
+  amber: { bright: '#F5C451', deep: '#92600A', deepText: '#7C4F06' },
+  mint: { bright: '#34D399', deep: '#047857', deepText: '#065F46' },
 };
 
 export const DEFAULT_MODE: ThemeMode = 'oled';
@@ -199,7 +198,7 @@ export function buildColors(mode: ThemeMode, accent: AccentName, pureBlack = fal
   const accentFill = dark ? a.bright : a.deep;
   return {
     bg: pureBlack && mode === 'oled' ? '#000000' : p.bg,
-    surface: pureBlack && mode === 'oled' ? '#07090D' : p.surface,
+    surface: pureBlack && mode === 'oled' ? '#050A18' : p.surface,
     surfaceRaised: p.surfaceRaised,
     border: p.border,
     borderStrong: p.borderStrong,
@@ -208,10 +207,10 @@ export function buildColors(mode: ThemeMode, accent: AccentName, pureBlack = fal
     textMuted: p.textMuted,
     textFaint: p.textFaint,
     accent: accentFill,
-    onAccent: dark ? '#05070A' : '#FFFFFF',
+    onAccent: dark ? '#04121A' : '#FFFFFF',
     accentText: dark ? a.bright : a.deepText,
     // Cyan accent would make "downloading" indistinguishable from active/primary state.
-    download: accent === 'cyan' ? (dark ? '#5AA9FF' : '#1F5FBF') : p.download,
+    download: accent === 'cyan' ? (dark ? '#2DD4BF' : '#0B5F57') : p.download,
     upload: p.upload,
     paused: p.paused,
     success: p.success,
@@ -219,19 +218,19 @@ export function buildColors(mode: ThemeMode, accent: AccentName, pureBlack = fal
     danger: p.danger,
     onDanger: p.onDanger,
     overlay: p.overlay,
-    focus: dark ? '#00E5FF' : '#00697A',
-    // "First" chip and selected option card. Light mode uses a lime highlighter for lime only.
-    firstBg: dark || accent !== 'lime' ? alpha(accentFill, 0.1) : '#D9F99D',
-    firstFg: dark || accent !== 'lime' ? (dark ? a.bright : a.deepText) : '#1A2E05',
+    focus: dark ? '#2FA8F5' : '#0369A1',
+    // "First" chip and selected option card: a soft tint of the accent fill.
+    firstBg: alpha(accentFill, 0.12),
+    firstFg: dark ? a.bright : a.deepText,
     firstBorder: accentFill,
-    selBg: dark || accent !== 'lime' ? alpha(accentFill, 0.08) : '#F4FCE3',
+    selBg: alpha(accentFill, 0.1),
     selBorder: accentFill,
   };
 }
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 40 } as const;
 
-export const radius = { sm: 6, md: 10, lg: 14, xl: 20, pill: 999 } as const;
+export const radius = { sm: 8, md: 14, lg: 18, xl: 24, pill: 999 } as const;
 
 /** Minimum interactive target, in dp. */
 export const touch = { min: 44 } as const;
@@ -268,7 +267,7 @@ export const type = {
    * A size off this scale needs a `// design-exception: <reason>` comment on its line (scripts/test-design-system.js).
    */
   size: { xs: 11, sm: 12, md: 13, base: 14, lg: 15, xl: 17, xxl: 22, display: 32 },
-  /** The MAGLEV wordmark only. Silkscreen in every style. */
+  /** The Edris Downloader wordmark only. Inter Bold in every style. */
   get brand() { return { fontFamily: fontFamily.brand }; },
   /** Screen and sheet titles: Inter Bold (Clean), Silkscreen (Retro), Space Mono Bold (Mono). */
   get heading() { return { fontFamily: fontFamily.heading }; },

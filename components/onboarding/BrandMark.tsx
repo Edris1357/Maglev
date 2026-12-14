@@ -1,12 +1,12 @@
 import React from 'react';
-import { MaglevMark } from '../brand/MaglevMark';
+import { EdrisMark } from '../brand/EdrisMark';
 
 export interface BrandMarkProps {
   /** Rendered height in dp; width follows the mark's ratio. */
   height?: number;
 }
 
-/** The onboarding hero: the Maglev mark, arriving from the left the first time, then cruising. */
+/** The onboarding hero: the Edris Downloader mark. */
 export function BrandMark({ height = 96 }: BrandMarkProps) {
-  return <MaglevMark height={height} cruising tappable arrive />;
+  return <EdrisMark size={height} />;
 }

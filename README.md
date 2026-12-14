@@ -1,8 +1,9 @@
 > **Edris Downloader (fork):** This repository is Edris's fork of
 > [Maglev](https://github.com/Kaos599/Maglev) by Harsh (Kaos599). The app is
 > renamed to **Edris Downloader** (package `com.edris.maglev`, so it installs
-> beside the original Maglev); the English interface, appearance, icon and
-> features are upstream Maglev's, unchanged. Sponsor prompts were removed and
+> beside the original Maglev). Since 1.5.2 it has its own identity: an
+> original arrow-in-orbit icon and a deep-navy/teal/gold theme; the English
+> interface and all features remain upstream Maglev's. Sponsor prompts were removed and
 > the in-app updater checks only this fork's releases. Like upstream, this
 > fork is free software under the **GNU General Public License v3.0**
 > ([LICENSE](LICENSE)); full source is in this repository. All credit for

@@ -9,7 +9,7 @@ import { Button, Dialog, ListRow, PressableScale } from '../../components/ui';
 import { useMaglevEngine } from '../../context/EngineContext';
 import { Card, SettingsPage } from '../../components/settings/SettingsParts';
 import { Wordmark } from '../../components/settings/Wordmark';
-import { MaglevMark } from '../../components/brand/MaglevMark';
+import { EdrisMark } from '../../components/brand/EdrisMark';
 import { errorScreenCopy, updateCopy } from '../../constants/copy';
 import { clearCrashLog, copyCrashReport, getCrashLog } from '../../utils/crashLog';
 import * as Clipboard from 'expo-clipboard';
@@ -77,7 +77,7 @@ export default function AboutSettings() {
     <SettingsPage title="About">
       <Stack.Screen options={{ headerShown: false }} />
       <View style={s.brand}>
-        <MaglevMark height={64} cruising tappable />
+        <EdrisMark size={96} />
         <Wordmark />
         <Text style={s.tagline}>{aboutExtrasCopy.tagline}</Text>
       </View>

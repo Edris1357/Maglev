@@ -75,12 +75,12 @@ async function main() {
     const map = FS.fontFamilies[style];
     check(`${style}: has every slot`, FS.FONT_SLOTS.every((s) => typeof map[s] === 'string'), Object.keys(map).join(','));
     check(`${style}: every slot is a loaded font`, FS.FONT_SLOTS.every((s) => loaded.has(map[s])), FS.FONT_SLOTS.filter((s) => !loaded.has(map[s])).map((s) => map[s]).join(','));
-    check(`${style}: the wordmark is Silkscreen`, map.brand === 'Silkscreen');
+    check(`${style}: the wordmark is InterBold`, map.brand === 'InterBold');
   }
   const F = FS.fontFamilies;
   check('clean: headings are Inter Bold', F.clean.heading === 'InterBold');
   check('clean: names and numbers are Inter Medium, not Space Mono', F.clean.mono === 'InterMedium' && F.clean.monoBold === 'InterSemiBold');
-  check('clean: Silkscreen only on the wordmark', FS.FONT_SLOTS.filter((s) => F.clean[s] === 'Silkscreen').join() === 'brand');
+  check('clean: no Silkscreen in the clean style', !FS.FONT_SLOTS.some((s) => F.clean[s] === 'Silkscreen'));
   check('retro: today\'s look', F.retro.heading === 'Silkscreen' && F.retro.mono === 'SpaceMono' && F.retro.monoBold === 'SpaceMonoBold' && F.retro.body === 'Inter' && F.retro.bodyStrong === 'InterSemiBold');
   check('mono: Space Mono Bold headings, Space Mono numbers', F.mono.heading === 'SpaceMonoBold' && F.mono.mono === 'SpaceMono' && F.mono.monoBold === 'SpaceMonoBold');
   check('body copy is Inter in every style', FS.FONT_STYLES.every((s) => F[s].body === 'Inter' && F[s].bodyStrong === 'InterSemiBold'));
@@ -91,10 +91,10 @@ async function main() {
   check('retro switches type.mono', T.type.mono.fontFamily === 'SpaceMono' && T.type.heading.fontFamily === 'Silkscreen' && T.fontFamily.monoBold === 'SpaceMonoBold');
   check('type.mono keeps tabular-nums', T.type.mono.fontVariant[0] === 'tabular-nums' && T.type.monoBold.fontVariant[0] === 'tabular-nums');
   T.setActiveFontStyle('mono');
-  check('mono switches type.heading', T.type.heading.fontFamily === 'SpaceMonoBold' && T.type.brand.fontFamily === 'Silkscreen');
+  check('mono switches type.heading', T.type.heading.fontFamily === 'SpaceMonoBold' && T.type.brand.fontFamily === 'InterBold');
   T.setActiveFontStyle('nonsense');
   check('a bad style value leaves clean', T.getActiveFontStyle() === 'clean' && T.type.heading.fontFamily === 'InterBold');
-  check('the wordmark token is Silkscreen in every style', FS.FONT_STYLES.every((s) => { T.setActiveFontStyle(s); return T.type.brand.fontFamily === 'Silkscreen'; }));
+  check('the wordmark token is InterBold in every style', FS.FONT_STYLES.every((s) => { T.setActiveFontStyle(s); return T.type.brand.fontFamily === 'InterBold'; }));
   T.setActiveFontStyle('clean');
 
   const ctx = read('context/ThemeContext.tsx');
