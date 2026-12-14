@@ -266,13 +266,13 @@ async function main() {
   const RQ = I.rangeStats({ records: [quick], daily: [{ ...zero, day: '2026-11-16', downloaded: 10 * MBy, finished: 1 }], now: Date.UTC(2026, 10, 16, 12), tz: 0 }, wk);
   check('average speed of a 2 s, 10 MB download is 5 MB/s', RQ.avgBps === 5 * MBy && F.fmtSpeed(RQ.avgBps) === '5.0 MB/s');
   check('the 2 s download is the quickest record', RQ.quickest && RQ.quickest.name === 'quick');
-  // 2. A download already holding its bytes when stats first looked still counts them when it finishes.
+  // 2. A download already holding its bytes when stats first looked: those bytes are not new, so a finish adds nothing.
   const Rc = await import('../utils/stats/recorder.ts');
   const ctx = { now: Date.UTC(2026, 10, 16, 11), tz: 0, origin: () => ({ source: null, category: null }) };
   const item = (o) => ({ id: 'L1', kind: 'link', name: 'six.bin', size: 6 * MBy, urlDisplay: '', errored: false, activeSecs: 1, finishedAt: 0, sessionBytes: 6 * MBy, uploaded: 0, bytesWifi: 6 * MBy, bytesMobile: 0, addedAt: 1, ...o });
   const look = Rc.planWrites(null, [item()], ctx);
   const fin = Rc.planWrites(look.baseline, [item({ finishedAt: 1763290000 })], ctx);
-  check('bytes seen at the first look are counted when it finishes', fin.finished.length === 1 && fin.delta.downloaded === 6 * MBy && fin.delta.wifi === 6 * MBy);
+  check('bytes seen at the first look are not counted again when it finishes', fin.finished.length === 1 && fin.delta.downloaded === 0 && fin.delta.wifi === 0 && fin.finished[0].sessionBytes === 6 * MBy);
   const a1 = Rc.planWrites({}, [item({ sessionBytes: 2 * MBy, bytesWifi: 2 * MBy })], ctx);
   const a2 = Rc.planWrites(a1.baseline, [item({ sessionBytes: 6 * MBy, bytesWifi: 6 * MBy, finishedAt: 1763290000 })], ctx);
   check('bytes counted along the way are not counted twice', a1.delta.downloaded + a2.delta.downloaded === 6 * MBy);

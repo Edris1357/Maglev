@@ -124,6 +124,8 @@ function StatsBody() {
   const [forget, setForget] = useState(false);
   const [menu, setMenu] = useState(false);
   const [ticket, setTicket] = useState(false);
+  // The ⋮ button, so the menu hands screen-reader focus back to it when it closes.
+  const moreRef = useRef<any>(null);
 
   const changeKeep = useCallback(
     (next: boolean) => {
@@ -228,7 +230,7 @@ function StatsBody() {
       actions={
         <>
           {offer.ready && !off ? <IconButton icon="share" accessibilityLabel={C.year.shareLabel} onPress={() => setTicket(true)} /> : null}
-          <IconButton icon="more" accessibilityLabel={C.menu.more} onPress={() => setMenu(true)} />
+          <IconButton icon="more" accessibilityLabel={C.menu.more} pressableRef={moreRef} onPress={() => setMenu(true)} />
         </>
       }
     >
@@ -308,7 +310,7 @@ function StatsBody() {
       </ScrollView>
 
       <PrivacySheets privacy={privacy} onClosePrivacy={() => setPrivacy(false)} onOpenForget={() => setForget(true)} forget={forget} onCloseForget={() => setForget(false)} />
-      <Sheet visible={menu} onClose={() => setMenu(false)} title={C.menu.title}>
+      <Sheet visible={menu} onClose={() => setMenu(false)} title={C.menu.title} returnFocusRef={moreRef}>
         <ListRow
           icon="lock"
           title={C.menu.whatKeeps}
@@ -319,7 +321,7 @@ function StatsBody() {
         />
         <ListRow
           title={C.menu.keep}
-          subtitle={C.menu.keepSub}
+          subtitle={C.privacy.keepSub}
           accessory={<Toggle value={prefs.keepStats} onValueChange={changeKeep} accessibilityLabel={C.menu.keep} />}
         />
         <ListRow

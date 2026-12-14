@@ -162,16 +162,18 @@ async function main() {
   const mkRecorder = async (keep) => {
     const dbx = fakeDb();
     await Schema.migrate(dbx);
-    const st = Store.createStatsStore(dbx, () => ({ keepStats: keep, mobileLimitMb: null }));
+    // Mutable, so one recorder can be switched off and on again.
+    const prefs = { keepStats: keep, mobileLimitMb: null };
+    const st = Store.createStatsStore(dbx, () => prefs);
     let now = T0;
     const r = Rec.createRecorder({
       store: st,
-      prefs: () => ({ keepStats: keep, mobileLimitMb: null }),
+      prefs: () => prefs,
       origin: () => ({ source: null, category: null }),
       now: () => now,
       tz: () => 0,
     });
-    return { dbx, st, r, setNow: (n) => { now = n; }, getBaseline: () => st.getBaseline() };
+    return { dbx, st, r, setKeep: (v) => { prefs.keepStats = v; }, setNow: (n) => { now = n; }, getBaseline: () => st.getBaseline() };
   };
   const off = await mkRecorder(false);
   await off.r.onSnapshot([tsnap({ activeSecs: 3, sessionBytes: 5 })], []);
@@ -200,6 +202,26 @@ async function main() {
   on.setNow(T0 + 200000);
   await on.r.onSnapshot([tsnap({ sessionBytes: 1000, activeSecs: 20, finishedAt: S(T0) + 71, bytesWifi: 1000, uploadedBytes: 3 })], []);
   check('replayed snapshots do not duplicate', (await on.st.listRecords()).length === 1 && (await on.st.listDaily())[0].finished === 1);
+
+  // keepStats on -> off -> on with one recorder: bytes moved while off never come back as a delta.
+  const flip = await mkRecorder(true);
+  await flip.r.onSnapshot([tsnap({ sessionBytes: 100, bytesWifi: 100 })], []);
+  flip.setNow(T0 + 70000);
+  await flip.r.onSnapshot([tsnap({ sessionBytes: 200, bytesWifi: 200 })], []);
+  check('keepStats flip: on writes what moved', (await flip.st.listDaily())[0].downloaded === 100);
+  flip.setKeep(false);
+  flip.setNow(T0 + 140000);
+  await flip.r.onSnapshot([tsnap({ sessionBytes: 1000, bytesWifi: 1000 })], []);
+  check('keepStats flip: off drops the baseline and writes nothing', (await flip.getBaseline()) === null && (await flip.st.listDaily())[0].downloaded === 100);
+  flip.setKeep(true);
+  flip.setNow(T0 + 210000);
+  await flip.r.onSnapshot([tsnap({ sessionBytes: 1000, bytesWifi: 1000 })], []);
+  check('keepStats flip: bytes from while off are not counted after resume', (await flip.st.listDaily())[0].downloaded === 100);
+  flip.setNow(T0 + 280000);
+  await flip.r.onSnapshot([tsnap({ sessionBytes: 1050, bytesWifi: 1050, activeSecs: 30, finishedAt: S(T0) + 280 })], []);
+  const flipDay = (await flip.st.listDaily())[0];
+  const flipRec = (await flip.st.listRecords())[0];
+  check('keepStats flip: a finish adds only post-resume bytes, the record keeps the lifetime size', flipDay.downloaded === 150 && flipDay.finished === 1 && flipRec.sessionBytes === 1050);
 
   // ---- schema 3, the queue, the finish write, the baseline in the database
   const Media = await import('../utils/stats/media.ts');
@@ -691,6 +713,12 @@ async function main() {
     check('ticket: torrents from parts, links finished minus torrents, Wi-Fi share', full.torrents === 1 && full.links === 2 && full.wifiPct === 75, JSON.stringify([full.torrents, full.links, full.wifiPct]));
     const folded = TK.ticketLines({ ...slice, parts: { ...parts, torrent: { '': { count: 2, bytes: 0, secs: 0 } } } }, win, TK.DEFAULT_TICKET_OPTIONS, now, 0);
     check('ticket: links are finished minus torrents, folded months included', folded.torrents === 2 && folded.links === 1, JSON.stringify([folded.torrents, folded.links]));
+    const over = TK.ticketLines({ ...slice, parts: { ...parts, torrent: { '': { count: 5, bytes: 0, secs: 0 } } } }, win, TK.DEFAULT_TICKET_OPTIONS, now, 0);
+    check('ticket: links never go negative', over.torrents === 5 && over.links === 0, JSON.stringify([over.torrents, over.links]));
+    const noNet = TK.ticketLines({ ...slice, daily: daily.map((d) => ({ ...d, wifi: 0, mobile: 0 })) }, win, TK.DEFAULT_TICKET_OPTIONS, now, 0);
+    check('ticket: Wi-Fi share is unknown with no network bytes', noNet.wifiPct === null);
+    const quiet = TK.ticketLines({ ...slice, daily: [day('2026-05-05')] }, win, TK.DEFAULT_TICKET_OPTIONS, now, 0);
+    check('ticket: active days is 0 when no day did anything', quiet.activeDays === 0);
     check('ticket: skyline by month and the route from admitSpan', full.months[0] === 2 && full.months[2] === 1 && full.months.reduce((a, b) => a + b, 0) === 3 && full.route.from === '1 Jan' && full.route.to === '14 Dec', JSON.stringify([full.months, full.route]));
     const bare = TK.ticketLines(slice, win, { total: false, sites: false, hour: false, streak: false, quality: false, ads: false }, now, 0);
     check('ticket: options hide their lines, records stay', bare.big === null && bare.summary === null && bare.torrents === null && bare.links === null && bare.wifiPct === null && bare.rows.length === 0 && bare.biggest !== null && bare.fastest !== null && bare.activeDays === 2);

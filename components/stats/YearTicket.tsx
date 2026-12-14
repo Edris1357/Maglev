@@ -127,10 +127,10 @@ export function TicketView({ lines, width, viewRef }: { lines: TicketLines; widt
       <View style={t.grid}>
         {cells.map((cell, i) => (
           <View key={cell.k} style={[t.cell, i % 3 !== 0 && t.cellLeft, Math.floor(i / 3) > 0 && t.cellTop]}>
-            <Text style={t.cellK} numberOfLines={1}>
+            <Text style={t.cellK} numberOfLines={2}>
               {cell.k}
             </Text>
-            <Text style={[t.cellV, cell.cyan && t.cellCyan]} numberOfLines={1}>
+            <Text style={[t.cellV, cell.cyan && t.cellCyan]} numberOfLines={2}>
               {cell.v}
             </Text>
           </View>
@@ -239,7 +239,7 @@ export function TicketSheet({ visible, onClose, now }: { visible: boolean; onClo
     }
   }, [busy, win.year, showNotice]);
   return (
-    <Sheet visible={visible} onClose={onClose} title={C.year.sheetTitle(String(win.year))} subtitle={C.year.sheetLead}>
+    <Sheet visible={visible} onClose={onClose} title={C.year.sheetTitle(String(win.year))} subtitle={C.year.sheetLead} stableHeight>
       {lines ? <TicketView lines={lines} width={Math.min(360, screenW - 2 * spacing.lg)} viewRef={ref} /> : null}
       <Text style={[s.cap, { marginTop: spacing.md }]}>{C.year.show}</Text>
       {TICKET_OPTION_KEYS.map((k) => (
@@ -290,7 +290,7 @@ const makeTicketStyles = (c: ThemeColors) =>
     months: { flexDirection: 'row', gap: 3, marginTop: 2 },
     month: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, flex: 1, textAlign: 'center' },
     grid: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border, marginTop: spacing.md },
-    cell: { width: '33.333%', paddingVertical: spacing.sm, paddingHorizontal: spacing.sm, minHeight: 44, justifyContent: 'center' },
+    cell: { width: '33.333%', paddingVertical: spacing.sm, paddingHorizontal: spacing.sm, minHeight: 56, justifyContent: 'center' },
     cellLeft: { borderLeftWidth: 1, borderLeftColor: c.border },
     cellTop: { borderTopWidth: 1, borderTopColor: c.border },
     cellK: { ...type.mono, fontSize: type.size.xs, color: c.textMuted },

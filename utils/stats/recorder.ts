@@ -86,9 +86,10 @@ export function toItems(torrents: readonly Snapshot[], downloads: readonly Downl
 
 /**
  * What was seen for one item at the last write. d/u/w/m: downloaded, uploaded, wifi, mobile. fin: finished_at. err: 0/1. r: retries.
- * cd/cw/cm: how many of its downloaded, Wi-Fi and mobile bytes are already in stats_daily. Bytes an item already had when stats
- * first looked are not counted then; they are counted on the day it finishes, so a finished item's bytes are always in the
- * day totals (the Stats page's totals then agree with its records). An entry without them (older app) is fully counted.
+ * cd/cw/cm: how many of its downloaded, Wi-Fi and mobile bytes are already accounted for in stats_daily. A first look (or a
+ * resume after Stats were off) notes the counters it sees, so nothing from before the baseline is ever counted as new; a
+ * finish adds only what moved after it. The record itself keeps the item's lifetime sessionBytes. An entry without them
+ * (older app) is fully counted.
  */
 export interface BaselineEntry {
   d: number;
@@ -140,8 +141,9 @@ export function planWrites(baseline: Baseline | null, items: readonly StatsItem[
   });
 
   if (baseline === null) {
-    // Nothing is counted at the first look. An unfinished item's bytes so far wait for its finish; a finished one never counts.
-    for (const i of items) next[i.id] = entryOf(i, 0, i.finishedAt > 0 ? { d: i.sessionBytes, w: i.bytesWifi, m: i.bytesMobile } : { d: 0, w: 0, m: 0 });
+    // A first look, or a resume after Stats were off: the counters are noted, so nothing from
+    // before this baseline is ever counted as new.
+    for (const i of items) next[i.id] = entryOf(i, 0, { d: i.sessionBytes, w: i.bytesWifi, m: i.bytesMobile });
     return { baseline: next, finished, delta, torrentDownloaded: 0, hasEvents: false };
   }
 

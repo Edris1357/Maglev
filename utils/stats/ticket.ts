@@ -112,7 +112,7 @@ export function ticketLines(s: Slice, win: TicketWindow, opts: TicketOptions, no
   const torrentCount = s.parts.torrent?.['']?.count ?? 0;
   const torrents = opts.total ? torrentCount : null;
   // Daily rows are never folded, so `finished` is the whole year; links are what is left once the torrents are out.
-  const links = opts.total ? finished - torrentCount : null;
+  const links = opts.total ? Math.max(0, finished - torrentCount) : null;
   const months = Array.from({ length: 12 }, () => 0);
   for (const d of s.daily) {
     const i = Number(d.day.slice(5, 7)) - 1;

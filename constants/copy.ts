@@ -1139,11 +1139,11 @@ export const statsCopy = {
     sheetTitle: (y: string) => `Your ${y} ticket`,
     sheetLead: 'Made on this phone. Nothing leaves it until you share the image.',
     show: 'Show on the ticket',
-    options: { total: 'Total, downloads, hours and songs', sites: 'Top 3 sites', hour: 'Busiest hour', streak: 'Longest streak', quality: 'Favourite quality', ads: 'Ads blocked' },
+    options: { total: 'Total, downloads, hours, songs and network', sites: 'Top 3 sites', hour: 'Busiest hour', streak: 'Longest streak', quality: 'Favourite quality', ads: 'Ads blocked' },
     privacyNote: 'Counts and site names only. Never titles, file names, page addresses or search words.',
     shareImage: 'Share image', close: 'Close',
     admit: (from: string, to: string) => `Admit one · ${from} to ${to}`,
-    rows: { sites: 'Top sites', hour: 'Busiest hour', streak: 'Longest streak', streakValue: (n: string) => `${n} days in a row`, quality: 'Favourite quality', ads: 'Ads blocked' },
+    rows: { sites: 'Top sites', hour: 'Busiest hour', streak: 'Longest streak', streakValue: (n: string) => `${n} days`, quality: 'Favourite quality', ads: 'Ads blocked' },
     cells: { biggest: 'Biggest save', fastest: 'Fastest', activeDays: 'Active days' },
     months: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
     routeId: (y: string) => `Maglev ${y}`,
@@ -1180,7 +1180,7 @@ export const statsCopy = {
     confirm: 'Delete', cancel: 'Cancel',
   },
   off: { title: 'Stats are off', body: "Maglev isn't keeping stats right now.", turnOn: 'Turn on stats', card: 'Turn on stats to see your downloads here. Nothing is recorded while they are off.', delete: 'Delete what was kept' },
-  menu: { title: 'Stats', more: 'More options', whatKeeps: 'What Stats keeps', keep: 'Keep stats', keepSub: 'Off records nothing new', delete: 'Delete Stats history' },
+  menu: { title: 'Stats', more: 'More options', whatKeeps: 'What Stats keeps', keep: 'Keep stats', delete: 'Delete Stats history' },
   failedRead: { title: "Stats couldn't be read", body: 'Try again later.' },
 } as const;
 
