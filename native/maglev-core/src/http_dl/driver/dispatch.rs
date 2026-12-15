@@ -134,7 +134,7 @@ impl Downloads {
                         .map(str::trim)
                         .filter(|s| !s.is_empty())
                         .map(str::to_string)
-                        .unwrap_or_else(|| "Couldn't take the sound from this video. Try again.".to_string())
+                        .unwrap_or_else(|| "صدا از این ویدیو گرفته نشد. دوباره تلاش کنید.".to_string())
                 } else {
                     error_message(e, rec.status)
                 };

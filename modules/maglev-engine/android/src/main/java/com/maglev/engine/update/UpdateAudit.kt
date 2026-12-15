@@ -73,8 +73,8 @@ object UpdateAudit {
         val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
         val sb = StringBuilder()
         val last = UpdateStore.lastChecked(c)
-        sb.append("Last successful check: ").append(if (last == null) "never" else fmt.format(Date(last))).append('\n')
-        sb.append("Releases known to be pulled: ").append(UpdateStore.pulled(c).size).append('\n')
+        sb.append(آخرین بررسی موفق: ").append(if (last == null) "هرگز" else fmt.format(Date(last))).append('\n')
+        sb.append(نسخه‌های پس‌گرفته‌شدهٔ شناخته‌شده: ").append(UpdateStore.pulled(c).size).append('\n')
         val list = synchronized(lock) { ArrayList(load(c)) }
         if (list.isEmpty()) sb.append("(no update events yet)")
         for (e in list) {

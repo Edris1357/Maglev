@@ -314,7 +314,7 @@ async function main() {
     check('traceOpen: opens by itself while a step runs', traceOpen(null, [running]) === true);
     check('traceOpen: stays closed once everything is done', traceOpen(null, [{ ...running, state: 'done' }]) === false);
     check('traceOpen: the user choice wins both ways', traceOpen(false, [running]) === false && traceOpen(true, [{ ...running, state: 'done' }]) === true);
-    check('workingLabel: thinking says Thinking…, others say nothing', workingLabel('thinking') === 'Thinking\u2026' && workingLabel('writing') === null && workingLabel('idle') === null);
+    check('workingLabel: thinking says Thinking…, others say nothing', workingLabel('thinking') === 'در حال فکر کردن…' && workingLabel('writing') === null && workingLabel('idle') === null);
   }
 
   // ---- 7. file check: glued or split title words ----------------------------------------------------------

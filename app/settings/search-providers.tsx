@@ -20,20 +20,20 @@ import { CATEGORY_ORDER, type Category } from '../../utils/search/types';
 import { providerCovers } from '../../utils/search/providerFilter';
 
 const WAITS = [
-  { value: 5, label: '5 s' },
-  { value: 8, label: '8 s' },
-  { value: 15, label: '15 s' },
+  { value: 5, label: '۵ ثانیه' },
+  { value: 8, label: '۸ ثانیه' },
+  { value: 15, label: '۱۵ ثانیه' },
 ] as const;
 const LIMITS = [
-  { value: 25, label: '25' },
-  { value: 50, label: '50' },
-  { value: 100, label: '100' },
+  { value: 25, label: '۲۵' },
+  { value: 50, label: '۵۰' },
+  { value: 100, label: '۱۰۰' },
 ] as const;
 const RESULT_NAME_LINES = [
-  { value: 1, label: '1' },
-  { value: 2, label: '2' },
-  { value: 3, label: '3' },
-  { value: 0, label: 'Full name' },
+  { value: 1, label: '۱' },
+  { value: 2, label: '۲' },
+  { value: 3, label: '۳' },
+  { value: 0, label: 'نام کامل' },
 ] as const;
 
 /** Torznab entries default to every category except adult; the user narrows it per source. */
@@ -174,7 +174,7 @@ export default function SearchProvidersSettings() {
   const note = (p: ProviderInfo): { text: string; tone: 'normal' | 'warning' | 'danger' } => {
     if (p.turnedOff) return { text: p.turnedOff.note ? listsCopy.providers.turnedOffWithNote(p.turnedOff.note) : listsCopy.providers.turnedOff, tone: 'warning' };
     const t = tests[p.id];
-    if (t && !t.ok) return { text: `${coverage(p)} · not responding`, tone: 'danger' };
+    if (t && !t.ok) return { text: `${coverage(p)} · پاسخ نمی‌دهد`, tone: 'danger' };
     if (p.unsafeReason) return { text: p.unsafeReason, tone: 'warning' };
     return { text: t?.ok ? `${coverage(p)} · ${formatSeconds(t.ms)}` : coverage(p), tone: 'normal' };
   };
@@ -184,20 +184,20 @@ export default function SearchProvidersSettings() {
   const openPos = open ? prefs.enabled.indexOf(open.id) : -1;
 
   return (
-    <SettingsPage title="Search sources">
+    <SettingsPage title="منابع جستجو">
       <Stack.Screen options={{ headerShown: false }} />
-      <Caption>Maglev asks every source you turn on at the same time. Open a source to set which one wins when two return the same torrent.</Caption>
+      <Caption>برنامه از همهٔ منابعی که روشن کرده‌اید هم‌زمان می‌پرسد. یک منبع را باز کنید تا مشخص کنید وقتی دو منبع یک تورنت را برمی‌گردانند کدام برنده شود.</Caption>
 
       {checkList.length > 0 ? (
         <View style={styles.section}>
-          <SectionHeader title="Needs a quick check" />
+          <SectionHeader title="نیازمند بررسی سریع" />
           <Card>
             {checkList.map((p, i) => (
               <ProviderRow
                 key={p.id}
                 provider={p}
                 enabled
-                note="Tap ? to open the site once"
+                note="برای باز کردن یک‌بارهٔ سایت، ؟ را بزنید"
                 noteTone="accent"
                 first={i === 0}
                 onOpen={() => setOpenId(p.id)}
@@ -210,30 +210,30 @@ export default function SearchProvidersSettings() {
       ) : null}
 
       <View style={styles.section}>
-        <SectionHeader title="What sources to show" />
+        <SectionHeader title="کدام منابع نشان داده شوند" />
         <Card>
           <ListRow
-            title="Show adult sources"
-            subtitle={prefs.adult ? 'Adult sources are listed under Off' : 'Hidden until you turn this on'}
-            accessory={<Toggle value={prefs.adult} onValueChange={(adult) => update({ adult })} accessibilityLabel="Show adult sources" />}
+            title="نمایش منابع بزرگسال"
+            subtitle={prefs.adult ? 'منابع بزرگسال زیر «خاموش» فهرست می‌شوند' : 'تا وقتی این را روشن نکنید پنهان‌اند'}
+            accessory={<Toggle value={prefs.adult} onValueChange={(adult) => update({ adult })} accessibilityLabel="نمایش منابع بزرگسال" />}
           />
           {prefs.adult ? (
             <ListRow
-              title="Include adult results in All"
-              subtitle="Off keeps adult results under the Adult chip only."
-              accessory={<Toggle value={prefs.adultInAll} onValueChange={(adultInAll) => update({ adultInAll })} accessibilityLabel="Include adult results in All" />}
+              title="گنجاندن نتایج بزرگسال در «همه»"
+              subtitle="خاموش، نتایج بزرگسال را فقط زیر برچسب «بزرگسال» نگه می‌دارد."
+              accessory={<Toggle value={prefs.adultInAll} onValueChange={(adultInAll) => update({ adultInAll })} accessibilityLabel="گنجاندن نتایج بزرگسال در «همه»" />}
             />
           ) : null}
           <ListRow
-            title="Warn about risky sources"
-            subtitle="Mark results from sources known for fake or harmful uploads."
-            accessory={<Toggle value={prefs.warnUnsafe} onValueChange={(warnUnsafe) => update({ warnUnsafe })} accessibilityLabel="Warn about risky sources" />}
+            title="هشدار دربارهٔ منابع پرخطر"
+            subtitle="نتایج منابعی را که به بارگذاری‌های جعلی یا زیان‌بار شناخته شده‌اند نشانه بزن."
+            accessory={<Toggle value={prefs.warnUnsafe} onValueChange={(warnUnsafe) => update({ warnUnsafe })} accessibilityLabel="هشدار دربارهٔ منابع پرخطر" />}
           />
           {prefs.clearances.length > 0 ? (
             <ListRow
               icon="trash"
-              title="Clear robot-check passes"
-              subtitle={`Forget the checks you passed on ${prefs.clearances.length} ${prefs.clearances.length === 1 ? 'site' : 'sites'}. You'll be asked again.`}
+              title="پاک کردن گذرهای بررسی ربات"
+              subtitle={`بررسی‌هایی را که در ${prefs.clearances.length} سایت گذرانده‌اید فراموش کن. دوباره از شما پرسیده می‌شود.`}
               onPress={() => {
                 const hosts = clearSiteChecks();
                 void clearCookies(hosts.map((h) => `https://${h.host}/`));
@@ -244,44 +244,44 @@ export default function SearchProvidersSettings() {
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="How search behaves" />
+        <SectionHeader title="رفتار جست‌وجو" />
         <Card>
           <ChipGroup
-            label="Wait for slow sources"
+            label="صبر برای منابع کند"
             options={WAITS}
             value={prefs.waitSeconds}
             onChange={(waitSeconds) => update({ waitSeconds })}
           />
-          <ChipGroup label="Results per source" options={LIMITS} value={prefs.limit} onChange={(limit) => update({ limit })} />
+          <ChipGroup label="نتایج هر منبع" options={LIMITS} value={prefs.limit} onChange={(limit) => update({ limit })} />
           <ListRow
-            title="Hide dead torrents"
-            subtitle="Results no one is sharing"
-            accessory={<Toggle value={prefs.hideDead} onValueChange={(hideDead) => update({ hideDead })} accessibilityLabel="Hide dead torrents" />}
+            title="پنهان کردن تورنت‌های مرده"
+            subtitle="نتایجی که هیچ‌کس به اشتراک نمی‌گذارد"
+            accessory={<Toggle value={prefs.hideDead} onValueChange={(hideDead) => update({ hideDead })} accessibilityLabel="پنهان کردن تورنت‌های مرده" />}
           />
           <ListRow
-            title="Trusted uploaders only"
-            subtitle="Hide Pirate Bay uploads from ordinary members"
-            accessory={<Toggle value={prefs.trustedUploadersOnly} onValueChange={(trustedUploadersOnly) => update({ trustedUploadersOnly })} accessibilityLabel="Trusted uploaders only" />}
+            title="فقط بارگذاران مورد اعتماد"
+            subtitle="بارگذاری‌های Pirate Bay از اعضای معمولی را پنهان کن"
+            accessory={<Toggle value={prefs.trustedUploadersOnly} onValueChange={(trustedUploadersOnly) => update({ trustedUploadersOnly })} accessibilityLabel="فقط بارگذاران مورد اعتماد" />}
           />
         </Card>
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="Results" />
+        <SectionHeader title="نتایج" />
         <Card>
           <ChipGroup
-            label="Result name lines"
+            label="خط‌های نام نتیجه"
             options={RESULT_NAME_LINES}
             value={prefs.resultNameLines}
             onChange={(resultNameLines) => update({ resultNameLines })}
           />
         </Card>
-        <Caption>How many lines a long result name can use in Search.</Caption>
+        <Caption>نام بلند نتیجه در جست‌وجو چند خط می‌تواند بگیرد.</Caption>
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="Show sources for" />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow} accessibilityRole="radiogroup" accessibilityLabel="Show sources for">
+        <SectionHeader title="نمایش منابع برای" />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow} accessibilityRole="radiogroup" accessibilityLabel="نمایش منابع برای">
           {CATEGORY_ORDER.filter((c) => c !== 'adult' || prefs.adult).map((c) => (
             <Chip key={c} label={CATEGORY_LABEL[c]} role="radio" selected={category === c} onPress={() => setCategory(c)} />
           ))}
@@ -289,9 +289,9 @@ export default function SearchProvidersSettings() {
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title={`On · ${onList.length + checkList.length}`} />
+        <SectionHeader title={`روشن · ${onList.length + checkList.length}`} />
         <Card>
-          {onList.length === 0 ? <Text style={styles.empty}>Nothing is on. Turn on a source below.</Text> : shownOn.length === 0 ? <Text style={styles.empty}>No source that's on covers {CATEGORY_LABEL[category]}.</Text> : null}
+          {onList.length === 0 ? <Text style={styles.empty}>هیچ‌چیز روشن نیست. یک منبع در پایین روشن کنید.</Text> : shownOn.length === 0 ? <Text style={styles.empty}>هیچ منبع روشنی {CATEGORY_LABEL[category]} را پوشش نمی‌دهد.</Text> : null}
           {shownOn.map((p, i) => {
             const n = note(p);
             return (
@@ -313,7 +313,7 @@ export default function SearchProvidersSettings() {
 
       {shownOff.length > 0 ? (
         <View style={styles.section}>
-          <SectionHeader title="Off" />
+          <SectionHeader title="خاموش" />
           <Card>
             {shownOff.map((p, i) => {
               const n = note(p);
@@ -336,18 +336,18 @@ export default function SearchProvidersSettings() {
       ) : null}
 
       <View style={styles.section}>
-        <SectionHeader title="Your own indexer" />
+        <SectionHeader title="نمایه‌ساز خودتان" />
         <Card>
           <ListRow
             icon="plus"
-            title="Connect Jackett or Prowlarr"
-            subtitle="Search any tracker your server supports, including private ones"
+            title="اتصال Jackett یا Prowlarr"
+            subtitle="هر ردیابی را که سرورتان پشتیبانی می‌کند جست‌وجو کنید، از جمله خصوصی‌ها"
             onPress={() => setTorznabOpen(true)}
           />
         </Card>
       </View>
 
-      <Caption>Maglev doesn't host or index anything. Sources are third-party websites; you're responsible for what you download.</Caption>
+      <Caption>این برنامه چیزی را میزبانی یا نمایه نمی‌کند. منابع وب‌سایت‌های شخص ثالث‌اند؛ مسئولیت آنچه دانلود می‌کنید با شماست.</Caption>
 
       <ProviderSheet
         provider={open}

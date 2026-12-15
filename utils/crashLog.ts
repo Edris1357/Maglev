@@ -100,7 +100,7 @@ export function recordCrash(
       appVersion: envProvider().appVersion,
       route: redact(opts.route ?? currentRoute),
       name: redact(String(e?.name ?? 'Error')),
-      message: redact(String(e?.message ?? (typeof error === 'string' ? error : 'Unknown error'))),
+      message: redact(String(e?.message ?? (typeof error === 'string' ? error : 'خطای ناشناخته'))),
       stack: redact(String(e?.stack ?? '')).slice(0, MAX_STACK_CHARS),
       isFatal: opts.isFatal === true,
       source: opts.source ?? 'global',
@@ -116,7 +116,7 @@ export function recordCrash(
 /** Plain-text report the user can paste into an issue. Already redacted when recorded; redacted again to be safe. */
 export function formatReport(entries: CrashEntry[], env: CrashEnv = envProvider()): string {
   const head = [
-    'Maglev crash report',
+    'گزارش خرابی برنامه',
     `App version: ${env.appVersion}`,
     `Android: ${env.androidVersion}`,
     `Device: ${env.deviceModel}`,

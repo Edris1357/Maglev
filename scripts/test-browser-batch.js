@@ -80,12 +80,12 @@ async function main() {
   console.log('summary copy');
   const copy = await import('../constants/copy.ts');
   const s = copy.notices.browser.batchDone;
-  check('all added', s(7, 0, 0) === 'Added 7.');
-  check('some failed', s(7, 0, 1) === 'Added 7. 1 failed.');
-  check('some already there', s(3, 2, 0) === 'Added 3. 2 already in Transfers.');
-  check('everything failed', s(0, 0, 2) === "Couldn't add 2 files.");
-  check('nothing new, all duplicates', s(0, 2, 0) === '2 already in Transfers.');
-  check('one failed says file, not files', s(0, 0, 1) === "Couldn't add 1 file.");
+  check('all added', s(7, 0, 0) === '۷ اضافه شد.');
+  check('some failed', s(7, 0, 1) === '۷ اضافه شد. ۱ ناموفق بود.');
+  check('some already there', s(3, 2, 0) === '۳ اضافه شد. ۲ از قبل در دانلودها بود.');
+  check('everything failed', s(0, 0, 2) === '۲ فایل اضافه نشد.');
+  check('nothing new, all duplicates', s(0, 2, 0) === '۲ از قبل در دانلودها بود.');
+  check('one failed says one file', s(0, 0, 1) === '۱ فایل اضافه نشد.');
 
   console.log('wiring');
   const tray = read('components/browser/FoundTray.tsx');
@@ -100,7 +100,7 @@ async function main() {
   check('the batch sheet says when sizes are unknown', /foundTray\.unknownSizes|batch\.unknown/.test(sheet));
   check('the batch sheet warns about installers', /banners\.browser\.installer/.test(sheet) && /isInstaller\(/.test(sheet));
   check('each item goes through probeUrl then addDownload', /startFound\(/.test(scr) && /probeUrl/.test(read('components/browser/startFound.ts')) && /startDownload/.test(read('components/browser/startFound.ts')));
-  check('the summary notice offers Retry for failures', /batchDone\(/.test(scr) && /actionLabel:\s*['"]Retry['"]/.test(scr));
+  check('the summary notice offers Retry for failures', /batchDone\(/.test(scr) && /actionLabel:\s*['"]دوباره امتحان کن['"]/.test(scr));
 }
 
 main().then(() => {

@@ -28,7 +28,7 @@ interface LineProps {
 /**
  * The one-line choice: Direct, or Debrid with the service named. Tapping a segment picks it; the chevron inside the
  * Debrid segment opens the list of connected services (a sheet of radio rows, as in the assistant's model picker).
- * Add torrent and Settings › Default for new torrents both use it.
+ * افزودن تورنت and Settings › Default for new torrents both use it.
  */
 export function DebridChoiceLine({ services, value, onChange, subtitles, caption = true }: LineProps) {
   const { colors } = useTheme();
@@ -98,7 +98,7 @@ interface Props extends Omit<LineProps, 'caption'> {
 }
 
 /**
- * Add torrent's choice: the one-line control, the caption that follows it, and what the service answered. It sits above the
+ * افزودن تورنت's choice: the one-line control, the caption that follows it, and what the service answered. It sits above the
  * file list on the preview and above Get info on the input step.
  */
 export function DebridChoice({ services, value, onChange, subtitles, status, service }: Props) {

@@ -19,7 +19,7 @@ interface AddProps {
   onSubmit: () => void;
 }
 
-/** Add tracker: paste one address per line. A bad line names itself and blocks the whole add. */
+/** افزودن ردیاب: paste one address per line. A bad line names itself and blocks the whole add. */
 export function AddTrackerSheet({ visible, onClose, busy, text, onTextChange, error, count, onSubmit }: AddProps) {
   const { colors } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
@@ -28,8 +28,8 @@ export function AddTrackerSheet({ visible, onClose, busy, text, onTextChange, er
     <Sheet
       visible={visible}
       onClose={() => !busy && onClose()}
-      title="Add tracker"
-      subtitle="One address per line. Use http://, https:// or udp://."
+      title="افزودن ردیاب"
+      subtitle="هر خط یک نشانی. از http:// یا https:// یا udp:// استفاده کنید."
     >
       <TextField
         onSurface
@@ -44,11 +44,11 @@ export function AddTrackerSheet({ visible, onClose, busy, text, onTextChange, er
         editable={!busy}
         placeholder={'udp://tracker.example.org:1337/announce\nhttps://tracker.example.org/announce'}
         error={error ?? undefined}
-        accessibilityLabel="Tracker addresses, one per line"
+        accessibilityLabel="نشانی‌های ردیاب، هر خط یکی"
       />
       <View style={s.actions}>
-        <Button label="Cancel" variant="ghost" disabled={busy} onPress={onClose} />
-        <Button label={count > 1 ? `Add ${count}` : 'Add'} loading={busy} disabled={busy} onPress={onSubmit} />
+        <Button label="لغو" variant="ghost" disabled={busy} onPress={onClose} />
+        <Button label={count > 1 ? `افزودن ${count}` : 'افزودن'} loading={busy} disabled={busy} onPress={onSubmit} />
       </View>
     </Sheet>
   );
@@ -69,16 +69,16 @@ export function RemoveTrackerSheet({ url, last, busy, onClose, onRemove }: Remov
   const { colors } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
   return (
-    <Sheet visible={url !== null} onClose={() => !busy && onClose()} title="Remove this tracker?">
+    <Sheet visible={url !== null} onClose={() => !busy && onClose()} title="این ردیاب حذف شود؟">
       <Text style={s.body}>{url ?? ''}</Text>
       <Text style={s.body}>
         {last
-          ? 'This is the last tracker. Peers can still be found without it, but it may take longer.'
-          : 'Maglev stops asking this tracker for peers. The other trackers keep working.'}
+          ? 'این آخرین ردیاب است. بدون آن هم می‌توان همتا پیدا کرد، اما ممکن است بیشتر طول بکشد.'
+          : 'دانلودر ادریس دیگر از این ردیاب همتا نمی‌پرسد. ردیاب‌های دیگر به کار ادامه می‌دهند.'}
       </Text>
       <View style={s.stack}>
-        <Button label="Remove" variant="danger" fullWidth loading={busy} onPress={onRemove} />
-        <Button label="Cancel" variant="ghost" fullWidth disabled={busy} onPress={onClose} />
+        <Button label="حذف" variant="danger" fullWidth loading={busy} onPress={onRemove} />
+        <Button label="لغو" variant="ghost" fullWidth disabled={busy} onPress={onClose} />
       </View>
     </Sheet>
   );

@@ -85,7 +85,7 @@ export default function BrowserBlockedPopupsSite() {
                 style={s.item}
                 accessibilityRole="button"
                 accessibilityLabel={item.url}
-                accessibilityHint="Copies this link"
+                accessibilityHint="این لینک را کپی می‌کند"
                 onPress={() => void copyLink(item.url)}
                 onLongPress={() => void copyLink(item.url)}
                 delayLongPress={400}

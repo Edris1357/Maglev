@@ -82,7 +82,7 @@ export const nekur: SubtitleProvider = {
       okStatuses: [500],
     });
     const body = textOf(res.bytes);
-    if (res.status === 500 && !body.includes('<tr')) throw new ProviderError('http', 'Not answering right now', 500);
+    if (res.status === 500 && !body.includes('<tr')) throw new ProviderError('http', 'فعلاً جواب نمی‌دهد', 500);
     const seen = new Set<string>();
     const out: SubtitleCandidate[] = [];
     for (const r of parseSearch(body, ctx.baseUrl)) {

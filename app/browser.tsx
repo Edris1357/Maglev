@@ -296,7 +296,7 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
     if (!onVideoPage || list.some((f) => f.kind === 'video')) return list;
     const id = `page-video:${scanUrl}`;
     if (dismissed.has(id)) return list;
-    const own: FoundItem = { id, url: scanUrl, kind: 'video', mime: null, ext: null, name: scanTitle || 'Video on this page', size: null, width: null, height: null, source: 'page', stream: null, pageUrl: scanUrl, pageTitle: scanTitle };
+    const own: FoundItem = { id, url: scanUrl, kind: 'video', mime: null, ext: null, name: scanTitle || 'ویدیوی این صفحه', size: null, width: null, height: null, source: 'page', stream: null, pageUrl: scanUrl, pageTitle: scanTitle };
     return [own, ...list];
   }, [foundAll, dismissed, scanUrl, scanTitle]);
   const [trayOpen, setTrayOpen] = useState(false);
@@ -1114,7 +1114,7 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
       showNotice(
         {
           message: notices.browser.batchDone(result.added, result.duplicate, result.failed.length),
-          ...(result.failed.length > 0 ? { actionLabel: 'Retry', onAction: () => void runBatchFor(result.failed) } : {}),
+          ...(result.failed.length > 0 ? { actionLabel: 'دوباره امتحان کن', onAction: () => void runBatchFor(result.failed) } : {}),
         },
         result.failed.length > 0 ? 8000 : 5000,
       );
@@ -1289,7 +1289,7 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
   const blockedHereTotal = blocked + popupsBlockedHere;
   const siteSummary = [
     prefs.adBlock ? (allowedHere || visitExempt ? pageMenuCopy.adsAllowed : pageMenuCopy.adsBlocked) : null,
-    pageMenuCopy.popupsSummary(effectivePopupMode === 'allow' ? 'Allow' : effectivePopupMode === 'block' ? 'Block' : 'Ask'),
+    pageMenuCopy.popupsSummary(effectivePopupMode === 'allow' ? 'اجازه بده' : effectivePopupMode === 'block' ? 'مسدود کن' : 'بپرس'),
     blockedHereTotal > 0 ? pageMenuCopy.blockedHere(blockedHereTotal) : null,
   ]
     .filter(Boolean)
@@ -1324,7 +1324,7 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
         />
       ) : editing ? (
       <View style={styles.editBar}>
-        <IconButton icon="back" size={24} color={colors.text} accessibilityLabel={addressCopy.back} onPress={leaveEditing} />
+        <View style={{ transform: [{ scaleX: -1 }] }}><IconButton icon="back" size={24} color={colors.text} accessibilityLabel={addressCopy.back} onPress={leaveEditing} /></View>
         <View style={[styles.address, styles.addressEditing]}>
           {prefs.privateBrowsing ? (
             <PixelIcon name="shield" size={16} color={colors.accent} accessibilityLabel={historyCopy.settings.privateIndicator} />
@@ -1352,10 +1352,10 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
               autoCapitalize="none"
               autoCorrect={false}
               spellCheck={false}
-              placeholder="Search or type an address"
+              placeholder="جستجو یا نشانی تایپ کنید"
               style={styles.input}
               numberOfLines={1}
-              accessibilityLabel="Address"
+              accessibilityLabel="نشانی"
             />
           </View>
           {draft !== '' ? (
@@ -1400,14 +1400,14 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
             >
               <View style={styles.tabBox}>
                 <Text style={styles.tabCount} numberOfLines={1}>
-                  {tabCount > 99 ? browserTabs.tabButtonMany : tabCount}
+                  {tabCount > 99 ? browserTabs.tabButtonMany : tabCount.toLocaleString('fa-IR')}
                 </Text>
               </View>
             </Pressable>
             <Pressable
               onPress={() => setMenuOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel="More"
+              accessibilityLabel="بیشتر"
               disabled={!ready}
               style={styles.tabButton}
             >
@@ -1463,10 +1463,10 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
               style={[styles.idleLabel, !idleText && styles.idlePlaceholder]}
               numberOfLines={1}
               accessibilityRole="button"
-              accessibilityLabel="Address"
-              accessibilityHint="Double tap to type an address"
+              accessibilityLabel="نشانی"
+              accessibilityHint="برای تایپ نشانی دوبار بزنید"
             >
-              {idleText || 'Search or type an address'}
+              {idleText || 'جستجو یا نشانی تایپ کنید'}
             </Text>
           </View>
         </View>
@@ -1478,7 +1478,7 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
           page in the column, not over it: a page's own heading would draw on top of an overlay. */}
       {relink.target ? (
         <View style={styles.relinkBanner}>
-          <Banner tone="info" title={RELINK.waitingBanner(relink.target.download.name)} actionLabel="Cancel" onAction={() => relink.end(false)} testID="relink-banner" />
+          <Banner tone="info" title={RELINK.waitingBanner(relink.target.download.name)} actionLabel="لغو" onAction={() => relink.end(false)} testID="relink-banner" />
         </View>
       ) : null}
       <View style={styles.body} onLayout={(e: LayoutChangeEvent) => (pageWidth.value = e.nativeEvent.layout.width)}>
@@ -1577,7 +1577,7 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
               title={empty.browser.crashed.title}
               body={empty.browser.crashed.body}
               primary={{
-                label: 'Reload',
+                label: 'بارگذاری دوباره',
                 onPress: () => {
                   haptic('tap');
                   patch(activeId, (d) => void (d.crashed = false));
@@ -1605,10 +1605,10 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
               </PressableScale>
             ) : null}
             <Button
-              label={`Files · ${found.length}`}
+              label={`فایل‌ها · ${found.length.toLocaleString('fa-IR')}`}
               icon="file"
               variant="secondary"
-              accessibilityLabel={`Files, ${found.length} found`}
+              accessibilityLabel={`فایل‌ها، ${found.length.toLocaleString('fa-IR')} یافت شد`}
               onPress={() => {
                 haptic('select');
                 setTrayOpen(true);
@@ -1842,7 +1842,7 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
         actions={
           <>
             <Button label={browserTabs.thisPage.clearSiteAction} variant="danger" fullWidth onPress={() => void clearSiteData()} />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={() => setClearSiteOpen(false)} />
+            <Button label="لغو" variant="secondary" fullWidth onPress={() => setClearSiteOpen(false)} />
           </>
         }
       >
@@ -1893,10 +1893,10 @@ const makeStyles = (c: ThemeColors) =>
     savedIcon: { width: 16, height: 16, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
     addressEditing: { borderColor: c.borderStrong },
     // While editing the bar is Back arrow, field, Clear: no tab count, no menu.
-    editBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.xs, paddingRight: spacing.md, minHeight: 56 },
-    clearButton: { width: touch.min, height: touch.min, marginRight: -spacing.md, alignItems: 'center', justifyContent: 'center' },
-    input: { fontSize: type.size.md, paddingVertical: 0 },
-    idleLabel: { ...type.mono, flex: 1, minWidth: 0, color: c.text, fontSize: type.size.md, paddingVertical: 0 },
+    editBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.xs, paddingEnd: spacing.md, minHeight: 56 },
+    clearButton: { width: touch.min, height: touch.min, marginEnd: -spacing.md, alignItems: 'center', justifyContent: 'center' },
+    input: { fontSize: type.size.md, paddingVertical: 0, textAlign: 'left', writingDirection: 'ltr' },
+    idleLabel: { ...type.mono, flex: 1, minWidth: 0, color: c.text, fontSize: type.size.md, paddingVertical: 0, textAlign: 'left', writingDirection: 'ltr' },
     idlePlaceholder: { color: c.textFaint },
     tabButton: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },
     tabBox: {
@@ -1942,7 +1942,7 @@ const makeStyles = (c: ThemeColors) =>
     // A one-line note above the Files button, bottom-right: 12 px edge + 44 px button + 8 px gap.
     hint: {
       position: 'absolute',
-      right: spacing.md,
+      end: spacing.md,
       bottom: spacing.md + touch.min + spacing.sm,
       maxWidth: '80%',
       paddingHorizontal: spacing.md,

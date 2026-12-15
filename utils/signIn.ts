@@ -124,7 +124,7 @@ function needsAccountButtons(site: string, status: SignInBlockInput['status']): 
  */
 export function signInBlock(input: SignInBlockInput): SignInBlockModel {
   const { code, details, status, post } = input;
-  const site = details?.site?.trim() || 'this site';
+  const site = details?.site?.trim() || 'این سایت';
   // The titles are fixed phrases that name a video; swapping the one word keeps them in step with the body.
   const title = post ? signInTitle(code, details).replace(/\bvideo\b/, 'post') : signInTitle(code, details);
   const body = videoSiteErrorMessage(code, details, post);

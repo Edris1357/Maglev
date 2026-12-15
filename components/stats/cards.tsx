@@ -123,7 +123,7 @@ const makeStyles = (c: ThemeColors) =>
     meterLabel: { ...type.body, fontSize: type.size.md, color: c.text, width: 84 },
     cells: { flex: 1, flexDirection: 'row', gap: 2 },
     cell: { flex: 1, height: 10 },
-    meterValue: { ...type.body, fontSize: type.size.sm, color: c.textMuted, width: 78, textAlign: 'right', fontVariant: ['tabular-nums'] },
+    meterValue: { ...type.body, fontSize: type.size.sm, color: c.textMuted, width: 78, textAlign: 'left', fontVariant: ['tabular-nums'] },
     hbar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 32 },
     track: { flex: 1, height: 8 },
   });

@@ -32,7 +32,7 @@ object BrowserGovernance {
             if (!unmetered) return "Wi-Fi only is on, and this isn't Wi-Fi. Connect to Wi-Fi to update the list."
         }
         if (vpnOnly && !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
-            return "VPN only is on, and no VPN is connected. Turn on your VPN to update the list."
+            return "حالت «فقط VPN» روشن است و هیچ VPNای وصل نیست. برای به‌روز کردن فهرست، VPN را روشن کنید."
         }
         return null
     }

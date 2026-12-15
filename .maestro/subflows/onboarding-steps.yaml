@@ -1,23 +1,23 @@
 # Copy: constants/copy.ts (onboarding), buttons: app/onboarding.tsx
 appId: com.maglev
 ---
-- tapOn: "Get started"
+- tapOn: "شروع کنید"
 - extendedWaitUntil:
-    visible: "Know when it is done"
+    visible: "بدانید کی تمام می‌شود"
     timeout: 10000
-- tapOn: "Not now"
+- tapOn: "الان نه"
 - extendedWaitUntil:
-    visible: "Download folder"
+    visible: "پوشهٔ دانلود"
     timeout: 10000
-- tapOn: "Skip"
+- tapOn: "رد کردن"
 - extendedWaitUntil:
-    visible: "Keep running"
+    visible: "ادامهٔ اجرا"
     timeout: 10000
-- tapOn: "Skip"
+- tapOn: "رد کردن"
 - extendedWaitUntil:
-    visible: "Download on mobile data\\?"
+    visible: "دانلود با دادهٔ موبایل\\?"
     timeout: 10000
-- tapOn: "Continue"
+- tapOn: "ادامه"
 - extendedWaitUntil:
-    visible: "Transfers"
+    visible: "دانلودها"
     timeout: 20000

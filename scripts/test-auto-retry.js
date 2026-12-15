@@ -66,9 +66,9 @@ async function main() {
 
   console.log('UI');
   const sec = read('components/settings/RetrySection.tsx');
-  check('title', /Retry failed downloads/.test(sec));
-  check('options', /Off/.test(sec) && /After 1 min/.test(sec) && /After 5 min/.test(sec) && /After 15 min/.test(sec) && /After 1 hour/.test(sec));
-  check('Keep trying toggle', /Keep trying/.test(sec) && /Off: stop after 3 tries\./.test(sec));
+  check('title', /تلاش دوبارهٔ دانلودهای ناموفق/.test(sec));
+  check('options', /خاموش/.test(sec) && /پس از ۱ دقیقه/.test(sec) && /پس از ۵ دقیقه/.test(sec) && /پس از ۱۵ دقیقه/.test(sec) && /پس از ۱ ساعت/.test(sec));
+  check('Keep trying toggle', /به تلاش ادامه بده/.test(sec) && /خاموش: پس از ۳ تلاش متوقف شو\./.test(sec));
   const downloads = read('app/settings/downloads.tsx');
   check('rendered on the downloads page', /<RetrySection \/>/.test(downloads) && /<PartsSection \/>/.test(downloads));
 

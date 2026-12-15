@@ -37,7 +37,7 @@ const first = (v: unknown): string | undefined => (Array.isArray(v) ? first(v[0]
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
   const docs = json?.response?.docs;
-  if (!Array.isArray(docs)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(docs)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const d of docs) {
     const hash = normalizeInfoHash(first(d?.btih));

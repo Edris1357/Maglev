@@ -130,7 +130,7 @@ async function main() {
       /deselectVisibleFiles/.test(addTorrent) &&
       /visibleSelectionFlags/.test(addTorrent) &&
       /empty\.addTorrent\.noMatchingFiles/.test(addTorrent) &&
-      /noMatchingFiles:\s*\{\s*title:\s*'No files match'/.test(copy),
+      /noMatchingFiles:\s*\{\s*title:\s*'فایل همخوانی نیست'/.test(copy),
   );
   check('fileQuery resets when metadata clears or resolves', (addTorrent.match(/setFileQuery\(''\)/g) || []).length >= 3);
 

@@ -3,6 +3,8 @@
  * when an install is safe. No React Native imports, so Node tests run it.
  */
 
+import { faDigits } from '../faDigits.ts';
+
 export interface UpdateNet {
   connected: boolean;
   /** Not NET_CAPABILITY_NOT_METERED. */
@@ -76,11 +78,11 @@ export function isUploading(torrents: ReadonlyArray<{ state: string; upBps?: num
 export const DROPS_FIND: readonly string[] = ['UPDATE_INVALID', 'CANT_INSTALL_HERE', 'UPDATE_PULLED', 'UPDATE_SUPERSEDED'];
 export const dropsFind = (code: string): boolean => DROPS_FIND.includes(code);
 
-/** Local time as `HH:mm`, for "Try again after 14:20." */
+/** Local time as «۱۴:۲۰» with Persian digits, for «پس از ۱۴:۲۰ دوباره تلاش کنید.» Shown to the user. */
 export function clockTime(ms: number): string {
   const d = new Date(ms);
   const two = (n: number) => String(n).padStart(2, '0');
-  return `${two(d.getHours())}:${two(d.getMinutes())}`;
+  return faDigits(`${two(d.getHours())}:${two(d.getMinutes())}`);
 }
 
 /** A tapped Download that the network rules refuse: Wi-Fi only waits for Wi-Fi, anything else is a failure. */

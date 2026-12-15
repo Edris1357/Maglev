@@ -1,4 +1,5 @@
 // How many search sources actually answered. Pure: no React, no IO.
+import { faDigits } from '../faDigits.ts';
 import type { SourceStatus } from './types';
 
 /**
@@ -33,19 +34,19 @@ export function tallySources(sources: SourceStatus[]): SourceTally {
 /** "1 needs a quick check", "2 need a quick check · 1 didn't respond", or "" when everything answered. */
 export function unansweredNote(t: SourceTally): string {
   const parts: string[] = [];
-  if (t.needsCheck > 0) parts.push(t.needsCheck === 1 ? '1 needs a quick check' : `${t.needsCheck} need a quick check`);
-  if (t.failed > 0) parts.push(t.failed === 1 ? "1 didn't respond" : `${t.failed} didn't respond`);
+  if (t.needsCheck > 0) parts.push(t.needsCheck === 1 ? '۱ منبع به بررسی سریع نیاز دارد' : `${faDigits(t.needsCheck)} منبع به بررسی سریع نیاز دارند`);
+  if (t.failed > 0) parts.push(t.failed === 1 ? '۱ منبع جواب نداد' : `${faDigits(t.failed)} منبع جواب ندادند`);
   return parts.join(' · ');
 }
 
 /**
- * The short line under the result count: "12 of 14 sources" when some did not answer, "No source answered" (bad)
+ * The short line under the result count: "12 of 14 sources" when some did not answer, "هیچ منبعی جواب نداد" (bad)
  * when none did, null when all did. A source behind a quick check counts as not answered; the fix hint offers it.
  */
 export function sourcesLine(t: SourceTally): { text: string; bad: boolean } | null {
   if (t.total === 0 || t.answered >= t.total) return null;
-  if (t.answered === 0) return { text: 'No source answered', bad: true };
-  return { text: `${t.answered} of ${t.total} sources`, bad: false };
+  if (t.answered === 0) return { text: 'هیچ منبعی جواب نداد', bad: true };
+  return { text: `${faDigits(t.answered)} از ${faDigits(t.total)} منبع`, bad: false };
 }
 
 /** True when no source answered at all (and there was at least one). */
@@ -55,21 +56,21 @@ export function allFailed(t: SourceTally): boolean {
 
 /** "84 results · 1 didn't respond"; "Stopped · " leads when the user stopped the search. */
 export function resultsSummary(count: number, t: SourceTally, stopped: boolean): string {
-  const base = `${stopped ? 'Stopped · ' : ''}${count} ${count === 1 ? 'result' : 'results'}`;
+  const base = `${stopped ? 'متوقف شد · ' : ''}${faDigits(count)} نتیجه`;
   const note = unansweredNote(t);
   return note ? `${base} · ${note}` : base;
 }
 
 /** A plain reason a source did not answer. Built from the state and the message the search already keeps. */
 export function unansweredReason(s: SourceStatus): string {
-  if (s.state === 'timeout') return "Didn't answer in time";
-  if (s.state === 'blocked') return 'Blocked by a bot check';
-  if (s.state === 'challenge') return 'Needs a quick check';
+  if (s.state === 'timeout') return "به‌موقع جواب نداد";
+  if (s.state === 'blocked') return 'با بررسی ربات مسدود شد';
+  if (s.state === 'challenge') return 'به بررسی سریع نیاز دارد';
   const m = s.message ?? '';
-  if (m === 'Down for maintenance' || m === 'Not answering right now') return m;
-  if (/^HTTP 5\d\d$/.test(m)) return 'Not answering right now';
-  if (/network|failed to fetch|offline|connection|dns|resolve|timed? ?out/i.test(m)) return 'No connection';
-  return "Didn't respond";
+  if (m === 'برای تعمیرات از کار افتاده است' || m === 'فعلاً جواب نمی‌دهد') return m;
+  if (/^HTTP 5\d\d$/.test(m)) return 'فعلاً جواب نمی‌دهد';
+  if (/network|failed to fetch|offline|connection|dns|resolve|timed? ?out/i.test(m)) return 'اتصالی نیست';
+  return "جواب نداد";
 }
 
 export interface UnansweredSource {

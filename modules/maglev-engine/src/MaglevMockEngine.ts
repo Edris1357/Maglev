@@ -140,10 +140,10 @@ interface TorrentMeta {
 
 /** Messages for a Resume the engine refuses while a health tag is set, same as the Rust engine. */
 const HEALTH_RESUME_REFUSAL: Partial<Record<HealthTag, { code: EngineErrorCode; message: string }>> = {
-  files_missing: { code: 'FILES_MISSING', message: 'Some files are missing. Choose what to do with them first.' },
-  files_changed: { code: 'UNSUPPORTED', message: 'Files were changed after downloading. Recheck them first.' },
-  storage_unavailable: { code: 'UNSUPPORTED', message: "The SD card isn't there." },
-  no_peers: { code: 'UNSUPPORTED', message: 'No one is sharing this yet. Tap Keep trying.' },
+  files_missing: { code: 'FILES_MISSING', message: 'بعضی فایل‌ها نیستند. نخست انتخاب کنید با آن‌ها چه شود.' },
+  files_changed: { code: 'UNSUPPORTED', message: 'فایل‌ها پس از دانلود عوض شده‌اند. نخست دوباره بررسی‌شان کنید.' },
+  storage_unavailable: { code: 'UNSUPPORTED', message: "کارت SD آنجا نیست." },
+  no_peers: { code: 'UNSUPPORTED', message: 'هنوز کسی این را به اشتراک نمی‌گذارد. «ادامهٔ تلاش» را لمس کنید.' },
 };
 
 /** Simulated time a magnet needs to resolve (dev only). */
@@ -309,7 +309,7 @@ function mockUnzipSubtitles(base64: string): SubtitleZipEntry[] {
   try {
     zip = b64ToBytes(base64);
   } catch {
-    throw subtitleError('ARCHIVE_UNSAFE', 'This is not a readable zip');
+    throw subtitleError('ARCHIVE_UNSAFE', 'این زیپ خوانا نیست');
   }
   const dv = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
   const out: SubtitleZipEntry[] = [];
@@ -317,19 +317,19 @@ function mockUnzipSubtitles(base64: string): SubtitleZipEntry[] {
   let count = 0;
   let total = 0;
   while (pos + 30 <= zip.length && dv.getUint32(pos, true) === 0x04034b50) {
-    if (++count > 200) throw subtitleError('ARCHIVE_UNSAFE', 'The archive has too many files');
+    if (++count > 200) throw subtitleError('ARCHIVE_UNSAFE', 'بایگانی فایل‌های زیادی دارد');
     const method = dv.getUint16(pos + 8, true);
     const size = dv.getUint32(pos + 22, true);
     const nameLen = dv.getUint16(pos + 26, true);
     const extraLen = dv.getUint16(pos + 28, true);
     const start = pos + 30 + nameLen + extraLen;
-    if (method !== 0 || start + size > zip.length) throw subtitleError('ARCHIVE_UNSAFE', 'The mock reads stored zips only');
+    if (method !== 0 || start + size > zip.length) throw subtitleError('ARCHIVE_UNSAFE', 'شبیه‌ساز فقط زیپ‌های ذخیره‌شده را می‌خواند');
     total += size;
-    if (total > 100 * zip.length) throw subtitleError('ARCHIVE_UNSAFE', 'The archive expands too much');
+    if (total > 100 * zip.length) throw subtitleError('ARCHIVE_UNSAFE', 'بایگانی خیلی باز می‌شود');
     const full = String.fromCharCode(...zip.subarray(pos + 30, pos + 30 + nameLen));
     const base = full.split(/[\\/]/).pop() ?? '';
     if (base && !full.endsWith('/') && SUBTITLE_EXT.test(base)) {
-      if (size > 5 * 1024 * 1024) throw subtitleError('ARCHIVE_UNSAFE', 'A file in the archive is too big');
+      if (size > 5 * 1024 * 1024) throw subtitleError('ARCHIVE_UNSAFE', 'فایلی در بایگانی خیلی بزرگ است');
       out.push({ name: base, base64: bytesToB64(zip.subarray(start, start + size)) });
     }
     pos = start + size;
@@ -579,7 +579,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   ): EngineResult<{ id: string; infoHash: string }> {
     const parsed = parseSource(source);
     if (!parsed) {
-      return fail('INVALID_SOURCE', 'Not a valid magnet link (needs an info-hash) or .torrent source.');
+      return fail('INVALID_SOURCE', 'پیوند مگنت معتبر (با هش اطلاعاتی) یا منبع .torrent نیست.');
     }
     const id = parsed.infoHash;
     if (this.torrents.has(id)) {
@@ -596,7 +596,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
       }
       for (const url of fresh) t.trackers.push({ url, status: 'Announcing', seeds: 0, peers: 0 });
       if (fresh.length > 0) this.broadcast();
-      return { ok: false, code: 'DUPLICATE', debugMessage: 'This torrent is already in your list.', id, mergedTrackers: fresh.length };
+      return { ok: false, code: 'DUPLICATE', debugMessage: 'این تورنت از پیش در فهرست شماست.', id, mergedTrackers: fresh.length };
     }
     const name = parsed.name || `Torrent_${id.slice(0, 8)}`;
     const totalSize = parsed.exactLength && parsed.exactLength > 5120 ? parsed.exactLength : DEFAULT_PAYLOAD_BYTES;
@@ -977,7 +977,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async resolveMetadata(source: string, _timeoutMs: number): Promise<EngineResult<Metadata>> {
     const parsed = parseSource(source);
-    if (!parsed) return fail('INVALID_SOURCE', 'Not a valid magnet link (needs an info-hash) or .torrent source.');
+    if (!parsed) return fail('INVALID_SOURCE', 'پیوند مگنت معتبر (با هش اطلاعاتی) یا منبع .torrent نیست.');
     if (parsed.kind === 'magnet') {
       // A magnet takes a few seconds to find peers, like the real engine. Cancel ends the wait early.
       const hash = parsed.infoHash;
@@ -1072,21 +1072,21 @@ export class MaglevMockEngine implements MaglevEngineApi {
   }
   /** Dev and web only. The simulator can't fetch playlists, so it says so instead of inventing qualities. */
   public probeStream(_url: string, _options: DownloadOptions = {}, _timeoutMs = 15_000): Promise<EngineResult<StreamProbe>> {
-    return Promise.resolve({ ok: false, code: 'STREAM_UNSUPPORTED', debugMessage: "Maglev can't save this kind of stream yet." });
+    return Promise.resolve({ ok: false, code: 'STREAM_UNSUPPORTED', debugMessage: "برنامه هنوز نمی‌تواند این نوع پخش را ذخیره کند." });
   }
   /** Dev and web only. The simulator has no browser page to read. */
   public resolveFreshStreamLink(_frameUrl: string, _foundUrl: string, _userAgent: string, _options: { cookie?: string | null; referer?: string | null } = {}, _timeoutMs = 12_000): Promise<EngineResult<{ url: string; userAgent: string }>> {
-    return Promise.resolve({ ok: false, code: 'NOT_FOUND', debugMessage: "Maglev can't read that page here." });
+    return Promise.resolve({ ok: false, code: 'NOT_FOUND', debugMessage: "برنامه اینجا نمی‌تواند آن صفحه را بخواند." });
   }
   public addDownload(url: string, options: DownloadOptions = {}): Promise<EngineResult<{ id: string }>> {
     return this.downloads.add(url, options);
   }
   /** Dev and web only. The simulator can't read video pages, so it says so instead of inventing qualities. */
   public videoSitesResolve(_url: string, _readId?: string, _fresh?: boolean, _signIn?: SignInMode): Promise<EngineResult<{ json: string; readAt?: number; signIn: SignInUse }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public videoSitesOptions(_url: string, _readId: string, _takeOver?: string | null, _fresh?: boolean, _since?: number | null, _signIn?: SignInMode): Promise<EngineResult<{ json: string; readAt: number; signIn: SignInUse }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public videoSitesSubtitles(_url: string, _languages: string[], _downloadId: string, _signIn?: 'auto' | 'off'): Promise<EngineResult<{}>> {
     return Promise.resolve({ ok: true });
@@ -1095,10 +1095,10 @@ export class MaglevMockEngine implements MaglevEngineApi {
     return Promise.resolve({ ok: true, killed: false });
   }
   public videoSitesResolvePlaylist(_url: string, _start?: number, _readId?: string, _signIn?: SignInMode): Promise<EngineResult<{ json: string; signIn: SignInUse }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public videoQueueStart(_queue: VideoQueueRequest): Promise<EngineResult<{ id: string }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public videoQueueStop(id: string): Promise<EngineResult<{}>> {
     const b = this.batches.get(id);
@@ -1178,43 +1178,43 @@ export class MaglevMockEngine implements MaglevEngineApi {
     return Promise.resolve({ ok: true, started: 0 });
   }
   public signInStatus(_siteOrUrl: string): Promise<EngineResult<SignInStatus>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public signInSites(): Promise<EngineResult<{ sites: SignInSite[]; file: CookiesFileInfo | null }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public signInAddSite(_siteOrUrl: string): Promise<EngineResult<{ site: string }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public signInDeclineSite(_site: string): Promise<EngineResult<{}>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public signInBeginTab(_site: string): Promise<EngineResult<{ tabToken: string }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public signInRecordTab(_site: string, _tabToken?: string | null): Promise<EngineResult<{ recorded: boolean }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public signInTakeTicket(_ticket: string): Promise<EngineResult<{ site: string | null }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public signInRemoveSite(_site: string, _signOut: boolean): Promise<EngineResult<{ signedOut: number }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public signInImportCookies(_contentUri: string): Promise<EngineResult<{ sites: string[]; cookies: number; skipped: number }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public signInRemoveCookies(): Promise<EngineResult<{}>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public browserPrivateIsolation(): Promise<EngineResult<{ profiles: boolean }>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public videoQueueRetryWithAccount(_id: string): Promise<EngineResult<{}>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public videoQueueStopAccount(_id: string): Promise<EngineResult<{}>> {
-    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "Video sites aren't available in this build." });
+    return Promise.resolve({ ok: false, code: 'VIDEO_SITES_UNAVAILABLE', debugMessage: "سایت‌های ویدیویی در این نسخه در دسترس نیستند." });
   }
   public videoWorkList(): Promise<EngineResult<{ queues: VideoQueue[]; jobs: VideoJob[] }>> {
     return Promise.resolve({ ok: true, queues: [...this.batches.values()].map((b) => ({ ...b.queue })), jobs: [] });
@@ -1248,7 +1248,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   }
   public async takeOverFiles(id: string, _treeUri: string | null): Promise<EngineResult<TakeOverStart>> {
     // The mock has no other app's files: there is nothing to take over.
-    return this.torrents.has(id) ? fail('INVALID_STATE', 'Nothing here is waiting for a choice.') : fail('NOT_FOUND', 'Torrent not found.');
+    return this.torrents.has(id) ? fail('INVALID_STATE', 'Nothing here is waiting for a choice.') : fail('NOT_FOUND', 'تورنت پیدا نشد.');
   }
   public async takeOverDownload(_id: string, _folder: string, _treeUri: string | null): Promise<EngineResult<TakeOverStart>> {
     return fail('INVALID_STATE', "This download isn't waiting on a file");
@@ -1341,7 +1341,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async getDetail(id: string): Promise<EngineResult<Detail>> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     const pieceLength = Math.max(1, Math.ceil(t.totalSizeBytes / t.piecesTotal));
     return {
       ok: true,
@@ -1372,7 +1372,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async pause(id: string): Promise<EngineResult> {
     if (this.torrents.get(id)?.state === 'MOVING') return fail('UNSUPPORTED', 'Wait for the move to finish.');
-    return this.pauseTorrent(id) ? ok() : fail('NOT_FOUND', 'Torrent not found.');
+    return this.pauseTorrent(id) ? ok() : fail('NOT_FOUND', 'تورنت پیدا نشد.');
   }
 
   public async resume(id: string): Promise<EngineResult> {
@@ -1384,13 +1384,13 @@ export class MaglevMockEngine implements MaglevEngineApi {
       if (refusal) return fail(refusal.code, refusal.message);
       m.health = null;
     }
-    return this.resumeTorrent(id) ? ok() : fail('NOT_FOUND', 'Torrent not found.');
+    return this.resumeTorrent(id) ? ok() : fail('NOT_FOUND', 'تورنت پیدا نشد.');
   }
 
   /** Resumes the torrent and exempts it from the rule pauses until it finishes, is removed or is paused. */
   public async resumeAnyway(id: string): Promise<EngineResult> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     const m = this.metaOf(id);
     m.allowedAnyway = true;
     m.allowedSeeding = t.progressPercent >= 100;
@@ -1399,7 +1399,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async recheck(id: string): Promise<EngineResult> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     const m = this.metaOf(id);
     m.priorState = t.state === 'CHECKING' ? m.priorState : t.state;
     t.state = 'CHECKING';
@@ -1410,12 +1410,12 @@ export class MaglevMockEngine implements MaglevEngineApi {
   }
 
   public async delete(id: string, deleteFiles: boolean): Promise<EngineResult> {
-    return this.deleteTorrent(id, deleteFiles) ? ok() : fail('NOT_FOUND', 'Torrent not found.');
+    return this.deleteTorrent(id, deleteFiles) ? ok() : fail('NOT_FOUND', 'تورنت پیدا نشد.');
   }
 
   public async setIncludedFiles(id: string, indices: number[]): Promise<EngineResult> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     const include = new Set(indices);
     t.files.forEach((f) => {
       f.priority = include.has(f.index) ? (f.priority > 0 ? f.priority : 1) : 0;
@@ -1427,7 +1427,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   private validatePriorities(list: FilePriorityEntry[], fileCount: number): string | null {
     for (const e of list) {
       if (!Number.isInteger(e.index) || e.index < 0 || e.index >= fileCount) return `Unknown file ${e.index}.`;
-      if (e.priority !== 'first' && e.priority !== 'normal' && e.priority !== 'skip') return 'Unknown priority.';
+      if (e.priority !== 'first' && e.priority !== 'normal' && e.priority !== 'skip') return 'اولویت ناشناخته است.';
     }
     if (list.every((e) => e.priority === 'skip')) return 'Keep at least one file.';
     return null;
@@ -1435,7 +1435,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async setFilePriorities(id: string, priorities: FilePriorityEntry[]): Promise<EngineResult> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     const bad = this.validatePriorities(priorities, t.files.length);
     if (bad) return fail('INVALID_SOURCE', bad);
     for (const e of priorities) {
@@ -1453,7 +1453,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
    */
   public async removeFiles(id: string, indices: number[]): Promise<EngineResult<{ freedBytes: number }>> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     if (t.state === 'MOVING') return fail('UNSUPPORTED', 'Wait for the move to finish.');
     if (t.state === 'CHECKING') return fail('UNSUPPORTED', 'Wait until the torrent has been checked, then remove files.');
     if (!Array.isArray(indices) || indices.length === 0) return fail('INVALID_SOURCE', 'Pick at least one file to remove.');
@@ -1522,7 +1522,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   public async setHealth(id: string, tag: HealthTag | ''): Promise<EngineResult> {
     if (tag !== '' && !HEALTH_TAGS.includes(tag)) return fail('INVALID_ARGUMENT', "That isn't a known health state");
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     const m = this.metaOf(id);
     if (tag === '') {
       const previous = m.health;
@@ -1570,7 +1570,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async fileHealth(id: string): Promise<EngineResult<{ files: FileHealthEntry[] }>> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     if (t.state === 'MOVING') return fail('INVALID_STATE', 'This torrent is moving. Wait for the move to finish.');
     const states = this.metaOf(id).fileStates;
     return {
@@ -1588,7 +1588,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
     dir: string
   ): Promise<EngineResult> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     if (t.state === 'MOVING') return fail('INVALID_STATE', 'This torrent is moving. Wait for the move to finish.');
     if (t.state === 'CHECKING') return fail('INVALID_STATE', 'Wait until the torrent has been checked.');
     const m = this.metaOf(id);
@@ -1628,7 +1628,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async reannounce(id: string): Promise<EngineResult<{ retryAfterSecs?: number }>> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     if (t.state !== 'DOWNLOADING' && t.state !== 'SEEDING') {
       return fail('UNSUPPORTED', 'Peers can only be refreshed while downloading or seeding.');
     }
@@ -1650,7 +1650,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
     const checked = checkTrackerLines(urls);
     if (!checked.ok) return fail('INVALID_ARGUMENT', checked.message);
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     if (t.state === 'MOVING') return fail('UNSUPPORTED', 'Wait for the move to finish.');
     const have = new Set(t.trackers.map((tr) => trackerKey(tr.url)));
     const fresh = checked.urls.filter((u) => !have.has(trackerKey(u)));
@@ -1667,7 +1667,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   public async removeTracker(id: string, url: string): Promise<EngineResult<{ announced: boolean }>> {
     if (!url.trim()) return fail('INVALID_ARGUMENT', 'Choose which tracker to remove');
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     if (t.state === 'MOVING') return fail('UNSUPPORTED', 'Wait for the move to finish.');
     const key = trackerKey(url);
     const at = t.trackers.findIndex((tr) => trackerKey(tr.url) === key);
@@ -1679,7 +1679,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async exportTorrent(id: string): Promise<EngineResult<TorrentExport>> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     if (t.state === 'INITIALIZING') {
       return fail('NOT_READY', "Maglev is still getting this torrent's details. Try again in a moment.");
     }
@@ -1756,7 +1756,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async streamUrl(id: string, fileIndex: number): Promise<EngineResult<{ url: string; mime: string }>> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     const f = t.files.find((x) => x.index === fileIndex);
     if (!f) return fail('NOT_FOUND', 'File not found.');
     if (f.priority === 0) return fail('UNSUPPORTED', 'This file is skipped, so it is not being downloaded.');
@@ -1764,7 +1764,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   }
 
   public async setTorrentLimits(id: string, limits: TorrentLimits): Promise<EngineResult> {
-    if (!this.torrents.has(id)) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!this.torrents.has(id)) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     const clamp = (n: number) => (Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), MAX_LIMIT_BPS) : 0);
     const m = this.metaOf(id);
     m.downLimitBps = clamp(limits.downBps);
@@ -1775,16 +1775,16 @@ export class MaglevMockEngine implements MaglevEngineApi {
 
   public async moveStorage(id: string, target: MoveTarget): Promise<EngineResult> {
     const t = this.torrents.get(id);
-    if (!t) return fail('NOT_FOUND', 'Torrent not found.');
+    if (!t) return fail('NOT_FOUND', 'تورنت پیدا نشد.');
     if (t.state === 'INITIALIZING' || t.state === 'CHECKING' || t.state === 'MOVING') {
-      return fail('UNSUPPORTED', 'Wait for this torrent to finish its current step, then try again.');
+      return fail('UNSUPPORTED', 'صبر کنید این تورنت گام کنونی‌اش را تمام کند، بعد دوباره تلاش کنید.');
     }
     let dest = DEFAULT_MOVE_DIR;
     if (target.kind === 'tree') {
-      if (!target.uri) return fail('PERMISSION', 'Maglev does not have permission to write to that folder.');
+      if (!target.uri) return fail('PERMISSION', 'برنامه اجازهٔ نوشتن در آن پوشه را ندارد.');
       dest = `/storage/emulated/0/${decodeURIComponent(target.uri.split('/').pop() ?? '').replace(/^primary:/, '')}`;
     }
-    if (dest === t.savePath) return fail('UNSUPPORTED', 'This torrent is already in that folder.');
+    if (dest === t.savePath) return fail('UNSUPPORTED', 'این تورنت از پیش در آن پوشه است.');
     const m = this.metaOf(id);
     m.priorState = t.state;
     m.moveProgress = 0;
@@ -1807,11 +1807,11 @@ export class MaglevMockEngine implements MaglevEngineApi {
   public async setSchedule(config: ScheduleConfig): Promise<EngineResult> {
     const time = /^([01]\d|2[0-3]):[0-5]\d$/;
     for (const r of config?.rules ?? []) {
-      if (!r.id || !time.test(r.start) || !time.test(r.end)) return fail('INVALID_SOURCE', 'Use times like 22:00.');
+      if (!r.id || !time.test(r.start) || !time.test(r.end)) return fail('INVALID_SOURCE', 'از ساعت‌هایی مثل ۲۲:۰۰ استفاده کنید.');
       if (!Array.isArray(r.days) || r.days.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) {
-        return fail('INVALID_SOURCE', 'Pick days from Monday to Sunday.');
+        return fail('INVALID_SOURCE', 'روزها را از دوشنبه تا یکشنبه برگزینید.');
       }
-      if (r.action !== 'pause' && r.action !== 'limit') return fail('INVALID_SOURCE', 'Unknown schedule action.');
+      if (r.action !== 'pause' && r.action !== 'limit') return fail('INVALID_SOURCE', 'کار زمان‌بندی ناشناخته است.');
     }
     this.schedule = JSON.parse(JSON.stringify(config));
     return ok();
@@ -1822,7 +1822,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   }
 
   public async setFeedAutomation(config: FeedAutomationConfig): Promise<EngineResult> {
-    if (![15, 30, 60].includes(config?.intervalMins)) return fail('INVALID_SOURCE', 'Check every 15, 30 or 60 minutes.');
+    if (![15, 30, 60].includes(config?.intervalMins)) return fail('INVALID_SOURCE', 'هر ۱۵، ۳۰ یا ۶۰ دقیقه بررسی کنید.');
     for (const r of config.rules ?? []) {
       for (const pattern of [r.include, r.exclude]) {
         const m = /^\/(.+)\/$/.exec(pattern ?? '');
@@ -1830,7 +1830,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
           try {
             new RegExp(m[1], 'i');
           } catch {
-            return fail('INVALID_SOURCE', 'One of the rules has an invalid pattern.');
+            return fail('INVALID_SOURCE', 'یکی از قانون‌ها الگوی نامعتبری دارد.');
           }
         }
       }
@@ -1844,7 +1844,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   }
 
   public async runFeedCheckNow(): Promise<EngineResult> {
-    return this.feedAutomation.enabled ? ok() : fail('UNSUPPORTED', 'Turn on automatic downloads first.');
+    return this.feedAutomation.enabled ? ok() : fail('UNSUPPORTED', 'نخست دانلودهای خودکار را روشن کنید.');
   }
 
   public async version(): Promise<{ engine: string; version: string }> {
@@ -1885,7 +1885,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   }
 
   public async openFile(id: string, _fileIndex: number): Promise<EngineResult> {
-    return this.torrents.has(id) ? ok() : fail('NOT_FOUND', 'Torrent not found.');
+    return this.torrents.has(id) ? ok() : fail('NOT_FOUND', 'تورنت پیدا نشد.');
   }
 
   public async shareFile(id: string, fileIndex: number): Promise<EngineResult> {
@@ -1927,7 +1927,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   // Subtitles. Deterministic and in memory; nothing touches a disk.
   private savedSubtitles = new Map<string, string>();
   public async subtitleHash(pathOrUri: string): Promise<SubtitleHashResult> {
-    if (!pathOrUri) throw subtitleError('NOT_FOUND', 'The video was not found');
+    if (!pathOrUri) throw subtitleError('NOT_FOUND', 'ویدیو پیدا نشد');
     const bytes = 200_000_000 + (fnv1a(pathOrUri, 2166136261) % 1_000_000_000);
     const hi = fnv1a(pathOrUri, 7);
     const lo = fnv1a(`${pathOrUri}:${bytes}`, 13);
@@ -1935,11 +1935,11 @@ export class MaglevMockEngine implements MaglevEngineApi {
   }
   public async saveSubtitle(videoPathOrUri: string, fileName: string, base64: string, replace: boolean): Promise<SubtitleSaveResult> {
     if (!fileName || fileName.includes('/') || fileName.includes('..') || new TextEncoder().encode(fileName).length > 255) {
-      throw subtitleError('CANT_WRITE', "That file name can't be used");
+      throw subtitleError('CANT_WRITE', "آن نام فایل قابل استفاده نیست");
     }
     const dir = videoPathOrUri.includes('/') ? videoPathOrUri.slice(0, videoPathOrUri.lastIndexOf('/') + 1) : '';
     const path = dir + fileName;
-    if (this.savedSubtitles.has(path) && !replace) throw subtitleError('NAME_TAKEN', 'A file with this name already exists');
+    if (this.savedSubtitles.has(path) && !replace) throw subtitleError('NAME_TAKEN', 'فایلی با این نام از پیش هست');
     this.savedSubtitles.set(path, base64);
     return { path };
   }
@@ -1952,7 +1952,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
     return { installer: null, managedBy: null, versionCode: null };
   }
   private updateUnavailable(): EngineResult<never> {
-    return { ok: false, code: 'UNSUPPORTED', debugMessage: 'Updates only work in a real build (the dev simulator cannot download or install).' } as EngineResult<never>;
+    return { ok: false, code: 'UNSUPPORTED', debugMessage: 'به‌روزرسانی فقط در نسخهٔ واقعی کار می‌کند (شبیه‌ساز توسعه نمی‌تواند دانلود یا نصب کند).' } as EngineResult<never>;
   }
   public async downloadUpdate(): Promise<EngineResult<{ path: string }>> {
     return this.updateUnavailable();

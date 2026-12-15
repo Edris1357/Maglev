@@ -27,7 +27,7 @@ function splitTitle(label: string): { title: string; year?: number } {
 
 /** Result blocks of the search answer (an HTML fragment, UTF-8). */
 export function parseRows(html: string): NoiRow[] {
-  if (/Acces direct interzis/i.test(html)) throw new ProviderError('parse', 'Unexpected response');
+  if (/Acces direct interzis/i.test(html)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const starts = [...html.matchAll(/<div\b[^>]*id=['"]round['"][^>]*>/gi)].map((m) => m.index ?? 0);
   const out: NoiRow[] = [];
   const seen = new Set<string>();

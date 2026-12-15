@@ -3,6 +3,7 @@
  * Pure TypeScript (no React or Expo imports) so Node tests run it directly with injected KV + SecretStore.
  * Secrets (API key and optional Bearer token) live only in SecretStore; passwords are never stored.
  */
+import { faDigits } from '../faDigits.ts';
 import {
   INITIAL_OPENSUBTITLES_STATE,
   effectiveAllowance,
@@ -71,11 +72,11 @@ function cleanState(raw: unknown): OpenSubtitlesPrefs {
 
 /** Local clock time `HH:MM` (24 h) for quota reset messages. */
 export function formatResetClock(resetAt: number | null | undefined): string {
-  if (typeof resetAt !== 'number' || !Number.isFinite(resetAt)) return 'later';
+  if (typeof resetAt !== 'number' || !Number.isFinite(resetAt)) return 'بعداً';
   const d = new Date(resetAt);
   const hh = String(d.getHours()).padStart(2, '0');
   const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
+  return `${faDigits(hh)}:${faDigits(mm)}`;
 }
 
 export type OpenSubtitlesStatusTone = 'normal' | 'warning' | 'danger';
@@ -96,26 +97,26 @@ export function openSubtitlesStatus(
   if (!prefs.hasKey || prefs.keyState === 'none') {
     return {
       configured: false,
-      title: 'Add OpenSubtitles',
-      line: 'Needs a free API key',
+      title: 'افزودن OpenSubtitles',
+      line: 'به کلید API رایگان نیاز دارد',
       tone: 'normal',
     };
   }
   if (prefs.keyState === 'checking') {
-    return { configured: true, title: 'OpenSubtitles', line: 'Checking API key…', tone: 'normal' };
+    return { configured: true, title: 'OpenSubtitles', line: 'در حال بررسی کلید API…', tone: 'normal' };
   }
   if (prefs.keyState === 'rejected') {
-    return { configured: true, title: 'OpenSubtitles', line: 'Key rejected · Tap to fix', tone: 'danger' };
+    return { configured: true, title: 'OpenSubtitles', line: 'کلید رد شد · برای اصلاح لمس کنید', tone: 'danger' };
   }
   if (!sourceEnabled) {
-    return { configured: true, title: 'OpenSubtitles', line: 'Turned off', tone: 'normal' };
+    return { configured: true, title: 'OpenSubtitles', line: 'خاموش است', tone: 'normal' };
   }
   const q = effectiveAllowance(prefs, now);
   if (q.state === 'exhausted') {
     return {
       configured: true,
       title: 'OpenSubtitles',
-      line: `Out of downloads until ${formatResetClock(q.resetAt)}`,
+      line: `سهمیهٔ دانلود تمام شده؛ تا ${faDigits(formatResetClock(q.resetAt))}`,
       tone: 'warning',
     };
   }
@@ -123,11 +124,11 @@ export function openSubtitlesStatus(
     return {
       configured: true,
       title: 'OpenSubtitles',
-      line: `Connected · ${q.remaining} of ${q.limit} left today`,
+      line: `متصل است · ${faDigits(q.remaining)} از ${faDigits(q.limit)} امروز مانده است`,
       tone: 'normal',
     };
   }
-  return { configured: true, title: 'OpenSubtitles', line: 'Connected', tone: 'normal' };
+  return { configured: true, title: 'OpenSubtitles', line: 'متصل است', tone: 'normal' };
 }
 
 export function createOpenSubtitlesPrefsStore(kv: KeyValueStore, secrets: SecretStore) {

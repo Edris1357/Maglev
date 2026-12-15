@@ -49,7 +49,7 @@ export function StopMaglevDialog({ visible, onClose }: { visible: boolean; onClo
       actions={
         <>
           <Button label={failed ? notificationsCopy.stopRetry : notificationsCopy.stopConfirmAction} variant="dangerFilled" fullWidth loading={busy} onPress={() => void stop()} />
-          <Button label="Cancel" variant="secondary" fullWidth onPress={close} />
+          <Button label="لغو" variant="secondary" fullWidth onPress={close} />
         </>
       }
     >

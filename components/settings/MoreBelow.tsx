@@ -6,7 +6,7 @@ import { PixelIcon } from '../PixelIcon';
 import { PressableScale } from '../ui';
 import { useReduceMotion } from '../motion';
 
-const MORE_BELOW_LABEL = 'More below';
+const MORE_BELOW_LABEL = 'بیشتر در پایین';
 const FADE_HEIGHT = 72;
 const FADE_BANDS = 12;
 const BOB_CYCLES = 3;
@@ -50,7 +50,7 @@ export function MoreBelowPill({ onPress }: { onPress: () => void }) {
       <PressableScale
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel="Scroll down for more settings"
+        accessibilityLabel="برای تنظیمات بیشتر به پایین بکشید"
         style={s.pill}
       >
         <Text style={s.text}>{MORE_BELOW_LABEL}</Text>

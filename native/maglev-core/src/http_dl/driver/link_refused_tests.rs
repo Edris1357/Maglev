@@ -73,7 +73,7 @@ fn a_probe_403_is_a_refused_link_unless_the_link_has_a_login() {
     assert_eq!(e.http_status, Some(403));
     assert_eq!(
         e.message,
-        "The site refused this link. Open the page in Maglev's browser and start the download from there, or paste a fresh link."
+        "سایت این پیوند را رد کرد. صفحه را در مرورگر برنامه باز کنید و دانلود را از آنجا شروع کنید، یا پیوند تازه‌ای بچسبانید."
     );
     let with_login = with_link_login(ProbeFail::Refused(403), true);
     assert!(matches!(with_login, ProbeFail::Auth(403)));
@@ -87,9 +87,9 @@ fn a_probe_429_or_503_says_the_server_is_busy() {
         let e = probe_error(ProbeFail::Status(status, None));
         assert_eq!(e.code, ErrorCode::HttpStatus);
         assert_eq!(e.http_status, Some(status));
-        assert_eq!(e.message, "The server is busy right now. Try again in a moment.");
+        assert_eq!(e.message, "سرور الان مشغول است. کمی بعد دوباره تلاش کنید.");
     }
-    assert_eq!(probe_error(ProbeFail::Status(500, None)).message, "The server returned an error (500).");
+    assert_eq!(probe_error(ProbeFail::Status(500, None)).message, "سرور خطا برگرداند (۵۰۰).");
 }
 
 // ---- a local server that wants the page's headers ----
@@ -516,7 +516,7 @@ async fn extract_audio_waits_in_verifying_survives_retry_and_cleans_part_on_fini
     d.retry(&id).unwrap();
     assert_eq!(d.state_of(&id), Some(State::Verifying));
     d.finish_mux(&id, false, None).unwrap();
-    assert_eq!(d.snapshots()[0]["error"]["message"], "Couldn't take the sound from this video. Try again.");
+    assert_eq!(d.snapshots()[0]["error"]["message"], "صدا از این ویدیو گرفته نشد. دوباره تلاش کنید.");
     d.retry(&id).unwrap();
     assert_eq!(d.state_of(&id), Some(State::Verifying));
     let snap2 = d.snapshots();

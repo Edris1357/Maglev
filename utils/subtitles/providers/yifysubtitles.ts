@@ -120,7 +120,7 @@ export const yifysubtitles: SubtitleProvider = {
     const page = absUrl(ctx.baseUrl, c.id);
     const html = await httpPage(page, { signal: ctx.signal, referer: `${ctx.baseUrl}/` });
     const path = parseDownloadPath(html);
-    if (!path) throw new ProviderError('parse', 'Unexpected response');
+    if (!path) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
     // The zip is only served with the subtitle page as referer.
     return toPayload((await httpBytes(absUrl(ctx.baseUrl, path), { signal: ctx.signal, referer: page })).bytes, c.language);
   },

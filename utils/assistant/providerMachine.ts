@@ -60,26 +60,26 @@ export const PROVIDER_TIMEOUT_MS = 10 * 60 * 1000;
 
 /** Copy. `{provider}` is replaced with the provider name by `fillProvider` when the reason is set. */
 export const COPY = {
-  pasteKey: 'Paste a key',
-  httpsOnly: 'That address must start with https://',
-  needAddress: "Type your computer's address, like http://192.168.1.20:11434/v1",
-  pickModel: 'Pick a model',
-  cantUseTools: "This model can't work with Maglev's actions. Pick another.",
-  badKey: "{provider} didn't accept this key. Paste it again or make a new one.",
-  outOfCredits: 'Your {provider} account is out of credit. Top up on their site or pick another model.',
+  pasteKey: 'کلیدی بچسبانید',
+  httpsOnly: 'آن نشانی باید با https:// شروع شود',
+  needAddress: "نشانی رایانه‌تان را بنویسید، مثل http://192.168.1.20:11434/v1",
+  pickModel: 'مدلی برگزینید',
+  cantUseTools: "این مدل با کارهای برنامه سازگار نیست. مدل دیگری برگزینید.",
+  badKey: "{provider} این کلید را قبول نکرد. دوباره بچسبانید یا کلید تازه‌ای بسازید.",
+  outOfCredits: 'اعتبار حساب {provider} شما تمام شده است. در سایتشان شارژ کنید یا مدل دیگری برگزینید.',
   noCreditOpenRouter:
-    'Your OpenRouter account has no credit yet. Pick a free model below, or add credit on openrouter.ai and test again.',
-  saveFailed: "Couldn't save the key on this phone. Try again.",
-  cantReach: "Couldn't reach the provider. Try again.",
-  signInFailed: "Sign-in didn't finish. Try again.",
-  signInTimedOut: 'Sign-in took too long. Try again.',
-  modelNotFound: "That model wasn't found. Check the name.",
-  rateLimited: 'Too many requests. Wait a minute and test again.',
-  rejected: 'The provider refused the test. Check the address and model.',
-  localCaption: 'Runs on your network. Nothing leaves it.',
+    'حساب OpenRouter شما هنوز اعتبار ندارد. مدل رایگانی در پایین برگزینید یا در openrouter.ai اعتبار بیفزایید و دوباره آزمایش کنید.',
+  saveFailed: "نشد کلید را روی این گوشی ذخیره کرد. دوباره تلاش کنید.",
+  cantReach: "به ارائه‌دهنده نرسیدیم. دوباره تلاش کنید.",
+  signInFailed: "ورود تمام نشد. دوباره تلاش کنید.",
+  signInTimedOut: 'ورود خیلی طول کشید. دوباره تلاش کنید.',
+  modelNotFound: "آن مدل پیدا نشد. نام را بررسی کنید.",
+  rateLimited: 'درخواست‌ها زیاد شده‌اند. یک دقیقه صبر کنید و دوباره آزمایش کنید.',
+  rejected: 'ارائه‌دهنده آزمایش را رد کرد. نشانی و مدل را بررسی کنید.',
+  localCaption: 'روی شبکهٔ شما اجرا می‌شود. چیزی از آن بیرون نمی‌رود.',
 } as const;
 
-/** The name shown in copy for a preset id. Unknown ids read as "The provider". */
+/** The name shown in copy for a preset id. Unknown ids read as "ارائه‌دهنده". */
 export function providerName(preset: string): string {
   switch (preset) {
     case 'openrouter':
@@ -91,9 +91,9 @@ export function providerName(preset: string): string {
     case 'gemini':
       return 'Gemini';
     case 'custom':
-      return 'Your server';
+      return 'سرور شما';
     default:
-      return 'The provider';
+      return 'ارائه‌دهنده';
   }
 }
 

@@ -59,7 +59,7 @@ pub fn parse_limits(json: &str) -> Result<TorrentLimits, EngineError> {
         .map_err(|_| {
             EngineError::new(
                 ErrorCode::InvalidSource,
-                "The speed limit couldn't be read",
+                "محدودیت سرعت خوانده نشد",
             )
         })
 }

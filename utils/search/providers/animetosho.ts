@@ -17,7 +17,7 @@ function parseSubmitted(s: string | undefined): number | undefined {
  * a size in a tooltip, a magnet link and "Seeders: n / Leechers: n". Entries that do not match are skipped.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   const entries = body.split(/(?=<div class="home_list_entry[ "])/).slice(1);
   for (const e of entries) {

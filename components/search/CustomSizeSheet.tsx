@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { spacing } from '../../constants/theme';
 import { customSizeCopy } from '../../constants/copy';
 import { Button, SegmentedControl, Sheet, TextField } from '../ui';
-import { SIZE_UNITS, checkCustomSize, fieldFor, readSize, type SizeFilter, type SizeUnit } from './sizeRange';
+import { SIZE_UNITS, SIZE_UNIT_LABEL, checkCustomSize, fieldFor, readSize, type SizeFilter, type SizeUnit } from './sizeRange';
 
-const UNIT_OPTIONS = SIZE_UNITS.map((u) => ({ value: u, label: u }));
+const UNIT_OPTIONS = SIZE_UNITS.map((u) => ({ value: u, label: SIZE_UNIT_LABEL[u] }));
 
 export interface CustomSizeSheetProps {
   visible: boolean;

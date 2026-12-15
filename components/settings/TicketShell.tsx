@@ -89,7 +89,7 @@ const makeStyles = (c: ThemeColors, dark: boolean) =>
       borderRadius: radius.md,
       minHeight: TICKET_MIN_HEIGHT,
     },
-    main: { flex: 1, minWidth: 0, paddingVertical: spacing.md, paddingLeft: spacing.xl, paddingRight: spacing.md, gap: spacing.xs, justifyContent: 'center' },
+    main: { flex: 1, minWidth: 0, paddingVertical: spacing.md, paddingStart: spacing.xl, paddingEnd: spacing.md, gap: spacing.xs, justifyContent: 'center' },
     top: { ...type.brand, fontSize: 9, letterSpacing: 0.5, color: c.onAccent, opacity: dark ? 0.7 : 1 }, // design-exception: ticket label in a fixed-size stub, 9 px Silkscreen
     title: { ...type.bodyStrong, fontSize: type.size.xl, lineHeight: 22, color: c.onAccent },
     body: { ...type.body, fontSize: type.size.sm, lineHeight: 16, color: c.onAccent, opacity: dark ? 0.8 : 1 },

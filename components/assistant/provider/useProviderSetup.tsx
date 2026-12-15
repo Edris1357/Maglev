@@ -68,8 +68,8 @@ function initialState(p: { presetId: PresetId; baseUrl: string; keyRef: string |
   return INITIAL_PROVIDER_STATE;
 }
 
-const SIGN_IN_CODE_HINT = 'Paste the code OpenRouter shows you.';
-const LOCAL_NAME = "Use the computer's address (like 192.168.1.20), not a .local name.";
+const SIGN_IN_CODE_HINT = 'کدی را که OpenRouter نشانتان می‌دهد بچسبانید.';
+const LOCAL_NAME = 'از نشانی رایانه استفاده کنید (مثل 192.168.1.20)، نه از نام .local.';
 
 export function useProviderSetup(opts?: { onExpireCards?: () => void }) {
   const prefs = useAssistantPrefs();

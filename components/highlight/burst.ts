@@ -42,5 +42,5 @@ export function burstLayout(count: number, sizes: readonly number[], waves: numb
 
 /** The badge's two segments for a highlight key: the lime word and the version cut into the card. */
 export function badgeParts(version: string): { label: string; version: string } {
-  return { label: 'NEW', version };
+  return { label: 'تازه', version: version.replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]).replace('.', '٫') };
 }

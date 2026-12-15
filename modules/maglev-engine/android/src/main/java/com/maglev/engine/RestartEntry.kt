@@ -39,9 +39,9 @@ object RestartEntryPolicy {
     }
 
     fun reminderTitle(count: Int): String = when {
-        count == 1 -> "Tap to continue 1 download"
-        count > 1 -> "Tap to continue $count downloads"
-        else -> "Tap to continue your downloads"
+        count == 1 -> "برای ادامهٔ ۱ دانلود لمس کنید"
+        count > 1 -> "برای ادامهٔ ${com.maglev.engine.service.PersianText.digits(count)} دانلود لمس کنید"
+        else -> "برای ادامهٔ دانلودها لمس کنید"
     }
 
     /** Heartbeat gap above which Android is assumed to have killed the process. */
@@ -102,7 +102,7 @@ object RestartPrefs {
 /** Android side of the restart-after-boot rules. Every entry point (boot, package update, sticky restart) runs [run]. */
 object RestartEntry {
     private const val TAG = "MaglevRestart"
-    const val STOPPED_NOTICE = "Maglev was stopped by Android. Downloads resumed."
+    const val STOPPED_NOTICE = "برنامه توسط اندروید متوقف شده بود. دانلودها ادامه پیدا کردند."
 
     fun run(context: Context, kind: RestartEntryKind) {
         val c = context.applicationContext

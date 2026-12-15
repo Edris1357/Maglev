@@ -25,7 +25,7 @@ function TimeButton({ label, value, onPress }: { label: string; value: string; o
     <PressableScale
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${label} time ${value}`}
+      accessibilityLabel={`ساعت ${label} ${value}`}
       style={() => [styles.time]}
     >
       <Text style={styles.timeLabel}>{label}</Text>
@@ -57,34 +57,34 @@ export function RuleSheet({ visible, rule, isNew, onClose, onSave, onDelete }: R
   const noDays = draft.days.length === 0;
   const noLimit = draft.action === 'limit' && !draft.downBps && !draft.upBps;
   const note = isAllDay(draft)
-    ? 'Start and end are the same, so this runs all day.'
+    ? 'شروع و پایان یکی‌اند، پس این تمام روز اجرا می‌شود.'
     : isOvernight(draft)
-      ? `Runs overnight, from ${draft.start} until ${draft.end} the next morning. Days mean the day it starts.`
+      ? `شبانه اجرا می‌شود، از ${draft.start} تا ${draft.end} صبح روز بعد. روزها یعنی روزی که شروع می‌شود.`
       : null;
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={isNew ? 'New rule' : 'Edit rule'} scroll={false}>
+    <Sheet visible={visible} onClose={onClose} title={isNew ? 'قانون تازه' : 'ویرایش قانون'} scroll={false}>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <Text style={styles.label}>Days</Text>
+        <Text style={styles.label}>روزها</Text>
         <View style={styles.wrap}>
           {DAY_LABELS.map((label, d) => (
             <Chip key={label} label={label} selected={draft.days.includes(d)} onPress={() => toggleDay(d)} />
           ))}
         </View>
 
-        <Text style={styles.label}>Time</Text>
+        <Text style={styles.label}>ساعت</Text>
         <View style={styles.timeRow}>
-          <TimeButton label="From" value={draft.start} onPress={() => setPicking('start')} />
-          <TimeButton label="Until" value={draft.end} onPress={() => setPicking('end')} />
+          <TimeButton label="از" value={draft.start} onPress={() => setPicking('start')} />
+          <TimeButton label="تا" value={draft.end} onPress={() => setPicking('end')} />
         </View>
         {note ? <Text style={styles.note}>{note}</Text> : null}
 
-        <Text style={styles.label}>What happens</Text>
+        <Text style={styles.label}>چه اتفاقی می‌افتد</Text>
         <SegmentedControl
-          accessibilityLabel="Rule action"
+          accessibilityLabel="عمل قانون"
           options={[
-            { value: 'pause', label: 'Pause' },
-            { value: 'limit', label: 'Limit speed' },
+            { value: 'pause', label: 'توقف' },
+            { value: 'limit', label: 'محدود کردن سرعت' },
           ]}
           value={draft.action}
           onChange={setAction}
@@ -92,33 +92,33 @@ export function RuleSheet({ visible, rule, isNew, onClose, onSave, onDelete }: R
 
         {draft.action === 'limit' ? (
           <>
-            <Text style={styles.label}>Download limit</Text>
+            <Text style={styles.label}>محدودیت دانلود</Text>
             <View style={styles.wrap}>
               {LIMIT_PRESETS.map((p) => (
                 <Chip key={p.bps} label={p.label} selected={(draft.downBps ?? 0) === p.bps} onPress={() => setDraft((r) => ({ ...r, downBps: p.bps }))} />
               ))}
             </View>
-            <Text style={styles.label}>Upload limit</Text>
+            <Text style={styles.label}>محدودیت بارگذاری</Text>
             <View style={styles.wrap}>
               {LIMIT_PRESETS.map((p) => (
                 <Chip key={p.bps} label={p.label} selected={(draft.upBps ?? 0) === p.bps} onPress={() => setDraft((r) => ({ ...r, upBps: p.bps }))} />
               ))}
             </View>
-            {noLimit ? <Text style={styles.error}>Pick a download or upload limit.</Text> : null}
+            {noLimit ? <Text style={styles.error}>یک محدودیت دانلود یا بارگذاری انتخاب کنید.</Text> : null}
           </>
         ) : null}
-        {noDays ? <Text style={styles.error}>Pick at least one day.</Text> : null}
+        {noDays ? <Text style={styles.error}>دست‌کم یک روز انتخاب کنید.</Text> : null}
 
         <View style={styles.actions}>
-          {onDelete && !isNew ? <Button label="Delete" variant="danger" onPress={onDelete} /> : null}
+          {onDelete && !isNew ? <Button label="حذف" variant="danger" onPress={onDelete} /> : null}
           <View style={styles.spacer} />
-          <Button label="Cancel" variant="ghost" onPress={onClose} />
-          <Button label="Save" onPress={() => onSave(draft)} disabled={noDays || noLimit} />
+          <Button label="لغو" variant="ghost" onPress={onClose} />
+          <Button label="ذخیره" onPress={() => onSave(draft)} disabled={noDays || noLimit} />
         </View>
       </ScrollView>
       <TimePickerSheet
         visible={picking !== null}
-        title={picking === 'start' ? 'Start time' : 'End time'}
+        title={picking === 'start' ? 'ساعت شروع' : 'ساعت پایان'}
         value={picking === 'end' ? draft.end : draft.start}
         onClose={() => setPicking(null)}
         onSubmit={(v) => {

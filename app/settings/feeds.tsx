@@ -16,8 +16,8 @@ const STATUS_REFRESH_MS = 20_000;
 const SETTLE_MS = 250;
 
 function ruleSubtitle(r: FeedRule, feeds: Feed[]): string {
-  const where = r.feedIds.length === 0 ? 'All feeds' : feeds.filter((f) => r.feedIds.includes(f.id)).map((f) => f.name).join(', ') || 'Feed removed';
-  return `${r.include.trim() || 'Anything'} · ${where}`;
+  const where = r.feedIds.length === 0 ? 'همهٔ خوراک‌ها' : feeds.filter((f) => r.feedIds.includes(f.id)).map((f) => f.name).join('، ') || 'خوراک حذف شده';
+  return `${r.include.trim() || 'هر چیزی'} · ${where}`;
 }
 
 export default function AutoDownloadSettings() {
@@ -98,70 +98,70 @@ export default function AutoDownloadSettings() {
   };
 
   return (
-    <SettingsPage title="Auto-download">
+    <SettingsPage title="دانلود خودکار">
       <Stack.Screen options={{ headerShown: false }} />
       <Card>
         <ListRow
           icon="feeds"
-          title="Download new items automatically"
-          subtitle="Checks your feeds in the background and adds matching torrents."
+          title="دانلود خودکار موارد تازه"
+          subtitle="خوراک‌های شما را در پس‌زمینه بررسی می‌کند و تورنت‌های جور را اضافه می‌کند."
           accessory={
             <Toggle
               value={auto.enabled}
               onValueChange={(enabled) => updateFeedAutomation({ enabled })}
-              accessibilityLabel="Download new items automatically"
+              accessibilityLabel="دانلود خودکار موارد تازه"
             />
           }
         />
       </Card>
 
       <ChipGroup
-        label="Check every"
-        options={INTERVALS.map((m) => ({ value: m, label: `${m} min` }))}
+        label="بررسی هر"
+        options={INTERVALS.map((m) => ({ value: m, label: `${m} دقیقه` }))}
         value={auto.intervalMins}
         onChange={(intervalMins) => updateFeedAutomation({ intervalMins })}
       />
 
       <View style={styles.section}>
-        <SectionHeader title="Rules" />
+        <SectionHeader title="قانون‌ها" />
         {loadedFeeds !== null && feeds.length === 0 ? (
-          <Caption>You do not follow any feeds yet. Add one in the Feeds tab, then make a rule here.</Caption>
+          <Caption>هنوز هیچ خوراکی را دنبال نمی‌کنید. یکی در زبانهٔ خوراک‌ها اضافه کنید، بعد اینجا قانون بسازید.</Caption>
         ) : null}
         {auto.rules.length === 0 ? (
-          feeds.length > 0 ? <Caption>No rules yet. A rule picks which new items to download.</Caption> : null
+          feeds.length > 0 ? <Caption>هنوز قانونی نیست. قانون مشخص می‌کند کدام موارد تازه دانلود شوند.</Caption> : null
         ) : (
           <Card>
             {auto.rules.map((r) => (
               <ListRow
                 key={r.id}
-                title={r.name || 'Untitled rule'}
+                title={r.name || 'قانون بدون نام'}
                 subtitle={ruleSubtitle(r, feeds)}
-                value={r.enabled ? undefined : 'Off'}
+                value={r.enabled ? undefined : 'خاموش'}
                 onPress={() => setEditing({ rule: r, isNew: false })}
               />
             ))}
           </Card>
         )}
         {feeds.length > 0 ? (
-          <Button label="Add rule" icon="plus" variant="secondary" onPress={() => setEditing({ rule: newFeedRule(), isNew: true })} />
+          <Button label="افزودن قانون" icon="plus" variant="secondary" onPress={() => setEditing({ rule: newFeedRule(), isNew: true })} />
         ) : (
-          <Button label="Open Feeds" icon="feeds" variant="secondary" onPress={() => router.navigate('/(tabs)/feeds')} />
+          <Button label="باز کردن خوراک‌ها" icon="feeds" variant="secondary" onPress={() => router.navigate('/(tabs)/feeds')} />
         )}
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="Status" />
+        <SectionHeader title="وضعیت" />
         <Card>
-          <ListRow title="Last checked" value={status?.lastRunAt ? relativeTime(status.lastRunAt) : 'Not yet'} />
-          <ListRow title="Added so far" value={String(status?.addedTotal ?? 0)} />
-          <ListRow title="Waiting to be added" value={String(status?.pending ?? 0)} />
+          <ListRow title="آخرین بررسی" value={status?.lastRunAt ? relativeTime(status.lastRunAt) : 'هنوز نه'} />
+          <ListRow title="تاکنون اضافه‌شده" value={String(status?.addedTotal ?? 0)} />
+          <ListRow title="در انتظار افزودن" value={String(status?.pending ?? 0)} />
         </Card>
         {status?.lastError ? (
           <Text style={styles.error} accessibilityRole="alert">
             {status.lastError}
           </Text>
         ) : null}
-        <Button label="Check now" icon="recheck" variant="secondary" loading={checking} onPress={checkNow} />
+        <Button label="همین حالا بررسی کن" icon="recheck" variant="secondary" loading={checking} onPress={checkNow} />
       </View>
 
       {editing ? (

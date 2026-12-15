@@ -98,7 +98,7 @@ function PickerView({ url, onClose }: { url: string; onClose: () => void }) {
   const nextStart = useRef(1);
   const token = useRef(0);
   // The account mode the first page was read with: later pages must use it too, or a playlist opened with
-  // "Try again with my account" falls back to `auto` and its remaining pages are refused.
+  // "تلاش دوباره with my account" falls back to `auto` and its remaining pages are refused.
   const modeRef = useRef<SignInMode | undefined>(undefined);
   // The native read this screen is waiting on, so leaving the screen or starting another read can stop it.
   const readIdRef = useRef<string | null>(null);
@@ -299,7 +299,7 @@ function PickerView({ url, onClose }: { url: string; onClose: () => void }) {
           <View style={styles.loadingBar}>
             <ProgressBar indeterminate decorative />
           </View>
-          <Button label="Cancel" variant="ghost" onPress={onClose} />
+          <Button label="لغو" variant="ghost" onPress={onClose} />
         </View>
       </Screen>
     );
@@ -574,7 +574,7 @@ function QueueView({ id, onClose }: { id: string; onClose: () => void }) {
   const needAccount = isBatch ? 0 : needAccountCount(queue);
   const sites = Object.keys(queue.stoppedSites ?? {});
   const stoppedLine = isBatch ? (sites.length ? sites.map((site) => BC.siteStopped(site)).join(' ') : null) : listStoppedLine(queue);
-  // A batch's Try again would start a playlist queue, so only a playlist queue offers it.
+  // A batch's تلاش دوباره would start a playlist queue, so only a playlist queue offers it.
   const retryable = isBatch ? 0 : retryableEntries(queue.entries, queue.state).length;
   const batchFailed = (queue.counts?.failed ?? 0) + (queue.counts?.timeout ?? 0);
   const headline = isBatch
@@ -640,7 +640,7 @@ const makeStyles = (c: ThemeColors) =>
     count: { ...type.bodyStrong, fontSize: type.size.lg, color: c.text },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, minHeight: touch.min },
-    rowPress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, paddingRight: spacing.lg, minHeight: touch.min },
+    rowPress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, paddingEnd: spacing.lg, minHeight: touch.min },
     rowText: { flex: 1, justifyContent: 'center' },
     thumb: { width: 96, height: 54, borderRadius: radius.sm, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border },
     rowTitle: { ...type.mono, fontSize: type.size.md, color: c.text },

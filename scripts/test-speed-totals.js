@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Transfers speed totals strip (↓/↑ totals plus Pause all / Resume all) is off by default.
-// Settings → Appearance → "Speed totals" turns it on; the choice persists through migrateSettings.
+// Settings → Appearance → «مجموع سرعت‌ها» turns it on; the choice persists through migrateSettings.
 // Pause all / Resume all stay in the notification and the Quick Settings tile either way. Needs Node 22.18+.
 process.removeAllListeners('warning');
 
@@ -35,11 +35,11 @@ function check(name, cond, extra) {
 
   console.log('[settings screen]');
   const ui = read('app/settings/interface.tsx');
-  check('Appearance has a "Speed totals" toggle', /Speed totals/.test(ui) && /showSpeedTotals/.test(ui) && /<Toggle/.test(ui));
+  check('Appearance has a «مجموع سرعت‌ها» toggle', /title="مجموع سرعت‌ها"/.test(ui) && /showSpeedTotals/.test(ui) && /<Toggle/.test(ui));
 
   console.log('[notification keeps Pause all]');
   const notif = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/service/Notifications.kt');
-  check('notification still offers Pause all', /Pause all/.test(notif));
+  check('notification still offers «توقف همه» (Pause all)', /DownloadNoticeText\.PAUSE_ALL/.test(notif) && /const val PAUSE_ALL = "توقف همه"/.test(read('modules/maglev-engine/android/src/main/java/com/maglev/engine/service/DownloadNoticeText.kt')));
 
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

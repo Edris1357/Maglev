@@ -31,7 +31,7 @@ const BY_ICON: Record<string, Category> = {
  * `magnet` for `resolveMagnet`. `infoHash` is a stand-in (`torrent9:<torrent id>`). Sizes read "49.1Mo".
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const row of tableRows(body)) {
     const link = /<a [^>]*href="(\/torrent\/(\d+)\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/i.exec(row);
@@ -81,7 +81,7 @@ export const torrent9: SearchProvider = {
   async resolveMagnet(result, signal) {
     if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
     const found = firstMagnet(await httpText(result.detailUrl, { signal, accept: 'text/html' }));
-    if (!found) throw new ProviderError('parse', 'No magnet link on the page');
+    if (!found) throw new ProviderError('parse', 'پیوند مگنتی در صفحه نیست');
     return found;
   },
 };

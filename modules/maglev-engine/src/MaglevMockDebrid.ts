@@ -157,7 +157,7 @@ export class MockDebrid {
 
   saveKey(service: DebridService, key: string): EngineResult<{ name: string | null }> {
     const k = key.trim();
-    if (!k || k.startsWith('bad')) return fail('DEBRID_SIGN_IN', `${LABEL[service]} didn't accept that key.`);
+    if (!k || k.startsWith('bad')) return fail('DEBRID_SIGN_IN', `${LABEL[service]} آن کلید را قبول نکرد.`);
     const a = this.accounts.get(service)!;
     a.connected = true;
     a.state = 'ok';
@@ -182,7 +182,7 @@ export class MockDebrid {
 
   private needKey(service: DebridService): EngineResult | null {
     const a = this.accounts.get(service)!;
-    return a.connected && a.state === 'ok' ? null : fail('DEBRID_SIGN_IN', `Sign in to ${LABEL[service]} to keep going.`);
+    return a.connected && a.state === 'ok' ? null : fail('DEBRID_SIGN_IN', `برای ادامه وارد ${LABEL[service]} شوید.`);
   }
 
   // ---- lookups and jobs ----------------------------------------------------------------------------------
@@ -196,21 +196,21 @@ export class MockDebrid {
     return {
       ok: true,
       cached: cached ? 'yes' : 'no',
-      files: cached ? filesFor(m.name ?? 'Mock torrent', m.infoHash).map((f) => ({ path: f.path, size: f.size })) : null,
+      files: cached ? filesFor(m.name ?? 'تورنت شبیه‌ساز', m.infoHash).map((f) => ({ path: f.path, size: f.size })) : null,
     };
   }
 
   add(source: string, options: AddDebridOptions): EngineResult<{ jobId: string }> {
-    if (!SERVICES.includes(options.service)) return fail('INVALID_ARGUMENT', 'Unknown debrid service');
+    if (!SERVICES.includes(options.service)) return fail('INVALID_ARGUMENT', 'سرویس دبرید ناشناخته است');
     const no = this.needKey(options.service);
     if (no) return no as EngineResult<{ jobId: string }>;
     const m = parseMagnet(source);
-    if (!m) return fail('INVALID_SOURCE', "That isn't a link, magnet link or torrent file.");
+    if (!m) return fail('INVALID_SOURCE', "آن پیوند، پیوند مگنت یا فایل تورنت نیست.");
     for (const j of this.jobs.values()) {
-      if (j.hash === m.infoHash && !this.isOver(j.phase)) return fail('DUPLICATE', 'This torrent is already on its way', { id: j.id });
+      if (j.hash === m.infoHash && !this.isOver(j.phase)) return fail('DUPLICATE', 'این تورنت از پیش در راه است', { id: j.id });
     }
     const id = `dj_${(++this.seq).toString(16).padStart(8, '0')}`;
-    const name = m.name ?? 'Mock torrent';
+    const name = m.name ?? 'تورنت شبیه‌ساز';
     this.jobs.set(id, {
       id,
       service: options.service,
@@ -235,8 +235,8 @@ export class MockDebrid {
 
   action(jobId: string, action: DebridJobAction): EngineResult<{ magnet?: string }> {
     const j = this.jobs.get(jobId);
-    if (!j) return fail('NOT_FOUND', "That transfer isn't in your list");
-    const stuck = () => fail('INVALID_STATE', "This transfer can't do that right now");
+    if (!j) return fail('NOT_FOUND', "آن انتقال در فهرست شما نیست");
+    const stuck = () => fail('INVALID_STATE', "این انتقال الان نمی‌تواند آن کار را بکند");
     switch (action) {
       case 'fetch':
         if (j.phase !== 'ask') return stuck();
@@ -265,7 +265,7 @@ export class MockDebrid {
       case 'magnet':
         return { ok: true, magnet: j.source };
       default:
-        return fail('INVALID_ARGUMENT', 'Unknown action');
+        return fail('INVALID_ARGUMENT', 'کار ناشناخته است');
     }
     this.hooks.changed();
     return { ok: true };
@@ -273,10 +273,10 @@ export class MockDebrid {
 
   chooseFiles(jobId: string, files: 'all' | string[]): EngineResult {
     const j = this.jobs.get(jobId);
-    if (!j) return fail('NOT_FOUND', "That transfer isn't in your list");
-    if (this.phaseOf(j) !== 'choose') return fail('INVALID_STATE', "This transfer can't do that right now");
+    if (!j) return fail('NOT_FOUND', "آن انتقال در فهرست شما نیست");
+    if (this.phaseOf(j) !== 'choose') return fail('INVALID_STATE', "این انتقال الان نمی‌تواند آن کار را بکند");
     if (files !== 'all' && (files.length === 0 || files.some((k) => !j.files.some((f) => f.key === k)))) {
-      return fail('INVALID_ARGUMENT', "Those files aren't valid");
+      return fail('INVALID_ARGUMENT', "آن فایل‌ها معتبر نیستند");
     }
     j.chosen = files === 'all' ? null : files;
     this.hooks.changed();
@@ -285,10 +285,10 @@ export class MockDebrid {
 
   async toTorrent(jobId: string): Promise<EngineResult<{ torrentId: string }>> {
     const j = this.jobs.get(jobId);
-    if (!j) return fail('NOT_FOUND', "That transfer isn't in your list");
-    if (this.isOver(j.phase)) return fail('INVALID_STATE', "This transfer can't do that right now");
+    if (!j) return fail('NOT_FOUND', "آن انتقال در فهرست شما نیست");
+    if (this.isOver(j.phase)) return fail('INVALID_STATE', "این انتقال الان نمی‌تواند آن کار را بکند");
     const torrentId = await this.hooks.addTorrent(j.source, j.folder);
-    if (!torrentId) return fail('INTERNAL', 'Maglev could not start this torrent');
+    if (!torrentId) return fail('INTERNAL', 'برنامه نتوانست این تورنت را شروع کند');
     this.cancelJob(j);
     this.hooks.changed();
     return { ok: true, torrentId };
@@ -296,8 +296,8 @@ export class MockDebrid {
 
   refreshLink(jobId: string): EngineResult {
     const j = this.jobs.get(jobId);
-    if (!j) return fail('NOT_FOUND', "That transfer isn't in your list");
-    if (j.phase !== 'downloading' && j.phase !== 'ready') return fail('INVALID_STATE', "This transfer can't do that right now");
+    if (!j) return fail('NOT_FOUND', "آن انتقال در فهرست شما نیست");
+    if (j.phase !== 'downloading' && j.phase !== 'ready') return fail('INVALID_STATE', "این انتقال الان نمی‌تواند آن کار را بکند");
     return { ok: true };
   }
 
@@ -360,7 +360,7 @@ export class MockDebrid {
       const acct = this.accounts.get(j.service)!;
       if (!this.isOver(j.phase) && acct.state === 'sign_in' && j.phase !== 'downloading') {
         j.phase = 'sign_in';
-        j.error = { code: 'DEBRID_SIGN_IN', message: `${LABEL[j.service]} signed you out.` };
+        j.error = { code: 'DEBRID_SIGN_IN', message: `${LABEL[j.service]} شما را بیرون کرد.` };
         changed = true;
         continue;
       }
@@ -373,8 +373,8 @@ export class MockDebrid {
     switch (j.phase) {
       case 'checking': {
         const lower = j.name.toLowerCase();
-        if (lower.includes('plan')) return this.stop(j, 'failed', 'DEBRID_PLAN', `Your ${LABEL[j.service]} plan doesn't allow this.`);
-        if (lower.includes('full')) return this.stop(j, 'limit', 'DEBRID_LIMIT', `Your ${LABEL[j.service]} account is full.`);
+        if (lower.includes('plan')) return this.stop(j, 'failed', 'DEBRID_PLAN', `طرح ${LABEL[j.service]} شما این را اجازه نمی‌دهد.`);
+        if (lower.includes('full')) return this.stop(j, 'limit', 'DEBRID_LIMIT', `حساب ${LABEL[j.service]} شما پر است.`);
         j.files = filesFor(j.name, j.hash);
         j.cached = j.service === 'torbox' ? lastDigit(j.hash) < 8 : null;
         if (j.cached !== false || j.approved) {

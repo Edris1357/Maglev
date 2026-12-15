@@ -32,7 +32,7 @@ export function TabSwitcher({ tabs, activeId, onSelect, onClose, onNewTab, onClo
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.header}>
-        <IconButton icon="back" accessibilityLabel="Close" onPress={onDismiss} />
+        <View style={{ transform: [{ scaleX: -1 }] }}><IconButton icon="back" accessibilityLabel="بستن" onPress={onDismiss} /></View>
         <Text style={styles.heading} numberOfLines={1} accessibilityRole="header">
           {browserTabs.switcher.title}
         </Text>
@@ -107,8 +107,8 @@ const makeStyles = (c: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       minHeight: 56,
-      paddingLeft: spacing.md,
-      paddingRight: spacing.xs,
+      paddingStart: spacing.md,
+      paddingEnd: spacing.xs,
       backgroundColor: c.surface,
       borderWidth: 1,
       borderColor: c.border,
@@ -117,5 +117,5 @@ const makeStyles = (c: ThemeColors) =>
     rowActive: { borderColor: c.accent },
     rowMain: { flex: 1, minHeight: 56, justifyContent: 'center', paddingVertical: spacing.sm },
     title: { ...type.mono, fontSize: type.size.md, color: c.text },
-    host: { ...type.body, fontSize: type.size.sm, color: c.textMuted, marginTop: 2 },
+    host: { ...type.body, fontSize: type.size.sm, color: c.textMuted, marginTop: 2, textAlign: 'left', writingDirection: 'ltr' },
   });

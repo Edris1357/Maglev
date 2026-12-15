@@ -52,7 +52,7 @@ export function BookmarkSheet({ visible, onClose, url, title }: BookmarkSheetPro
           onSubmitEditing={save}
           returnKeyType="done"
           clearable
-          clearLabel="Clear name"
+          clearLabel="پاک‌کردن نام"
           onSurface
           autoCapitalize="sentences"
         />
@@ -87,6 +87,6 @@ const makeStyles = (c: ThemeColors) =>
     body: { gap: spacing.md, paddingBottom: spacing.md },
     address: { gap: spacing.xs },
     addressLabel: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
-    addressValue: { ...type.mono, fontSize: type.size.sm, color: c.text },
+    addressValue: { ...type.mono, fontSize: type.size.sm, color: c.text, textAlign: 'left', writingDirection: 'ltr' },
     actions: { gap: spacing.sm },
   });

@@ -11,9 +11,9 @@ export function PeerRow({ peer }: { peer: DetailPeer }) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
-    <View style={styles.listItem} accessible accessibilityLabel={`${peer.addr}, ${peer.client || 'unknown client'}`}>
+    <View style={styles.listItem} accessible accessibilityLabel={`${peer.addr}, ${peer.client || 'برنامهٔ نامشخص'}`}>
       <Text style={styles.name} numberOfLines={1}>{peer.addr}</Text>
-      <Text style={styles.meta} numberOfLines={1}>{peer.client || 'Unknown client'}</Text>
+      <Text style={styles.meta} numberOfLines={1}>{peer.client || 'برنامهٔ نامشخص'}</Text>
       <View style={styles.speeds}>
         <Text style={[styles.speed, { color: colors.download }]}>↓ {formatSpeed(peer.downBps)}</Text>
         <Text style={[styles.speed, { color: colors.upload }]}>↑ {formatSpeed(peer.upBps)}</Text>
@@ -32,7 +32,7 @@ export function TrackerRow({ tracker, onRemove }: { tracker: DetailTracker; onRe
         <IconButton
           icon="trash"
           color={colors.danger}
-          accessibilityLabel={`Remove tracker ${tracker.url}`}
+          accessibilityLabel={`حذف ردیاب ${tracker.url}`}
           onPress={() => onRemove(tracker)}
         />
       ) : null}
@@ -50,9 +50,9 @@ const makeStyles = (c: ThemeColors) =>
       borderColor: c.border,
       borderRadius: radius.md,
       marginBottom: spacing.sm,
-      paddingLeft: spacing.xs,
+      paddingStart: spacing.xs,
     },
-    press: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingRight: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
+    press: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingEnd: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
     body: { flex: 1 },
     name: { ...type.mono, fontSize: type.size.md, color: c.text },
     skipped: { color: c.textMuted },
@@ -76,8 +76,8 @@ const makeStyles = (c: ThemeColors) =>
       borderColor: c.border,
       borderRadius: radius.md,
       marginBottom: spacing.sm,
-      paddingLeft: spacing.md,
-      paddingRight: spacing.xs,
+      paddingStart: spacing.md,
+      paddingEnd: spacing.xs,
       minHeight: 56,
     },
     trackerUrl: { ...type.mono, fontSize: type.size.md, color: c.text, flex: 1, paddingVertical: spacing.sm },

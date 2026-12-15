@@ -31,8 +31,8 @@ export function etaSecs(remainingBytes: number, smoothedBps: number): number {
 
 const UNKNOWN = '—';
 // Short on purpose: a row's left side shares one line with the percent, size and speed, and "under a minute left" got cut off.
-const UNDER_MINUTE = '<1 min';
-const OVER_DAY = 'over a day';
+const UNDER_MINUTE = 'کمتر از ۱ دقیقه';
+const OVER_DAY = 'بیش از یک روز';
 const DAY = 86_400;
 
 type Band = 'under' | 'min' | 'hour' | 'day';
@@ -44,17 +44,19 @@ function bandOf(secs: number): Band {
   return 'day';
 }
 
+const faNum = (n: number): string => String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+
 function labelFor(secs: number): string {
   switch (bandOf(secs)) {
     case 'under':
       return UNDER_MINUTE;
     case 'min':
-      return `${Math.max(1, Math.round(secs / 60))} min`;
+      return `${faNum(Math.max(1, Math.round(secs / 60)))} دقیقه`;
     case 'hour': {
       const total = Math.min(24 * 60 - 5, Math.round(secs / 300) * 5);
       const h = Math.floor(total / 60);
       const m = total % 60;
-      return m === 0 ? `${h} h` : `${h} h ${m} min`;
+      return m === 0 ? `${faNum(h)} ساعت` : `${faNum(h)} ساعت و ${faNum(m)} دقیقه`;
     }
     default:
       return OVER_DAY;
@@ -65,9 +67,10 @@ function labelFor(secs: number): string {
 export function etaLabelSecs(label: string): number {
   if (label === UNDER_MINUTE) return 30;
   if (label === OVER_DAY) return DAY;
-  const hm = /^(\d+) h(?: (\d+) min)?$/.exec(label);
+  const latin = label.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  const hm = /^(\d+) (?:ساعت|h)(?: (?:و )?(\d+) (?:دقیقه|min))?$/.exec(latin);
   if (hm) return Number(hm[1]) * 3600 + Number(hm[2] ?? 0) * 60;
-  const m = /^(\d+) min$/.exec(label);
+  const m = /^(\d+) (?:دقیقه|min)$/.exec(latin);
   if (m) return Number(m[1]) * 60;
   return NaN;
 }

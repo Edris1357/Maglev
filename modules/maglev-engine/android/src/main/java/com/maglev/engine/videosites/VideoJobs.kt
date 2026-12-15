@@ -169,7 +169,7 @@ object VideoJobs {
         synchronized(VideoWork.lock) {
             val j = VideoWork.load(c, id)
             if (j != null) {
-                if (j.optString("kind") != "job") return mapOf("ok" to false, "code" to "INVALID_STATE", "message" to "Not a video job.")
+                if (j.optString("kind") != "job") return mapOf("ok" to false, "code" to "INVALID_STATE", "message" to "این کار ویدیویی نیست.")
                 wasReading = j.optString("state") == "reading"
                 VideoWork.delete(c, id)
             } else {

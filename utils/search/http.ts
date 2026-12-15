@@ -52,8 +52,8 @@ export async function httpText(url: string, opts: HttpOptions): Promise<string> 
       credentials: cleared ? 'include' : 'omit',
     });
   } catch (e) {
-    if (opts.signal.aborted) throw new ProviderError('cancelled', 'Cancelled');
-    throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+    if (opts.signal.aborted) throw new ProviderError('cancelled', 'لغو شد');
+    throw new ProviderError('network', e instanceof Error ? e.message : 'خطای شبکه');
   }
   const type = res.headers.get('content-type') ?? '';
   let text: string;
@@ -61,21 +61,21 @@ export async function httpText(url: string, opts: HttpOptions): Promise<string> 
     // fetch().text() always reads UTF-8; some Cyrillic sites still answer in windows-1251.
     text = isWindows1251(type) ? decodeWindows1251(new Uint8Array(await res.arrayBuffer())) : await res.text();
   } catch (e) {
-    if (opts.signal.aborted) throw new ProviderError('cancelled', 'Cancelled');
-    throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+    if (opts.signal.aborted) throw new ProviderError('cancelled', 'لغو شد');
+    throw new ProviderError('network', e instanceof Error ? e.message : 'خطای شبکه');
   }
   if (isCloudflareChallenge(res.status, res.headers, text)) {
     // A cleared host that is challenged again has lost its clearance: the chip must come back.
     if (cleared) dropClearance(hostOf(url));
-    throw new ProviderError('challenge', 'Needs a quick check', res.status);
+    throw new ProviderError('challenge', 'به بررسی سریع نیاز دارد', res.status);
   }
   const isHtml = /html/i.test(type) || /^\s*<(!doctype|html)/i.test(text);
   if (res.status === 403 || (res.status === 503 && isHtml && BOT_CHECK_MARKERS.test(text))) {
-    if (isHtml) throw new ProviderError('blocked', 'Blocked by a bot check', res.status);
+    if (isHtml) throw new ProviderError('blocked', 'با بررسی ربات مسدود شد', res.status);
   }
   // A 502/503/504 without bot-check markers is the site being down (a maintenance page), not a bot check.
   if (res.status === 502 || res.status === 503 || res.status === 504) {
-    throw new ProviderError('http', res.status === 503 ? 'Down for maintenance' : 'Not answering right now', res.status);
+    throw new ProviderError('http', res.status === 503 ? 'برای تعمیرات از کار افتاده است' : 'فعلاً جواب نمی‌دهد', res.status);
   }
   if (!res.ok) throw new ProviderError('http', `HTTP ${res.status}`, res.status);
   return text;
@@ -86,8 +86,8 @@ export function parseJson(body: string): any {
     return JSON.parse(body);
   } catch {
     // An HTML challenge or error page served with 200.
-    if (/^\s*<(!doctype|html)/i.test(body)) throw new ProviderError('blocked', 'Blocked by a bot check');
-    throw new ProviderError('parse', 'Unexpected response');
+    if (/^\s*<(!doctype|html)/i.test(body)) throw new ProviderError('blocked', 'با بررسی ربات مسدود شد');
+    throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   }
 }
 

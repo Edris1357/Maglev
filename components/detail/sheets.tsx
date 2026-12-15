@@ -26,13 +26,13 @@ export function DeleteSheet({ visible, name, busy, error, onClose, onRemove, onD
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
-    <Sheet visible={visible} onClose={onClose} title="Delete torrent?" subtitle={name}>
+    <Sheet visible={visible} onClose={onClose} title="تورنت پاک شود؟" subtitle={name}>
       {error ? <Banner tone="danger" title={banners.detail.deleteFailed.title} body={error} /> : null}
       <View style={styles.stack}>
-        <Button label="Remove from list" variant="secondary" fullWidth loading={busy} onPress={onRemove} />
-        <Button label="Delete with files" variant="danger" fullWidth disabled={busy || storageGone} onPress={onDeleteFiles} />
-        {storageGone ? <Text style={styles.hint}>The SD card isn't there.</Text> : null}
-        <Button label="Cancel" variant="ghost" fullWidth disabled={busy} onPress={onClose} />
+        <Button label="حذف از فهرست" variant="secondary" fullWidth loading={busy} onPress={onRemove} />
+        <Button label="پاک‌کردن با فایل‌ها" variant="danger" fullWidth disabled={busy || storageGone} onPress={onDeleteFiles} />
+        {storageGone ? <Text style={styles.hint}>کارت SD آنجا نیست.</Text> : null}
+        <Button label="لغو" variant="ghost" fullWidth disabled={busy} onPress={onClose} />
       </View>
     </Sheet>
   );
@@ -55,14 +55,14 @@ export function RemoveFilesSheet({ visible, count, bytes, busy, error, onClose, 
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
-    <Sheet visible={visible} onClose={onClose} title={`Remove ${count} ${count === 1 ? 'file' : 'files'}?`}>
+    <Sheet visible={visible} onClose={onClose} title={`${count} فایل حذف شود؟`}>
       {error ? <Banner tone="danger" title={banners.detail.removeFailed.title} body={error} /> : null}
       <Text style={styles.hint}>
-        {`Deletes ${formatBytes(bytes)} from your phone and stops downloading ${count === 1 ? 'it' : 'them'}. Other files keep going.`}
+        {`${formatBytes(bytes)} را از گوشی‌تان پاک می‌کند و دانلود ${count === 1 ? 'آن' : 'آن‌ها'} را متوقف می‌کند. فایل‌های دیگر ادامه می‌دهند.`}
       </Text>
       <View style={styles.stack}>
-        <Button label="Remove" icon="trash" variant="danger" fullWidth loading={busy} onPress={onConfirm} />
-        <Button label="Cancel" variant="ghost" fullWidth disabled={busy} onPress={onClose} />
+        <Button label="حذف" icon="trash" variant="danger" fullWidth loading={busy} onPress={onConfirm} />
+        <Button label="لغو" variant="ghost" fullWidth disabled={busy} onPress={onClose} />
       </View>
     </Sheet>
   );
@@ -74,7 +74,7 @@ interface SavedTorrentSheetProps {
   onClose: () => void;
 }
 
-/** Shown after "Save .torrent file": where it went, and a Share button. */
+/** Shown after "ذخیرهٔ فایل .torrent": where it went, and a Share button. */
 export function SavedTorrentSheet({ saved, onClose }: SavedTorrentSheetProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -96,12 +96,12 @@ export function SavedTorrentSheet({ saved, onClose }: SavedTorrentSheetProps) {
   };
 
   return (
-    <Sheet visible={!!saved} onClose={onClose} title="Saved" subtitle={saved ? `${saved.folder}/${saved.name}` : undefined}>
+    <Sheet visible={!!saved} onClose={onClose} title="ذخیره شد" subtitle={saved ? `${saved.folder}/${saved.name}` : undefined}>
       {error ? <Banner tone="danger" title={banners.detail.shareFailed.title} body={error} /> : null}
-      <Text style={styles.hint}>The file keeps this torrent's current trackers.</Text>
+      <Text style={styles.hint}>فایل ردیاب‌های فعلی این تورنت را نگه می‌دارد.</Text>
       <View style={styles.stack}>
-        <Button label="Share" icon="share" variant="secondary" fullWidth onPress={share} />
-        <Button label="Done" variant="ghost" fullWidth onPress={onClose} />
+        <Button label="اشتراک‌گذاری" icon="share" variant="secondary" fullWidth onPress={share} />
+        <Button label="تمام" variant="ghost" fullWidth onPress={onClose} />
       </View>
     </Sheet>
   );
@@ -182,24 +182,24 @@ export function FileActionsSheet({ id, file, torrentState, pausedBy, onResume, o
   };
 
   const streamSubtitle = skipped
-    ? "Skipped files can't be streamed. Set a priority first."
+    ? "فایل‌های ردشده پخش جریانی نمی‌شوند. اول اولویت بگذارید."
     : moving
-      ? 'Wait for the move to finish'
+      ? 'منتظر بمانید جابه‌جایی تمام شود'
       : readiness?.ready
-        ? 'Ready to play'
-        : `Starting may pause to buffer (${readiness?.percent ?? 0}% ready)`;
+        ? 'آمادهٔ پخش'
+        : `شروع ممکن است برای بافر متوقف شود (${readiness?.percent ?? 0}٪ آماده)`;
 
   return (
-    <Sheet visible={!!file} onClose={onClose} title={file ? fileName(file.path) : 'File'}>
+    <Sheet visible={!!file} onClose={onClose} title={file ? fileName(file.path) : 'فایل'}>
       {error ? <Banner tone="danger" title={banners.detail.actionFailed.title} body={error} /> : null}
       {file && done ? (
         <>
-          <ListRow title="Open" icon="file" onPress={() => run(maglevEngine.openFile(id, file.index), 'No app can open this file.')} />
-          <ListRow title="Share" icon="share" onPress={() => run(maglevEngine.shareFile(id, file.index), 'Sharing failed.')} />
+          <ListRow title="باز کردن" icon="file" onPress={() => run(maglevEngine.openFile(id, file.index), 'هیچ برنامه‌ای نمی‌تواند این فایل را باز کند.')} />
+          <ListRow title="اشتراک‌گذاری" icon="share" onPress={() => run(maglevEngine.shareFile(id, file.index), 'اشتراک‌گذاری ناموفق بود.')} />
         </>
       ) : null}
       {file && streamable ? (
-        <ListRow title="Stream" subtitle={streamSubtitle} icon="stream" disabled={skipped || moving || busy} onPress={stream} />
+        <ListRow title="پخش جریانی" subtitle={streamSubtitle} icon="stream" disabled={skipped || moving || busy} onPress={stream} />
       ) : null}
       {file && subtitles !== 'hidden' ? (
         <ListRow
@@ -210,8 +210,8 @@ export function FileActionsSheet({ id, file, torrentState, pausedBy, onResume, o
           onPress={() => onFindSubtitles?.(file)}
         />
       ) : null}
-      {file && missing ? <Text style={styles.hint}>This file was deleted outside Maglev. The banner on this page has what to do.</Text> : null}
-      {file && !missing && !done && !streamable ? <Text style={styles.hint}>Available once the file finishes downloading.</Text> : null}
+      {file && missing ? <Text style={styles.hint}>این فایل بیرون از دانلودر ادریس پاک شده است. بنر این صفحه می‌گوید چه کنید.</Text> : null}
+      {file && !missing && !done && !streamable ? <Text style={styles.hint}>وقتی دانلود فایل تمام شد در دسترس است.</Text> : null}
     </Sheet>
   );
 }

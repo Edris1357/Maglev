@@ -2,6 +2,7 @@
 // Each source answers on its own: one slow or broken source never holds up the rest, and the same result from
 // several sources merges into one row keyed by info hash.
 
+import { faDigits } from '../faDigits.ts';
 import { PROVIDERS } from './providers/index.ts';
 import { createTorznabProvider } from './providers/torznab.ts';
 import { ProviderError } from './http.ts';
@@ -63,7 +64,7 @@ export async function resolveResult<T extends SearchResult>(r: T, signal: AbortS
   if (r.directUrl && !r.magnet) return r; // a direct file has nothing to resolve
   if (r.magnet) return r.torrentUrl ? { ...r, magnet: withTorrentSource(r.magnet, r.torrentUrl) } : r;
   const p = lookup(r.providerId, extra);
-  if (!p?.resolveMagnet) throw new ProviderError('parse', 'No magnet link for this result');
+  if (!p?.resolveMagnet) throw new ProviderError('parse', 'برای این نتیجه پیوند مگنتی نیست');
   const { magnet, infoHash } = await p.resolveMagnet(r, signal);
   return { ...r, magnet, infoHash };
 }
@@ -252,7 +253,7 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
   let gateListener: (() => void) | undefined;
   const gate = new Promise<never>((_, reject) => {
     const fire = () =>
-      reject(timedOut ? new ProviderError('timeout', `No answer in ${Math.round((a.waitMs / 1000) * 10) / 10}s`) : new ProviderError('cancelled', 'Cancelled'));
+      reject(timedOut ? new ProviderError('timeout', `در ${faDigits(Math.round((a.waitMs / 1000) * 10) / 10)} ثانیه جوابی نیامد`) : new ProviderError('cancelled', 'لغو شد'));
     if (controller.signal.aborted) fire();
     else {
       gateListener = fire;
@@ -295,10 +296,10 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
     return finish(rows.length ? 'done' : 'empty', rows);
   } catch (e) {
     if (e instanceof ProviderError) {
-      if (e.kind === 'cancelled') return finish('error', [], 'Cancelled');
+      if (e.kind === 'cancelled') return finish('error', [], 'لغو شد');
       // A check page is not a failure of the source: no health penalty. Without a solver URL it stays 'blocked'.
       if (e.kind === 'challenge') {
-        return p.cloudflare ? finish('challenge', [], 'Needs a quick check') : finish('blocked', [], 'Blocked by a bot check');
+        return p.cloudflare ? finish('challenge', [], 'به بررسی سریع نیاز دارد') : finish('blocked', [], 'با بررسی ربات مسدود شد');
       }
       recordFailure(p.id);
       if (e.kind === 'timeout') return finish('timeout', [], e.message);
@@ -306,7 +307,7 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
       return finish('error', [], e.message);
     }
     recordFailure(p.id);
-    return finish('error', [], e instanceof Error ? e.message : 'Unexpected error');
+    return finish('error', [], e instanceof Error ? e.message : 'خطای غیرمنتظره');
   } finally {
     clearTimeout(timer);
     a.cancel?.removeEventListener('abort', onCancel);
@@ -428,7 +429,7 @@ export async function testProvider(
   opts: TestOptions = {},
 ): Promise<{ ok: boolean; ms: number; count: number; message: string }> {
   const p = lookup(id, opts.extraProviders);
-  if (!p) return { ok: false, ms: 0, count: 0, message: 'Unknown source' };
+  if (!p) return { ok: false, ms: 0, count: 0, message: 'منبع ناشناخته' };
   const category: Category = p.categories.every((c) => c === 'adult') ? 'adult' : 'all';
   const out = await runProvider({
     provider: p,
@@ -443,7 +444,7 @@ export async function testProvider(
     cancel: opts.signal,
   });
   const { state, count, ms, message } = out.status;
-  if (state === 'done') return { ok: true, ms, count, message: `Working. ${count} result${count === 1 ? '' : 's'}.` };
-  if (state === 'empty') return { ok: true, ms, count: 0, message: 'Reachable. No results for the test search.' };
-  return { ok: false, ms, count: 0, message: message ?? 'Failed' };
+  if (state === 'done') return { ok: true, ms, count, message: `کار می‌کند. ${faDigits(count)} نتیجه.` };
+  if (state === 'empty') return { ok: true, ms, count: 0, message: 'در دسترس است. جست‌وجوی آزمایشی نتیجه‌ای نداشت.' };
+  return { ok: false, ms, count: 0, message: message ?? 'ناموفق بود' };
 }

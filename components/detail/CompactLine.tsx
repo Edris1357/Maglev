@@ -34,11 +34,11 @@ export function CompactLine({ down, up, etaSecs, bolt = false }: CompactLineProp
   const parts: { key: string; text: string; color: string }[] = [];
   if (down != null) parts.push({ key: 'down', text: `↓ ${formatSpeed(down)}`, color: colors.download });
   if (up != null) parts.push({ key: 'up', text: `↑ ${formatSpeed(up)}`, color: colors.upload });
-  if (eta !== '—') parts.push({ key: 'eta', text: `${eta} left`, color: colors.textMuted });
+  if (eta !== '—') parts.push({ key: 'eta', text: `${eta} مانده`, color: colors.textMuted });
   if (!parts.length) return null;
 
   const spoken = parts
-    .map((p) => (p.key === 'down' ? `Download ${formatSpeed(down!)}` : p.key === 'up' ? `Upload ${formatSpeed(up!)}` : p.text))
+    .map((p) => (p.key === 'down' ? `دانلود ${formatSpeed(down!)}` : p.key === 'up' ? `بارگذاری ${formatSpeed(up!)}` : p.text))
     .join(', ');
   const text = (
     <Text style={styles.line} accessibilityLabel={bolt ? undefined : spoken}>
@@ -65,5 +65,5 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     line: { ...type.mono, fontSize: type.size.md, color: c.textMuted, flexShrink: 1 },
     row: { flexDirection: 'row', alignItems: 'center' },
-    bolt: { marginRight: spacing.xs },
+    bolt: { marginEnd: spacing.xs },
   });

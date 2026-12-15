@@ -9,31 +9,31 @@ data class TileModel(val state: TileUiState, val subtitle: String, val tapAction
     companion object {
         /** A null summary means the engine is not running. */
         fun from(s: TransferSummary?): TileModel {
-            if (s == null) return TileModel(TileUiState.INACTIVE, "No transfers", TileTap.OPEN_APP)
+            if (s == null) return TileModel(TileUiState.INACTIVE, "دانلودی نیست", TileTap.OPEN_APP)
             if (s.busy > 0) {
                 val subtitle = when {
-                    s.downloading > 0 -> "${s.downloading} downloading · ${Notifications.speed(s.downBps)}"
-                    s.seeding > 0 -> "Seeding ${s.seeding}"
-                    s.streaming && s.initializing == 0 && s.checking == 0 && s.queued == 0 -> "Streaming"
-                    s.lookingForInfo -> "Looking for info"
-                    s.checking > 0 -> "Checking files"
-                    else -> "Waiting for a free slot"
+                    s.downloading > 0 -> "${PersianText.digits(s.downloading)} دانلود در حال انجام است · ${Notifications.speed(s.downBps)}"
+                    s.seeding > 0 -> "اشتراک‌گذاری ${PersianText.digits(s.seeding)}"
+                    s.streaming && s.initializing == 0 && s.checking == 0 && s.queued == 0 -> "پخش جریانی"
+                    s.lookingForInfo -> "در حال جست‌وجوی اطلاعات"
+                    s.checking > 0 -> "در حال بررسی فایل‌ها"
+                    else -> "منتظر جای خالی است"
                 }
                 return TileModel(TileUiState.ACTIVE, subtitle, TileTap.PAUSE_ALL)
             }
             val paused = s.pausedByUser + s.pausedByRules + s.pausedBySchedule
-            if (paused == 0) return TileModel(TileUiState.INACTIVE, "No transfers", TileTap.OPEN_APP)
+            if (paused == 0) return TileModel(TileUiState.INACTIVE, "دانلودی نیست", TileTap.OPEN_APP)
             val subtitle = when {
                 s.pausedByUser == 0 && s.pausedByRules > 0 -> when (s.ruleReason) {
-                    "battery" -> "Battery low"
-                    "charging_only" -> "Waiting for charger"
-                    "network_unvalidated" -> "Waiting for internet"
-                    "vpn_required" -> "Waiting for VPN"
-                    "seed_metered" -> "Seeding waits for Wi-Fi"
-                    else -> "Waiting for Wi-Fi"
+                    "battery" -> "باتری کم است"
+                    "charging_only" -> "منتظر شارژر است"
+                    "network_unvalidated" -> "منتظر اینترنت است"
+                    "vpn_required" -> "منتظر VPN است"
+                    "seed_metered" -> "اشتراک‌گذاری منتظر Wi-Fi است"
+                    else -> "منتظر Wi-Fi است"
                 }
-                s.pausedByUser == 0 && s.pausedBySchedule > 0 -> "Scheduled pause"
-                else -> "Paused"
+                s.pausedByUser == 0 && s.pausedBySchedule > 0 -> "توقف زمان‌بندی‌شده"
+                else -> "متوقف شد"
             }
             return TileModel(TileUiState.INACTIVE, subtitle, TileTap.RESUME_ALL)
         }

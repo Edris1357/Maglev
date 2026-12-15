@@ -59,7 +59,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(function TextF
     error,
     leadingIcon,
     clearable = false,
-    clearLabel = 'Clear',
+    clearLabel = 'پاک کردن',
     onSurface = false,
     mono = false,
     size = 'md',

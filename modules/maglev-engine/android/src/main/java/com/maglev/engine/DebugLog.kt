@@ -94,7 +94,7 @@ object DebugLog {
 
     fun export(c: Context, effectiveConfigJson: String): Map<String, Any?> {
         val dir = File(c.cacheDir, DIR)
-        if (!dir.isDirectory && !dir.mkdirs()) return Json.failure("INTERNAL", "Couldn't make the debug log.")
+        if (!dir.isDirectory && !dir.mkdirs()) return Json.failure("INTERNAL", "گزارش اشکال‌زدایی ساخته نشد.")
 
         val head = StringBuilder()
         head.append(header(c)).append("\n\n== Settings (secrets removed) ==\n")
@@ -113,7 +113,7 @@ object DebugLog {
         try {
             file.writeText(text, Charsets.UTF_8)
         } catch (e: java.io.IOException) {
-            return Json.failure("INTERNAL", "Couldn't make the debug log.")
+            return Json.failure("INTERNAL", "گزارش اشکال‌زدایی ساخته نشد.")
         }
         // Older files go only after the new one is safely written.
         dir.listFiles()?.forEach { if (it.name != file.name) it.delete() }

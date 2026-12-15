@@ -116,7 +116,7 @@ async function main() {
   ];
   for (const [label, input, leak] of hostile) {
     const out = filterModelOutput(input);
-    check(`filterModelOutput removes: ${label}`, !out.includes(leak) && out.includes('[link removed]') || (label === 'markdown link' && !out.includes(leak)), out);
+    check(`filterModelOutput removes: ${label}`, !out.includes(leak) && out.includes('[پیوند حذف شد]') || (label === 'markdown link' && !out.includes(leak)), out);
   }
   check('filterModelOutput keeps line breaks', filterModelOutput('a\nb') === 'a\nb');
   check('filterModelOutput keeps plain prose', filterModelOutput('This one fits with 3 GB to spare. Sharing: 340.') === 'This one fits with 3 GB to spare. Sharing: 340.');
@@ -198,7 +198,7 @@ async function main() {
     ['http://x.io', 'x.io'], ['www.example.org', 'example.org'], ['Movie.2020.Pro/pay', 'Pro/pay'],
   ]) {
     const out = sanitizeText(input);
-    check(`removes link in "${input}"`, !out.includes(gone) && out.includes('[link removed]'), out);
+    check(`removes link in "${input}"`, !out.includes(gone) && out.includes('[پیوند حذف شد]'), out);
   }
 
   console.log('sanitize: bare two-label names are not links');
@@ -208,7 +208,7 @@ async function main() {
   }
   for (const gone of ['Movie.Pro', 'Show.Ru', 'RUTRACKER.RU', 'Kickass.Download', 'Codecs.Site', 'Evil.Ru', 'Visit Evil.Ru now']) {
     const out = filterModelOutput(gone);
-    check(`filterModelOutput strips ${gone}`, out.includes('[link removed]') && !/\.(Pro|Ru|RU|Download|Site)\b/.test(out), out);
+    check(`filterModelOutput strips ${gone}`, out.includes('[پیوند حذف شد]') && !/\.(Pro|Ru|RU|Download|Site)\b/.test(out), out);
   }
   check('filterModelOutput still keeps a long release name', filterModelOutput('Try The.Last.Harbor.2023.1080p.WEB-DL.x265-GRP') === 'Try The.Last.Harbor.2023.1080p.WEB-DL.x265-GRP');
   for (const [input, gone] of [
@@ -217,7 +217,7 @@ async function main() {
   ]) {
     for (const [label, fn] of [['sanitizeText', sanitizeText], ['filterModelOutput', filterModelOutput]]) {
       const out = fn(input);
-      check(`${label} still removes the link in "${input}"`, !out.includes(gone) && out.includes('[link removed]'), out);
+      check(`${label} still removes the link in "${input}"`, !out.includes(gone) && out.includes('[پیوند حذف شد]'), out);
     }
   }
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { toFaDigits } from '../../constants/format';
 import { Card, ChipGroup } from './SettingsParts';
 import {
   DownloadParts,
@@ -8,8 +9,8 @@ import {
   useLinkDownloadPrefs,
 } from '../../utils/prefs/linkDownloads';
 
-const OPTIONS: { value: DownloadParts; label: string }[] = PART_CHOICES.map((n) => ({ value: n, label: String(n) }));
-const CHUNK_OPTIONS: { value: StreamChunks; label: string }[] = STREAM_CHUNK_CHOICES.map((n) => ({ value: n, label: String(n) }));
+const OPTIONS: { value: DownloadParts; label: string }[] = PART_CHOICES.map((n) => ({ value: n, label: toFaDigits(n) }));
+const CHUNK_OPTIONS: { value: StreamChunks; label: string }[] = STREAM_CHUNK_CHOICES.map((n) => ({ value: n, label: toFaDigits(n) }));
 
 /** Parts per download: links, video sites, the browser and playlists, and the video stream chunks that go with it. Rendered on Settings > Downloads. */
 export function PartsSection() {
@@ -17,16 +18,16 @@ export function PartsSection() {
   return (
     <Card>
       <ChipGroup
-        label="Parts per download"
-        caption="More parts can be faster. Some servers refuse many at once, and Maglev then uses one."
+        label="بخش‌های هر دانلود"
+        caption="بخش‌های بیشتر می‌تواند سریع‌تر باشد. بعضی سرورها تعداد زیاد هم‌زمان را رد می‌کنند و برنامه آن‌وقت از یکی استفاده می‌کند."
         options={OPTIONS}
         value={prefs.downloadParts}
         onChange={(v) => update({ downloadParts: v })}
         minChipWidth={44}
       />
       <ChipGroup
-        label="Video stream chunks at once"
-        caption="More can be faster on a fast connection. It also uses more memory."
+        label="تکه‌های پخش ویدیو هم‌زمان"
+        caption="بیشتر می‌تواند روی اتصال سریع، سریع‌تر باشد. حافظهٔ بیشتری هم مصرف می‌کند."
         options={CHUNK_OPTIONS}
         value={prefs.streamChunks}
         onChange={(v) => update({ streamChunks: v })}

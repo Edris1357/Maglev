@@ -444,7 +444,7 @@ impl DebridJobs {
             Parsed::Magnet(m) => m.info_hash,
             // A web address or a .torrent file's hash needs the torrent engine; a later part reads it. Until then
             // only magnets go through a service.
-            _ => return Err(EngineError::new(ErrorCode::Unsupported, format!("{} only takes magnet links for now", svc.display()))),
+            _ => return Err(EngineError::new(ErrorCode::Unsupported, format!("{} فعلاً فقط لینک مگنت می‌گیرد", svc.display()))),
         };
         let mut inner = self.inner.lock();
         if let Some(existing) = inner.jobs.values().find(|j| j.infohash == hash && !j.phase.is_over()) {
@@ -475,7 +475,7 @@ impl DebridJobs {
         if self.apply(id, ev) {
             Ok(())
         } else {
-            Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"))
+            Err(EngineError::new(ErrorCode::InvalidState, "این انتقال الان نمی‌تواند آن کار را بکند"))
         }
     }
 
@@ -495,7 +495,7 @@ impl DebridJobs {
         let taken = self
             .with(id, |j, pol| j.apply(Event::Cancel, pol).then(|| j.children.clone()))
             .ok_or_else(EngineError::not_found)?
-            .ok_or_else(|| EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"))?;
+            .ok_or_else(|| EngineError::new(ErrorCode::InvalidState, "این انتقال الان نمی‌تواند آن کار را بکند"))?;
         let mut finished: HashSet<String> = HashSet::new();
         for c in &taken {
             if self.host.child_state(&c.download_id) == ChildState::Finished {
@@ -532,7 +532,7 @@ impl DebridJobs {
             let inner = self.inner.lock();
             let job = inner.jobs.get(id).ok_or_else(EngineError::not_found)?;
             if !(job.phase.is_stopped() || job.phase == Phase::Cloud) {
-                return Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"));
+                return Err(EngineError::new(ErrorCode::InvalidState, "این انتقال الان نمی‌تواند آن کار را بکند"));
             }
             (job.source.clone(), job.folder.clone())
         };
@@ -559,7 +559,7 @@ impl DebridJobs {
     pub async fn refresh_link(&self, id: &str, now_ms: i64) -> Result<(), EngineError> {
         let job = self.get(id).ok_or_else(EngineError::not_found)?;
         if !matches!(job.phase, Phase::Downloading | Phase::Ready) {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "این انتقال الان نمی‌تواند آن کار را بکند"));
         }
         for c in &job.children {
             self.last_refresh.lock().remove(&c.download_id);
@@ -580,7 +580,7 @@ impl DebridJobs {
             match inner.jobs.get(id) {
                 None => return Err(EngineError::not_found()),
                 Some(j) if !j.phase.is_over() => {
-                    return Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"))
+                    return Err(EngineError::new(ErrorCode::InvalidState, "این انتقال الان نمی‌تواند آن کار را بکند"))
                 }
                 Some(_) => {
                     inner.jobs.remove(id);
@@ -598,7 +598,7 @@ impl DebridJobs {
         if j.source.trim_start().to_ascii_lowercase().starts_with("magnet:") {
             Ok(j.source)
         } else {
-            Err(EngineError::new(ErrorCode::Unsupported, "This transfer has no magnet link"))
+            Err(EngineError::new(ErrorCode::Unsupported, "این انتقال لینک مگنت ندارد"))
         }
     }
 
@@ -626,7 +626,7 @@ impl DebridJobs {
         if ok {
             Ok(())
         } else {
-            Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"))
+            Err(EngineError::new(ErrorCode::InvalidState, "این انتقال الان نمی‌تواند آن کار را بکند"))
         }
     }
 
@@ -639,7 +639,7 @@ impl DebridJobs {
                 None => all,
             };
             if chosen.is_empty() {
-                return Err(EngineError::new(ErrorCode::InvalidArgument, "Pick at least one file"));
+                return Err(EngineError::new(ErrorCode::InvalidArgument, "دست‌کم یک فایل انتخاب کنید"));
             }
             j.chosen = Some(chosen);
             Ok(())
@@ -1153,7 +1153,7 @@ impl DebridJobs {
                 self.with(&job.id, |j, _| {
                     j.error = Some(JobError {
                         code: CHOOSE_ON_SERVICE.to_string(),
-                        message: format!("Choose the files on {} first", svc.display()),
+                        message: format!("اول فایل‌ها را روی {} انتخاب کنید", svc.display()),
                         http_status: None,
                         service_code: None,
                     });
@@ -1321,7 +1321,7 @@ impl DebridJobs {
                 Some(ChildState::Broken(code)) => {
                     let je = JobError {
                         code: code.to_string(),
-                        message: "A file of this transfer stopped and can't carry on. Open it to see why.".to_string(),
+                        message: "فایلی از این انتقال ایستاد و ادامه نمی‌دهد. بازش کنید تا ببینید چرا.".to_string(),
                         http_status: None,
                         service_code: None,
                     };
@@ -1446,7 +1446,7 @@ impl DebridJobs {
                     Err(e) if e.code == ErrorCode::FileChanged => {
                         let je = JobError {
                             code: "FILE_CHANGED".into(),
-                            message: format!("{}'s copy of this file changed", job.service.display()),
+                            message: format!("نسخهٔ {} از این فایل عوض شد", job.service.display()),
                             http_status: None,
                             service_code: None,
                         };
@@ -3187,7 +3187,7 @@ mod tests {
         let known = "0123456789abcdef0123456789abcdef01234567";
         let e = crate::debrid::host::refuse_if_in_maglev(MAGNET, |id| id == known).unwrap_err();
         assert_eq!(e.code, ErrorCode::Duplicate);
-        assert_eq!(e.message, "This torrent is already in Maglev.");
+        assert_eq!(e.message, "این تورنت از قبل در دانلودر ادریس است.");
         assert!(crate::debrid::host::refuse_if_in_maglev(MAGNET, |_| false).is_ok());
     }
 

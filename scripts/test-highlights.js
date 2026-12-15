@@ -25,8 +25,8 @@ function check(name, cond, extra) {
   console.log('[decision]');
   check('first install never shows', H.highlightToShow('0.30', null, true, true) === null && H.highlightToShow('0.30', '0.20', true, true) === null);
   check('first install does not advance either (onboarding sets the version)', H.highlightPlan('0.30', null, true, true).advanceSilently === false);
-  check('an upgrade across 0.30 shows Subtitles', title(H.highlightToShow('0.30', '0.27', false, true)) === 'Subtitles');
-  check('an install that never stored a version counts as an upgrade', title(H.highlightToShow('0.30', null, false, true)) === 'Subtitles');
+  check('an upgrade across 0.30 shows Subtitles', title(H.highlightToShow('0.30', '0.27', false, true)) === 'زیرنویس‌ها');
+  check('an install that never stored a version counts as an upgrade', title(H.highlightToShow('0.30', null, false, true)) === 'زیرنویس‌ها');
   check('the same version shows nothing', H.highlightToShow('0.30', '0.30', false, true) === null);
   check('a downgrade shows nothing and does not move the version', H.highlightToShow('0.27', '0.30', false, true) === null && H.highlightPlan('0.27', '0.30', false, true).advanceSilently === false);
   check('versions compare numerically, not as text (0.9 < 0.28)', H.compareVersions('0.28', '0.9') > 0 && H.compareVersions('0.9', '0.28') < 0 && H.compareVersions('1.0', '0.99') > 0 && H.compareVersions('0.28.0', '0.28') === 0);
@@ -47,7 +47,7 @@ function check(name, cond, extra) {
 
   console.log('[entry]');
   const e = HIGHLIGHTS['0.30'];
-  check('0.30 entry is exactly the agreed text', e && e.title === 'Subtitles' && e.body === "Find and save subtitles for videos you've downloaded, from free sources. No account needed." && e.icon === 'subtitles' && e.tryRoute === '/settings/subtitles' && e.tryLabel === 'Set up subtitles');
+  check('0.30 entry is exactly the agreed text', e && e.title === 'زیرنویس‌ها' && e.body === 'برای ویدیوهایی که دانلود کرده‌اید از منابع رایگان زیرنویس بیابید و ذخیره کنید. نیازی به حساب نیست.' && e.icon === 'subtitles' && e.tryRoute === '/settings/subtitles' && e.tryLabel === 'راه‌اندازی زیرنویس‌ها');
   const gen = read('components/icons.generated.ts');
   check('the entry icon exists in the icon set', gen.includes(`"${e.icon}":`));
   const routeFile = `app${e.tryRoute}.tsx`;
@@ -55,7 +55,7 @@ function check(name, cond, extra) {
   const e10 = HIGHLIGHTS['1.0'];
   check('1.0 entry has icon, route, experimental and note', e10 && e10.icon === 'link' && e10.tryRoute === '/add-torrent' && e10.experimental === true && typeof e10.note === 'string' && e10.note.length > 0);
   const e13 = HIGHLIGHTS['1.3'];
-  check('1.3 lists its headline changes as short points, and says there is much more in the notes', e13 && Array.isArray(e13.points) && e13.points.length >= 4 && e13.points.every((p) => p.split(' ').length <= 10) && /release notes/i.test(e13.note || '') && typeof e13.notesLabel === 'string');
+  check('1.3 lists its headline changes as short points, and says there is much more in the notes', e13 && Array.isArray(e13.points) && e13.points.length >= 4 && e13.points.every((p) => p.split(' ').length <= 12 && p.length <= 70) /* Persian particles make short points a word or two longer */ && /یادداشت‌های انتشار/.test(e13.note || '') && typeof e13.notesLabel === 'string');
   check('the sheet shows the points and the per-release notes label', /highlight\.points/.test(read('components/HighlightSheet.tsx')) && /highlight\.notesLabel \?\? highlightCopy\.allNotes/.test(read('components/HighlightSheet.tsx')));
   check('1.0 entry icon exists in the icon set', e10 && gen.includes(`"${e10.icon}":`));
   check('1.0 entry route is a real screen, registered in the layout', e10 && exists(`app${e10.tryRoute}.tsx`) && read('app/_layout.tsx').includes(`name="${e10.tryRoute.slice(1)}"`));
@@ -66,16 +66,16 @@ function check(name, cond, extra) {
   check('showHighlights defaults on; only false turns it off', prefs.defaultUpdatePrefs().showHighlights === true && prefs.normalizeUpdatePrefs({ showHighlights: false }).showHighlights === false && prefs.normalizeUpdatePrefs({ showHighlights: 0 }).showHighlights === true);
   check('UI only: toNativeConfig never reads it', !/showHighlights|highlights/i.test(read('modules/maglev-engine/src/toNativeConfig.ts')));
   const updates = read('app/settings/updates.tsx');
-  check('Settings > Updates has "Show new features after updates"', /highlightCopy\.settingTitle/.test(updates) && /prefs\.showHighlights/.test(updates) && /settingTitle: 'Show new features after updates'/.test(read('constants/copy.ts')));
+  check('Settings > Updates has "Show new features after updates"', /highlightCopy\.settingTitle/.test(updates) && /prefs\.showHighlights/.test(updates) && /settingTitle: 'نمایش ویژگی‌های تازه پس از به‌روزرسانی'/.test(read('constants/copy.ts')));
   const { SETTINGS_INDEX } = await import('../utils/settingsIndex.ts');
-  check('the setting is in the search index under Updates', SETTINGS_INDEX.some((x) => x.title === 'Show new features after updates' && x.page === 'updates'));
+  check('the setting is in the search index under Updates', SETTINGS_INDEX.some((x) => x.title === 'نمایش ویژگی‌های تازه پس از به‌روزرسانی' && x.page === 'updates'));
   const kv = await import('../utils/prefs/highlights.ts');
   check('lastSeenVersion starts unset, then round-trips through kv', kv.getLastSeenVersion() === null && (kv.setLastSeenVersion('0.28'), kv.getLastSeenVersion() === '0.28'));
 
   console.log('[sheet]');
   const sheet = read('components/HighlightSheet.tsx');
   const copy = await import('../constants/copy.ts');
-  check('sheet copy is the exact text', copy.highlightCopy.notNow === 'Not now' && copy.highlightCopy.allNotes === 'All release notes' && copy.highlightCopy.footer === 'You can turn these off in Settings → Updates');
+  check('sheet copy is the exact text', copy.highlightCopy.notNow === 'الآن نه' && copy.highlightCopy.allNotes === 'همهٔ یادداشت‌های انتشار' && copy.highlightCopy.footer === 'می‌توانید این‌ها را در تنظیمات ← به‌روزرسانی‌ها خاموش کنید');
   check('the sheet shows icon, title, body, the try button, Not now, All release notes and the footer', /highlight\.icon/.test(sheet) && /title=\{highlight\.title\}/.test(sheet) && /highlight\.body/.test(sheet) && /highlight\.tryLabel/.test(sheet) && /highlightCopy\.notNow/.test(sheet) && /highlightCopy\.allNotes/.test(sheet) && /highlightCopy\.footer/.test(sheet));
   check('it reuses the Dialog from components/ui (a centred modal, not a bottom sheet), closed with Not now', /Dialog\b[^;]*from '\.\/ui'/.test(sheet) && /<Dialog\b/.test(sheet) && !/\bSheet\b(?!\.|')/.test(sheet.replace(/HighlightSheet|highlight-sheet/g, '').replace(/\/\*[\s\S]*?\*\//g, '')) && /onClose=\{onNotNow\}/.test(sheet) && /testID="highlight-sheet"/.test(sheet));
   const dialog = read('components/ui/Dialog.tsx');
@@ -146,7 +146,7 @@ function check(name, cond, extra) {
   const d = TL.dustAt(TM.IMPACT_MS + 220, -7, -2);
   check('dust pixels (4, two each side) kick outward along the edge and are gone after 220 ms', HM.dust.length === 4 && near(d.x, -7, 1e-6) && near(d.y, -2, 1e-6) && d.opacity === 0 && TL.dustAt(TM.IMPACT_MS - 1, -7, -2).opacity === 0 && TL.dustAt(TM.IMPACT_MS + 10, -7, -2).opacity === 1 && HM.dust.slice(0, 2).every((q) => q[0] < 0 && q[1] < 0) && HM.dust.slice(2).every((q) => q[0] > 0 && q[1] > 0));
   check('sparks start at 700, 730 and 760 ms, popping in three steps to 1.25x and settling at 1x', TL.sparkAt(699, 0).opacity === 0 && TL.sparkAt(770, 1).opacity > 0 && TL.sparkAt(729, 1).opacity === 0 && TL.sparkAt(760 + 180, 2).scale === 1 && near(TL.sparkAt(700 + 108, 0).scale, 1.25, 1e-6) && TL.sparkAt(700 + 30, 0).scale < 0.7);
-  check('the badge words come from the version key: NEW and 0.28', B.badgeParts('0.28').label === 'NEW' && B.badgeParts('0.28').version === '0.28' && /badgeParts\(version\)/.test(read('components/highlight/Station.tsx')));
+  check('the badge words come from the version key: تازه and ۰٫۲۸', B.badgeParts('0.28').label === 'تازه' && B.badgeParts('0.28').version === '۰٫۲۸' && /badgeParts\(version\)/.test(read('components/highlight/Station.tsx')));
 
   console.log('[timeline: the words]');
   const r = [0, 1, 2, 3, 4, 5].map((i) => HM.riseStart + HM.riseGap * i);

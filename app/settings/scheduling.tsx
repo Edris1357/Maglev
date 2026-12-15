@@ -23,14 +23,14 @@ import {
 const STATUS_REFRESH_MS = 30_000;
 
 function statusLine(status: ScheduleStatus | null, rules: ScheduleRule[], enabled: boolean): string {
-  if (!enabled) return 'Schedule is off';
-  if (!status) return 'Checking the schedule';
+  if (!enabled) return 'زمان‌بندی خاموش است';
+  if (!status) return 'در حال بررسی زمان‌بندی';
   const until = status.nextBoundary ? formatClock(status.nextBoundary) : null;
-  if (status.paused) return until ? `Paused now · resumes ${until}` : 'Paused now';
+  if (status.paused) return until ? `اکنون متوقف است · از سرگیری در ${until}` : 'اکنون متوقف است';
   const active = rules.filter((r) => status.activeRuleIds.includes(r.id));
   const limit = active.find((r) => r.action === 'limit');
-  if (limit) return `Active rule: ${actionLabel(limit)}${until ? ` until ${until}` : ''}`;
-  return 'No rule active';
+  if (limit) return `قانون فعال: ${actionLabel(limit)}${until ? ` تا ${until}` : ''}`;
+  return 'هیچ قانونی فعال نیست';
 }
 
 export default function SchedulingSettings() {
@@ -77,18 +77,18 @@ export default function SchedulingSettings() {
   };
 
   return (
-    <SettingsPage title="Scheduling">
+    <SettingsPage title="زمان‌بندی">
       <Stack.Screen options={{ headerShown: false }} />
       <Card>
         <ListRow
           icon="schedule"
-          title="Use a schedule"
-          subtitle="Pause or slow downloads at set times."
+          title="استفاده از زمان‌بندی"
+          subtitle="دانلودها را در ساعت‌های مشخص متوقف یا کند کن."
           accessory={
             <Toggle
               value={schedule.enabled}
               onValueChange={(enabled) => updateSchedule({ enabled })}
-              accessibilityLabel="Use a schedule"
+              accessibilityLabel="استفاده از زمان‌بندی"
             />
           }
         />
@@ -99,7 +99,7 @@ export default function SchedulingSettings() {
 
       {hasNightRule ? null : (
         <Button
-          label={`Only download at night (${NIGHT_PRESET.start}–${NIGHT_PRESET.end})`}
+          label={`فقط شب‌ها دانلود کن (${NIGHT_PRESET.start} تا ${NIGHT_PRESET.end})`}
           variant="secondary"
           icon="moon"
           onPress={() => {
@@ -110,23 +110,23 @@ export default function SchedulingSettings() {
       )}
 
       <View style={styles.section}>
-        <SectionHeader title="Rules" />
+        <SectionHeader title="قانون‌ها" />
         {schedule.rules.length === 0 ? (
-          <Caption>No rules yet. Add one to pause or limit speed at certain times.</Caption>
+          <Caption>هنوز قانونی نیست. یکی اضافه کنید تا در ساعت‌های مشخص متوقف یا سرعت محدود شود.</Caption>
         ) : (
           <Card>
             {schedule.rules.map((r) => (
               <ListRow
                 key={r.id}
                 title={`${r.start}–${r.end} · ${actionLabel(r)}`}
-                subtitle={`${daysLabel(r.days)}${isAllDay(r) ? ' · All day' : isOvernight(r) ? ' · Overnight' : ''}`}
+                subtitle={`${daysLabel(r.days)}${isAllDay(r) ? ' · تمام روز' : isOvernight(r) ? ' · شبانه' : ''}`}
                 onPress={() => setEditing({ rule: r, isNew: false })}
               />
             ))}
           </Card>
         )}
         <Button
-          label="Add rule"
+          label="افزودن قانون"
           icon="plus"
           variant="secondary"
           onPress={() => setEditing({ rule: pauseRule('09:00', '17:00'), isNew: true })}

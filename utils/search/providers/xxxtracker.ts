@@ -25,7 +25,7 @@ export function parseDate(s: string): number | undefined {
  * detail link, then size, then seeders and leechers. Every row is adult content.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   if (ctx.hideAdult) return [];
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');

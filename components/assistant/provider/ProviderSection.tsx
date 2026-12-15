@@ -34,7 +34,7 @@ export function ProviderSection({ onExpireCards }: { onExpireCards?: () => void 
   const custom = preset.local;
 
   const sentLine = (id: string) =>
-    id === 'custom' ? 'Sent to the address you entered.' : `Your questions and the downloads you ask about are sent to ${providerName(id)}.`;
+    id === 'custom' ? 'به نشانی‌ای که وارد کردید فرستاده می‌شود.' : `پرسش‌های شما و دانلودهایی که درباره‌شان می‌پرسید به ${providerName(id)} فرستاده می‌شوند.`;
 
   if (state.kind === 'awaitingCode' || state.kind === 'exchanging') {
     return (
@@ -51,15 +51,15 @@ export function ProviderSection({ onExpireCards }: { onExpireCards?: () => void 
     return (
       <Card>
         <View style={s.body}>
-          <Text style={s.title}>{saved.local ? 'Your server' : saved.label}</Text>
+          <Text style={s.title}>{saved.local ? 'سرور شما' : saved.label}</Text>
           <Text style={s.mono} numberOfLines={1}>
             {modelDisplayName({ presetId: p.saved.preset, model: p.saved.model, modelName: p.saved.modelName })}
           </Text>
           <Caption>{sentLine(p.saved.preset)}</Caption>
           {p.error ? <Text style={s.error}>{p.error}</Text> : null}
           <View style={s.actions}>
-            <Button label="Remove key" variant="danger" onPress={p.removeKey} testID="assistant-remove-key" />
-            <Button label="Change" variant="secondary" onPress={p.startEdit} testID="assistant-change" />
+            <Button label="حذف کلید" variant="danger" onPress={p.removeKey} testID="assistant-remove-key" />
+            <Button label="تغییر" variant="secondary" onPress={p.startEdit} testID="assistant-change" />
           </View>
         </View>
       </Card>
@@ -70,9 +70,9 @@ export function ProviderSection({ onExpireCards }: { onExpireCards?: () => void 
     return (
       <Card>
         <View style={s.body}>
-          <Text style={s.title}>Add a key to use the Assistant</Text>
+          <Text style={s.title}>برای استفاده از دستیار یک کلید اضافه کنید</Text>
           <OpenRouterSignInButton onPress={p.signIn} />
-          <Button label="Use another provider or paste a key" variant="ghost" onPress={p.startEdit} fullWidth testID="assistant-paste-key" />
+          <Button label="استفاده از ارائه‌دهندهٔ دیگر یا چسباندن کلید" variant="ghost" onPress={p.startEdit} fullWidth testID="assistant-paste-key" />
         </View>
       </Card>
     );
@@ -86,19 +86,19 @@ export function ProviderSection({ onExpireCards }: { onExpireCards?: () => void 
         {state.kind === 'invalid' ? <Banner tone="danger" title={state.reason} /> : null}
         <OpenRouterSignInButton onPress={p.signIn} primary={state.kind === 'invalid' || form.preset === 'openrouter'} />
         {state.kind === 'invalid' && state.key === undefined ? (
-          <Button label="Fix settings" variant="ghost" onPress={p.startEdit} fullWidth testID="assistant-fix" />
+          <Button label="درست کردن تنظیمات" variant="ghost" onPress={p.startEdit} fullWidth testID="assistant-fix" />
         ) : (
           <>
             <ProviderPicker presets={p.presets} value={form.preset} onChange={testing ? () => {} : p.pickPreset} />
             {custom ? (
               <Field
-                label="Address"
+                label="نشانی"
                 value={form.baseUrl}
                 onChangeText={(t) => p.setForm({ baseUrl: t })}
                 editable={!testing}
                 keyboardType="url"
                 placeholder="http://192.168.1.20:11434/v1"
-                caption="The address of the computer running the server. http works on your home network."
+                caption="نشانی رایانه‌ای که سرور روی آن اجرا می‌شود. http روی شبکهٔ خانگی شما کار می‌کند."
                 testID="assistant-address"
               />
             ) : null}

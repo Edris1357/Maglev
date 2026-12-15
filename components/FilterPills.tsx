@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { alpha, spacing } from '../constants/theme';
@@ -20,8 +20,10 @@ export function FilterPills({ value, counts, onChange }: FilterPillsProps) {
     [value, counts, onChange],
   );
   const { colors } = useTheme();
-  // A fade on the right edge says there are more pills until the row is scrolled to its end.
+  // A fade on the end edge (left in RTL) says there are more pills until the row is scrolled to its end.
+  // RTL offsets differ by platform (negative on Android, reversed on iOS), so measure travel from the first offset seen.
   const [atEnd, setAtEnd] = useState(false);
+  const startOffset = useRef<number | null>(null);
   return (
     <View>
       <ScrollView
@@ -32,7 +34,9 @@ export function FilterPills({ value, counts, onChange }: FilterPillsProps) {
         scrollEventThrottle={64}
         onScroll={(e) => {
           const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-          const end = contentOffset.x + layoutMeasurement.width >= contentSize.width - 8;
+          if (startOffset.current === null) startOffset.current = contentOffset.x;
+          const max = contentSize.width - layoutMeasurement.width;
+          const end = max <= 8 || Math.abs(contentOffset.x - startOffset.current) >= max - 8;
           if (end !== atEnd) setAtEnd(end);
         }}
       >
@@ -51,6 +55,6 @@ export function FilterPills({ value, counts, onChange }: FilterPillsProps) {
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0 },
-  fade: { position: 'absolute', top: 0, bottom: 0, right: 0, width: 32, flexDirection: 'row' },
+  fade: { position: 'absolute', top: 0, bottom: 0, left: 0, width: 32, flexDirection: 'row-reverse' },
   row: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.sm },
 });

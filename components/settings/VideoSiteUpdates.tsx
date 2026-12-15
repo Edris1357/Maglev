@@ -41,7 +41,7 @@ async function readReport(): Promise<VideoSitesReport> {
   return { version: r.version, lastCheckAt: r.lastCheckAt, result: null, error: null, builtIn: false };
 }
 
-const VIDEO_SITES_CAPTION = "The part that reads video links from YouTube, X, Instagram and more. Experimental: some sites may fail. It downloads yt-dlp's newest release from GitHub in the background.";
+const VIDEO_SITES_CAPTION = 'بخشی که لینک‌های ویدیو را از YouTube و X و Instagram و بیشتر می‌خواند. آزمایشی است: بعضی سایت‌ها ممکن است ناموفق باشند. تازه‌ترین انتشار yt-dlp را در پس‌زمینه از GitHub دانلود می‌کند.';
 
 /** "Keeping video sites working": the reader behind video page links changes often, so the app keeps it current. */
 export function VideoSiteUpdates() {
@@ -73,33 +73,33 @@ export function VideoSiteUpdates() {
     : ' ';
   return (
     <>
-      <SectionHeader title="Keeping video sites working" trailing={<ExperimentalTag />} />
+      <SectionHeader title="کارکرد سایت‌های ویدیو" trailing={<ExperimentalTag />} />
       <Caption>{VIDEO_SITES_CAPTION}</Caption>
       <Card>
         <ListRow
-          title="Keep video sites working"
-          subtitle="Update the reader once a day, in the background, on Wi-Fi."
+          title="سایت‌های ویدیو را کارآمد نگه دار"
+          subtitle="خواننده را روزی یک بار، در پس‌زمینه، روی Wi-Fi به‌روز کن."
           accessory={
             <Toggle
               value={prefs.videoSitesAuto}
               onValueChange={(videoSitesAuto) => setPrefs({ videoSitesAuto })}
-              accessibilityLabel="Keep video sites working"
+              accessibilityLabel="سایت‌های ویدیو را کارآمد نگه دار"
             />
           }
         />
         <ListRow
-          title="Update on mobile data"
-          subtitle="Also update when you are not on Wi-Fi."
+          title="به‌روزرسانی روی دادهٔ همراه"
+          subtitle="وقتی روی Wi-Fi نیستید هم به‌روز کن."
           accessory={
             <Toggle
               value={prefs.videoSitesMobile}
               onValueChange={(videoSitesMobile) => setPrefs({ videoSitesMobile })}
-              accessibilityLabel="Update on mobile data"
+              accessibilityLabel="به‌روزرسانی روی دادهٔ همراه"
             />
           }
         />
         <ListRow
-          title="Video site helper"
+          title="دستیار سایت ویدیو"
           subtitle={subtitle}
           accessory={
             <Button
@@ -107,7 +107,7 @@ export function VideoSiteUpdates() {
               variant="secondary"
               loading={checking}
               onPress={() => void check()}
-              accessibilityLabel="Check now: Video site helper"
+              accessibilityLabel="همین حالا بررسی کن: دستیار سایت ویدیو"
             />
           }
         />

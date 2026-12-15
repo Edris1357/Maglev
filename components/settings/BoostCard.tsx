@@ -49,7 +49,7 @@ export function BoostCard() {
   const capped = b.limitMb > 0;
   const limitBytes = b.limitMb * 1_000_000;
   const pct = capped ? Math.min(100, Math.max(0, (usedBytes / limitBytes) * 100)) : 0;
-  const usedLine = capped ? `${formatDecimalBytes(usedBytes)} of ${formatDecimalBytes(limitBytes)}` : formatDecimalBytes(usedBytes);
+  const usedLine = capped ? `${formatDecimalBytes(usedBytes)} از ${formatDecimalBytes(limitBytes)}` : formatDecimalBytes(usedBytes);
 
   const onToggle = (next: boolean) => {
     if (next && !getBoostIntroSeen()) setIntro(true);
@@ -140,12 +140,12 @@ export function BoostCard() {
 
 const makeStyles = (col: ThemeColors) =>
   StyleSheet.create({
-    used: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: spacing.lg, paddingRight: spacing.sm, minHeight: 52 },
+    used: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingStart: spacing.lg, paddingEnd: spacing.sm, minHeight: 52 },
     usedText: { flex: 1, ...type.body, fontSize: type.size.base, color: col.text },
     usedNum: { ...type.mono, color: col.textMuted },
     meter: { marginHorizontal: spacing.lg, marginBottom: spacing.md, height: 6, borderRadius: radius.sm, backgroundColor: col.surfaceRaised, overflow: 'hidden' },
     meterFill: { height: 6, backgroundColor: col.accent },
     sheetBody: { gap: spacing.md },
-    sheetText: { ...type.body, fontSize: type.size.base, color: col.text, lineHeight: 20 },
-    sheetMuted: { ...type.body, fontSize: type.size.sm, color: col.textMuted, lineHeight: 17 },
+    sheetText: { ...type.body, fontSize: type.size.base, color: col.text, lineHeight: 24 },
+    sheetMuted: { ...type.body, fontSize: type.size.sm, color: col.textMuted, lineHeight: 21 },
   });

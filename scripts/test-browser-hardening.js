@@ -180,7 +180,7 @@ check('https: failure and loop', h.isUpgradeFailure('example.com', 'https://exam
 
 // ---- 3. found-files hint ----
 check('hint: due once, with files, tray closed', h.foundHintDue(2, 'idle', false) && !h.foundHintDue(0, 'idle', false) && !h.foundHintDue(2, 'shown', false) && !h.foundHintDue(2, 'done', false) && !h.foundHintDue(2, 'idle', true));
-check('hint: copy is plain', h.foundHintText(1) === 'Maglev found 1 file on this page' && h.foundHintText(4) === 'Maglev found 4 files on this page' && h.FOUND_HINT_MS <= 8000);
+check('hint: copy is plain', h.foundHintText(1) === 'برنامه ۱ فایل در این صفحه پیدا کرد' && h.foundHintText(4) === 'برنامه ۴ فایل در این صفحه پیدا کرد' && h.FOUND_HINT_MS <= 8000);
 
 // ---- Kotlin and screen wiring (source checks) ----
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -220,7 +220,7 @@ check('kotlin: a host that does not exist is reported plainly, never as a certif
     /private fun beginLoad[\s\S]{0,400}redirectTarget = null/.test(view) && /redirectTarget = https\b/.test(view) && /redirectTarget = clean\b/.test(view);
 })());
 check('screen: a missing-site notice of a background tab is kept on the tab and shown when it comes forward', /d\.missing = message/.test(read('app/browser.tsx')) && /if \(!d\?\.missing\) return;/.test(read('app/browser.tsx')) && /missing\?: string/.test(read('utils/browser/tabData.ts')));
-check('screen: both not-found reasons have plain notices, and a certificate refusal still shows the security banner', /notFound: notices\.browser\.notFound/.test(read('app/browser.tsx')) && /redirectNotFound: notices\.browser\.redirectNotFound/.test(read('app/browser.tsx')) && /e\.reason === 'ssl' \|\| e\.reason === 'local'/.test(read('app/browser.tsx')) && /sslRefused: \{ title: "Couldn't open this page securely"/.test(read('constants/copy.ts')) && /missing page\. Go back or retry\./.test(read('constants/copy.ts')));
+check('screen: both not-found reasons have plain notices, and a certificate refusal still shows the security banner', /notFound: notices\.browser\.notFound/.test(read('app/browser.tsx')) && /redirectNotFound: notices\.browser\.redirectNotFound/.test(read('app/browser.tsx')) && /e\.reason === 'ssl' \|\| e\.reason === 'local'/.test(read('app/browser.tsx')) && /sslRefused: \{ title: "این صفحه به‌صورت امن باز نشد"/.test(read('constants/copy.ts')) && /صفحه‌ای ناموجود فرستاد\. برگردید یا دوباره تلاش کنید\./.test(read('constants/copy.ts')));
 check('kotlin: fallback hosts live for the app session (companion set)', /private val httpsFallbackHosts[\s\S]{0,120}newSetFromMap/.test(view));
 check('kotlin: the crash rebuild resets history and the upgrade', /history\.clear\(\)[\s\S]{0,80}upgrade = null/.test(view));
 check('screen: an untapped download does not open the save sheet', /if \(!opensSaveSheet\(e\.tapped\)\) \{[\s\S]{0,400}DOWNLOAD_HELD_NOTICE[\s\S]{0,200}return;/.test(screen));

@@ -68,7 +68,7 @@ internal object Mp3Route {
         isCancelled: () -> Boolean,
         onProgress: (Int) -> Unit,
     ): Report {
-        if (output.exists()) throw StreamMuxer.MuxException("The output file already exists")
+        if (output.exists()) throw StreamMuxer.MuxException("فایل خروجی از قبل هست")
         val folder = output.parentFile ?: throw StreamMuxer.MuxException(FAILED)
         val tmp = File(folder, output.name + ".mux.tmp")
         // A conversion is about as big as its source; a small Opus file becomes a bigger MP3, so plan for three times.
@@ -96,7 +96,7 @@ internal object Mp3Route {
             // The check at the top ran minutes ago. Claim the name now in one step that fails if anything took it meanwhile
             // (createNewFile is exclusive), so the rename below only ever replaces our own empty placeholder and never
             // another file. The name belongs to the download's record, so a taken name fails the job instead of moving on.
-            if (!output.createNewFile()) throw StreamMuxer.MuxException("The output file already exists")
+            if (!output.createNewFile()) throw StreamMuxer.MuxException("فایل خروجی از قبل هست")
             if (!tmp.renameTo(output)) {
                 output.delete()
                 throw StreamMuxer.MuxException(FAILED)

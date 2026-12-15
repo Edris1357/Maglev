@@ -174,9 +174,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // ---- settings ----
   check('settings row is a toggle on the privacy page', /historyCopy\.settings\.private\}[\s\S]{0,200}prefs\.privateBrowsing/.test(read('app/settings/browser-privacy.tsx')));
   const idx = read('utils/settingsIndex.ts');
-  check('settings index entry exists with keywords', /"browser-private-browsing",\s*"Private browsing"/.test(idx) && /"incognito"/.test(idx) && /"don't save"/.test(idx));
+  check('settings index entry exists with bilingual keywords', /"browser-private-browsing",\s*"مرور خصوصی"/.test(idx) && /"incognito"/.test(idx) && /"don't save"/.test(idx) && /"Private browsing"/.test(idx) && /"ناشناس"/.test(idx));
   const copy = read('constants/copy.ts');
-  check('copy says what it does and what it leaves', /Don't keep history or open tabs, and clear cookies and cached pages from sites you visit when you leave the browser\. Site storage and third-party cookies can stay\./.test(copy));
+  check('copy says what it does and what it leaves', /تاریخچه یا زبانه‌های باز نگه داشته نمی‌شوند و هنگام خروج از مرورگر، کوکی‌ها و صفحه‌های نهان سایت‌های بازدیدشده پاک می‌شوند\. حافظهٔ سایت و کوکی‌های شخص ثالث ممکن است بمانند\./.test(copy));
   check('SECURITY.md states the limit', /Private browsing[^\n]*(site storage|third-party)/i.test(read('SECURITY.md')));
   const kt2 = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/MaglevEngineModule.kt');
   check('native clearCookies expires host-only and Domain forms with Max-Age=0 and path variants', /Max-Age=0; Path=\$path; Secure/.test(kt2) && /Domain=\.\$host; Max-Age=0; Path=\$path/.test(kt2));

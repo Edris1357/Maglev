@@ -7,13 +7,13 @@ export const ID = 'yts';
 
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
-  if (json?.status && json.status !== 'ok') throw new ProviderError('http', String(json.status_message ?? 'YTS error'));
+  if (json?.status && json.status !== 'ok') throw new ProviderError('http', String(json.status_message ?? 'خطای YTS'));
   const movies = json?.data?.movies;
   if (movies == null) {
     if (json?.data) return []; // movie_count 0: the field is absent
-    throw new ProviderError('parse', 'Unexpected response');
+    throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   }
-  if (!Array.isArray(movies)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(movies)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const m of movies) {
     const title = m?.title_long ?? m?.title;

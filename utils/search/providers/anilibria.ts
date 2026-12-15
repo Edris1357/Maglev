@@ -18,7 +18,7 @@ export interface Release {
 /** `GET /api/v1/app/search/releases?query=` -> array of releases. */
 export function parseReleases(body: string): Release[] {
   const json = parseJson(body);
-  if (!Array.isArray(json)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(json)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: Release[] = [];
   for (const r of json) {
     if (typeof r?.id !== 'number') continue;
@@ -30,7 +30,7 @@ export function parseReleases(body: string): Release[] {
 /** `GET /api/v1/anime/torrents/release/{id}` -> array of torrents (one per quality). */
 export function parse(body: string, ctx: ParseContext, release?: Release): SearchResult[] {
   const json = parseJson(body);
-  if (!Array.isArray(json)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(json)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const t of json) {
     const hash = normalizeInfoHash(t?.hash);

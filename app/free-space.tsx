@@ -13,7 +13,7 @@ import { DeleteSheet } from '../components/transfers/DeleteSheet';
 import { buildFinishedRows, reserveBytes, selectedBytes, usableFree, type FinishedRow } from '../components/transfers/freeSpace';
 
 /**
- * Free up space: free space against the reserve, then finished
+ * آزادکردن فضا: free space against the reserve, then finished
  * torrents and finished link downloads, largest first. Sizes come from the engine; an unknown one shows a dash.
  */
 export default function FreeSpaceScreen() {
@@ -81,7 +81,7 @@ export default function FreeSpaceScreen() {
       const on = selected.has(item.id);
       return (
         <View style={[styles.row, on && styles.rowOn]}>
-          <Checkbox checked={on} onChange={() => toggle(item.id)} accessibilityLabel={`Select ${item.name}`} />
+          <Checkbox checked={on} onChange={() => toggle(item.id)} accessibilityLabel={`انتخاب ${item.name}`} />
           <View style={styles.rowText}>
             <Text style={styles.name} numberOfLines={2}>
               {item.name}
@@ -161,7 +161,7 @@ const makeStyles = (c: ThemeColors) =>
     listHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
     listTitle: { ...type.body, fontSize: type.size.sm, color: c.textMuted, flex: 1 },
     list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
-    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 56, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, paddingRight: spacing.sm },
+    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 56, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, paddingEnd: spacing.sm },
     rowOn: { borderColor: c.accent },
     rowText: { flex: 1, gap: 2 },
     name: { ...type.mono, fontSize: type.size.md, color: c.text },

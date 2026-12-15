@@ -10,7 +10,7 @@ export const ID = 'gutenberg';
  * search feed has no acquisition links, only the book id; the EPUB path is the one the book's own OPDS page lists.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<feed[\s>]/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<feed[\s>]/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const entry of extractBlocks(body, 'entry')) {
     const id = /<id>[^<]*\/ebooks\/(\d+)\.opds<\/id>/i.exec(entry)?.[1];

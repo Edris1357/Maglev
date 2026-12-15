@@ -137,9 +137,9 @@ function AddedTrayImpl({ view, onAsk, onStatus, onSkip, onView, onDismiss, onHol
       style={styles.viewAct}
       hitSlop={{ top: 2, bottom: 2 }}
       accessibilityRole="button"
-      accessibilityLabel="View in Transfers"
+      accessibilityLabel="مشاهده در انتقال‌ها"
     >
-      <Text style={styles.viewText}>View</Text>
+      <Text style={styles.viewText}>مشاهده</Text>
     </PressableScale>
   );
   const hasActions = !!a.main || a.skip || a.see;
@@ -155,7 +155,7 @@ function AddedTrayImpl({ view, onAsk, onStatus, onSkip, onView, onDismiss, onHol
         onTouchStart={() => onHold(true)}
         onTouchEnd={() => onHold(false)}
         onTouchCancel={() => onHold(false)}
-        accessibilityActions={[{ name: 'dismiss', label: 'Dismiss' }]}
+        accessibilityActions={[{ name: 'dismiss', label: 'بستن' }]}
         onAccessibilityAction={(e) => {
           if (e.nativeEvent.actionName === 'dismiss') onDismiss();
         }}
@@ -200,13 +200,13 @@ function AddedTrayImpl({ view, onAsk, onStatus, onSkip, onView, onDismiss, onHol
                   containerStyle={styles.stateOuter}
                   style={styles.state}
                   accessibilityRole={a.main.opensStatus ? 'button' : 'text'}
-                  accessibilityLabel={a.main.opensStatus ? `${a.main.label}. See which` : a.main.label}
+                  accessibilityLabel={a.main.opensStatus ? `${a.main.label}. ببینید کدام‌ها` : a.main.label}
                 >
                   <PixelIcon name="subtitles" size={20} color={colors.accentText} />
                   <Text style={styles.stateText} numberOfLines={1}>
                     {a.main.label}
                   </Text>
-                  {a.main.opensStatus ? <PixelIcon name="chevron-right" size={20} color={colors.textMuted} /> : null}
+                  {a.main.opensStatus ? <View style={{ transform: [{ scaleX: -1 }] }}><PixelIcon name="chevron-right" size={20} color={colors.textMuted} /></View> : null}
                 </PressableScale>
                 {a.main.more ? (
                   <PressableScale
@@ -222,15 +222,15 @@ function AddedTrayImpl({ view, onAsk, onStatus, onSkip, onView, onDismiss, onHol
               </>
             ) : null}
             {a.see ? (
-              <PressableScale onPress={onStatus} style={styles.mainAct} hitSlop={{ top: 2, bottom: 2 }} accessibilityRole="button" accessibilityLabel="See which videos get subtitles">
+              <PressableScale onPress={onStatus} style={styles.mainAct} hitSlop={{ top: 2, bottom: 2 }} accessibilityRole="button" accessibilityLabel="ببینید کدام ویدیوها زیرنویس می‌گیرند">
                 <PixelIcon name="subtitles" size={20} color={colors.text} />
-                <Text style={styles.mainText}>See which</Text>
+                <Text style={styles.mainText}>کدام‌ها</Text>
               </PressableScale>
             ) : null}
             {!a.main && !a.see ? <View style={styles.spacer} /> : null}
             {a.skip ? (
-              <PressableScale onPress={onSkip} style={styles.skipAct} hitSlop={{ top: 2, bottom: 2 }} accessibilityRole="button" accessibilityLabel="Skip subtitles">
-                <Text style={styles.skipText}>Skip</Text>
+              <PressableScale onPress={onSkip} style={styles.skipAct} hitSlop={{ top: 2, bottom: 2 }} accessibilityRole="button" accessibilityLabel="رد کردن زیرنویس‌ها">
+                <Text style={styles.skipText}>رد کن</Text>
               </PressableScale>
             ) : null}
             {viewAct}
@@ -439,7 +439,7 @@ const makeStyles = (c: ThemeColors) =>
     text: { flex: 1, minWidth: 0 },
     title: { ...type.bodyStrong, fontSize: type.size.lg, lineHeight: 20, color: c.text },
     line: { ...type.body, fontSize: type.size.md, lineHeight: 20, color: c.textMuted },
-    viewTop: { marginRight: -12 },
+    viewTop: { marginEnd: -12 },
     actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
     mainAct: { flex: 1, height: 40, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: 1, borderColor: c.borderStrong, borderRadius: radius.sm },
     moreAct: { height: 40, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: 1, borderColor: c.borderStrong, borderRadius: radius.sm },

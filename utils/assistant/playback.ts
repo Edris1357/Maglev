@@ -9,15 +9,15 @@ export type PlaybackVerdict = 'smooth' | 'may_stutter' | 'needs_other_player' | 
 export interface PlaybackAdvice {
   verdict: PlaybackVerdict;
   /** The "On your phone:" value. null when unknown: the UI hides the line. */
-  label: 'Plays smoothly' | 'May stutter' | 'Needs another player' | null;
+  label: 'روان پخش می‌شود' | 'ممکن است گیر کند' | 'به پخش‌کنندهٔ دیگری نیاز دارد' | null;
   /** One plain sentence. */
   reason: string;
 }
 
 const LABELS: Record<PlaybackVerdict, PlaybackAdvice['label']> = {
-  smooth: 'Plays smoothly',
-  may_stutter: 'May stutter',
-  needs_other_player: 'Needs another player',
+  smooth: 'روان پخش می‌شود',
+  may_stutter: 'ممکن است گیر کند',
+  needs_other_player: 'به پخش‌کنندهٔ دیگری نیاز دارد',
   unknown: null,
 };
 
@@ -27,15 +27,15 @@ function advice(verdict: PlaybackVerdict, reason: string): PlaybackAdvice {
 
 function fromLevel(level: CodecSupport | undefined, what: string): PlaybackAdvice {
   switch (level) {
-    case 'hardware': return advice('smooth', `Your phone decodes ${what} in hardware.`);
-    case 'software': return advice('may_stutter', `Your phone decodes ${what} in software, which can stutter and drain the battery.`);
-    case 'none': return advice('needs_other_player', `Your phone can't decode ${what}. Try VLC or Just Player.`);
-    default: return advice('unknown', `Can't tell yet whether your phone plays ${what}.`);
+    case 'hardware': return advice('smooth', `گوشی شما ${what} را سخت‌افزاری رمزگشایی می‌کند.`);
+    case 'software': return advice('may_stutter', `گوشی شما ${what} را نرم‌افزاری رمزگشایی می‌کند که ممکن است گیر کند و باتری را خالی کند.`);
+    case 'none': return advice('needs_other_player', `گوشی شما نمی‌تواند ${what} را رمزگشایی کند. VLC یا Just Player را امتحان کنید.`);
+    default: return advice('unknown', `هنوز معلوم نیست گوشی شما ${what} پخش می‌کند یا نه.`);
   }
 }
 
 export function playbackVerdict(parsed: ParsedRelease, support: PlaybackSupport | null | undefined): PlaybackAdvice {
-  if (!support) return advice('unknown', "Your phone's video support isn't known yet.");
+  if (!support) return advice('unknown', "پشتیبانی ویدیویی گوشی شما هنوز معلوم نیست.");
 
   const tenBit = parsed.bitDepth === 10;
   const hdr = parsed.hdr ?? [];
@@ -48,7 +48,7 @@ export function playbackVerdict(parsed: ParsedRelease, support: PlaybackSupport 
       base = fromLevel(support.avc, 'H.264');
       // 10-bit H.264 (Hi10P) has almost no hardware decoders.
       if (tenBit && base.verdict !== 'needs_other_player') {
-        base = advice('may_stutter', '10-bit H.264 is decoded in software on most phones and can stutter.');
+        base = advice('may_stutter', 'H.264 ده‌بیتی در بیشتر گوشی‌ها نرم‌افزاری رمزگشایی می‌شود و ممکن است گیر کند.');
       }
       break;
     case 'hevc':
@@ -61,7 +61,7 @@ export function playbackVerdict(parsed: ParsedRelease, support: PlaybackSupport 
       base = fromLevel(support.vp9, 'VP9');
       break;
     default:
-      return advice('unknown', "The name doesn't say how the video is encoded.");
+      return advice('unknown', "نام نمی‌گوید ویدیو چطور کدگذاری شده است.");
   }
 
   if (base.verdict === 'unknown' || base.verdict === 'needs_other_player') return base;
@@ -69,16 +69,16 @@ export function playbackVerdict(parsed: ParsedRelease, support: PlaybackSupport 
   // Dolby Vision without a plain HDR10 layer needs a Dolby Vision decoder.
   if (hdr.includes('dv')) {
     if (parsed.dvFallback === false) {
-      if (support.dolbyVision === 'none') return advice('needs_other_player', "This is Dolby Vision and your phone can't decode it. Try VLC or Just Player.");
-      if (support.dolbyVision === 'unknown') return advice('unknown', "Can't tell yet whether your phone plays Dolby Vision.");
-      if (support.dolbyVision === 'software') return advice('may_stutter', 'Your phone decodes Dolby Vision in software, which can stutter.');
+      if (support.dolbyVision === 'none') return advice('needs_other_player', "این Dolby Vision است و گوشی شما نمی‌تواند آن را رمزگشایی کند. VLC یا Just Player را امتحان کنید.");
+      if (support.dolbyVision === 'unknown') return advice('unknown', "هنوز معلوم نیست گوشی شما Dolby Vision پخش می‌کند یا نه.");
+      if (support.dolbyVision === 'software') return advice('may_stutter', 'گوشی شما Dolby Vision را نرم‌افزاری رمزگشایی می‌کند و ممکن است گیر کند.');
     } else if (support.dolbyVision === 'none' && base.verdict === 'smooth') {
-      return advice('smooth', 'Plays as HDR10. Your phone has no Dolby Vision, so colors may look slightly off.');
+      return advice('smooth', 'به‌صورت HDR10 پخش می‌شود. گوشی شما Dolby Vision ندارد، پس رنگ‌ها ممکن است کمی نادرست دیده شوند.');
     }
   }
 
   if (base.verdict === 'smooth' && (hdr.includes('hdr10') || hdr.includes('hdr10plus')) && support.hdr10 === false) {
-    return advice('smooth', `${base.reason} Your screen has no HDR, so colors may look washed out.`);
+    return advice('smooth', `${base.reason} صفحهٔ شما HDR ندارد، پس رنگ‌ها ممکن است کم‌رنگ دیده شوند.`);
   }
   return base;
 }

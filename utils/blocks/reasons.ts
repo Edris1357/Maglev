@@ -5,6 +5,7 @@
  * Pure: no React, no react-native.
  */
 import type { ActiveBlock, ActiveBlockTag } from 'maglev-engine';
+import { faDigits, faPercent } from '../faDigits.ts';
 
 export interface ReasonSetting {
   label: string;
@@ -46,8 +47,8 @@ export const BANNER_ORDER: readonly ActiveBlockTag[] = [
   'seed_metered',
 ];
 
-const NETWORK: ReasonSetting = { label: 'Network', route: '/settings/network' };
-const POWER: ReasonSetting = { label: 'Power', route: '/settings/power' };
+const NETWORK: ReasonSetting = { label: 'شبکه', route: '/settings/network' };
+const POWER: ReasonSetting = { label: 'باتری و برق', route: '/settings/power' };
 
 function clock(epochMs: number): string {
   const d = new Date(epochMs);
@@ -65,71 +66,71 @@ export function reasonFor(key: string | null | undefined, ctx: BlockContext = {}
   switch (key) {
     case 'wifi_only': {
       if (block?.cause === 'ssid') {
-        return fixed(key, 'Waiting for an allowed Wi-Fi', 'Waiting for an allowed Wi-Fi', "This Wi-Fi isn't in your allowed networks.", { label: 'Allowed Wi-Fi networks', route: '/settings/network' }, false);
+        return fixed(key, 'منتظر Wi-Fi مجاز است', 'منتظر Wi-Fi مجاز است', "این Wi-Fi در شبکه‌های مجاز شما نیست.", { label: 'شبکه‌های Wi-Fi مجاز', route: '/settings/network' }, false);
       }
       // Metered is not always mobile data (hotspot, metered Wi-Fi). The short form stays short.
-      return fixed(key, 'Waiting for Wi-Fi', 'Waiting for Wi-Fi', 'Wi-Fi only is on, and this connection is metered.', { label: 'Wi-Fi only', route: '/settings/network' }, true);
+      return fixed(key, 'منتظر Wi-Fi است', 'منتظر Wi-Fi است', '«فقط Wi-Fi» روشن است و این اتصال محدود (متری) است.', { label: 'فقط Wi-Fi', route: '/settings/network' }, true);
     }
     case 'battery': {
       const th = block?.thresholdPct;
       const lv = block?.levelPct;
-      const title = th != null ? `Battery below ${th}%` : 'Battery is low';
+      const title = th != null ? `باتری زیر ${faPercent(th)}` : 'باتری کم است';
       const body =
         th != null
-          ? `Transfers pause when the battery is under ${th}% and not charging.${lv != null ? ` It's at ${lv}%.` : ''}`
-          : 'Transfers pause when the battery is low and not charging.';
-      return fixed(key, title, title, body, { label: 'Battery cut-off', route: '/settings/power' }, true);
+          ? `وقتی باتری زیر ${faPercent(th)} است و شارژ نمی‌شود، انتقال‌ها متوقف می‌شوند.${lv != null ? ` الان ${faPercent(lv)} است.` : ''}`
+          : 'وقتی باتری کم است و شارژ نمی‌شود، انتقال‌ها متوقف می‌شوند.';
+      return fixed(key, title, title, body, { label: 'سقف توقف باتری', route: '/settings/power' }, true);
     }
     case 'charging_only':
-      return fixed(key, 'Waiting for the charger', 'Waiting for the charger', 'Charging only is on.', { label: 'Charging only', route: '/settings/power' }, true);
+      return fixed(key, 'منتظر شارژر است', 'منتظر شارژر است', '«فقط هنگام شارژ» روشن است.', { label: 'فقط هنگام شارژ', route: '/settings/power' }, true);
     case 'network_unvalidated':
       // Also fires when the router has no internet; a sign-in page is only a possibility.
-      return fixed(key, 'Waiting for internet', 'Waiting for internet', "This network can't reach the internet. If it has a sign-in page, open it.", null, false);
+      return fixed(key, 'منتظر اینترنت است', 'منتظر اینترنت است', "این شبکه به اینترنت نمی‌رسد. اگر صفحهٔ ورود دارد، آن را باز کنید.", null, false);
     case 'vpn_required':
-      return fixed(key, 'Waiting for VPN', 'Waiting for VPN', 'VPN only is on, and no VPN is connected.', { label: 'VPN only', route: '/settings/network' }, false);
+      return fixed(key, 'منتظر VPN است', 'منتظر VPN است', '«فقط VPN» روشن است و هیچ VPNای وصل نیست.', { label: 'فقط VPN', route: '/settings/network' }, false);
     case 'offline':
-      return fixed(key, 'No internet connection', 'No internet connection', "Transfers continue when you're back online.", null, false);
+      return fixed(key, 'اتصال اینترنت نیست', 'اتصال اینترنت نیست', "وقتی دوباره آنلاین شدید انتقال‌ها ادامه پیدا می‌کنند.", null, false);
     case 'schedule': {
       // A time that has already passed is stale: say the generic line instead of a past clock time.
       const at = block?.resumesAtMs != null && block.resumesAtMs > (ctx.nowMs ?? Date.now()) ? block.resumesAtMs : null;
-      const body = at != null ? `Resumes at ${clock(at)}.` : "Your schedule doesn't allow transfers now.";
-      return fixed(key, 'Paused by your schedule', 'Paused by your schedule', body, { label: 'Schedule', route: '/settings/scheduling' }, true);
+      const body = at != null ? `در ساعت ${faDigits(clock(at))} ادامه پیدا می‌کند.` : 'زمان‌بندی شما الان انتقال را اجازه نمی‌دهد.';
+      return fixed(key, 'با زمان‌بندی شما متوقف شد', 'با زمان‌بندی شما متوقف شد', body, { label: 'زمان‌بندی', route: '/settings/scheduling' }, true);
     }
     case 'storage_full':
-      return fixed(key, 'Storage full', 'Storage almost full', 'Maglev keeps some space free on your phone. Free up space to continue.', { label: 'Storage', route: '/settings/storage' }, false);
+      return fixed(key, 'حافظه پر است', 'حافظه تقریباً پر است', 'برنامه کمی فضا در گوشی‌تان خالی نگه می‌دارد. برای ادامه فضا خالی کنید.', { label: 'حافظه', route: '/settings/storage' }, false);
     case 'seed_metered':
-      return fixed(key, 'Sharing waits for Wi-Fi', 'Sharing waits for Wi-Fi', 'Seeding on mobile data is off.', { label: 'Seeding on mobile data', route: '/settings/network' }, false);
+      return fixed(key, 'اشتراک‌گذاری منتظر Wi-Fi است', 'اشتراک‌گذاری منتظر Wi-Fi است', 'اشتراک‌گذاری با دادهٔ همراه خاموش است.', { label: 'اشتراک‌گذاری با دادهٔ همراه', route: '/settings/network' }, false);
     case 'fgs_timeout':
-      return fixed(key, 'Stopped in the background', 'Stopped in the background', 'Android stopped Maglev after running a long time in the background. Tap Resume.', null, false);
+      return fixed(key, 'در پس‌زمینه متوقف شد', 'در پس‌زمینه متوقف شد', 'اندروید برنامه را پس از کار طولانی در پس‌زمینه متوقف کرد. «ادامه» را بزنید.', null, false);
     case 'queued': {
       const n = ctx.queueLimit;
       const has = n != null && n > 0;
       return fixed(
         key,
-        has ? `Queued · ${n} at a time` : 'Queued',
-        'Queued',
-        has ? `${n} downloads run at a time. This one starts when one finishes.` : 'Only some downloads run at a time. This one starts when one finishes.',
-        { label: 'Active downloads', route: '/settings/speed' },
+        has ? `در صف · ${faDigits(n)} دانلود هم‌زمان` : 'در صف',
+        'در صف',
+        has ? `${faDigits(n)} دانلود هم‌زمان اجرا می‌شوند. این یکی وقتی یکی تمام شد شروع می‌شود.` : 'فقط چند دانلود هم‌زمان اجرا می‌شوند. این یکی وقتی یکی تمام شد شروع می‌شود.',
+        { label: 'دانلودهای فعال', route: '/settings/speed' },
         false,
       );
     }
     // Not held by a rule: the user's own pause, the seeding limit, and the health tags.
     case 'user':
-      return fixed(key, 'Paused', 'Paused', 'You paused this.', null, false);
+      return fixed(key, 'متوقف شد', 'متوقف شد', 'شما این را متوقف کردید.', null, false);
     case 'seed_limit':
-      return fixed(key, 'Done', 'Done', 'It reached your seeding limit.', null, false);
+      return fixed(key, 'تمام شد', 'تمام شد', 'به سقف اشتراک‌گذاری شما رسید.', null, false);
     case 'files_missing':
-      return fixed(key, 'Needs your choice', 'Needs your choice', 'Some files were deleted outside Maglev.', null, false);
+      return fixed(key, 'به انتخاب شما نیاز دارد', 'به انتخاب شما نیاز دارد', 'بعضی فایل‌ها بیرون از برنامه حذف شدند.', null, false);
     case 'files_foreign':
-      return fixed(key, 'Needs your choice', 'Needs your choice', "Files from an earlier install of Maglev are in this folder, and Android doesn't let this install change them.", null, false);
+      return fixed(key, 'به انتخاب شما نیاز دارد', 'به انتخاب شما نیاز دارد', "فایل‌های نصب قبلی برنامه در این پوشه‌اند و اندروید نمی‌گذارد این نصب آن‌ها را تغییر دهد.", null, false);
     case 'files_mismatch':
-      return fixed(key, 'Needs your choice', 'Needs your choice', "Some files that were already here don't match this download.", null, false);
+      return fixed(key, 'به انتخاب شما نیاز دارد', 'به انتخاب شما نیاز دارد', "بعضی فایل‌هایی که از قبل اینجا بودند با این دانلود یکی نیستند.", null, false);
     case 'files_changed':
-      return fixed(key, 'Files changed', 'Files changed', 'The files on your phone changed since Maglev last checked.', null, false);
+      return fixed(key, 'فایل‌ها عوض شدند', 'فایل‌ها عوض شدند', 'فایل‌های گوشی‌تان از آخرین بررسی برنامه عوض شده‌اند.', null, false);
     case 'storage_unavailable':
-      return fixed(key, 'SD card removed', 'Storage not available', "The folder isn't available. Is the SD card in?", { label: 'Storage', route: '/settings/storage' }, false);
+      return fixed(key, 'کارت حافظه برداشته شد', 'حافظه در دسترس نیست', "پوشه در دسترس نیست. کارت حافظه داخل گوشی است؟", { label: 'حافظه', route: '/settings/storage' }, false);
     case 'no_peers':
-      return fixed(key, 'No one sharing', 'No one sharing', 'No one has shared this for a while.', { label: 'Stop waiting for peers', route: '/settings/speed' }, false);
+      return fixed(key, 'کسی به اشتراک نمی‌گذارد', 'کسی به اشتراک نمی‌گذارد', 'مدتی است کسی این را به اشتراک نگذاشته است.', { label: 'توقف انتظار برای همتاها', route: '/settings/speed' }, false);
     default:
       return null;
   }

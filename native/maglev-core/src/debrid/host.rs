@@ -132,7 +132,7 @@ struct AddArgs {
 }
 
 fn service_of(s: &str) -> Result<Service, EngineError> {
-    Service::parse(s).ok_or_else(|| EngineError::new(ErrorCode::InvalidArgument, "Unknown debrid service"))
+    Service::parse(s).ok_or_else(|| EngineError::new(ErrorCode::InvalidArgument, "سرویس Debrid ناشناخته است"))
 }
 
 fn account_json(a: &AccountInfo) -> Value {
@@ -160,7 +160,7 @@ impl MaglevEngine {
     }
 
     pub fn debrid_add(&self, source: &str, options_json: &str) -> Result<Value, EngineError> {
-        let a: AddArgs = serde_json::from_str(options_json).map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "Those options aren't valid"))?;
+        let a: AddArgs = serde_json::from_str(options_json).map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "آن گزینه‌ها معتبر نیستند"))?;
         let svc = service_of(&a.service)?;
         refuse_if_in_maglev(source, |id| Self::parse_id(id).map(|(_, h)| self.is_known(id, h)).unwrap_or(false))?;
         let id = self.debrid.add(
@@ -181,7 +181,7 @@ impl MaglevEngine {
             "resend" => self.debrid.resend(id)?,
             "forget" => self.debrid.forget(id)?,
             "magnet" => return Ok(json!({ "magnet": self.debrid.magnet(id)? })),
-            _ => return Err(EngineError::new(ErrorCode::InvalidArgument, "Unknown action")),
+            _ => return Err(EngineError::new(ErrorCode::InvalidArgument, "کار ناشناخته است")),
         }
         Ok(json!({}))
     }
@@ -191,7 +191,7 @@ impl MaglevEngine {
         let keys = match serde_json::from_str::<Value>(files_json) {
             Ok(Value::String(s)) if s == "all" => None,
             Ok(Value::Array(a)) => Some(a.into_iter().filter_map(|v| v.as_str().map(str::to_string)).collect()),
-            _ => return Err(EngineError::new(ErrorCode::InvalidArgument, "Those files aren't valid")),
+            _ => return Err(EngineError::new(ErrorCode::InvalidArgument, "آن فایل‌ها معتبر نیستند")),
         };
         self.debrid.choose_files(id, keys)
     }

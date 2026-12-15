@@ -230,15 +230,13 @@ function StatsBody() {
           <SegmentedControl options={KINDS} value={view.kind} onChange={pickKind} accessibilityLabel={C.tabsLabel} />
           <View style={s.rnav}>
             {view.range ? (
-              <View style={s.flip}>
-                <IconButton
-                  icon="chevron-right"
-                  size={24}
-                  accessibilityLabel={C.prev(view.kind)}
-                  disabled={off || !canStepRange(view.range, -1, firstDay, today)}
-                  onPress={() => step(-1)}
-                />
-              </View>
+              <IconButton
+                icon="chevron-right"
+                size={24}
+                accessibilityLabel={C.prev(view.kind)}
+                disabled={off || !canStepRange(view.range, -1, firstDay, today)}
+                onPress={() => step(-1)}
+              />
             ) : (
               <View style={s.navGap} />
             )}
@@ -246,13 +244,15 @@ function StatsBody() {
               {title}
             </Text>
             {view.range ? (
-              <IconButton
-                icon="chevron-right"
-                size={24}
-                accessibilityLabel={C.next(view.kind)}
-                disabled={off || !canStepRange(view.range, 1, firstDay, today)}
-                onPress={() => step(1)}
-              />
+              <View style={s.flip}>
+                <IconButton
+                  icon="chevron-right"
+                  size={24}
+                  accessibilityLabel={C.next(view.kind)}
+                  disabled={off || !canStepRange(view.range, 1, firstDay, today)}
+                  onPress={() => step(1)}
+                />
+              </View>
             ) : (
               <View style={s.navGap} />
             )}

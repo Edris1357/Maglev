@@ -2,12 +2,13 @@
  * Font styles: Clean (default), Retro, Mono. Pure data, no imports, so node tests can load it.
  *
  * Screens never name a font file. They use semantic slots through `type` in constants/theme.ts:
- *   brand       the MAGLEV wordmark. Silkscreen in every style.
- *   heading     screen and sheet titles.
- *   mono        file names, sizes, speeds and other telemetry (tabular-nums).
- *   monoBold    the same, emphasised.
- *   body        copy.
- *   bodyStrong  emphasised copy.
+ *   brand       the Edris Downloader wordmark. Inter Bold in every style (Latin wordmark).
+ *   heading     screen and sheet titles. Vazirmatn Bold in every style (Persian titles;
+ *               Silkscreen/SpaceMono have no Persian glyphs and would fall back to system).
+ *   mono        file names, sizes, speeds and other telemetry (tabular-nums). Latin faces kept.
+ *   monoBold    the same, emphasised. Latin faces kept.
+ *   body        copy. Vazirmatn in every style.
+ *   bodyStrong  emphasised copy. Vazirmatn Bold in every style.
  * `fontFamilies` maps each style to the font loaded under that name in app/_layout.tsx.
  */
 
@@ -24,6 +25,8 @@ export const FONT_NAMES = {
   interMedium: 'InterMedium',
   interSemiBold: 'InterSemiBold',
   interBold: 'InterBold',
+  vazirmatn: 'Vazirmatn',
+  vazirmatnBold: 'VazirmatnBold',
 } as const;
 
 export const FONT_SLOTS = ['brand', 'heading', 'mono', 'monoBold', 'body', 'bodyStrong'] as const;
@@ -34,27 +37,27 @@ const N = FONT_NAMES;
 export const fontFamilies: Record<FontStyleName, Record<FontSlot, string>> = {
   clean: {
     brand: N.interBold,
-    heading: N.interBold,
+    heading: N.vazirmatnBold,
     mono: N.interMedium,
     monoBold: N.interSemiBold,
-    body: N.inter,
-    bodyStrong: N.interSemiBold,
+    body: N.vazirmatn,
+    bodyStrong: N.vazirmatnBold,
   },
   retro: {
     brand: N.interBold,
-    heading: N.silkscreen,
+    heading: N.vazirmatnBold,
     mono: N.spaceMono,
     monoBold: N.spaceMonoBold,
-    body: N.inter,
-    bodyStrong: N.interSemiBold,
+    body: N.vazirmatn,
+    bodyStrong: N.vazirmatnBold,
   },
   mono: {
     brand: N.interBold,
-    heading: N.spaceMonoBold,
+    heading: N.vazirmatnBold,
     mono: N.spaceMono,
     monoBold: N.spaceMonoBold,
-    body: N.inter,
-    bodyStrong: N.interSemiBold,
+    body: N.vazirmatn,
+    bodyStrong: N.vazirmatnBold,
   },
 };
 

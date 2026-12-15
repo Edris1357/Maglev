@@ -4,6 +4,14 @@ This guide is for people designing or building a new screen in Maglev. It descri
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first for the process. Open an issue before building a new screen.
 
+> **Edris Downloader fork (1.5.3):** the interface is Persian and
+> right-to-left throughout — Vazirmatn for Persian text (Inter Bold keeps the
+> Latin brand wordmark, Space Mono keeps filenames/telemetry), Persian digits
+> for sizes, speeds, percentages and times, mirrored layout with logical
+> start/end spacing, and the deep-navy/teal/gold identity from 1.5.2. URLs,
+> filenames and proper names stay left-to-right. About credits
+> «طراح و سازنده: ادریس صالح زاده» and keeps the Maglev/GPL-3.0 credit.
+
 Maglev is an Android app that downloads almost any link: video pages, files, magnets and torrents. It is meant to feel minimal, quick and a little playful, with a retro touch that stays readable for anyone.
 
 ## Principles

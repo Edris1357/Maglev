@@ -33,7 +33,7 @@ export async function openStatsDb(): Promise<StatsDb> {
       out = await fn(inner);
       done = true;
     });
-    if (!done) throw new Error('stats transaction did not run');
+    if (!done) throw new Error('تراکنش آمار اجرا نشد');
     return out!;
   });
   await migrate(adapter);

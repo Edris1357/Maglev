@@ -121,7 +121,7 @@ function ListRowBody({
         style={styles.row}
         testID={testID}
         accessible={!accessory}
-        accessibilityLabel={accessibilityLabel ?? [title, experimental ? 'Experimental' : null, subtitle].filter(Boolean).join(', ')}
+        accessibilityLabel={accessibilityLabel ?? [title, experimental ? 'آزمایشی' : null, subtitle].filter(Boolean).join(', ')}
       >
         {body}
       </View>
@@ -134,7 +134,7 @@ function ListRowBody({
       disabled={disabled}
       testID={testID}
       accessibilityRole={selected !== undefined ? 'radio' : 'button'}
-      accessibilityLabel={accessibilityLabel ?? [title, experimental ? 'Experimental' : null, value, subtitle].filter(Boolean).join(', ')}
+      accessibilityLabel={accessibilityLabel ?? [title, experimental ? 'آزمایشی' : null, value, subtitle].filter(Boolean).join(', ')}
       accessibilityHint={accessibilityHint}
       accessibilityState={selected !== undefined ? { disabled: !!disabled, selected, checked: selected } : { disabled: !!disabled }}
       style={(pressed) => [styles.row, pressed && styles.pressed, disabled && styles.disabled]}

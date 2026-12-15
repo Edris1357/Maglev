@@ -253,10 +253,10 @@ export default function OpenSubtitlesSettings() {
               onSurface
               mono
               clearable
-              clearLabel="Clear API key"
+              clearLabel="پاک کردن کلید API"
               secureTextEntry
               editable={!checking}
-              placeholder="Paste your key"
+              placeholder="کلید خود را بچسبانید"
               help={copy.keyHelp}
               testID="opensubtitles-key"
             />
@@ -306,8 +306,8 @@ export default function OpenSubtitlesSettings() {
               <Caption>{copy.anonNote}</Caption>
             ) : tokenStatus === 'valid' && osPrefs.username ? (
               <View style={s.signedBox}>
-                <Text style={s.mono}>{`Signed in as ${osPrefs.username}${osPrefs.userLevel ? ` · ${osPrefs.userLevel}` : ''}`}</Text>
-                <Text style={s.meta}>{`Token renews at ${formatResetClock(osPrefs.tokenExpiresAt)}`}</Text>
+                <Text style={s.mono}>{`واردشده با نام ${osPrefs.username}${osPrefs.userLevel ? ` · ${osPrefs.userLevel}` : ''}`}</Text>
+                <Text style={s.meta}>{`توکن در ${formatResetClock(osPrefs.tokenExpiresAt)} تازه می‌شود`}</Text>
                 <View style={s.actionsRight}>
                   <Button label={copy.signOut} variant="secondary" onPress={() => void handleSignOut()} testID="opensubtitles-sign-out" />
                 </View>
@@ -315,7 +315,7 @@ export default function OpenSubtitlesSettings() {
             ) : (
               <View style={s.formGap}>
                 <TextField
-                  label="Username"
+                  label="نام کاربری"
                   value={usernameDraft}
                   onChangeText={setUsernameDraft}
                   onSurface
@@ -323,18 +323,18 @@ export default function OpenSubtitlesSettings() {
                   autoCapitalize="none"
                   autoCorrect={false}
                   editable={!signingIn}
-                  placeholder="OpenSubtitles username"
+                  placeholder="نام کاربری OpenSubtitles"
                   testID="opensubtitles-username"
                 />
                 <TextField
-                  label="Password"
+                  label="گذرواژه"
                   value={passwordDraft}
                   onChangeText={setPasswordDraft}
                   onSurface
                   mono
                   secureTextEntry
                   editable={!signingIn}
-                  placeholder="Used once for a 24 h token"
+                  placeholder="یک بار برای توکن ۲۴ ساعته استفاده می‌شود"
                   help={copy.passwordNote}
                   testID="opensubtitles-password"
                 />
@@ -361,10 +361,10 @@ export default function OpenSubtitlesSettings() {
               <View style={s.quotaHeader}>
                 <Text style={s.quotaCount}>
                   {allowance.remaining !== null || allowance.state === 'exhausted'
-                    ? `${quotaLeft} of ${quotaLimit} downloads left`
-                    : `${quotaLimit} downloads a day`}
+                    ? `${quotaLeft} از ${quotaLimit} دانلود باقی مانده`
+                    : `${quotaLimit} دانلود در روز`}
                 </Text>
-                {allowance.resetAt ? <Text style={s.meta}>{`Resets ${formatResetClock(allowance.resetAt)}`}</Text> : null}
+                {allowance.resetAt ? <Text style={s.meta}>{`بازنشانی در ${formatResetClock(allowance.resetAt)}`}</Text> : null}
               </View>
               <ProgressBar
                 progress={quotaProgress}

@@ -306,7 +306,7 @@ const makeStyles = (c: ThemeColors) =>
     glyphText: { ...type.heading, fontSize: type.size.xl, color: c.accentText },
     tileText: { flex: 1 },
     tileTitle: { ...type.body, fontSize: type.size.base, color: c.text },
-    tileSub: { ...type.mono, fontSize: type.size.xs, color: c.textMuted },
+    tileSub: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, textAlign: 'left', writingDirection: 'ltr' },
     row: {
       minHeight: 56,
       justifyContent: 'center',
@@ -315,5 +315,5 @@ const makeStyles = (c: ThemeColors) =>
       borderBottomColor: c.border,
     },
     rowTitle: { ...type.body, fontSize: type.size.md, color: c.text },
-    rowUrl: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
+    rowUrl: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, textAlign: 'left', writingDirection: 'ltr' },
   });

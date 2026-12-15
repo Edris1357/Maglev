@@ -15,7 +15,7 @@ export const MESSAGE_MAX = 300;
 export const USER_TEXT_MAX = 2000;
 
 const ELLIPSIS = '…';
-const LINK_PLACEHOLDER = '[link removed]';
+const LINK_PLACEHOLDER = '[پیوند حذف شد]';
 
 // Invisible format characters: zero-width space/joiners, word joiner, BOM, soft hyphen, Mongolian vowel
 // separator, bidi marks and overrides/isolates (LRM, RLM, ALM, LRE..PDF, LRI..PDI), and Unicode tag

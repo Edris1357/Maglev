@@ -11,12 +11,12 @@ export type FoundFilter = 'all' | FoundKind;
 
 const FILTER_ORDER: readonly FoundFilter[] = ['all', 'video', 'audio', 'image', 'document', 'other'];
 export const FILTER_LABEL: Record<FoundFilter, string> = {
-  all: 'All',
-  video: 'Video',
-  audio: 'Audio',
-  image: 'Image',
-  document: 'Document',
-  other: 'Other',
+  all: 'همه',
+  video: 'ویدیو',
+  audio: 'صدا',
+  image: 'تصویر',
+  document: 'سند',
+  other: 'دیگر',
 };
 
 const MAX_FOUND = 500;

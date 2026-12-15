@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, spacing, type, touch } from '../../constants/theme';
@@ -141,7 +141,7 @@ export function MultiSubtitleSheet({ visible, asks, mode, onConfirm, onClose, no
               router.push('/settings/subtitles' as never);
             }}
             accessibilityRole="button"
-            accessibilityLabel={`${CHANGE_LANGUAGES} subtitle languages`}
+            accessibilityLabel={`${CHANGE_LANGUAGES} زبان‌های زیرنویس`}
             style={styles.change}
           >
             <Text style={styles.changeText}>{CHANGE_LANGUAGES}</Text>
@@ -208,7 +208,7 @@ export function MultiSubtitleSheet({ visible, asks, mode, onConfirm, onClose, no
                       <Text style={styles.changeText}>{ROW_BUTTONS.tryAgain}</Text>
                     </PressableScale>
                   ) : open ? (
-                    <PixelIcon name="chevron-right" size={20} color={colors.textMuted} />
+                    <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}><PixelIcon name="chevron-right" size={20} color={colors.textMuted} /></View>
                   ) : null}
                 </View>
               );
@@ -263,7 +263,7 @@ export function MultiSubtitleSheet({ visible, asks, mode, onConfirm, onClose, no
                         {titles[i]}
                       </Text>
                       <Text style={styles.detail} numberOfLines={1}>
-                        {typed ? `Searching for ${typed}` : a.detail}
+                        {typed ? `جست‌وجو برای ${typed}` : a.detail}
                       </Text>
                       {mode === 'status' && word ? <Text style={styles.phase}>{word}</Text> : null}
                     </>
@@ -280,7 +280,7 @@ export function MultiSubtitleSheet({ visible, asks, mode, onConfirm, onClose, no
                   </PressableScale>
                 ) : null}
                 {editingRow ? (
-                  <Button label="Search" size="md" disabled={!draftOk} onPress={() => submit(a)} />
+                  <Button label="جست‌وجو" size="md" disabled={!draftOk} onPress={() => submit(a)} />
                 ) : canEdit ? (
                   <IconButton icon="pencil" accessibilityLabel={CHANGE_NAME_LABEL} onPress={() => startEdit(a)} />
                 ) : null}

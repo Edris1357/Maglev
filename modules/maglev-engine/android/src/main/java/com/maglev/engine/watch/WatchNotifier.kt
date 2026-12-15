@@ -24,8 +24,8 @@ object WatchNotifier {
     private fun ensureChannel(c: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val ch = NotificationChannel(CHANNEL, "Watches", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "A title you are watching for has a new result"
+        val ch = NotificationChannel(CHANNEL, "پیگیری‌ها", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "برای عنوانی که پیگیری می‌کنید نتیجهٔ تازه‌ای پیدا شد"
         }
         nm.createNotificationChannel(ch)
     }
@@ -50,8 +50,8 @@ object WatchNotifier {
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
                 .setContentIntent(link(c, openUrl, nid))
-                .addAction(0, "Open", link(c, openUrl, nid))
-            if (!downloadUrl.isNullOrEmpty()) b.addAction(0, "Download", link(c, downloadUrl, nid + 0x10000))
+                .addAction(0, "باز کردن", link(c, openUrl, nid))
+            if (!downloadUrl.isNullOrEmpty()) b.addAction(0, "دانلود", link(c, downloadUrl, nid + 0x10000))
             val nm = NotificationManagerCompat.from(c)
             if (!nm.areNotificationsEnabled()) return false
             nm.notify(nid, b.build())

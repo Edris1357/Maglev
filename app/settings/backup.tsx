@@ -191,7 +191,7 @@ export default function BackupSettings() {
             disabled={step.parts.length === 0 && !step.stats}
             onPress={() => onRestore(step)}
           />
-          <Button label="Cancel" variant="ghost" onPress={() => setStep({ kind: 'idle' })} />
+          <Button label="لغو" variant="ghost" onPress={() => setStep({ kind: 'idle' })} />
         </>
       ) : null}
 
@@ -209,10 +209,10 @@ function Done({ st, onStart, onClose }: { st: Extract<Step, { kind: 'done' }>; o
   const r = st.result;
   const lines: string[] = [];
   if (r.torrentsAdded + r.torrentsSkipped + r.torrentsFailed > 0) {
-    lines.push(`Torrents: ${copy.added(r.torrentsAdded)}${r.torrentsSkipped ? `, ${copy.skipped(r.torrentsSkipped)}` : ''}${r.torrentsFailed ? `, ${copy.failed(r.torrentsFailed)}` : ''}.`);
+    lines.push(`تورنت‌ها: ${copy.added(r.torrentsAdded)}${r.torrentsSkipped ? `, ${copy.skipped(r.torrentsSkipped)}` : ''}${r.torrentsFailed ? `, ${copy.failed(r.torrentsFailed)}` : ''}.`);
   }
   if (r.downloadsAdded + r.downloadsSkipped + r.downloadsFailed > 0) {
-    lines.push(`Downloads: ${copy.added(r.downloadsAdded)}${r.downloadsSkipped ? `, ${copy.skipped(r.downloadsSkipped)}` : ''}${r.downloadsFailed ? `, ${copy.failed(r.downloadsFailed)}` : ''}.`);
+    lines.push(`دانلودها: ${copy.added(r.downloadsAdded)}${r.downloadsSkipped ? `, ${copy.skipped(r.downloadsSkipped)}` : ''}${r.downloadsFailed ? `, ${copy.failed(r.downloadsFailed)}` : ''}.`);
   }
   if (r.downloadsQueued > 0) lines.push(`${copy.queued(r.downloadsQueued)}.`);
   if (r.downloadsExpired > 0) lines.push(`${copy.expired(r.downloadsExpired)}.`);

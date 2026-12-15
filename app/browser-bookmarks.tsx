@@ -87,7 +87,7 @@ export default function BrowserBookmarksScreen() {
           <TextField
             leadingIcon="search"
             clearable
-            clearLabel="Clear search"
+            clearLabel="پاک‌کردن جستجو"
             value={text}
             onChangeText={setText}
             placeholder={bookmarkCopy.searchPlaceholder}
@@ -151,8 +151,8 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     fill: { flex: 1 },
     search: { marginHorizontal: spacing.lg, marginBottom: spacing.sm },
-    row: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, paddingRight: spacing.xs },
+    row: { flexDirection: 'row', alignItems: 'center', paddingStart: spacing.lg, paddingEnd: spacing.xs },
     rowMain: { flex: 1, minHeight: 56, justifyContent: 'center', minWidth: 0 },
     title: { ...type.body, fontSize: type.size.md, color: c.text },
-    meta: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
+    meta: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, textAlign: 'left', writingDirection: 'ltr' },
   });

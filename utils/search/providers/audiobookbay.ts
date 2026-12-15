@@ -12,7 +12,7 @@ export const ID = 'audiobookbay';
  * `resolveMagnet` reads the "Info Hash" on the post page. `infoHash` is a stand-in (`audiobookbay:<slug>`).
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const post of body.split(/<div class="post">/i).slice(1)) {
     const link = /<div class="postTitle"><h2><a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i.exec(post);
@@ -42,7 +42,7 @@ export function parse(body: string, ctx: ParseContext): SearchResult[] {
 export function parseDetail(body: string, name: string): { magnet: string; infoHash: string } {
   const raw = /<td>\s*Info Hash:\s*<\/td>\s*<td>\s*([0-9A-Za-z]+)\s*<\/td>/i.exec(body)?.[1];
   const hash = normalizeInfoHash(raw);
-  if (!hash) throw new ProviderError('parse', 'No info hash on the page');
+  if (!hash) throw new ProviderError('parse', 'هش اطلاعاتی در صفحه نیست');
   return { magnet: buildMagnet(hash, name), infoHash: hash };
 }
 

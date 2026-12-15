@@ -15,40 +15,40 @@ export default function AssistantSettings() {
   const p = useAssistantPrefs();
   const used = p.tokensUsed.input + p.tokensUsed.output;
   return (
-    <SettingsPage title="Assistant">
+    <SettingsPage title="دستیار">
       <Stack.Screen options={{ headerShown: false }} />
       <Card>
         <ListRow
-          title="Assistant"
-          subtitle="Adds an Assistant tab. When off, the tab is gone and nothing is sent anywhere."
+          title="دستیار"
+          subtitle="زبانهٔ دستیار را اضافه می‌کند. وقتی خاموش است، زبانه نیست و چیزی به هیچ‌جا فرستاده نمی‌شود."
           accessory={
             <Toggle
               value={p.enabled}
               onValueChange={(v) => assistantPrefs.update({ enabled: v })}
-              accessibilityLabel="Assistant"
+              accessibilityLabel="دستیار"
             />
           }
         />
         {used > 0 ? (
           <ListRow
-            title="Tokens used"
+            title="توکن‌های مصرف‌شده"
             value={fmt(used)}
-            subtitle={`${fmt(p.tokensUsed.input)} sent · ${fmt(p.tokensUsed.output)} received`}
+            subtitle={`${fmt(p.tokensUsed.input)} فرستاده‌شده · ${fmt(p.tokensUsed.output)} دریافت‌شده`}
           />
         ) : null}
         {p.warningAcceptedAt ? (
           <ListRow
-            title="Show the usage notice again"
-            subtitle="You'll see it next time you open the Assistant tab."
+            title="نمایش دوبارهٔ اطلاعیهٔ استفاده"
+            subtitle="دفعهٔ بعد که زبانهٔ دستیار را باز کنید آن را می‌بینید."
             onPress={() => assistantPrefs.update({ warningAcceptedAt: null })}
           />
         ) : null}
       </Card>
       <View style={{ gap: spacing.sm }}>
         <ExperimentalTag />
-        <Caption>Experimental. It can be wrong, and features may change.</Caption>
+        <Caption>آزمایشی است. ممکن است اشتباه کند و ویژگی‌ها تغییر کنند.</Caption>
       </View>
-      <SectionHeader title="Provider" />
+      <SectionHeader title="ارائه‌دهنده" />
       <ProviderSection />
     </SettingsPage>
   );

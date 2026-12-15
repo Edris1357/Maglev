@@ -118,9 +118,9 @@ const makeStyles = (c: ThemeColors) =>
     textArea: { flex: 1 },
     text: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, gap: spacing.sm },
     topic: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
-    title: { ...type.heading, fontSize: type.size.xxl, lineHeight: 28, color: c.text },
-    body: { ...type.body, fontSize: type.size.lg, lineHeight: 22, color: c.textMuted },
-    where: { ...type.mono, fontSize: type.size.sm, lineHeight: 18, color: c.textMuted, marginTop: spacing.sm },
+    title: { ...type.heading, fontSize: type.size.xxl, lineHeight: 36, color: c.text },
+    body: { ...type.body, fontSize: type.size.lg, lineHeight: 27, color: c.textMuted },
+    where: { ...type.body, fontSize: type.size.sm, lineHeight: 22, color: c.textMuted, marginTop: spacing.sm },
     actionBar: { padding: spacing.lg, gap: spacing.sm },
     ticks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 5, maxWidth: 260 }, // design-exception: pixel ticks sit on a 5 px grid, like the bar ticks
     endTick: { width: 14, height: 14, backgroundColor: c.accent },

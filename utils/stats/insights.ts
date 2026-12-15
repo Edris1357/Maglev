@@ -2,6 +2,7 @@
  * Everything the Stats page shows, computed from the stats tables.
  * Pure. Every number comes from rows; with nothing recorded the values are null, empty or zero. No estimates, no money.
  */
+import { faDigits } from '../faDigits.ts';
 import { dayKey, dayNumber, dayOfDate, localParts, mondayOf, monthOfDay, partsOf, weekdayOf } from './time.ts';
 import type { DailyRow, MonthlyRow, StatsKind, StatsRecord } from './types.ts';
 
@@ -352,21 +353,21 @@ export interface Bucket {
   label: string;
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
+const WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
 
 /** "Nov 16". */
 export function shortDateOf(n: number): string {
   const p = partsOf(n);
-  return `${MONTHS[p.m]} ${p.d}`;
+  return `${faDigits(p.d)} ${MONTHS[p.m]}`;
 }
 /** "Mon, Nov 16". */
-export const dayLabelOf = (n: number): string => `${WEEKDAYS[weekdayOf(n)]}, ${shortDateOf(n)}`;
+export const dayLabelOf = (n: number): string => `${WEEKDAYS[weekdayOf(n)]}، ${shortDateOf(n)}`;
 /** "Nov 2–8", or "Oct 26–Nov 1" across a month. */
 export function spanLabelOf(a: number, b: number): string {
   const x = partsOf(a);
   const z = partsOf(b);
-  return `${MONTHS[x.m]} ${x.d}–${x.m === z.m ? '' : `${MONTHS[z.m]} `}${z.d}`;
+  return `${faDigits(x.d)} ${MONTHS[x.m]}–${faDigits(z.d)}${x.m === z.m ? '' : ` ${MONTHS[z.m]}`}`;
 }
 
 function dailyIndex(daily: readonly DailyRow[]): Map<number, DailyRow> {
@@ -402,8 +403,8 @@ export function bucketsFor(r: StatsRange, daily: readonly DailyRow[], today: num
     b.weekend = b.noun === 'day' && (wd === 0 || wd === 6);
     if (b.noun === 'week') {
       const mon = mondayOf(start);
-      b.label = mon === thisMon ? 'This week' : mon === thisMon - 7 ? 'Last week' : spanLabelOf(start, end);
-    } else b.label = b.current ? 'Today' : dayLabelOf(start);
+      b.label = mon === thisMon ? 'این هفته' : mon === thisMon - 7 ? 'هفتهٔ گذشته' : spanLabelOf(start, end);
+    } else b.label = b.current ? 'امروز' : dayLabelOf(start);
     return b;
   });
 }
@@ -510,7 +511,7 @@ export interface CategorySlice {
 
 /** Search categories with a name of their own. Anything else ('other', 'all', none) is Unsorted. */
 export const CATEGORY_LABELS: Record<string, string> = {
-  movies: 'Movies', tv: 'TV', anime: 'Anime', music: 'Music', apps: 'Apps', games: 'Games', books: 'Books', adult: 'Adult',
+  movies: 'فیلم', tv: 'سریال', anime: 'انیمه', music: 'موسیقی', apps: 'برنامه', games: 'بازی', books: 'کتاب', adult: 'بزرگسال',
 };
 const UNSORTED = 'unsorted';
 
@@ -531,11 +532,11 @@ export function categoryRollup(records: readonly StatsRecord[]): { top: Category
   const top = named.slice(0, 3);
   const otherBytes = named.slice(3).reduce((a, [, b]) => a + b, 0) + unsorted;
   const rows = [...top.map(([k, b]) => ({ key: k, label: CATEGORY_LABELS[k], bytes: b }))];
-  if (otherBytes > 0) rows.push({ key: 'other', label: 'Other', bytes: otherBytes });
+  if (otherBytes > 0) rows.push({ key: 'other', label: 'دیگر', bytes: otherBytes });
   const pcts = largestRemainder(rows.map((x) => x.bytes), 100);
   const slices = rows.map((x, i) => ({ ...x, pct: pcts[i] }));
   const allRows = [...named.map(([k, b]) => ({ key: k, label: CATEGORY_LABELS[k], bytes: b }))];
-  if (unsorted > 0) allRows.push({ key: UNSORTED, label: 'Unsorted', bytes: unsorted });
+  if (unsorted > 0) allRows.push({ key: UNSORTED, label: 'دسته‌بندی‌نشده', bytes: unsorted });
   const allPcts = largestRemainder(allRows.map((x) => x.bytes), 100);
   return {
     top: slices.filter((x) => x.key !== 'other'),

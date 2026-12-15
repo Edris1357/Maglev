@@ -45,8 +45,8 @@ import { adBusy, sourcesBusy, type AdState, type SourcesState } from '../../util
 import { relativeTime } from '../../utils/feeds';
 import type { PixelIconName } from '../../components/PixelIcon';
 
-const WHEN_FOUND = 'When an update is found';
-const LISTS_CAPTION = 'Ad block list, search sources and trackers. Updated without an app update.';
+const WHEN_FOUND = 'وقتی به‌روزرسانی پیدا شد';
+const LISTS_CAPTION = 'فهرست مسدودی تبلیغ، منابع جستجو و ردیاب‌ها. بدون به‌روزرسانی برنامه به‌روز می‌شوند.';
 
 const MODE_ICONS: Record<'ask' | 'download' | 'auto', PixelIconName> = { ask: 'bell', download: 'download', auto: 'retry' };
 
@@ -185,12 +185,12 @@ export default function UpdatesSettings() {
   };
 
   return (
-    <SettingsPage title="Updates">
+    <SettingsPage title="به‌روزرسانی‌ها">
       <Stack.Screen options={{ headerShown: false }} />
-      <SectionHeader title="App" />
+      <SectionHeader title="برنامه" />
       <Card>
         <ListRow
-          title="App version"
+          title="نسخهٔ برنامه"
           value={hasUpdate ? undefined : appVersion}
           accessory={
             hasUpdate ? (
@@ -289,7 +289,7 @@ export default function UpdatesSettings() {
           }
         />
       </Card>
-      <SectionHeader title="Lists" />
+      <SectionHeader title="فهرست‌ها" />
       <Caption>{LISTS_CAPTION}</Caption>
       <Card>
         <ListRow

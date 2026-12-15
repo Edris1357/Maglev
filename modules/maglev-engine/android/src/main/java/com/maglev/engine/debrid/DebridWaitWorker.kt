@@ -218,7 +218,7 @@ object DebridWait {
         Notifications.ensureChannels(c)
         val n = ongoing ?: NotificationCompat.Builder(c, Notifications.CH_TRANSFERS)
             .setSmallIcon(R.drawable.ic_tile_maglev)
-            .setContentTitle("Checking your debrid transfers")
+            .setContentTitle("در حال بررسی انتقال‌های دبرید شما")
             .setOngoing(true)
             .setSilent(true)
             .build()

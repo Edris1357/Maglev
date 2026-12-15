@@ -155,15 +155,15 @@ object AudioLadder {
     /** "160 kbps · Best · ~4.1 MB", "Lossless (FLAC) · 31 MB", "Audio · 3 MB" with no bitrate, "—" for an unknown size. */
     fun rungLabel(rung: Rung, format: String, mp3: String, durationSec: Double?): String {
         val head = when {
-            rung.lossless -> "Lossless (${if (rung.sources.firstOrNull()?.codec == "wav") "WAV" else "FLAC"})"
-            rung.kbps != null -> "${rung.kbps} kbps"
-            else -> "Audio"
+            rung.lossless -> "بدون افت کیفیت (${if (rung.sources.firstOrNull()?.codec == "wav") "WAV" else "FLAC"})"
+            rung.kbps != null -> "${com.maglev.engine.service.PersianText.digits(rung.kbps!!)} kbps"
+            else -> "صدا"
         }
         val est = estimate(rung, format, mp3, durationSec)
         val parts = ArrayList<String>()
         parts += head
-        if (rung.best) parts += "Best"
-        if (rung.smallest) parts += "Smallest"
+        if (rung.best) parts += "بهترین"
+        if (rung.smallest) parts += "کم‌حجم‌ترین"
         parts += est.bytes?.let { VideoSiteInfo.sizeLabel(it, est.exact) } ?: "—"
         return parts.joinToString(" · ")
     }
@@ -197,15 +197,15 @@ object AudioLadder {
         val name = VideoSiteInfo.fileName(info, optionOf(source, save))
         val est = estimate(rung, format, mp3Pref, info.durationSec)
         val head = when (resolvedFormat(source, format)) {
-            "mp3" -> "MP3 audio"
-            "opus" -> "Opus audio"
-            "m4a" -> "M4A audio"
-            else -> "Original audio (${extLabel(save.ext)})"
+            "mp3" -> "صدای MP3"
+            "opus" -> "صدای Opus"
+            "m4a" -> "صدای M4A"
+            else -> "صدای اصلی (${extLabel(save.ext)})"
         }
         val rate = when {
-            format == "mp3" -> if (mp3Kbps(mp3Pref) > 0) "${mp3Kbps(mp3Pref)} kbps" else "Variable"
-            rung.lossless -> "Lossless"
-            rung.kbps != null -> "${rung.kbps} kbps"
+            format == "mp3" -> if (mp3Kbps(mp3Pref) > 0) "${com.maglev.engine.service.PersianText.digits(mp3Kbps(mp3Pref))} kbps" else "متغیر"
+            rung.lossless -> "بدون افت کیفیت"
+            rung.kbps != null -> "${com.maglev.engine.service.PersianText.digits(rung.kbps!!)} kbps"
             else -> null
         }
         val size = est.bytes?.let { VideoSiteInfo.sizeLabel(it, est.exact) } ?: "—"

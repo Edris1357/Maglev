@@ -1,5 +1,7 @@
 package com.maglev.engine.videosites
 
+import com.maglev.engine.service.PersianText
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -54,8 +56,8 @@ object VideoNotices {
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (nm.getNotificationChannel(CH_PROBLEMS) != null) return
         nm.createNotificationChannel(
-            NotificationChannel(CH_PROBLEMS, "Problems", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "A video Maglev couldn't add, and why"
+            NotificationChannel(CH_PROBLEMS, "مشکل‌ها", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "ویدیویی که برنامه نتوانست اضافه کند و دلیلش"
             },
         )
         com.maglev.engine.service.Notifications.ensureChannels(c)
@@ -96,7 +98,7 @@ object VideoNotices {
                 .setSilent(true)
                 .setCategory(NotificationCompat.CATEGORY_PROGRESS)
                 .setContentIntent(open(c, queueRoute(queueId), idFor(queueId)))
-                .addAction(0, "Stop adding", stopQueue(c, queueId))
+                .addAction(0, "توقف افزودن", stopQueue(c, queueId))
                 .build(),
         )
     }
@@ -116,7 +118,7 @@ object VideoNotices {
                 .setAutoCancel(true)
                 .setCategory(if (problem) NotificationCompat.CATEGORY_ERROR else NotificationCompat.CATEGORY_STATUS)
                 .setContentIntent(open(c, queueRoute(id), idFor(id)))
-                .addAction(0, "Show details", open(c, queueRoute(id), idFor(id) + 1))
+                .addAction(0, "نمایش جزئیات", open(c, queueRoute(id), idFor(id) + 1))
                 .build(),
         )
     }
@@ -176,7 +178,7 @@ object VideoNotices {
 object QueueText {
     data class Counts(val total: Int, val added: Int, val notAdded: Int)
 
-    fun progress(at: Int, total: Int) = "Adding $at of $total…"
+    fun progress(at: Int, total: Int) = "در حال افزودن ${PersianText.digits(at)} از ${PersianText.digits(total)}…"
 
     fun counts(q: JSONObject): Counts {
         val arr = q.optJSONArray("entries") ?: return Counts(0, 0, 0)
@@ -190,19 +192,19 @@ object QueueText {
 
     /** "Already in Maglev" counts as added: the video is there. */
     fun result(state: String, n: Counts, batch: Boolean = false): String = when {
-        state == "full" -> "Storage full. Added ${n.added} of ${n.total}."
-        state == "stopped" -> "Stopped. Added ${n.added} of ${n.total}."
+        state == "full" -> "حافظه پر است. ${PersianText.digits(n.added)} از ${PersianText.digits(n.total)} اضافه شد."
+        state == "stopped" -> "متوقف شد. ${PersianText.digits(n.added)} از ${PersianText.digits(n.total)} اضافه شد."
         batch -> if (n.notAdded == 0) {
-            if (n.total == 1) "Added 1 link." else "Added all ${n.total} links."
+            if (n.total == 1) "۱ پیوند اضافه شد." else "هر ${PersianText.digits(n.total)} پیوند اضافه شد."
         } else {
-            val couldnt = if (n.notAdded == 1) "1 couldn't be added." else "${n.notAdded} couldn't be added."
-            "Added ${n.added} of ${n.total}. $couldnt"
+            val couldnt = if (n.notAdded == 1) "۱ مورد اضافه نشد." else "${PersianText.digits(n.notAdded)} مورد اضافه نشد."
+            "${PersianText.digits(n.added)} از ${PersianText.digits(n.total)} اضافه شد. $couldnt"
         }
         else -> if (n.notAdded == 0) {
-            if (n.total == 1) "Added 1 video." else "Added all ${n.total} videos."
+            if (n.total == 1) "۱ ویدیو اضافه شد." else "هر ${PersianText.digits(n.total)} ویدیو اضافه شد."
         } else {
-            val couldnt = if (n.notAdded == 1) "1 couldn't be downloaded." else "${n.notAdded} couldn't be downloaded."
-            "Added ${n.added} of ${n.total}. $couldnt"
+            val couldnt = if (n.notAdded == 1) "۱ مورد دانلود نشد." else "${PersianText.digits(n.notAdded)} مورد دانلود نشد."
+            "${PersianText.digits(n.added)} از ${PersianText.digits(n.total)} اضافه شد. $couldnt"
         }
     }
 }

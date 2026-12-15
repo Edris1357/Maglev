@@ -35,33 +35,33 @@ async function main() {
 
   // ---- Copy strings ----
   console.log('copy');
-  check('Paste a key', COPY.pasteKey === 'Paste a key');
-  check('That address must start with https://', COPY.httpsOnly === 'That address must start with https://');
-  check('Pick a model', COPY.pickModel === 'Pick a model');
-  check("This model can't work with Maglev's actions. Pick another.", COPY.cantUseTools === "This model can't work with Maglev's actions. Pick another.");
-  check('bad key copy has a {provider} placeholder', COPY.badKey === "{provider} didn't accept this key. Paste it again or make a new one.");
-  check('out of credit copy has a {provider} placeholder', COPY.outOfCredits === 'Your {provider} account is out of credit. Top up on their site or pick another model.');
-  check("Couldn't reach the provider. Try again.", COPY.cantReach === "Couldn't reach the provider. Try again.");
-  check("Sign-in didn't finish. Try again.", COPY.signInFailed === "Sign-in didn't finish. Try again.");
-  check('local caption', COPY.localCaption === 'Runs on your network. Nothing leaves it.');
+  check('Paste a key', COPY.pasteKey === 'کلیدی بچسبانید');
+  check('That address must start with https://', COPY.httpsOnly === 'آن نشانی باید با https:// شروع شود');
+  check('Pick a model', COPY.pickModel === 'مدلی برگزینید');
+  check("This model can't work with Maglev's actions. Pick another.", COPY.cantUseTools === "این مدل با کارهای برنامه سازگار نیست. مدل دیگری برگزینید.");
+  check('bad key copy has a {provider} placeholder', COPY.badKey === "{provider} این کلید را قبول نکرد. دوباره بچسبانید یا کلید تازه‌ای بسازید.");
+  check('out of credit copy has a {provider} placeholder', COPY.outOfCredits === 'اعتبار حساب {provider} شما تمام شده است. در سایتشان شارژ کنید یا مدل دیگری برگزینید.');
+  check("Couldn't reach the provider. Try again.", COPY.cantReach === "به ارائه‌دهنده نرسیدیم. دوباره تلاش کنید.");
+  check("Sign-in didn't finish. Try again.", COPY.signInFailed === "ورود تمام نشد. دوباره تلاش کنید.");
+  check('local caption', COPY.localCaption === 'روی شبکهٔ شما اجرا می‌شود. چیزی از آن بیرون نمی‌رود.');
   check('initial state is noKey', INITIAL_PROVIDER_STATE.kind === 'noKey');
-  check('fillProvider fills the name', fillProvider(COPY.badKey, 'openai') === "OpenAI didn't accept this key. Paste it again or make a new one.", fillProvider(COPY.badKey, 'openai'));
-  check('providerName falls back for an unknown preset', providerName('nope') === 'The provider');
+  check('fillProvider fills the name', fillProvider(COPY.badKey, 'openai') === "OpenAI این کلید را قبول نکرد. دوباره بچسبانید یا کلید تازه‌ای بسازید.", fillProvider(COPY.badKey, 'openai'));
+  check('providerName falls back for an unknown preset', providerName('nope') === 'ارائه‌دهنده');
   check('the sign-in timeout is 10 minutes', PROVIDER_TIMEOUT_MS === 600000);
 
   // ---- Field validation for SAVE ----
   console.log('save validation');
-  check('empty key -> Paste a key', validateSave({ baseUrl: 'https://a.example/v1', model: 'm', key: '  ' }) === 'Paste a key');
+  check('empty key -> Paste a key', validateSave({ baseUrl: 'https://a.example/v1', model: 'm', key: '  ' }) === 'کلیدی بچسبانید');
   check('public http -> https message', validateSave({ baseUrl: 'http://a.example/v1', model: 'm', key: 'k' }) === COPY.httpsOnly);
   check('LAN http is valid', validateSave({ baseUrl: 'http://192.168.1.4:11434/v1', model: 'm', key: 'k' }) === null);
   check('custom with no address -> asks for it', validateSave({ preset: 'custom', baseUrl: ' ', model: 'm', key: '' }) === COPY.needAddress);
   check('.local address -> its own reason', /\.local/.test(validateSave({ preset: 'custom', baseUrl: 'http://nas.local:11434/v1', model: 'm', key: '' }) ?? ''));
-  check('empty model -> Pick a model', validateSave({ baseUrl: 'https://a.example/v1', model: '', key: 'k' }) === 'Pick a model');
-  check('key error wins over the others', validateSave({ baseUrl: 'bad', model: '', key: '' }) === 'Paste a key');
+  check('empty model -> Pick a model', validateSave({ baseUrl: 'https://a.example/v1', model: '', key: 'k' }) === 'مدلی برگزینید');
+  check('key error wins over the others', validateSave({ baseUrl: 'bad', model: '', key: '' }) === 'کلیدی بچسبانید');
   check('base URL error wins over model', validateSave({ baseUrl: 'bad', model: '', key: 'k' }) === COPY.httpsOnly);
   check('custom (Ollama) preset needs no key', validateSave({ preset: 'custom', baseUrl: 'http://192.168.1.4:11434/v1', model: 'm', key: '' }) === null);
   check('custom preset still needs a valid address', validateSave({ preset: 'custom', baseUrl: 'bad', model: 'm', key: '' }) === COPY.httpsOnly);
-  check('other presets still need a key', validateSave({ preset: 'openai', baseUrl: 'https://a.example/v1', model: 'm', key: '' }) === 'Paste a key');
+  check('other presets still need a key', validateSave({ preset: 'openai', baseUrl: 'https://a.example/v1', model: 'm', key: '' }) === 'کلیدی بچسبانید');
 
   // ---- Table rows ----
   console.log('table rows');
@@ -72,15 +72,15 @@ async function main() {
     ['ready EDIT -> editing', S.ready, { type: 'EDIT' }, S.editing, []],
     ['invalid EDIT -> editing', S.invalid('x'), { type: 'EDIT' }, S.editing, []],
     ['editing SAVE valid -> testing, probe only (the key is not stored yet)', S.editing, VALID_SAVE, S.testing(), probeOpenAI],
-    ['editing SAVE empty key -> editing', S.editing, { ...VALID_SAVE, key: '' }, S.editing, [{ type: 'showError', message: 'Paste a key' }]],
+    ['editing SAVE empty key -> editing', S.editing, { ...VALID_SAVE, key: '' }, S.editing, [{ type: 'showError', message: 'کلیدی بچسبانید' }]],
     ['editing SAVE bad URL -> editing', S.editing, { ...VALID_SAVE, baseUrl: 'http://example.com/v1' }, S.editing, [{ type: 'showError', message: COPY.httpsOnly }]],
     ['editing SAVE empty model -> editing', S.editing, { ...VALID_SAVE, model: ' ' }, S.editing, [{ type: 'showError', message: COPY.pickModel }]],
     ['editing SAVE custom preset without a key -> testing, probe with empty key', S.editing, { type: 'SAVE', preset: 'custom', baseUrl: 'http://192.168.1.4:11434/v1', model: 'llama3', key: '' }, S.testing('custom', ''), [{ type: 'probe', preset: 'custom', baseUrl: 'http://192.168.1.4:11434/v1', model: 'llama3', key: '' }]],
     ['testing PROBE_OK tools work -> ready, storeKey now', S.testing(), { type: 'PROBE_OK', toolCallsWork: true }, S.ready, [{ type: 'storeKey', key: 'sk-1' }]],
     ['testing (custom, no key) PROBE_OK -> ready, nothing to store', S.testing('custom', ''), { type: 'PROBE_OK', toolCallsWork: true }, S.ready, []],
     ['testing PROBE_OK no tools -> invalid, key never stored', S.testing(), { type: 'PROBE_OK', toolCallsWork: false }, S.kept(COPY.cantUseTools, 'openai', 'sk-1'), []],
-    ['testing PROBE_ERR 401 -> invalid with the provider name', S.testing('openai'), { type: 'PROBE_ERR', status: 401 }, S.invalid("OpenAI didn't accept this key. Paste it again or make a new one."), []],
-    ['testing PROBE_ERR 403 -> invalid with the provider name', S.testing('groq'), { type: 'PROBE_ERR', status: 403 }, S.invalid("Groq didn't accept this key. Paste it again or make a new one."), []],
+    ['testing PROBE_ERR 401 -> invalid with the provider name', S.testing('openai'), { type: 'PROBE_ERR', status: 401 }, S.invalid("OpenAI این کلید را قبول نکرد. دوباره بچسبانید یا کلید تازه‌ای بسازید."), []],
+    ['testing PROBE_ERR 403 -> invalid with the provider name', S.testing('groq'), { type: 'PROBE_ERR', status: 403 }, S.invalid("Groq این کلید را قبول نکرد. دوباره بچسبانید یا کلید تازه‌ای بسازید."), []],
     ['testing PROBE_ERR 402 -> invalid with the provider name', S.testing('openrouter'), { type: 'PROBE_ERR', status: 402 }, S.kept(COPY.noCreditOpenRouter, 'openrouter', 'sk-1'), []],
     ['testing PROBE_ERR net -> invalid', S.testing(), { type: 'PROBE_ERR', status: 'net' }, S.kept(COPY.cantReach, 'openai', 'sk-1'), []],
     ['testing PROBE_ERR timeout -> invalid', S.testing(), { type: 'PROBE_ERR', status: 'timeout' }, S.kept(COPY.cantReach, 'openai', 'sk-1'), []],
@@ -130,7 +130,7 @@ async function main() {
     const keyFlow = reduceProvider(S.exchanging(), { type: 'KEY', key: ' sk-or-9 ', baseUrl: 'https://openrouter.ai/api/v1', model: 'm' });
     check('OpenRouter KEY does not store either; it probes first', !keyFlow.effects.some((e) => e.type === 'storeKey'));
     const e = reduceProvider(S.editing, { ...VALID_SAVE, key: '' });
-    check('field error carries the exact message', effectsJson(e.effects) === JSON.stringify([{ type: 'showError', message: 'Paste a key' }]));
+    check('field error carries the exact message', effectsJson(e.effects) === JSON.stringify([{ type: 'showError', message: 'کلیدی بچسبانید' }]));
     const c = reduceProvider(S.awaitingCode(), { type: 'CODE', pasted: '  code-9  ' });
     check('CODE passes the trimmed code', effectsJson(c.effects) === JSON.stringify([{ type: 'exchangeCode', code: 'code-9' }]));
   }
@@ -147,8 +147,8 @@ async function main() {
 
   // ---- A good key survives a failed test (new OpenRouter user, no credit) ----
   console.log('key kept through invalid');
-  check('402 copy for OpenRouter', COPY.noCreditOpenRouter === 'Your OpenRouter account has no credit yet. Pick a free model below, or add credit on openrouter.ai and test again.');
-  check('save-failed copy', COPY.saveFailed === "Couldn't save the key on this phone. Try again.");
+  check('402 copy for OpenRouter', COPY.noCreditOpenRouter === 'حساب OpenRouter شما هنوز اعتبار ندارد. مدل رایگانی در پایین برگزینید یا در openrouter.ai اعتبار بیفزایید و دوباره آزمایش کنید.');
+  check('save-failed copy', COPY.saveFailed === "نشد کلید را روی این گوشی ذخیره کرد. دوباره تلاش کنید.");
   {
     // Sign-in -> exchanged key -> probe 402 -> invalid keeps the key -> new model -> Test model -> ready, no second sign-in.
     let r = reduceProvider(S.exchanging(), { type: 'KEY', key: 'sk-or-1', baseUrl: 'https://openrouter.ai/api/v1', model: 'openai/gpt-5-nano' });
@@ -168,7 +168,7 @@ async function main() {
     const r = reduceProvider(S.testing('openrouter', 'k'), { type: 'PROBE_ERR', status });
     check(`PROBE_ERR ${status} drops the key`, r.state.kind === 'invalid' && r.state.key === undefined && JSON.stringify(r.state).indexOf('"k"') === -1);
   }
-  check('402 on another provider keeps the generic copy', reduceProvider(S.testing('openai', 'k'), { type: 'PROBE_ERR', status: 402 }).state.reason === 'Your OpenAI account is out of credit. Top up on their site or pick another model.');
+  check('402 on another provider keeps the generic copy', reduceProvider(S.testing('openai', 'k'), { type: 'PROBE_ERR', status: 402 }).state.reason === 'اعتبار حساب OpenAI شما تمام شده است. در سایتشان شارژ کنید یا مدل دیگری برگزینید.');
   {
     const r = reduceProvider(S.testing('openai', 'sk-1'), { type: 'PROBE_OK', toolCallsWork: false });
     check('no-tools keeps the key in memory', r.state.kind === 'invalid' && r.state.key === 'sk-1');

@@ -5,13 +5,13 @@ import { Field } from './Field';
 export function KeyField({ value, onChange, editable = true }: { value: string; onChange: (t: string) => void; editable?: boolean }) {
   return (
     <Field
-      label="API key"
+      label="کلید API"
       value={value}
       onChangeText={onChange}
       secure
       editable={editable}
-      placeholder="Paste your key"
-      caption="Kept in this phone's secure storage. Never sent anywhere except the provider."
+      placeholder="کلید خود را بچسبانید"
+      caption="در فضای ذخیره‌سازی امن همین گوشی نگه داشته می‌شود. جز برای ارائه‌دهنده به هیچ‌جا فرستاده نمی‌شود."
       testID="assistant-key"
     />
   );

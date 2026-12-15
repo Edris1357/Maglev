@@ -39,29 +39,29 @@ check('IconButton can hand its pressable back for focus return', /pressableRef\?
 check('Transfers More sheet returns focus to its button', /returnFocusRef=\{moreRef\}/.test(transfers) && /pressableRef=\{moreRef\}/.test(transfers));
 
 console.log('Search announcements');
-check('announces Removed', /`Removed \$\{text\}`/.test(search));
-check('announces Recent searches cleared', /Recent searches cleared/.test(search));
+check('announces Removed', /`\$\{text\} حذف شد`/.test(search));
+check('announces Recent searches cleared', /جستجوهای اخیر پاک شدند/.test(search));
 check('announces Added', /onAnnounce: announce/.test(search));
-check('announces Searching N sources', /Searching \$\{plural\(eligible\.length/.test(search));
-check('announces results and No results', /'No results'/.test(search) && /plural\(shown\.length, 'result', 'results'\)/.test(search));
-check('announces Hidden for a day', /Hidden for a day/.test(search));
-check('recents card is labelled', /accessibilityLabel="Recent searches"/.test(search));
+check('announces Searching N sources', /در حال جستجو در \$\{plural\(eligible\.length/.test(search));
+check('announces results and No results', /'نتیجه‌ای نیست'/.test(search) && /plural\(shown\.length, 'نتیجه', 'نتیجه'\)/.test(search));
+check('announces Hidden for a day', /برای یک روز پنهان شد/.test(search));
+check('recents card is labelled', /accessibilityLabel="جستجوهای اخیر"/.test(search));
 check('fix line is one element', /accessible accessibilityLabel=\{fixLine\}/.test(search));
 check('no live region left in search', !/accessibilityLiveRegion/.test(search));
-check('category group is a radiogroup', /accessibilityRole="radiogroup" accessibilityLabel="Category"/.test(search));
+check('category group is a radiogroup', /accessibilityRole="radiogroup" accessibilityLabel="دسته"/.test(search));
 check('category chips are radios', /role="radio" label=\{CATEGORY_LABEL/.test(search));
 check('recents and fix banner use Reveal', /<Reveal visible=\{showRecents\}>/.test(search) && /<Reveal visible animate=/.test(search));
 
 console.log('Tabs, detail, ticket, chip');
-check('TabsSection announces "moved to position"', /moved to position/.test(tabs));
+check('TabsSection announces "moved to position"', /به جایگاه .* منتقل شد/.test(tabs));
 check('peer and tracker keys do not use the render index', !/keyExtractor=\{\(item, i\)/.test(detail) && !/\}-\$\{i\}`/.test(detail));
 check('StarTicket burst hidden from a11y', /s\.burst\}[^>]*accessibilityElementsHidden[^>]*no-hide-descendants/.test(ticket));
 check('StarTicket text is full strength on light', /dark \? 0\.7 : 1/.test(shell) && /dark \? 0\.8 : 1/.test(shell));
 check('Chip has a radio role with checked state', /role\?: 'button' \| 'radio'/.test(chip) && /checked: selected/.test(chip));
 
 console.log('Tokens and motion');
-check('every palette has an outline token', (theme.match(/outline: 'rgba\((255, 255, 255|0, 0, 0), 0\.1\)'/g) || []).length === 3);
-check('light outline is black 10%', /border: '#DAD9CF'[^\n]*outline: 'rgba\(0, 0, 0, 0\.1\)'/.test(theme));
+check('every palette has an outline token', (theme.match(/outline: 'rgba\((255, 255, 255|11, 23, 48), 0\.1\)'/g) || []).length === 3);
+check('light outline is black 10%', /border: '#C3D2EE'[^\n]*outline: 'rgba\(11, 23, 48, 0\.1\)'/.test(theme));
 check('app icon preview uses the outline token', /borderColor: c\.outline/.test(icons));
 const scale = Number((theme.match(/pressScale:\s*([0-9.]+)/) || [])[1]);
 check(`press scale ${scale} is within 0.95-0.97`, scale >= 0.95 && scale <= 0.97);

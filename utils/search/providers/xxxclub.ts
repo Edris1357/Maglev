@@ -14,7 +14,7 @@ export const ID = 'xxxclub';
  * (`resolveMagnet`, stand-in key `xxxclub:<details path>`). Every row is adult content.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<ul/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<ul/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   if (ctx.hideAdult) return [];
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
@@ -50,7 +50,7 @@ export function parseMagnet(body: string): { magnet: string; infoHash: string } 
   const m = /href="(magnet:\?[^"]+)"/i.exec(body);
   const magnet = m ? decodeEntities(m[1]) : '';
   const hash = infoHashFromMagnet(magnet);
-  if (!hash) throw new ProviderError('parse', 'No magnet link on the page');
+  if (!hash) throw new ProviderError('parse', 'پیوند مگنتی در صفحه نیست');
   return { magnet, infoHash: hash };
 }
 

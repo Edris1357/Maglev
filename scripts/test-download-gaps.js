@@ -29,16 +29,16 @@ async function main() {
   check('finished link downloads only', JSON.stringify(r.downloads) === '["x"]', JSON.stringify(r.downloads));
   check('nothing finished gives empty lists', finishedTransfers([t('a', 'DOWNLOADING')], [d('x', 'paused')]).torrents.length === 0);
 
-  check('copy for one', /1 finished/.test(clearFinishedCopy(1).title) && /files stay/i.test(clearFinishedCopy(1).body));
-  check('copy for many', /3 finished/.test(clearFinishedCopy(3).title));
+  check('copy for one', clearFinishedCopy(1).title === '۱ دانلود تمام‌شده پاک شود؟' && /فایل‌ها روی دستگاهتان می‌مانند/.test(clearFinishedCopy(1).body));
+  check('copy for many', clearFinishedCopy(3).title === '۳ دانلود تمام‌شده پاک شود؟');
 
   const sheet = read('app/download/[id].tsx');
-  check('link page has Open folder', /Open folder/.test(sheet) && /openFolder/.test(sheet));
-  check('link page has Saved to row', /Saved to/.test(sheet) && /friendlyPath/.test(sheet));
+  check('link page has Open folder', /بازکردن پوشه/.test(sheet) && /openFolder/.test(sheet));
+  check('link page has Saved to row', /ذخیره‌شده در/.test(sheet) && /friendlyPath/.test(sheet));
   check('link page has Share when finished', /Share/.test(sheet) && /actions\.share/.test(sheet));
 
   const detail = read('app/torrent/[id].tsx');
-  check('torrent detail renders Open folder for every state', /Open folder/.test(detail) && /Saved to/.test(detail));
+  check('torrent detail renders Open folder for every state', /بازکردن پوشه/.test(detail) && /ذخیره‌شده در/.test(detail));
   const done = read('components/detail/DoneActions.tsx');
   check('DoneActions exports a state-independent folder button', /export function OpenFolderButton/.test(done));
 
@@ -50,7 +50,7 @@ async function main() {
   const tabs = read('app/(tabs)/index.tsx');
   check('a tap on a link card opens the download page (no sheet state, no param)', /pathname: '\/download\/\[id\]'/.test(tabs) && !/setSheetDownloadId/.test(tabs) && !/download\?: string/.test(tabs));
   check('transfers has Clear finished', /Clear finished/.test(tabs) || /ClearFinishedSheet/.test(tabs));
-  check('clear finished keeps files in copy', /files stay/i.test(fs.readFileSync(path.join(__dirname, '../components/transfers/model.ts'), 'utf8')));
+  check('clear finished keeps files in copy', /فایل‌ها روی دستگاهتان می‌مانند/.test(fs.readFileSync(path.join(__dirname, '../components/transfers/model.ts'), 'utf8')));
   check('clear finished sheet exists', fs.existsSync(path.join(__dirname, '../components/transfers/ClearFinishedSheet.tsx')));
 
   if (failed) {

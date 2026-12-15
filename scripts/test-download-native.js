@@ -27,7 +27,7 @@ check('TS type has openDownloadFolder', /openDownloadFolder\(id: string\): Promi
 check('bridge routes openDownloadFolder', /openDownloadFolder\(id: string\)[\s\S]{0,80}route\('openDownloadFolder'/.test(bridge));
 check('mock has openDownloadFolder', /async openDownloadFolder\(/.test(mock));
 check('link completion keeps an open action for the batch notice', /openActionFor\(c, id, name, folder, d\["sorted_into"\] as\? String\)\?\.let \{ finishOpen\[key\] = it \}/.test(host));
-check('folder open has a fallback chain and plain error', /No file manager could open this folder/.test(files) && /ACTION_OPEN_DOCUMENT_TREE/.test(files));
+check('folder open has a fallback chain and plain error', /هیچ مدیر فایلی نتوانست این پوشه را باز کند/.test(files) && /ACTION_OPEN_DOCUMENT_TREE/.test(files));
 check('native-intent routes dl_ ids to the download page', /`\/download\/\$\{dl\[1\]\}`/.test(intent));
 
 const saf = read(kt + 'storage/SafStorageManager.kt');

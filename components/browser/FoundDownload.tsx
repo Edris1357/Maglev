@@ -267,7 +267,7 @@ export function FoundDownloadSheet({
           ) : (
             <>
               <Button label={RELINK.useForThis} icon="link" fullWidth loading={relinking} onPress={() => void applyFoundLink(false)} />
-              <Button label="Cancel" variant="ghost" fullWidth disabled={relinking} onPress={dismiss} />
+              <Button label="لغو" variant="ghost" fullWidth disabled={relinking} onPress={dismiss} />
             </>
           )}
         </View>
@@ -276,11 +276,11 @@ export function FoundDownloadSheet({
   }
 
   return (
-    <FloatingSheet visible={target != null} onClose={dismiss} title="Download" subtitle={hostOf(t.fromPage ? t.pageUrl || t.url : t.url)}>
+    <FloatingSheet visible={target != null} onClose={dismiss} title="دانلود" subtitle={hostOf(t.fromPage ? t.pageUrl || t.url : t.url)}>
       <View style={styles.body}>
         <TextField
           onSurface
-          label="Name"
+          label="نام"
           value={name}
           onChangeText={(text) => {
             editedRef.current = true;
@@ -291,21 +291,21 @@ export function FoundDownloadSheet({
           minLines={1}
           size="lg"
           editable={phase === 'ready'}
-          accessibilityLabel="File name"
+          accessibilityLabel="نام فایل"
         />
-        <Text style={styles.meta}>{phase === 'probing' ? 'Checking the file' : size != null ? formatBytes(size) : 'Size unknown'}</Text>
+        <Text style={styles.meta}>{phase === 'probing' ? 'در حال بررسی فایل' : size != null ? formatBytes(size) : 'اندازه نامعلوم'}</Text>
         <SaveToChoice value={sub} onChange={setSub} root={root} previewFolder={previewFolder} disabled={adding} />
         {mobileNote ? <NoteRow text={mobileNote} /> : null}
         {t.installer ? <Banner tone="warning" title={banners.browser.installer.title} body={banners.browser.installer.body} /> : null}
         {doesntFit ? <Banner tone="danger" title={banners.addDownload.notEnoughSpace.title} body={noSpace} /> : null}
         {message ? <Banner tone="danger" title={message} /> : null}
         <View style={styles.actions}>
-          <Button label="Cancel" variant="ghost" onPress={dismiss} disabled={adding || relinking} />
+          <Button label="لغو" variant="ghost" onPress={dismiss} disabled={adding || relinking} />
           {phase === 'error' ? (
-            <Button label="Try again" onPress={() => setTries((n) => n + 1)} />
+            <Button label="دوباره امتحان کن" onPress={() => setTries((n) => n + 1)} />
           ) : (
             <Button
-              label="Start"
+              label="آغاز"
               loading={adding}
               disabled={phase !== 'ready' || doesntFit || folderMissing || relinking}
               onPress={() => void start()}

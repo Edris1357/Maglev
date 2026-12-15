@@ -3,24 +3,24 @@
  * scripts/test-resume-held.js can check it.
  *
  * A torrent held by `files_changed` needs Recheck (on its page), and one held by `files_missing` or `files_foreign`
- * needs a choice there (Needs your choice), not Resume. Resume is not offered for it, "Resume all" and bulk Resume
+ * needs a choice there (Needs your choice), not Resume. Resume is not offered for it, "ادامهٔ همه" and bulk Resume
  * skip it, and a Resume that reaches the engine anyway explains itself.
  */
 import { notices } from '../../constants/copy.ts';
 import { isHeldByFiles, needsChoice } from './model.ts';
 
 /** The toast action that goes to the torrent's page, where the Recheck banner or the folder choice is. */
-export const OPEN_TORRENT_LABEL = 'Open';
+export const OPEN_TORRENT_LABEL = 'باز کردن';
 
 export interface ResumeNotice {
   message: string;
-  /** The toast carries an "Open" action that goes to the torrent's page. */
+  /** The toast carries an "باز کردن" action that goes to the torrent's page. */
   openTorrent: boolean;
 }
 
 /**
- * The toast for a resume that failed. A file-health hold shows the engine's own message ("Files were changed after
- * downloading. Recheck them first.") with Open. Any other failure keeps the generic text.
+ * The toast for a resume that failed. A file-health hold shows the engine's own message ("فایل‌ها پس از دانلود
+ * عوض شدند. اول دوباره بررسی‌شان کنید.") with Open. Any other failure keeps the generic text.
  */
 export function resumeFailureNotice(
   res: { code?: string; debugMessage?: string },
@@ -48,7 +48,7 @@ export function resumeFailedOnFiles(
   return res.code === 'UNSUPPORTED' && !!torrent && needsChoice(torrent);
 }
 
-/** The torrents "Resume all" and bulk Resume act on: paused by the user (or by nothing), and not held by a file health tag. */
+/** The torrents "ادامهٔ همه" and bulk Resume act on: paused by the user (or by nothing), and not held by a file health tag. */
 export function resumableIds<T extends { id: string; state: string; pausedBy?: string | null; health?: string | null }>(
   torrents: readonly T[],
   skip: (id: string) => boolean = () => false,

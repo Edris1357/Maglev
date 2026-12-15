@@ -802,13 +802,13 @@ object FilterStore {
     fun update(context: Context): Map<String, Any?> {
         warm(context)
         BrowserGovernance.blockedReason(context)?.let { return mapOf("ok" to false, "code" to "BLOCKED", "message" to it) }
-        if (!NativeCore.loaded) return mapOf("ok" to false, "code" to "ENGINE_UNAVAILABLE", "message" to "The filter engine isn't available.")
+        if (!NativeCore.loaded) return mapOf("ok" to false, "code" to "ENGINE_UNAVAILABLE", "message" to "موتور فیلتر در دسترس نیست.")
         val (e, todo) = synchronized(lock) {
             // StartUpdate needs an engine in use and nothing else running; wait a little for a rebuild to end.
             val deadline = System.currentTimeMillis() + 3 * BUDGET_MS
             while (active == null || job != "idle") {
                 val left = deadline - System.currentTimeMillis()
-                if (left <= 0) return mapOf("ok" to false, "code" to "INVALID_STATE", "message" to "Blocking is busy. Try again in a moment.")
+                if (left <= 0) return mapOf("ok" to false, "code" to "INVALID_STATE", "message" to "مسدودسازی مشغول است. کمی بعد دوباره تلاش کنید.")
                 lock.wait(left)
             }
             job = "fetch"
@@ -821,7 +821,7 @@ object FilterStore {
         } catch (t: Throwable) {
             abortFetch(e, t)
             emit()
-            return mapOf("ok" to false, "code" to "OTHER", "message" to "The update stopped unexpectedly. Try again.")
+            return mapOf("ok" to false, "code" to "OTHER", "message" to "به‌روزرسانی ناگهان متوقف شد. دوباره تلاش کنید.")
         }
         val result = resultOf(outcome)
         synchronized(lock) { if (!outcome.stale) lastUpdate = result }

@@ -62,7 +62,7 @@ object AppUpdater {
 
     private class UpdateException(val code: String, message: String, val reason: String? = null) : Exception(message)
 
-    private const val INVALID = "This update didn't pass Maglev's checks, so it wasn't installed."
+    private const val INVALID = "این به‌روزرسانی از بررسی‌های دانلودر ادریس نگذشت، پس نصب نشد."
 
     /**
      * What `verify` holds the file to. [size] and [versionCode] are 0 when unknown (an unsigned offer); [signed] says
@@ -95,7 +95,7 @@ object AppUpdater {
     private fun failure(code: String, message: String): Map<String, Any?> = Json.failure(code, message)
 
     private fun managed(context: Context): Map<String, Any?>? =
-        if (InstallSource.managedBy(context) != null) failure("MANAGED", "Another app updates Maglev.") else null
+        if (InstallSource.managedBy(context) != null) failure("MANAGED", "برنامهٔ دیگری این برنامه را به‌روز می‌کند.") else null
 
     // region download
 
@@ -111,9 +111,9 @@ object AppUpdater {
     fun download(context: Context, url: String, sha256: String, size: Long, requireVpn: Boolean = false): Map<String, Any?> {
         managed(context)?.let { return it }
         // A copy signed with another key can never install a release, so it never downloads one.
-        if (ReleaseSigner.isForeign(context)) return failure("FOREIGN_BUILD", "This copy of Maglev was built by someone else, so it can't update itself.")
+        if (ReleaseSigner.isForeign(context)) return failure("FOREIGN_BUILD", "این نسخهٔ برنامه را کس دیگری ساخته است، پس خودش را به‌روز نمی‌کند.")
         // VPN only (Settings > Network) also covers a download the user started by hand.
-        if (requireVpn && network(context)["vpn"] != true) return failure("BLOCKED", "Your network settings block this download right now.")
+        if (requireVpn && network(context)["vpn"] != true) return failure("BLOCKED", "تنظیمات شبکهٔ شما فعلاً این دانلود را مسدود می‌کند.")
         if (!isAllowedUrl(url)) return failure("UPDATE_INVALID", INVALID).plus("reason" to "unexpected address").also {
             Log.w("AppUpdater", "refused: unexpected address")
             UpdateAudit.record(context, "system", "verify", "downloading", "refused", "unexpected address")
@@ -144,12 +144,12 @@ object AppUpdater {
             val wait = other ?: break
             try { wait.get() } catch (e: Exception) { /* its caller reports it */ }
         }
-        val run = task ?: return failure("NETWORK", "Couldn't download the update.")
+        val run = task ?: return failure("NETWORK", "به‌روزرسانی دانلود نشد.")
         if (mine) run.run()
         return try {
             run.get()
         } catch (e: ExecutionException) {
-            failure("NETWORK", "Couldn't download the update.")
+            failure("NETWORK", "به‌روزرسانی دانلود نشد.")
         }
     }
 
@@ -166,7 +166,7 @@ object AppUpdater {
             if (expect.size > MAX_BYTES) throw UpdateException("UPDATE_INVALID", INVALID, "too large")
             if (part.length() > MAX_BYTES || (expect.size > 0 && part.length() > expect.size)) part.delete()
             if (expect.size > 0 && freeBytes(context, dir) < (expect.size * SPACE_FACTOR).toLong() - part.length()) {
-                throw UpdateException("STORAGE_FULL", "There isn't enough space to download the update.")
+                throw UpdateException("STORAGE_FULL", "برای دانلود به‌روزرسانی فضای کافی نیست.")
             }
             fetch(url, part, expect.size)
             if (done.exists()) done.delete()
@@ -178,7 +178,7 @@ object AppUpdater {
                 // The signed bytes arrived and this phone can't take them: remembered, so it isn't fetched again daily.
                 if (bad.lasting && expect.signed && expect.versionCode > 0) {
                     UpdateStore.rememberCantInstall(context, expect.versionCode, bad.reason)
-                    throw UpdateException("CANT_INSTALL_HERE", "This update can't install on this phone.", bad.reason)
+                    throw UpdateException("CANT_INSTALL_HERE", "این به‌روزرسانی روی این گوشی نصب نمی‌شود.", bad.reason)
                 }
                 throw UpdateException("UPDATE_INVALID", INVALID, bad.reason)
             }
@@ -196,12 +196,12 @@ object AppUpdater {
                 Log.w("AppUpdater", "refused: ${e.reason}")
                 UpdateAudit.record(context, "system", "verify", "downloading", "refused", e.reason)
             }
-            val failed = failure(e.code, e.message ?: "Couldn't download the update.")
+            val failed = failure(e.code, e.message ?: "به‌روزرسانی دانلود نشد.")
             return if (e.reason != null) failed.plus("reason" to e.reason) else failed
         } catch (e: IOException) {
             return ioFailure(e)
         } catch (e: Exception) {
-            return failure("NETWORK", "Couldn't download the update.")
+            return failure("NETWORK", "به‌روزرسانی دانلود نشد.")
         }
     }
 
@@ -233,9 +233,9 @@ object AppUpdater {
 
     private fun ioFailure(e: IOException): Map<String, Any?> =
         if ((e.message ?: "").contains("ENOSPC") || (e.message ?: "").contains("No space left")) {
-            failure("STORAGE_FULL", "There isn't enough space to download the update.")
+            failure("STORAGE_FULL", "برای دانلود به‌روزرسانی فضای کافی نیست.")
         } else {
-            failure("NETWORK", "Couldn't download the update.")
+            failure("NETWORK", "به‌روزرسانی دانلود نشد.")
         }
 
     /** Opens the connection, following at most [MAX_REDIRECTS] hops. Each hop must stay on an allowed host. */
@@ -259,7 +259,7 @@ object AppUpdater {
             if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                 val loc = c.getHeaderField("Location")
                 c.disconnect()
-                if (loc == null || ++hops > MAX_REDIRECTS) throw UpdateException("NETWORK", "Couldn't download the update.")
+                if (loc == null || ++hops > MAX_REDIRECTS) throw UpdateException("NETWORK", "به‌روزرسانی دانلود نشد.")
                 current = URL(current, loc)
                 continue
             }
@@ -296,7 +296,7 @@ object AppUpdater {
                         // Bytes that don't start where the file on disk ends can't be appended: start over once.
                         val start = range?.substringAfter("bytes ", "")?.substringBefore('-')?.trim()?.toLongOrNull()
                         if (start != from) {
-                            if (restarted) throw UpdateException("NETWORK", "Couldn't download the update.")
+                            if (restarted) throw UpdateException("NETWORK", "به‌روزرسانی دانلود نشد.")
                             part.delete()
                             tagFile.delete()
                             restarted = true
@@ -530,7 +530,7 @@ object AppUpdater {
         // Only a release found through a verified manifest installs without a tap, whatever the caller asked.
         val quiet = silent && offer?.mode == UpdatePicker.MODE_SIGNED
         if (quiet && offer != null && UpdateStore.blockedCount(context, offer.versionCode) >= UpdateStore.RETRY_LIMIT) {
-            return failure("INSTALL_BLOCKED", "Android blocked the update. Tap to try again.")
+            return failure("INSTALL_BLOCKED", "اندروید به‌روزرسانی را مسدود کرد. برای تلاش دوباره لمس کنید.")
         }
         // A fresh check right before the session: still the pick, and not pulled. The check asks the API, then
         // github.com's signed manifest, so one of them being down doesn't stop an install.
@@ -541,13 +541,13 @@ object AppUpdater {
             "UPDATE_PULLED", "UPDATE_SUPERSEDED" -> {
                 UpdateAudit.record(context, "system", "recheck", "installing", "refused", againCode)
                 deleteRelease(context, sha)
-                return failure(againCode ?: "UPDATE_SUPERSEDED", "This update is no longer offered.")
+                return failure(againCode ?: "UPDATE_SUPERSEDED", "این به‌روزرسانی دیگر ارائه نمی‌شود.")
             }
             // No answer that settles it from the API or from github.com. Nothing says this release isn't pulled, so
             // it waits: a file that passed its checks earlier is not proof of that.
             else -> {
                 UpdateAudit.record(context, "system", "recheck", "installing", "refused", "CHECK_FIRST")
-                return failure("CHECK_FIRST", "Couldn't check the update again. Try again later.")
+                return failure("CHECK_FIRST", "به‌روزرسانی دوباره بررسی نشد. بعداً تلاش کنید.")
                     .plus("retryAt" to again.retryAt?.toDouble())
             }
         }
@@ -558,7 +558,7 @@ object AppUpdater {
             UpdateAudit.record(context, "system", "verify", "installing", "refused", refused.reason)
             if (refused.lasting && expect.signed && offer != null) {
                 UpdateStore.rememberCantInstall(context, offer.versionCode, refused.reason)
-                return failure("CANT_INSTALL_HERE", "This update can't install on this phone.").plus("reason" to refused.reason)
+                return failure("CANT_INSTALL_HERE", "این به‌روزرسانی روی این گوشی نصب نمی‌شود.").plus("reason" to refused.reason)
             }
             return failure("UPDATE_INVALID", INVALID).plus("reason" to refused.reason)
         }
@@ -610,15 +610,15 @@ object AppUpdater {
             clearInstalling(context)
             UpdateStore.setInstalling(context, null)
             if ((e.message ?: "").contains("ENOSPC") || (e.message ?: "").contains("No space left")) {
-                failure("STORAGE_FULL", "There isn't enough space to install the update.")
+                failure("STORAGE_FULL", "برای نصب به‌روزرسانی فضای کافی نیست.")
             } else {
-                failure("INSTALL_FAILED", "Android didn't install the update.")
+                failure("INSTALL_FAILED", "اندروید به‌روزرسانی را نصب نکرد.")
             }
         } catch (e: Exception) {
             abandon(installer, sessionId)
             clearInstalling(context)
             UpdateStore.setInstalling(context, null)
-            failure("INSTALL_FAILED", "Android didn't install the update.")
+            failure("INSTALL_FAILED", "اندروید به‌روزرسانی را نصب نکرد.")
         }
     }
 
@@ -648,7 +648,7 @@ object AppUpdater {
             context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             null
         } catch (e: Exception) {
-            e.message ?: "Settings aren't available"
+            e.message ?: "تنظیمات در دسترس نیست"
         }
     }
 

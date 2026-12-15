@@ -27,12 +27,12 @@ const COMPARE = `${BASE_PATH}/compare`;
 const BRAND = `${BASE_PATH}/brand`;
 const SPONSOR = `${BASE_PATH}/sponsor`;
 const abs = (p = '') => (p ? `${SITE_URL}/${p}` : SITE_URL);
-const REPO = 'https://github.com/Kaos599/Maglev';
+const REPO = 'https://github.com/Edris1357/Maglev';
 const RELEASES = `${REPO}/releases/latest`;
 const ALL_RELEASES = `${REPO}/releases`;
 const ISSUES = `${REPO}/issues`;
 const LICENSE_URL = `${REPO}/blob/main/LICENSE`;
-const OBTAINIUM = 'https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Kaos599/Maglev';
+const OBTAINIUM = 'https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Edris1357/Maglev';
 const OBTAINIUM_REPO = 'https://github.com/ImranR98/Obtainium';
 const MAKER = { name: 'Harsh Dayal', url: 'https://harshdayal.dev', github: 'https://github.com/Kaos599' };
 /** SHA-256 of the release signing certificate (apksigner verify --print-certs). */

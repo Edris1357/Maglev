@@ -29,7 +29,7 @@ impl MaglevEngine {
         let not_running = || {
             EngineError::new(
                 ErrorCode::Unsupported,
-                "Find more peers only works while a torrent is downloading or seeding",
+                "پیدا کردن همتایان بیشتر فقط هنگام دانلود یا اشتراک‌گذاری تورنت کار می‌کند",
             )
         };
         let _tick = self.tick_lock.lock().await;
@@ -76,7 +76,7 @@ impl MaglevEngine {
         let not_running = || {
             EngineError::new(
                 ErrorCode::Unsupported,
-                "Find more peers only works while a torrent is downloading or seeding",
+                "پیدا کردن همتایان بیشتر فقط هنگام دانلود یا اشتراک‌گذاری تورنت کار می‌کند",
             )
         };
         if !self.is_active_transfer(&id, &h) {
@@ -84,7 +84,7 @@ impl MaglevEngine {
         }
         if let Err(secs) = self.reannounce_limiter.lock().try_acquire(&id, Instant::now()) {
             return Err(EngineError::retry_later(
-                format!("Try again in {secs} seconds"),
+                format!("در {} ثانیه دوباره تلاش کنید", crate::error::fa_digits(secs)),
                 secs,
             ));
         }
@@ -157,7 +157,7 @@ impl MaglevEngine {
                 if pending {
                     Err(EngineError::new(
                         ErrorCode::NotReady,
-                        "Maglev is still getting this torrent's details. Try again in a moment.",
+                        "دانلودر ادریس هنوز جزئیات این تورنت را می‌گیرد. کمی بعد دوباره تلاش کنید.",
                     ))
                 } else {
                     Err(EngineError::not_found())
@@ -171,7 +171,7 @@ impl MaglevEngine {
         if h.with_metadata(|m| m.info.info().private).unwrap_or(false) {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "Private torrents only use the trackers they came with.",
+                "تورنت‌های خصوصی فقط ردیاب‌هایی را به کار می‌برند که با آن‌ها آمده‌اند.",
             ));
         }
         Ok(())
@@ -247,14 +247,14 @@ impl MaglevEngine {
         if wanted.is_empty() {
             return Err(EngineError::new(
                 ErrorCode::InvalidArgument,
-                "Choose which tracker to remove",
+                "انتخاب کنید کدام ردیاب حذف شود",
             ));
         }
         let (id, h) = self.handle_with_metadata(id)?;
         Self::reject_if_private(&h)?;
         let current = h.trackers();
         let found = find_tracker(&current, wanted).ok_or_else(|| {
-            EngineError::new(ErrorCode::NotFound, "That tracker isn't in the list")
+            EngineError::new(ErrorCode::NotFound, "آن ردیاب در فهرست نیست")
         })?;
         let next: Vec<String> = current.into_iter().filter(|u| *u != found).collect();
         h.set_trackers(next);
@@ -271,7 +271,7 @@ impl MaglevEngine {
         let info_bytes = h.with_metadata(|m| m.info_bytes.clone()).map_err(|_| {
             EngineError::new(
                 ErrorCode::NotReady,
-                "Maglev is still getting this torrent's details. Try again in a moment.",
+                "دانلودر ادریس هنوز جزئیات این تورنت را می‌گیرد. کمی بعد دوباره تلاش کنید.",
             )
         })?;
         let trackers = h.trackers();
@@ -281,7 +281,7 @@ impl MaglevEngine {
             let (code, message) = classify_runtime_error(&e.to_string());
             match code {
                 ErrorCode::DiskFull | ErrorCode::Permission => EngineError::new(code, message),
-                _ => EngineError::internal("Couldn't save the .torrent file. Try again."),
+                _ => EngineError::internal("فایل .torrent ذخیره نشد. دوباره تلاش کنید."),
             }
         })?;
         Ok(TorrentExported {

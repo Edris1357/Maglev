@@ -30,7 +30,7 @@ export function CapabilitiesSheet({ visible, onClose, modelName, providerName }:
   return (
     <Sheet visible={visible} onClose={onClose} title={CAPABILITIES_TITLE} scroll={false}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
-        <Text style={styles.label}>It can</Text>
+        <Text style={styles.label}>می‌تواند</Text>
         {CAN_DO.map((t) => (
           <View key={t} style={styles.row}>
             <View style={styles.icon}>
@@ -39,7 +39,7 @@ export function CapabilitiesSheet({ visible, onClose, modelName, providerName }:
             <Text style={styles.copy}>{t}</Text>
           </View>
         ))}
-        <Text style={[styles.label, styles.gap]}>It can't</Text>
+        <Text style={[styles.label, styles.gap]}>نمی‌تواند</Text>
         {CANT_DO.map((t) => (
           <View key={t} style={styles.row}>
             <View style={styles.icon}>
@@ -57,8 +57,8 @@ export function CapabilitiesSheet({ visible, onClose, modelName, providerName }:
         <Collapsible
           open={techOpen}
           onToggle={() => setTechOpen((o) => !o)}
-          accessibilityLabel={techOpen ? 'Hide technical details' : 'Show technical details'}
-          header={<Text style={styles.techLabel}>Technical details</Text>}
+          accessibilityLabel={techOpen ? 'پنهان کردن جزئیات فنی' : 'نمایش جزئیات فنی'}
+          header={<Text style={styles.techLabel}>جزئیات فنی</Text>}
         >
           <View style={styles.tech}>
             {facts.map((f) => (
@@ -70,7 +70,7 @@ export function CapabilitiesSheet({ visible, onClose, modelName, providerName }:
         </Collapsible>
       </ScrollView>
       <View style={styles.footer}>
-        <Button label="Got it" fullWidth onPress={onClose} />
+        <Button label="فهمیدم" fullWidth onPress={onClose} />
       </View>
     </Sheet>
   );
@@ -84,10 +84,10 @@ const makeStyles = (c: ThemeColors) =>
     gap: { marginTop: spacing.sm },
     row: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
     icon: { width: 20, minHeight: 20, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-    copy: { ...type.body, fontSize: type.size.base, lineHeight: 20, color: c.text, flex: 1 },
+    copy: { ...type.body, fontSize: type.size.base, lineHeight: 24, color: c.text, flex: 1 },
     note: { marginTop: spacing.sm },
     techLabel: { ...type.bodyStrong, fontSize: type.size.base, color: c.textMuted },
     tech: { gap: spacing.sm, paddingBottom: spacing.sm },
-    techCopy: { ...type.body, fontSize: type.size.md, lineHeight: 18, color: c.textMuted },
+    techCopy: { ...type.body, fontSize: type.size.md, lineHeight: 22, color: c.textMuted },
     footer: { marginTop: spacing.md },
   });

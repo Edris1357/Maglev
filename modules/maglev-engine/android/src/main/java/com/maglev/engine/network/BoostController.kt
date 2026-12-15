@@ -142,9 +142,9 @@ internal object BoostPolicy {
     fun size(bytes: Long): String {
         if (bytes >= 999_500_000L) {
             val tenths = (bytes + 50_000_000L) / 100_000_000L
-            return if (tenths % 10 == 0L) "${tenths / 10} GB" else "${tenths / 10}.${tenths % 10} GB"
+            return com.maglev.engine.service.PersianText.digits(if (tenths % 10 == 0L) "${tenths / 10} GB" else "${tenths / 10}.${tenths % 10} GB")
         }
-        return "${(bytes.coerceAtLeast(0L)) / 1_000_000L} MB"
+        return "${com.maglev.engine.service.PersianText.digits((bytes.coerceAtLeast(0L)) / 1_000_000L)} MB"
     }
 
     /** The notification's sub-text, or null when there is nothing to say. */
@@ -152,17 +152,17 @@ internal object BoostPolicy {
         if (!downloading) return null
         return when (state) {
             BOOSTING -> {
-                val span = if (period == "month") "this month" else "today"
-                if (limitBytes > 0L) "Boost mode · ${size(usedBytes)} of ${size(limitBytes)} $span" else "Boost mode · ${size(usedBytes)} $span"
+                val span = if (period == "month") "این ماه" else "امروز"
+                if (limitBytes > 0L) "حالت تقویت سرعت · ${size(usedBytes)} از ${size(limitBytes)} $span" else "حالت تقویت سرعت · ${size(usedBytes)} $span"
             }
-            WAITING, UNAVAILABLE -> "Boost mode · waiting for mobile data"
-            LIMIT -> "Boost mode paused · limit reached"
-            VPN -> "Boost mode off · VPN on"
-            ROAMING -> "Boost mode off · roaming"
-            BATTERY_SAVER -> "Boost mode paused · battery saver"
-            HOT -> "Boost mode paused · phone is warm"
-            DATA_SAVER -> "Boost mode off · Data Saver on"
-            CHARGING -> "Boost mode paused · not charging"
+            WAITING, UNAVAILABLE -> "حالت تقویت سرعت · منتظر دادهٔ همراه است"
+            LIMIT -> "حالت تقویت سرعت متوقف شد · به سقف رسید"
+            VPN -> "حالت تقویت سرعت خاموش است · VPN روشن است"
+            ROAMING -> "حالت تقویت سرعت خاموش است · رومینگ"
+            BATTERY_SAVER -> "حالت تقویت سرعت متوقف شد · ذخیرهٔ باتری"
+            HOT -> "حالت تقویت سرعت متوقف شد · گوشی گرم است"
+            DATA_SAVER -> "حالت تقویت سرعت خاموش است · ذخیرهٔ داده روشن است"
+            CHARGING -> "حالت تقویت سرعت متوقف شد · در حال شارژ نیست"
             else -> null
         }
     }
@@ -709,12 +709,12 @@ class BoostController(
     }
 
     private fun nativeJson(block: () -> String): Map<String, Any?> {
-        if (!NativeCore.loaded) return Json.failure("ENGINE_UNAVAILABLE", "Engine library is not loaded")
+        if (!NativeCore.loaded) return Json.failure("ENGINE_UNAVAILABLE", "کتابخانهٔ موتور بارگذاری نشده است")
         return try {
             Json.parseObject(block())
         } catch (t: Throwable) {
             Log.w(TAG, "native call failed", t)
-            Json.failure("INTERNAL", t.message ?: "Engine call failed")
+            Json.failure("INTERNAL", t.message ?: "تماس با موتور ناموفق بود")
         }
     }
 

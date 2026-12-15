@@ -19,7 +19,7 @@ internal fun ModuleDefinitionBuilder.filterFunctions(context: () -> Context?) {
     AsyncFunction("filtersConfigure") { config: Map<String, Any?>, promise: Promise ->
         val c = context()
         if (c == null) {
-            promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+            promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
         } else {
             EngineHost.ioScope.launch {
                 promise.resolve(
@@ -44,7 +44,7 @@ internal fun ModuleDefinitionBuilder.filterFunctions(context: () -> Context?) {
                         FilterStore.configure(c, enabled, custom, catalog, quiet)
                         FilterStore.status()
                     } catch (t: Throwable) {
-                        Json.failure("INTERNAL", t.message ?: "The filter lists call failed")
+                        Json.failure("INTERNAL", t.message ?: "تماس فهرست‌های فیلتر ناموفق بود")
                     },
                 )
             }
@@ -54,7 +54,7 @@ internal fun ModuleDefinitionBuilder.filterFunctions(context: () -> Context?) {
     AsyncFunction("filtersStatus") { promise: Promise ->
         val c = context()
         if (c == null) {
-            promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+            promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
         } else {
             FilterStore.warm(c)
             promise.resolve(FilterStore.status())
@@ -65,7 +65,7 @@ internal fun ModuleDefinitionBuilder.filterFunctions(context: () -> Context?) {
     AsyncFunction("filtersUpdateNow") { promise: Promise ->
         val c = context()
         if (c == null) {
-            promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+            promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
         } else {
             EngineHost.ioScope.launch {
                 ListsUpdater.clearKilled(c)
@@ -73,7 +73,7 @@ internal fun ModuleDefinitionBuilder.filterFunctions(context: () -> Context?) {
                     try {
                         FilterStore.update(c)
                     } catch (t: Throwable) {
-                        Json.failure("INTERNAL", t.message ?: "The filter lists call failed")
+                        Json.failure("INTERNAL", t.message ?: "تماس فهرست‌های فیلتر ناموفق بود")
                     },
                 )
             }

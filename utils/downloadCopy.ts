@@ -11,6 +11,7 @@ import { QUIET_MS } from '../components/transfers/flowClock.ts';
 import { offersFreshLink } from './videoSiteRefresh.ts';
 import { audioCopy, existingFile, sortByTypeCopy } from '../constants/copy.ts';
 import { debridRowCopy } from './debridCopy.ts';
+import { faDigits, faPercent } from './faDigits.ts';
 import type { DebridService } from 'maglev-engine';
 
 export type DownloadTone = 'muted' | 'accent' | 'danger' | 'download';
@@ -41,45 +42,45 @@ export interface DownloadAction {
 }
 
 /** The card line: short, so the percent and amount stay readable. */
-const FOLDER_GONE_CARD = 'Folder not available';
-const FOLDER_GONE_TEXT = "The folder isn't available. Is the SD card in?";
-const TOO_BIG_TEXT = "This file is bigger than the card's format allows (4 GB). Use phone storage.";
-const LOCAL_BLOCKED_TEXT = 'A redirect tried to send Maglev to a device on your network, so it stopped.';
-const LAN_ADDRESS_TEXT = 'This address points to a device on your network.';
-const LAN_ADDRESS_BODY = "If it's your own server, allow this device. Only do this for devices you trust.";
-const POLICY_BLOCKED_TEXT = 'Blocked by your Wi-Fi-only or VPN setting.';
-const PERMISSION_TEXT = "Maglev can't write to that folder.";
-export const WIFI_ANYWAY_NOTE = 'Just this one. Wi-Fi only stays on.';
+const FOLDER_GONE_CARD = 'پوشه در دسترس نیست';
+const FOLDER_GONE_TEXT = "پوشه در دسترس نیست. کارت حافظه داخل گوشی است؟";
+const TOO_BIG_TEXT = "این فایل از حدی که قالب کارت اجازه می‌دهد بزرگ‌تر است (۴ GB). از حافظهٔ گوشی استفاده کنید.";
+const LOCAL_BLOCKED_TEXT = 'یک تغییر مسیر خواست برنامه را به دستگاهی در شبکهٔ شما بفرستد، پس متوقف شد.';
+const LAN_ADDRESS_TEXT = 'این نشانی به دستگاهی در شبکهٔ شما اشاره می‌کند.';
+const LAN_ADDRESS_BODY = "اگر سرور خودتان است، این دستگاه را اجازه دهید. فقط برای دستگاه‌هایی که به آن‌ها اعتماد دارید این کار را بکنید.";
+const POLICY_BLOCKED_TEXT = 'با تنظیم «فقط Wi-Fi» یا VPN شما مسدود شده است.';
+const PERMISSION_TEXT = "برنامه نمی‌تواند در آن پوشه بنویسد.";
+export const WIFI_ANYWAY_NOTE = 'فقط همین یکی. «فقط Wi-Fi» روشن می‌ماند.';
 const NOT_A_FILE_BODY =
-  'This is a web page, not a file. On the page, long-press the download button, tap Copy link address, then paste it here.';
-const STALLED_TEXT = 'Waiting for the server';
-const CONNECTING_SERVER_TEXT = 'Connecting to the server';
-const STALLED_ERROR_TEXT = 'The server stopped sending data.';
-const AUTH_REQUIRED_TEXT = 'This link needs you to sign in again. Paste the link again.';
-const NO_APP_TEXT = 'No app on this phone can open this file.';
+  'این یک صفحهٔ وب است، نه فایل. در صفحه، دکمهٔ دانلود را طولانی فشار دهید، «کپی نشانی پیوند» را بزنید، بعد اینجا بچسبانید.';
+const STALLED_TEXT = 'منتظر سرور است';
+const CONNECTING_SERVER_TEXT = 'در حال اتصال به سرور';
+const STALLED_ERROR_TEXT = 'سرور فرستادن داده را متوقف کرد.';
+const AUTH_REQUIRED_TEXT = 'این پیوند نیاز دارد دوباره وارد شوید. پیوند را دوباره بچسبانید.';
+const NO_APP_TEXT = 'هیچ برنامه‌ای در این گوشی نمی‌تواند این فایل را باز کند.';
 /** A finished download whose file a check found gone. Same words as the torrent banner ("1 file was deleted outside Maglev."). */
-export const FILE_MISSING_LEAD = 'File deleted outside Maglev';
+export const FILE_MISSING_LEAD = 'فایل بیرون از برنامه حذف شد';
 /** A finished download whose move into the chosen folder failed. The file is safe in app storage and the move is tried again. */
-export const COPY_FAILED_LEAD = "Couldn't save to your folder";
-export const COPY_FAILED_TEXT = "Maglev couldn't move this file into your download folder. It is kept safe in the app. Pick the folder again in Storage settings and Maglev tries again.";
-const FILE_MISSING_TEXT = 'The file was deleted or moved outside Maglev. Download it again, or remove it from the list.';
+export const COPY_FAILED_LEAD = "در پوشهٔ شما ذخیره نشد";
+export const COPY_FAILED_TEXT = "برنامه نتوانست این فایل را به پوشهٔ دانلود شما منتقل کند. فایل در برنامه امن نگه داشته شده است. پوشه را در تنظیمات حافظه دوباره انتخاب کنید تا برنامه دوباره تلاش کند.";
+const FILE_MISSING_TEXT = 'فایل بیرون از برنامه حذف یا جابه‌جا شده است. دوباره دانلودش کنید، یا از فهرست حذفش کنید.';
 const PROBE_BLOCKED_BODY =
-  'Your network settings block downloads right now. Open settings to change that, or add it anyway and it starts when downloads are allowed.';
+  'تنظیمات شبکهٔ شما فعلاً دانلودها را مسدود می‌کند. برای تغییرش تنظیمات را باز کنید، یا با این حال اضافه‌اش کنید تا وقتی دانلودها مجاز شدند شروع شود.';
 const AUTH_BODY =
-  'This site wants you to sign in. Sign in on the site in your browser, copy the download link again, and paste it here.';
+  'این سایت می‌خواهد وارد شوید. در مرورگرتان وارد سایت شوید، پیوند دانلود را دوباره کپی کنید و اینجا بچسبانید.';
 /** The fresh-link button could not get a new link (the site is still refusing, or there is no connection). */
-export const FRESH_LINK_FAILED_TEXT = "Couldn't update. Check your connection, or paste a new link.";
+export const FRESH_LINK_FAILED_TEXT = "به‌روز نشد. اتصالتان را بررسی کنید، یا پیوند تازه‌ای بچسبانید.";
 
 /** A video-site download refused again after the one automatic re-read of its page. */
-export const VIDEO_SITES_UPDATE_LEAD = 'Video sites need an update';
-const VIDEO_SITES_UPDATE_TEXT = 'Video sites need an update. Tap Update to get the newest reader and try again.';
+export const VIDEO_SITES_UPDATE_LEAD = 'سایت‌های ویدیویی به به‌روزرسانی نیاز دارند';
+const VIDEO_SITES_UPDATE_TEXT = 'سایت‌های ویدیویی به به‌روزرسانی نیاز دارند. «به‌روزرسانی» را بزنید تا تازه‌ترین خواننده را بگیرید و دوباره تلاش کنید.';
 
 /** A 403 with no sign-in details (LINK_REFUSED): the site refused the link itself. */
-const LINK_REFUSED_TEXT = 'The site refused this link. Open its page again, then retry.';
+const LINK_REFUSED_TEXT = 'سایت این پیوند را رد کرد. صفحه‌اش را دوباره باز کنید، بعد دوباره تلاش کنید.';
 const LINK_REFUSED_PROBE_BODY =
-  "The site refused this link. Open the page in Maglev's browser and start the download from there, or paste a fresh link.";
+  "سایت این پیوند را رد کرد. صفحه را در مرورگر برنامه باز کنید و دانلود را از آنجا شروع کنید، یا پیوند تازه‌ای بچسبانید.";
 
-/** The phone has no usable network (Kotlin's `offline` block). A card that is not flowing says so instead of "Waiting for the server". */
+/** The phone has no usable network (Kotlin's `offline` block). A card that is not flowing says so instead of "منتظر سرور است". */
 function isOffline(ctx: BlockContext): boolean {
   return !!ctx.blocks?.some((b) => b.tag === 'offline');
 }
@@ -141,7 +142,7 @@ export function isSizeUnknown(d: DownloadSnapshot): boolean {
 /**
  * True while a download is turning its sound into an MP3 or an Opus file: from the moment its parts are in, until the
  * engine has the finished file. The whole stretch says what is being made ("Making MP3…", "Making the Opus file…"), so
- * the row never falls back to a bare "Finishing" in the middle. The name keeps its old spelling.
+ * the row never falls back to a bare "در حال تمام شدن" in the middle. The name keeps its old spelling.
  */
 export function isMakingMp3(d: DownloadSnapshot): boolean {
   return d.state === 'verifying' && !!d.audioConvert && !(typeof d.muxProgress === 'number' && d.muxProgress >= MUX_DONE);
@@ -176,10 +177,10 @@ export function downloadProgressLabel(d: DownloadSnapshot): string {
   // A finished file is known by its size, or by the bytes it has when the server never said.
   if (d.state === 'finished') {
     const known = d.size && d.size > 0 ? d.size : d.downloaded;
-    return known > 0 ? `done, ${formatBytes(known)}` : 'done';
+    return known > 0 ? `تمام شد، ${formatBytes(known)}` : 'تمام شد';
   }
-  if (audioConvertFraction(d) === null && isSizeUnknown(d)) return d.downloaded > 0 ? `${formatBytes(d.downloaded)} so far` : 'size unknown';
-  return `${Math.round(downloadProgress(d) * 100)} percent`;
+  if (audioConvertFraction(d) === null && isSizeUnknown(d)) return d.downloaded > 0 ? `${formatBytes(d.downloaded)} تا اینجا` : 'حجم نامشخص';
+  return `${faDigits(Math.round(downloadProgress(d) * 100))} درصد`;
 }
 
 /** 0 to 1. Unknown size reads as 0; check `isSizeUnknown` and show an indeterminate bar instead. */
@@ -197,7 +198,7 @@ export type DownloadSlot = 'speed' | 'size' | 'amount';
 export interface DownloadStatus {
   /** Whole status for screen readers, with the amount the card may not show. */
   text: string;
-  /** Left phrase: time left, "Downloading", a pause reason, an error. Ellipsizes. */
+  /** Left phrase: time left, "در حال دانلود", a pause reason, an error. Ellipsizes. */
   lead: string;
   /** Percent after the phrase ("34%"), shown as its own non-shrinking text. Absent when done or unknown. */
   pct?: string;
@@ -210,9 +211,9 @@ export interface DownloadStatus {
 }
 
 function mk(lead: string, tone: DownloadTone, pct: number | null, value?: string, slot?: DownloadSlot, extra?: string | null, amount?: string, spokenAmount?: string): DownloadStatus {
-  const left = pct == null ? lead : `${lead} · ${pct}%`;
+  const left = pct == null ? lead : `${lead} · ${faPercent(pct)}`;
   const head = [left, amount ? spokenAmount ?? amount : null, value].filter(Boolean).join(' · ');
-  return { text: extra ? `${head}. ${extra}` : head, lead, pct: pct == null ? undefined : `${pct}%`, value, amount, slot, tone };
+  return { text: extra ? `${head}. ${extra}` : head, lead, pct: pct == null ? undefined : faPercent(pct), value, amount, slot, tone };
 }
 
 /** What a downloading link is doing, for the card and the page. Same words as `torrentSituation`. */
@@ -250,7 +251,7 @@ function amountOrSize(d: DownloadSnapshot, shortOpt: boolean | ((fullChars: numb
   if (d.size && d.size > 0) {
     const size = `${d.stream ? '~' : ''}${formatBytes(d.size)}`;
     if (d.downloaded <= 0) return { value: size, slot: 'size' };
-    const full = `${formatBytes(d.downloaded)} of ${size}`;
+    const full = `${formatBytes(d.downloaded)} از ${size}`;
     // `extraChars` is what sits beside the amount on the right (" · 8.4 MB/s"), so the narrow-card test sees the whole text.
     const short = typeof shortOpt === 'function' ? shortOpt(full.length + extraChars) : shortOpt;
     if (!short) return { value: full, slot: 'amount' };
@@ -283,7 +284,7 @@ export function downloadStatus(
   const held = (lead: string, tone: DownloadTone, note?: string) => mk(lead, tone, startedPct(d), right.value, right.slot, [right.full, note].filter(Boolean).join('. ') || null);
   switch (d.state) {
     case 'resolving':
-      return mk('Getting info', 'muted', null, '—', 'size');
+      return mk('در حال گرفتن اطلاعات', 'muted', null, '—', 'size');
     case 'queued':
       return held(reasonFor('queued', ctx)!.short, 'muted');
     case 'downloading': {
@@ -295,7 +296,7 @@ export function downloadStatus(
       const flowing = situation === 'flowing';
       const eta = etaLabel ?? formatEta(d.eta, null);
       const hasEta = !isSizeUnknown(d) && d.eta >= 0 && eta !== '—';
-      const lead = hasEta ? `${eta} left` : 'Downloading';
+      const lead = hasEta ? `${eta} مانده` : 'در حال دانلود';
       const pct = hasEta || flowing ? wholePercent(d) : startedPct(d);
       if (flowing) {
         // Right side: the amount in the telemetry colour, then the speed.
@@ -309,10 +310,10 @@ export function downloadStatus(
     }
     case 'paused': {
       if (d.existing) return held(existingFile.status, 'muted');
-      // Same as a torrent: danger, with the card's button ("Free up space") as the way out.
+      // Same as a torrent: danger, with the card's button ("آزادکردن فضا") as the way out.
       if (d.pausedBy === 'storage_full') return held(reasonFor('storage_full')!.short, 'danger');
       if (d.pausedBy === 'storage_unavailable') return held(FOLDER_GONE_CARD, 'danger', FOLDER_GONE_TEXT);
-      return held(reasonFor(d.pausedBy, ctx)?.short ?? 'Paused', 'muted');
+      return held(reasonFor(d.pausedBy, ctx)?.short ?? 'متوقف شد', 'muted');
     }
     case 'verifying': {
       // A conversion (MP3 or Opus) says so for its whole length. The percent shows once the conversion has reported one; before
@@ -323,7 +324,7 @@ export function downloadStatus(
         const converting = audioConvertFraction(d);
         return mk(makingLead(d), 'muted', converting === null ? null : Math.floor(Math.round(converting * 1000) / 10), size, 'size');
       }
-      return mk('Finishing', 'muted', null, size, 'size');
+      return mk('در حال تمام شدن', 'muted', null, size, 'size');
     }
     case 'finished':
       if (d.copyFailed) return mk(COPY_FAILED_LEAD, 'danger', null, d.size ? formatBytes(d.size) : undefined, d.size ? 'size' : undefined, COPY_FAILED_TEXT);
@@ -337,13 +338,13 @@ export function downloadStatus(
     case 'needs_link':
       // A debrid link is renewed by its job, so there is never a link to paste: the job's own words, or the job's stop.
       if (d.debridJobId) return held(opts.debrid?.stoppedTitle || debridRowCopy.freshLink(opts.debrid?.service ?? null), opts.debrid?.stoppedTitle ? 'danger' : 'muted');
-      if (offersFreshLink(d)) return held(d.error?.code === 'LINK_REFUSED' ? VIDEO_SITES_UPDATE_LEAD : 'Link expired · Update', 'danger');
+      if (offersFreshLink(d)) return held(d.error?.code === 'LINK_REFUSED' ? VIDEO_SITES_UPDATE_LEAD : 'پیوند منقضی شد · به‌روزرسانی', 'danger');
       return held(
         d.error?.code === 'AUTH_REQUIRED'
-          ? 'Needs sign-in · Paste new link'
+          ? 'نیاز به ورود · پیوند تازه بچسبانید'
           : d.error?.code === 'LINK_REFUSED'
-            ? 'Site refused · Paste new link'
-            : 'Link expired · Paste new link',
+            ? 'سایت رد کرد · پیوند تازه بچسبانید'
+            : 'پیوند منقضی شد · پیوند تازه بچسبانید',
         'danger',
       );
     case 'error':
@@ -351,7 +352,7 @@ export function downloadStatus(
       if (errorKind(d.error?.code, d.error?.httpStatus) === 'folderGone') return held(FOLDER_GONE_CARD, 'danger', FOLDER_GONE_TEXT);
       return held(errorLine(d), 'danger');
     default:
-      return mk('Getting info', 'muted', null, '—', 'size');
+      return mk('در حال گرفتن اطلاعات', 'muted', null, '—', 'size');
   }
 }
 
@@ -381,13 +382,13 @@ export function smoothDownloadsSpeed(
 function errorLine(d: DownloadSnapshot): string {
   switch (errorKind(d.error?.code, d.error?.httpStatus)) {
     case 'fileChanged':
-      return 'That link points to a different file · Start over';
+      return 'آن پیوند به فایل دیگری اشاره می‌کند · از اول شروع کنید';
     case 'changedWhileDownloading':
-      return 'The file changed on the server while downloading · Download again';
+      return 'فایل هنگام دانلود روی سرور عوض شد · دوباره دانلود کنید';
     case 'notAFile':
-      return 'This link opens a web page, not a file';
+      return 'این پیوند یک صفحهٔ وب باز می‌کند، نه فایل';
     case 'checksum':
-      return "File doesn't match the checksum";
+      return "فایل با مجموع کنترلی یکی نیست";
     case 'permission':
       return PERMISSION_TEXT;
     case 'folderGone':
@@ -407,7 +408,7 @@ function errorLine(d: DownloadSnapshot): string {
     case 'stalled':
       return STALLED_ERROR_TEXT;
     default:
-      return d.error?.message || 'Something went wrong';
+      return d.error?.message || 'مشکلی پیش آمد';
   }
 }
 
@@ -434,23 +435,23 @@ export function downloadCaption(d: DownloadSnapshot, ctx: BlockContext = {}): st
 }
 
 const A = {
-  pause: { kind: 'pause', icon: 'pause', label: 'Pause' },
-  resume: { kind: 'resume', icon: 'play', label: 'Resume' },
-  resumeAnyway: { kind: 'resumeAnyway', icon: 'play', label: 'Resume anyway' },
-  resumeMobile: { kind: 'resumeAnyway', icon: 'play', label: 'Download now on mobile data' },
-  retry: { kind: 'retry', icon: 'retry', label: 'Retry' },
-  restart: { kind: 'restart', icon: 'retry', label: 'Start over' },
-  downloadAgain: { kind: 'downloadAgain', icon: 'retry', label: 'Download again' },
-  removeFromList: { kind: 'remove', icon: 'trash', label: 'Remove from list' },
-  allowDevice: { kind: 'allowDevice', icon: 'link', label: 'Allow this device' },
-  open: { kind: 'open', icon: 'external', label: 'Open' },
-  newLink: { kind: 'newLink', icon: 'link', label: 'Paste new link' },
-  freshLink: { kind: 'freshLink', icon: 'retry', label: 'Update' },
-  debridFresh: { kind: 'freshLink', icon: 'retry', label: 'Get a fresh link' },
-  remove: { kind: 'remove', icon: 'trash', label: 'Remove' },
-  pickFolder: { kind: 'pickFolder', icon: 'folder', label: 'Pick folder again' },
-  openSettings: { kind: 'openNetworkSettings', icon: 'settings', label: 'Open settings' },
-  freeSpace: { kind: 'freeSpace', icon: 'trash', label: 'Free up space' },
+  pause: { kind: 'pause', icon: 'pause', label: 'توقف' },
+  resume: { kind: 'resume', icon: 'play', label: 'ادامه' },
+  resumeAnyway: { kind: 'resumeAnyway', icon: 'play', label: 'با این حال ادامه بده' },
+  resumeMobile: { kind: 'resumeAnyway', icon: 'play', label: 'همین حالا با دادهٔ همراه دانلود کن' },
+  retry: { kind: 'retry', icon: 'retry', label: 'تلاش دوباره' },
+  restart: { kind: 'restart', icon: 'retry', label: 'از اول شروع کن' },
+  downloadAgain: { kind: 'downloadAgain', icon: 'retry', label: 'دوباره دانلود کن' },
+  removeFromList: { kind: 'remove', icon: 'trash', label: 'حذف از فهرست' },
+  allowDevice: { kind: 'allowDevice', icon: 'link', label: 'اجازه دادن به این دستگاه' },
+  open: { kind: 'open', icon: 'external', label: 'باز کردن' },
+  newLink: { kind: 'newLink', icon: 'link', label: 'پیوند تازه بچسبانید' },
+  freshLink: { kind: 'freshLink', icon: 'retry', label: 'به‌روزرسانی' },
+  debridFresh: { kind: 'freshLink', icon: 'retry', label: 'گرفتن پیوند تازه' },
+  remove: { kind: 'remove', icon: 'trash', label: 'حذف' },
+  pickFolder: { kind: 'pickFolder', icon: 'folder', label: 'پوشه را دوباره انتخاب کنید' },
+  openSettings: { kind: 'openNetworkSettings', icon: 'settings', label: 'باز کردن تنظیمات' },
+  freeSpace: { kind: 'freeSpace', icon: 'trash', label: 'آزادکردن فضا' },
   chooseExisting: { kind: 'chooseExisting', icon: 'folder', label: existingFile.choose },
 } as const satisfies Record<string, DownloadAction>;
 
@@ -473,7 +474,7 @@ export function downloadActions(d: DownloadSnapshot, ctx: BlockContext = {}): Do
         const reason = reasonFor(d.pausedBy, ctx);
         const out: DownloadAction[] = [];
         if (reason?.override && (d.pausedBy !== 'wifi_only' || wifiOverrideAllowed(ctx?.blocks))) out.push(d.pausedBy === 'wifi_only' ? A.resumeMobile : A.resumeAnyway);
-        if (reason?.setting) out.push({ kind: 'openNetworkSettings', icon: 'settings', label: 'Change in Settings', route: reason.setting.route });
+        if (reason?.setting) out.push({ kind: 'openNetworkSettings', icon: 'settings', label: 'تغییر در تنظیمات', route: reason.setting.route });
         return out;
       }
       return [A.resume];
@@ -527,18 +528,18 @@ export function needsNewLink(d: DownloadSnapshot): boolean {
   return d.state === 'needs_link' || (d.state === 'error' && ['authRequired', 'linkRefused'].includes(errorKind(d.error?.code, d.error?.httpStatus)));
 }
 
-/** What to tell the user when "Allow this device" fails. */
+/** What to tell the user when "اجازه دادن به این دستگاه" fails. */
 export function allowDeviceFailureText(code: string | undefined, message?: string): string {
   const c = (code ?? '').toUpperCase();
-  if (c === 'NETWORK') return "Couldn't find that device. Check the address and your connection.";
-  if (c === 'INVALID_STATE') return "This download doesn't need that anymore.";
-  return message || "Couldn't allow that device.";
+  if (c === 'NETWORK') return "آن دستگاه پیدا نشد. نشانی و اتصالتان را بررسی کنید.";
+  if (c === 'INVALID_STATE') return "این دانلود دیگر به آن نیاز ندارد.";
+  return message || "به آن دستگاه اجازه داده نشد.";
 }
 
 /** What to tell the user when Open fails. */
 export function openFailureText(code: string | undefined, message?: string): string {
   if ((code ?? '').toUpperCase() === 'NO_APP') return NO_APP_TEXT;
-  return message || "Couldn't open that file.";
+  return message || "آن فایل باز نشد.";
 }
 
 /** The card's one button, or null when nothing can be done now. */
@@ -564,9 +565,9 @@ export function probeErrorView(
 ): { body: string; primary: 'pasteAnother' | 'retry' | 'blocked' | 'allowDevice' } {
   const k = (code ?? '').toUpperCase();
   if (where === 'sheet') {
-    if (k === 'NOT_A_FILE') return { body: 'This is a web page, not a file. Open the page and use its own download button.', primary: 'pasteAnother' };
-    if (k === 'AUTH_REQUIRED') return { body: 'This site wants you to sign in. Sign in on the site, then use its download button again.', primary: 'pasteAnother' };
-    if (k === 'LINK_REFUSED') return { body: "The site refused this link. Open the page in Maglev's browser and start the download from there.", primary: 'pasteAnother' };
+    if (k === 'NOT_A_FILE') return { body: 'این یک صفحهٔ وب است، نه فایل. صفحه را باز کنید و از دکمهٔ دانلود خودش استفاده کنید.', primary: 'pasteAnother' };
+    if (k === 'AUTH_REQUIRED') return { body: 'این سایت می‌خواهد وارد شوید. وارد سایت شوید، بعد دوباره از دکمهٔ دانلودش استفاده کنید.', primary: 'pasteAnother' };
+    if (k === 'LINK_REFUSED') return { body: "سایت این پیوند را رد کرد. صفحه را در مرورگر برنامه باز کنید و دانلود را از آنجا شروع کنید.", primary: 'pasteAnother' };
   }
   // Trying again fails the same way; the user can change the setting or add it now and let it wait.
   if (k === 'LAN_ADDRESS') return { body: `${LAN_ADDRESS_TEXT} ${LAN_ADDRESS_BODY}`, primary: 'allowDevice' };
@@ -574,7 +575,7 @@ export function probeErrorView(
   if (k === 'NOT_A_FILE') return { body: NOT_A_FILE_BODY, primary: 'pasteAnother' };
   if (k === 'AUTH_REQUIRED') return { body: AUTH_BODY, primary: 'pasteAnother' };
   if (k === 'LINK_REFUSED') return { body: LINK_REFUSED_PROBE_BODY, primary: 'pasteAnother' };
-  const body = message || 'Something went wrong.';
+  const body = message || 'مشکلی پیش آمد.';
   // A missing file will not appear on a second try; a network drop or a busy server might.
   if (k === 'HTTP_STATUS' && isFinal4xx(httpStatus)) return { body, primary: 'pasteAnother' };
   return { body, primary: 'retry' };
@@ -585,49 +586,49 @@ export function removeCopy(d: DownloadSnapshot): { keepLabel: string; deleteLabe
   // The file is already gone, so there is nothing to keep or delete: the row just leaves the list.
   if (d.state === 'finished' && d.fileMissing) {
     return {
-      keepLabel: 'Remove from list',
-      deleteLabel: 'Remove from list',
-      subtitle: 'The file is already gone from your device.',
+      keepLabel: 'حذف از فهرست',
+      deleteLabel: 'حذف از فهرست',
+      subtitle: 'فایل از دستگاه شما رفته است.',
       canDelete: false,
     };
   }
   if (d.state === 'finished') {
     return {
-      keepLabel: 'Remove (keep file)',
-      deleteLabel: 'Remove and delete file',
-      subtitle: 'The file can stay on your device or be deleted too.',
+      keepLabel: 'حذف (فایل بماند)',
+      deleteLabel: 'حذف و پاک کردن فایل',
+      subtitle: 'فایل می‌تواند در دستگاهتان بماند یا آن هم پاک شود.',
       canDelete: true,
     };
   }
   return {
-    keepLabel: 'Remove (keep partial file)',
-    deleteLabel: 'Remove and delete partial file',
-    subtitle: 'The part that was downloaded can stay on your device or be deleted too.',
+    keepLabel: 'حذف (فایل ناقص بماند)',
+    deleteLabel: 'حذف و پاک کردن فایل ناقص',
+    subtitle: 'بخشی که دانلود شده می‌تواند در دستگاهتان بماند یا آن هم پاک شود.',
     canDelete: true,
   };
 }
 
 /** What to tell the user when no file manager opens the folder. */
-export const OPEN_FOLDER_FAILED_TEXT = "Couldn't open the folder.";
+export const OPEN_FOLDER_FAILED_TEXT = "پوشه باز نشد.";
 
 /** What to tell the user when the share sheet can't open for a finished download. */
-export const SHARE_FAILED_TEXT = "Couldn't share this file.";
+export const SHARE_FAILED_TEXT = "این فایل به اشتراک گذاشته نشد.";
 
 /** What the page says when a tap copies the link. */
-export const LINK_COPIED_TEXT = 'Link copied';
+export const LINK_COPIED_TEXT = 'پیوند کپی شد';
 /** A debrid link belongs to the user's account and expires, so Source has nothing to copy. */
-export const LINK_PRIVATE_TEXT = 'This link is private to your account';
+export const LINK_PRIVATE_TEXT = 'این پیوند خصوصیِ حساب شماست';
 /** The one-line hint under the progress card while a download that can't resume is running. */
-export const CANT_RESUME_HINT = "This server can't resume. Pausing starts over.";
+export const CANT_RESUME_HINT = "این سرور نمی‌تواند ادامه دهد. توقف یعنی شروع از اول.";
 
 /**
- * The "Why it stopped" block of a download that needs a new link. The title is short; the text is the
+ * The "چرا متوقف شد" block of a download that needs a new link. The title is short; the text is the
  * existing sign-in copy, or the engine's own message when it gave one.
  */
 export function linkProblem(d: DownloadSnapshot): { title: string; body: string } {
-  if (d.error?.code === 'AUTH_REQUIRED') return { title: 'Needs sign-in', body: AUTH_BODY };
-  if (d.error?.code === 'LINK_REFUSED') return { title: 'Site refused', body: LINK_REFUSED_TEXT };
-  return { title: 'Link expired', body: d.error?.message || 'The server no longer accepts this link.' };
+  if (d.error?.code === 'AUTH_REQUIRED') return { title: 'نیاز به ورود', body: AUTH_BODY };
+  if (d.error?.code === 'LINK_REFUSED') return { title: 'سایت رد کرد', body: LINK_REFUSED_TEXT };
+  return { title: 'پیوند منقضی شد', body: d.error?.message || 'سرور دیگر این پیوند را قبول نمی‌کند.' };
 }
 
 /** The host of a download's address and nothing after it: never the path, a query or anything more. */
@@ -637,35 +638,35 @@ export function sourceHost(urlDisplay: string): string {
   return host.replace(/^[^@]*@/, '');
 }
 
-// ---- "Why it hasn't started" and "Why it stopped" ----
+// ---- "چرا هنوز شروع نشده است" and "چرا متوقف شد" ----
 
 export const whyCopy = {
-  connectingTitle: "Why it hasn't started",
-  waitingTitle: 'Why it stopped',
-  torrentConnecting: 'Maglev knows who has this and is connecting to them. Popular torrents usually start within a minute.',
-  torrentNoPeers: 'No one sharing this has been found yet. Maglev keeps asking trackers and other peers.',
+  connectingTitle: "چرا هنوز شروع نشده است",
+  waitingTitle: 'چرا متوقف شد',
+  torrentConnecting: 'برنامه می‌داند چه کسانی این را دارند و در حال اتصال به آن‌هاست. تورنت‌های محبوب معمولاً ظرف یک دقیقه شروع می‌شوند.',
+  torrentNoPeers: 'هنوز کسی که این را به اشتراک بگذارد پیدا نشده است. برنامه همچنان از ردیاب‌ها و همتاهای دیگر می‌پرسد.',
   /** Peers are known but none has answered yet. */
   torrentNoneReached: (found: number) =>
-    `Maglev found ${found.toLocaleString('en-US')} ${found === 1 ? 'peer' : 'peers'} but none has answered yet. Many are behind home or mobile networks that can't take a connection. Maglev keeps trying the rest.`,
+    `برنامه ${faDigits(found.toLocaleString('en-US'))} همتا پیدا کرد ولی هنوز هیچ‌کدام جواب نداده‌اند. خیلی‌ها پشت شبکه‌های خانگی یا همراه‌اند که اتصال قبول نمی‌کنند. برنامه بقیه را همچنان امتحان می‌کند.`,
   /** Peers are connected but none has sent anything yet. */
   torrentConnectedNoData: (n: number) =>
-    `Connected to ${n} ${n === 1 ? 'peer' : 'peers'}, waiting for one to send data. Peers often make a newcomer wait a little.`,
-  torrentWaiting: (quiet: string) => `No data for ${quiet}. The peers it had stopped sending. Maglev keeps looking.`,
-  stopsWaiting: (limit: string) => ` After ${limit} with no one sharing, it stops waiting.`,
+    `به ${faDigits(n)} همتا وصل است و منتظر است یکی داده بفرستد. همتاها اغلب تازه‌وارد را کمی منتظر نگه می‌دارند.`,
+  torrentWaiting: (quiet: string) => `${quiet} است که داده‌ای نیامده. همتاهایی که داشت فرستادن را متوقف کردند. برنامه همچنان جست‌وجو می‌کند.`,
+  stopsWaiting: (limit: string) => ` پس از ${limit} بدون هیچ اشتراک‌گذارنده‌ای، انتظار را متوقف می‌کند.`,
   /** A torrent that has no file list yet. */
-  resolvingSentence: "Maglev needs this torrent's file list from someone who has it.",
-  resolvingNoPeers: ' No one sharing it has been found yet.',
+  resolvingSentence: "برنامه فهرست فایل‌های این تورنت را از کسی که آن را دارد لازم دارد.",
+  resolvingNoPeers: ' هنوز کسی که آن را به اشتراک بگذارد پیدا نشده است.',
   // Addresses the network returned: nothing says they have this torrent, so they are not called peers.
-  resolvingAsking: (n: number) => ` Trying ${n.toLocaleString('en-US')} ${n === 1 ? 'address' : 'addresses'} the network returned.`,
-  askTrackers: 'Ask trackers again',
-  askedWait: (secs: number) => `Asked · try again in ${secs} s`,
-  linkConnecting: (host: string) => `Waiting for ${host} to send the file.`,
-  linkWaiting: (host: string) => `${host} stopped sending. Maglev retries by itself.`,
-  none: ', none sending',
-  labels: { found: 'Peers found', addresses: 'Addresses found', connected: 'Connected', trackers: 'Trackers replied', trying: 'Trying for', lastData: 'Last data', server: 'Server' },
+  resolvingAsking: (n: number) => ` در حال امتحان ${faDigits(n.toLocaleString('en-US'))} نشانی‌ای که شبکه برگرداند.`,
+  askTrackers: 'دوباره از ردیاب‌ها بپرس',
+  askedWait: (secs: number) => `پرسیده شد · ${faDigits(secs)} ثانیهٔ دیگر دوباره تلاش کنید`,
+  linkConnecting: (host: string) => `منتظر است ${host} فایل را بفرستد.`,
+  linkWaiting: (host: string) => `${host} فرستادن را متوقف کرد. برنامه خودش دوباره تلاش می‌کند.`,
+  none: '، هیچ‌کدام نمی‌فرستند',
+  labels: { found: 'همتاهای پیدا‌شده', addresses: 'نشانی‌های پیدا‌شده', connected: 'متصل', trackers: 'ردیاب‌های پاسخ‌داده', trying: 'مدت تلاش', lastData: 'آخرین داده', server: 'سرور' },
 } as const;
 
-/** The block's content. The screen draws it; `askTrackers` says whether the "Ask trackers again" button belongs. */
+/** The block's content. The screen draws it; `askTrackers` says whether the "دوباره از ردیاب‌ها بپرس" button belongs. */
 export interface WhyModel {
   kind: 'connecting' | 'waiting' | 'resolving';
   title: string;
@@ -679,11 +680,11 @@ export interface WhyModel {
 /** "12 s", "4 min", "1 h 5 min": a span in plain words. */
 export function formatSpan(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
-  if (s < 60) return `${s} s`;
+  if (s < 60) return `${faDigits(s)} ثانیه`;
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m} min`;
+  if (m < 60) return `${faDigits(m)} دقیقه`;
   const rest = m % 60;
-  return rest ? `${Math.floor(m / 60)} h ${rest} min` : `${Math.floor(m / 60)} h`;
+  return rest ? `${faDigits(Math.floor(m / 60))} ساعت و ${faDigits(rest)} دقیقه` : `${faDigits(Math.floor(m / 60))} ساعت`;
 }
 
 /** "m:ss". */
@@ -695,23 +696,23 @@ export function formatClock(ms: number): string {
 /** The "Stop waiting for peers after" setting as words ("10 min", "1 hour"), or null when it is Never. */
 export function peerLimitText(mins: number): string | null {
   if (!(mins > 0)) return null;
-  if (mins < 60) return `${mins} min`;
+  if (mins < 60) return `${faDigits(mins)} دقیقه`;
   const h = mins / 60;
-  return `${h} ${h === 1 ? 'hour' : 'hours'}`;
+  return `${faDigits(h)} ساعت`;
 }
 
 /** The "found" row, or nothing when no count was measured. */
 function foundRow(peersTotal: number | null): { label: string; value: string }[] {
-  return peersTotal == null ? [] : [{ label: whyCopy.labels.found, value: String(peersTotal) }];
+  return peersTotal == null ? [] : [{ label: whyCopy.labels.found, value: faDigits(peersTotal) }];
 }
 
 /**
- * The "Trackers replied" row, or nothing while every tracker's status is unknown. The engine cannot see
+ * The "ردیاب‌های پاسخ‌داده" row, or nothing while every tracker's status is unknown. The engine cannot see
  * per-tracker replies, so "0 of N" would claim trackers that never answered.
  */
 function trackersRow(trackers: readonly { status: string }[]): { label: string; value: string }[] {
   if (trackers.every((t) => t.status === 'unknown')) return [];
-  return [{ label: whyCopy.labels.trackers, value: `${trackers.filter((t) => t.status === 'working').length} of ${trackers.length}` }];
+  return [{ label: whyCopy.labels.trackers, value: `${faDigits(trackers.filter((t) => t.status === 'working').length)} از ${faDigits(trackers.length)}` }];
 }
 
 export interface TorrentWhyInput {
@@ -740,7 +741,7 @@ export function torrentWhy(i: TorrentWhyInput): WhyModel {
   if (i.situation === 'connecting') {
     const stats: { label: string; value: string }[] = [
       ...foundRow(i.peersTotal),
-      { label: L.connected, value: String(i.peersConnected) },
+      { label: L.connected, value: faDigits(i.peersConnected) },
       ...trackersRow(i.trackers),
     ];
     stats.push({ label: L.trying, value: formatClock(i.quietMs) });
@@ -767,8 +768,8 @@ export function torrentWhy(i: TorrentWhyInput): WhyModel {
     sentence: whyCopy.torrentWaiting(formatSpan(i.quietMs)) + (limit ? whyCopy.stopsWaiting(limit) : ''),
     stats: [
       ...foundRow(i.peersTotal),
-      { label: L.connected, value: `${i.peersConnected}${sending ? '' : whyCopy.none}` },
-      { label: L.lastData, value: i.lastDataAgoMs == null ? '—' : `${formatSpan(i.lastDataAgoMs)} ago` },
+      { label: L.connected, value: `${faDigits(i.peersConnected)}${sending ? '' : whyCopy.none}` },
+      { label: L.lastData, value: i.lastDataAgoMs == null ? '—' : `${formatSpan(i.lastDataAgoMs)} پیش` },
     ],
     askTrackers: true,
   };
@@ -787,7 +788,7 @@ export interface TorrentResolvingWhyInput {
  */
 export function torrentResolvingWhy(i: TorrentResolvingWhyInput): WhyModel {
   const L = whyCopy.labels;
-  const stats: { label: string; value: string }[] = [...(i.peersTotal == null ? [] : [{ label: L.addresses, value: String(i.peersTotal) }]), ...trackersRow(i.trackers)];
+  const stats: { label: string; value: string }[] = [...(i.peersTotal == null ? [] : [{ label: L.addresses, value: faDigits(i.peersTotal) }]), ...trackersRow(i.trackers)];
   stats.push({ label: L.trying, value: formatClock(i.resolvingSecs * 1000) });
   return {
     kind: 'resolving',
@@ -823,7 +824,7 @@ export function linkWhy(i: LinkWhyInput): WhyModel {
     title: whyCopy.waitingTitle,
     sentence: whyCopy.linkWaiting(i.host),
     note: i.resumable ? undefined : CANT_RESUME_HINT,
-    stats: [{ label: L.server, value: i.host }, { label: L.lastData, value: i.lastDataAgoMs == null ? '—' : `${formatSpan(i.lastDataAgoMs)} ago` }],
+    stats: [{ label: L.server, value: i.host }, { label: L.lastData, value: i.lastDataAgoMs == null ? '—' : `${formatSpan(i.lastDataAgoMs)} پیش` }],
     askTrackers: false,
   };
 }

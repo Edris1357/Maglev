@@ -2,6 +2,7 @@ import React, { memo, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, alpha, radius, spacing, type } from '../constants/theme';
+import { toFaDigits } from '../constants/format';
 
 interface PiecesMatrixProps {
   /** 256 cells, as the engine reports them: 0 missing, 1 have, 2 partial. */
@@ -33,14 +34,14 @@ function PiecesMatrixBase({ cells, totalPieces }: PiecesMatrixProps) {
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
-        <Text style={styles.title}>Pieces</Text>
-        <Text style={styles.meta}>{cells === null ? 'Loading…' : totalPieces > 0 ? `${totalPieces} total` : '—'}</Text>
+        <Text style={styles.title}>قطعه‌ها</Text>
+        <Text style={styles.meta}>{cells === null ? 'در حال بارگذاری…' : totalPieces > 0 ? `در مجموع ${toFaDigits(totalPieces)}` : '—'}</Text>
       </View>
 
       <View
         style={styles.grid}
         accessible
-        accessibilityLabel={`Pieces: ${counts.have} complete, ${counts.partial} partial, ${counts.missing} missing, shown as a 16 by 16 grid`}
+        accessibilityLabel={`قطعه‌ها: ${toFaDigits(counts.have)} کامل، ${toFaDigits(counts.partial)} ناقص، ${toFaDigits(counts.missing)} گمشده، در شبکهٔ ۱۶ در ۱۶`}
       >
         {ROWS.map((r) => (
           <View key={r} style={styles.row}>
@@ -52,9 +53,9 @@ function PiecesMatrixBase({ cells, totalPieces }: PiecesMatrixProps) {
       </View>
 
       <View style={styles.legend}>
-        <LegendItem fill={colors.accent} label={`Have ${counts.have}`} styles={styles} />
-        <LegendItem fill={alpha(colors.accent, 0.5)} label={`Partial ${counts.partial}`} styles={styles} />
-        <LegendItem fill={colors.surfaceRaised} label={`Missing ${counts.missing}`} styles={styles} />
+        <LegendItem fill={colors.accent} label={`داریم ${toFaDigits(counts.have)}`} styles={styles} />
+        <LegendItem fill={alpha(colors.accent, 0.5)} label={`ناقص ${toFaDigits(counts.partial)}`} styles={styles} />
+        <LegendItem fill={colors.surfaceRaised} label={`گمشده ${toFaDigits(counts.missing)}`} styles={styles} />
       </View>
     </View>
   );

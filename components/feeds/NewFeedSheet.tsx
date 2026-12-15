@@ -36,7 +36,7 @@ export function NewFeedSheet({ visible, onClose, onSubmit }: NewFeedSheetProps) 
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="New feed" subtitle="Paste the address of an RSS or Atom feed." testID="new-feed-sheet">
+    <Sheet visible={visible} onClose={onClose} title="خوراک تازه" subtitle="نشانی خوراک RSS یا Atom را بچسبانید." testID="new-feed-sheet">
       <TextField
         onSurface
         value={url}
@@ -52,12 +52,12 @@ export function NewFeedSheet({ visible, onClose, onSubmit }: NewFeedSheetProps) 
         onSubmitEditing={submit}
         editable={!busy}
         error={error ?? undefined}
-        accessibilityLabel="Feed address"
+        accessibilityLabel="نشانی خوراک"
         autoFocus
       />
       <View style={styles.actions}>
-        <Button label="Cancel" variant="ghost" onPress={onClose} />
-        <Button label={busy ? 'Checking' : 'Add feed'} onPress={submit} loading={busy} disabled={url.trim().length === 0} />
+        <Button label="لغو" variant="ghost" onPress={onClose} />
+        <Button label={busy ? 'در حال بررسی' : 'افزودن خوراک'} onPress={submit} loading={busy} disabled={url.trim().length === 0} />
       </View>
     </Sheet>
   );

@@ -23,8 +23,8 @@ function check(name, cond, extra) {
 async function main() {
   const copy = await import('../utils/downloadCopy.ts');
 
-  const REFUSED = 'The site refused this link. Open its page again, then retry.';
-  const PROBE = "The site refused this link. Open the page in Maglev's browser and start the download from there, or paste a fresh link.";
+  const REFUSED = 'سایت این پیوند را رد کرد. صفحه‌اش را دوباره باز کنید، بعد دوباره تلاش کنید.';
+  const PROBE = 'سایت این پیوند را رد کرد. صفحه را در مرورگر برنامه باز کنید و دانلود را از آنجا شروع کنید، یا پیوند تازه‌ای بچسبانید.';
   const d = (over) => ({
     id: 'dl1', urlDisplay: 'https://x.test/a.bin', name: 'a.bin', state: 'needs_link', pausedBy: null, size: 100, downloaded: 10,
     downBps: 0, eta: -1, segmentsActive: 0, resumable: true, folder: '/d', addedAt: 1, error: null, ...over,
@@ -38,27 +38,27 @@ async function main() {
   check('LINK_REFUSED is a download error code', /Extract<[\s\S]{0,200}'LINK_REFUSED'/.test(types));
 
   console.log('card and sheet copy');
-  check('card lead mirrors the sign-in lead', copy.downloadStatus(refused).lead === 'Site refused · Paste new link', copy.downloadStatus(refused).lead);
-  check('sign-in lead is unchanged for a 401', copy.downloadStatus(auth).lead === 'Needs sign-in · Paste new link');
+  check('card lead mirrors the sign-in lead', copy.downloadStatus(refused).lead === 'سایت رد کرد · پیوند تازه بچسبانید', copy.downloadStatus(refused).lead);
+  check('sign-in lead is unchanged for a 401', copy.downloadStatus(auth).lead === 'نیاز به ورود · پیوند تازه بچسبانید');
   check('card is danger', JSON.stringify(copy.downloadStatus(refused)).includes('danger'));
   check('caption is the refused body', copy.downloadCaption(refused) === REFUSED, copy.downloadCaption(refused));
-  check('sign-in caption is unchanged', /sign in/.test(copy.downloadCaption(auth) || ''));
-  check('why-it-stopped block', copy.linkProblem(refused).title === 'Site refused' && copy.linkProblem(refused).body === REFUSED);
+  check('sign-in caption is unchanged', /می‌خواهد وارد شوید/.test(copy.downloadCaption(auth) || ''));
+  check('why-it-stopped block', copy.linkProblem(refused).title === 'سایت رد کرد' && copy.linkProblem(refused).body === REFUSED);
   check('probe body is exact', copy.probeErrorView('LINK_REFUSED', 'x', 403).body === PROBE);
   check('probe offers a fresh link', copy.probeErrorView('LINK_REFUSED', 'x', 403).primary === 'pasteAnother');
-  check('probe sign-in copy is unchanged', /wants you to sign in/.test(copy.probeErrorView('AUTH_REQUIRED', 'x', 401).body));
+  check('probe sign-in copy is unchanged', /می‌خواهد وارد شوید/.test(copy.probeErrorView('AUTH_REQUIRED', 'x', 401).body));
 
   console.log('action');
   const acts = copy.downloadActions(refused).map((a) => a.kind);
   check('needs_link offers Paste new link', acts.length === 1 && acts[0] === 'newLink', acts.join(','));
-  check('Paste new link opens the page (refreshDownloadUrl path)', copy.downloadActions(refused)[0].label === 'Paste new link');
+  check('Paste new link opens the page (refreshDownloadUrl path)', copy.downloadActions(refused)[0].label === 'پیوند تازه بچسبانید');
   const asError = d({ state: 'error', error: { code: 'LINK_REFUSED', message: 'raw', httpStatus: 403 } });
   check('an error-state refusal also asks for a new link', copy.downloadActions(asError)[0].kind === 'newLink' && copy.needsNewLink(asError));
   check('an error-state refusal reads as the refused text', copy.downloadStatus(asError).lead === REFUSED, copy.downloadStatus(asError).lead);
 
   console.log('assistant');
   const runner = read('utils/assistant/toolRunner.ts');
-  check('plain error text', runner.includes("case 'LINK_REFUSED': return '" + REFUSED + "'"));
+  check('plain error text (model-facing tool output)', runner.includes("case 'LINK_REFUSED': return 'The site refused this link. Open its page again, then retry.'"));
   check('explain_error gives a fix', /LINK_REFUSED' \? \['Open the page again/.test(runner));
 
   console.log('auto-retry');

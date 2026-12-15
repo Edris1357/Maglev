@@ -15,7 +15,7 @@ const IMDB_SUGGEST = 'https://v2.sg.media-imdb.com/suggestion';
 export function parseImdbSuggestion(body: string): string | null {
   const json = parseJson(body);
   const rows = json?.d;
-  if (!Array.isArray(rows)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(rows)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   for (const r of rows) {
     if (!r || typeof r.id !== 'string') continue;
     if ((r.qid === 'tvSeries' || r.qid === 'tvMiniSeries') && /^tt\d+$/.test(r.id)) return r.id.slice(2);
@@ -40,7 +40,7 @@ function releaseName(t: any): string | undefined {
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
   if (!json || typeof json !== 'object' || (json.torrents !== undefined && !Array.isArray(json.torrents))) {
-    throw new ProviderError('parse', 'Unexpected response');
+    throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   }
   const out: SearchResult[] = [];
   for (const t of json.torrents ?? []) {

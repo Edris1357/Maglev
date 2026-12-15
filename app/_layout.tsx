@@ -1,3 +1,4 @@
+import '../utils/rtl';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Stack, SplashScreen, usePathname } from 'expo-router';
@@ -68,7 +69,7 @@ function AppNavigation() {
   const screenOptions = useMemo(
     () => ({
       headerShown: false,
-      contentStyle: { backgroundColor: colors.bg },
+      contentStyle: { backgroundColor: colors.bg, direction: 'rtl' as const },
       // Android duration is fixed by the animation XML (animationDuration is iOS-only in react-native-screens 4.30).
       // 'ios_from_right' is directional and uses config_shortAnimTime (~200 ms); 'slide_from_right' uses config_mediumAnimTime (~400 ms).
       animation: 'ios_from_right' as const,
@@ -251,10 +252,11 @@ function AppNavigation() {
 }
 
 export default function RootLayout() {
-  // Fonts are embedded at build time (expo-font config plugin in app.json), so there is nothing to wait for here.
+  // Fonts are embedded at build time (expo-font config plugin in app.json, Vazirmatn included), so there is nothing to wait for here.
+  // RTL is forced pre-render in utils/rtl.ts; direction:'rtl' here covers the first launch before forceRTL sticks.
   // AppNavigation hides the native splash once the engine resolves.
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, direction: 'rtl' }}>
       <SafeAreaProvider>
         <SettingsProvider>
           <ThemeProvider>

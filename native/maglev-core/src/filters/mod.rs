@@ -120,7 +120,7 @@ fn read_text(path: &str) -> Result<String, FilterError> {
     let bytes = fs::read(path).map_err(|_| {
         FilterError::new(
             "FILTERS_UNREADABLE",
-            "A filter list on the phone couldn't be read.",
+            "فهرست پالایه‌ای روی گوشی خوانده نشد.",
         )
     })?;
     // A list with a stray invalid byte is still a list: replace it rather than refuse the whole text.
@@ -159,10 +159,10 @@ fn use_loaded_resources(engine: &mut Engine) {
 /// `permission`) and keeps it for every engine built or loaded from now on. Returns how many it holds.
 pub fn load_resources(path: &str) -> Result<usize, FilterError> {
     let bytes = fs::read(path).map_err(|_| {
-        FilterError::new("FILTERS_UNREADABLE", "The filter resources couldn't be read.")
+        FilterError::new("FILTERS_UNREADABLE", "منابع پالایه خوانده نشد.")
     })?;
     let list: Vec<Resource> = serde_json::from_slice(&bytes).map_err(|_| {
-        FilterError::new("FILTERS_UNREADABLE", "The filter resources couldn't be read.")
+        FilterError::new("FILTERS_UNREADABLE", "منابع پالایه خوانده نشد.")
     })?;
     let n = list.len();
     *RESOURCES.lock() = Some(Arc::new(list));
@@ -191,7 +191,7 @@ pub fn decode(bytes: &[u8]) -> Result<Engine, FilterError> {
     let format = || {
         FilterError::new(
             "FILTERS_FORMAT",
-            "The saved filter engine is from another version or damaged.",
+            "موتور پالایهٔ ذخیره‌شده از نسخهٔ دیگری است یا آسیب دیده است.",
         )
     };
     let rest = bytes.strip_prefix(MAGIC.as_slice()).ok_or_else(format)?;
@@ -210,7 +210,7 @@ fn write_atomic(path: &str, bytes: &[u8]) -> Result<(), FilterError> {
     let err = || {
         FilterError::new(
             "FILTERS_WRITE",
-            "The filter engine couldn't be saved. The phone may be out of space.",
+            "موتور پالایه ذخیره نشد. شاید فضای گوشی تمام شده باشد.",
         )
     };
     let tmp = format!("{path}.tmp");
@@ -282,7 +282,7 @@ pub fn compile_to_file(
     write_atomic(out_path, &bytes)?;
     drop(bytes);
     let written = fs::read(out_path).map_err(|_| {
-        FilterError::new("FILTERS_WRITE", "The filter engine couldn't be read back.")
+        FilterError::new("FILTERS_WRITE", "موتور پالایه دوباره خوانده نشد.")
     })?;
     let engine = decode(&written)?;
     let ids: Vec<&str> = specs.iter().map(|s| s.id.as_str()).collect();
@@ -313,7 +313,7 @@ pub fn load(path: &str, epoch: i64) -> Result<usize, FilterError> {
         Some(e) => e,
         None => {
             let bytes = fs::read(path).map_err(|_| {
-                FilterError::new("FILTERS_FORMAT", "The saved filter engine is missing.")
+                FilterError::new("FILTERS_FORMAT", "موتور پالایهٔ ذخیره‌شده نیست.")
             })?;
             Arc::new(decode(&bytes)?)
         }

@@ -57,9 +57,9 @@ async function main() {
   check('sorted by context desc, then name', free[0] === 'b/alpha:free' && free[1] === 'b/big:free' && free[free.length - 1] === 'a/small:free', free.join());
 
   console.log('words');
-  check('128K', M.contextLabel(128000) === '128K' && M.contextLabel(131072) === '131K');
-  check('long memory from 200K', M.contextLabel(262144) === 'Long memory · 262K');
-  check('1M', M.contextLabel(1048576) === 'Long memory · 1M');
+  check('128K', M.contextLabel(128000) === '۱۲۸K' && M.contextLabel(131072) === '۱۳۱K');
+  check('long memory from 200K', M.contextLabel(262144) === 'حافظهٔ بلند · ۲۶۲K');
+  check('1M', M.contextLabel(1048576) === 'حافظهٔ بلند · ۱M');
   check('unknown context', M.contextLabel(null) === '');
 
   console.log('cache and fallback');
@@ -93,10 +93,10 @@ async function main() {
   check('an empty list is not cached over a good one', empty.source === 'static');
 
   console.log('Auto and display names');
-  check('Auto is first and labelled', M.AUTO_MODEL.id === 'openrouter/free' && M.AUTO_MODEL.name === 'Auto (any free model)');
+  check('Auto is first and labelled', M.AUTO_MODEL.id === 'openrouter/free' && M.AUTO_MODEL.name === 'خودکار (هر مدل رایگان)');
   check('Auto matches the preset default', PRESETS.find((p) => p.id === 'openrouter').defaultModel === M.AUTO_MODEL.id);
   const P = (o) => ({ presetId: 'openrouter', model: 'openrouter/free', ...o });
-  check('Auto shows its label', M.modelDisplayName(P({})) === 'Auto (any free model)');
+  check('Auto shows its label', M.modelDisplayName(P({})) === 'خودکار (هر مدل رایگان)');
   check('saved modelName wins', M.modelDisplayName(P({ model: 'b/big:free', modelName: 'B: Big' })) === 'B: Big');
   check('static list name without modelName', M.modelDisplayName(P({ model: 'openai/gpt-5-nano' })) === 'GPT-5 Nano');
   check('unknown id is tidied', M.modelDisplayName(P({ model: 'google/gemma-9-it:free' })) === 'gemma-9-it');
@@ -105,7 +105,7 @@ async function main() {
 
   console.log('attribution');
   const h = M.attributionHeaders('openrouter');
-  check('OpenRouter gets the referer and title', h['HTTP-Referer'] === 'https://github.com/Kaos599/Maglev' && h['X-Title'] === 'Maglev');
+  check('OpenRouter gets the referer and title', h['HTTP-Referer'] === 'https://github.com/Edris1357/Maglev' && h['X-Title'] === 'Maglev');
   for (const id of ['openai', 'anthropic', 'groq', 'gemini', 'custom']) check(`${id} gets nothing`, Object.keys(M.attributionHeaders(id)).length === 0);
 
   if (failed) {

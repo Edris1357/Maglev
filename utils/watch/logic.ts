@@ -2,6 +2,7 @@
 // records what exists; after that, a check that finds unseen results posts one notification for the best of them.
 // No React, no storage, no native calls, so scripts/test-watch.js can run it in Node.
 
+import { faDigits } from '../faDigits.ts';
 import { formatBytes } from '../../constants/format.ts';
 import { parseQuery, scoreResults } from '../assistant/scoring.ts';
 import { parseRelease } from '../assistant/releaseName.ts';
@@ -146,12 +147,12 @@ export function sameWatch(a: { query: string; category: string }, b: { query: st
 
 export type AddResult = { ok: true; list: Watch[]; watch: Watch } | { ok: false; error: string };
 
-const CAP_MESSAGE = `You can watch up to ${MAX_WATCHES} titles. Delete one first.`;
-const DUPLICATE_MESSAGE = 'You are already watching that.';
+const CAP_MESSAGE = `می‌توانید تا ${faDigits(MAX_WATCHES)} عنوان را پیگیری کنید. اول یکی را حذف کنید.`;
+const DUPLICATE_MESSAGE = 'از قبل آن را پیگیری می‌کنید.';
 
 export function addWatch(list: readonly Watch[], input: WatchInput, now: number, rand?: () => number): AddResult {
   const w = newWatch(input, now, rand);
-  if (!w.query) return { ok: false, error: 'Type what to watch for.' };
+  if (!w.query) return { ok: false, error: 'بنویسید چه چیزی پیگیری شود.' };
   if (list.some((x) => sameWatch(x, w))) return { ok: false, error: DUPLICATE_MESSAGE };
   if (list.length >= MAX_WATCHES) return { ok: false, error: CAP_MESSAGE };
   return { ok: true, list: [...list, w], watch: w };
@@ -265,19 +266,19 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 /**
  * How a notification treats a copy that only risky sources list. 'none': not risky. 'held': no Download, the title
  * says "on a risky source" and the tap opens Search, where the row carries its warning. 'marked': Download is offered
- * because the user allowed it, and the text says "risky source".
+ * because the user allowed it, and the text says "منبع پرخطر".
  */
 export type RiskHandling = 'none' | 'held' | 'marked';
 
 export function watchNotificationText(w: Watch, r: MergedResult, risk: RiskHandling = 'none'): { title: string; text: string } {
   const p = parseRelease(r.name);
   const name = (p.title ?? '').trim() || w.query;
-  const title = `${name}${p.resolution ? ` ${p.resolution}p` : ''} is up${risk === 'held' ? ' on a risky source' : ''}`;
+  const title = `${name}${p.resolution ? ` ${faDigits(p.resolution)}p` : ''} آمده است${risk === 'held' ? ' (در منبعی پرخطر)' : ''}`;
   const parts: string[] = [];
   if (r.sizeBytes !== undefined && r.sizeBytes > 0) parts.push(formatBytes(r.sizeBytes));
-  if (r.seeders !== undefined && r.seeders >= 0) parts.push(`${r.seeders} sharing`);
-  if (risk === 'marked') parts.push('risky source');
-  return { title, text: parts.length > 0 ? parts.join(' · ') : 'New result' };
+  if (r.seeders !== undefined && r.seeders >= 0) parts.push(`${faDigits(r.seeders)} نفر به اشتراک گذاشته‌اند`);
+  if (risk === 'marked') parts.push('منبع پرخطر');
+  return { title, text: parts.length > 0 ? parts.join(' · ') : 'نتیجهٔ تازه' };
 }
 
 export function openUrl(w: Pick<Watch, 'query' | 'category'>): string {
@@ -343,24 +344,24 @@ export function notificationId(watchId: string): number {
 // ---------------------------------------------------------------- copy for the list
 
 export function lastCheckedText(at: number, now: number): string {
-  if (!at) return 'Not checked yet';
+  if (!at) return 'هنوز بررسی نشده';
   const mins = Math.floor((now - at) / 60000);
-  if (mins < 1) return 'Checked just now';
-  if (mins < 60) return `Checked ${mins} min ago`;
+  if (mins < 1) return 'همین حالا بررسی شد';
+  if (mins < 60) return `${faDigits(mins)} دقیقه پیش بررسی شد`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `Checked ${hours} h ago`;
+  if (hours < 24) return `${faDigits(hours)} ساعت پیش بررسی شد`;
   const days = Math.floor(hours / 24);
-  return `Checked ${days} ${plural(days, 'day', 'days')} ago`;
+  return `${faDigits(days)} روز پیش بررسی شد`;
 }
 
 export function filtersLine(w: Watch): string {
   const parts: string[] = [];
-  if (w.minResolution !== undefined) parts.push(`${w.minResolution}p or better`);
-  if (w.maxSizeGb !== undefined) parts.push(`up to ${w.maxSizeGb} GB`);
-  if (w.mustContain.length > 0) parts.push(w.mustContain.join(', '));
-  return parts.length > 0 ? parts.join(' · ') : 'Any quality';
+  if (w.minResolution !== undefined) parts.push(`${faDigits(w.minResolution)}p یا بهتر`);
+  if (w.maxSizeGb !== undefined) parts.push(`تا ${faDigits(w.maxSizeGb)} GB`);
+  if (w.mustContain.length > 0) parts.push(w.mustContain.join('، '));
+  return parts.length > 0 ? parts.join(' · ') : 'هر کیفیتی';
 }
 
 export function intervalLabel(h: IntervalHours): string {
-  return h === 1 ? 'Every hour' : h === 24 ? 'Every day' : `Every ${h} hours`;
+  return h === 1 ? 'هر ساعت' : h === 24 ? 'هر روز' : `هر ${faDigits(h)} ساعت`;
 }

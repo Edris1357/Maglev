@@ -59,7 +59,7 @@ object DebridAccounts {
         Json.parseObject(block())
     } catch (t: Throwable) {
         Log.w(TAG, "native call failed", t)
-        Json.failure("INTERNAL", "Engine call failed")
+        Json.failure("INTERNAL", "تماس با موتور ناموفق بود")
     }
 
     private fun isOk(m: Map<String, Any?>) = m["ok"] == true
@@ -99,8 +99,8 @@ object DebridAccounts {
         val res = call { NativeCore.nativeDebridSignInPoll(service.wire) }
         if (!isOk(res)) return res
         if (res["state"] != "connected") return linkedMapOf("ok" to true, "state" to res["state"])
-        val key = res["key"] as? String ?: return Json.failure("DEBRID_UNKNOWN", "The service didn't send a key")
-        if (!connect(c, service, key)) return Json.failure("INTERNAL", "Maglev couldn't keep the key safe on this phone")
+        val key = res["key"] as? String ?: return Json.failure("DEBRID_UNKNOWN", "سرویس کلیدی نفرستاد")
+        if (!connect(c, service, key)) return Json.failure("INTERNAL", "برنامه نتوانست کلید را در این گوشی امن نگه دارد")
         rememberAccount(c, service, res)
         return linkedMapOf("ok" to true, "state" to "connected", "name" to res["name"])
     }
@@ -111,7 +111,7 @@ object DebridAccounts {
     fun saveKey(c: Context, service: DebridService, key: String): Map<String, Any?> {
         val res = call { NativeCore.nativeDebridCheckKey(service.wire, key.trim()) }
         if (!isOk(res)) return res
-        if (!connect(c, service, key)) return Json.failure("INTERNAL", "Maglev couldn't keep the key safe on this phone")
+        if (!connect(c, service, key)) return Json.failure("INTERNAL", "برنامه نتوانست کلید را در این گوشی امن نگه دارد")
         rememberAccount(c, service, res)
         return linkedMapOf("ok" to true, "name" to res["name"])
     }

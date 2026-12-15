@@ -42,7 +42,7 @@ function splitEpisode(text: string): { title: string; season?: number; episode?:
 
 /** Result rows of a search page (already decoded). */
 export function parseRows(html: string): UnacsRow[] {
-  if (!/<html|<body|<table/i.test(html)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table/i.test(html)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: UnacsRow[] = [];
   const seen = new Set<string>();
   for (const m of html.matchAll(/<tr\b[^>]*\bonmouseover=['"][^>]*>([\s\S]*?)<\/tr>/gi)) {

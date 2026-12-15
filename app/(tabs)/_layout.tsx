@@ -17,6 +17,7 @@ import { ThemeColors, fontFamily, motion, spacing, type, withAlpha } from '../..
 import { badgeLabel, useFeedsNewCount } from '../../utils/feeds';
 import { startFeedsBadge } from '../../utils/feedsBadgeStart';
 import { useUnseenReply } from '../../utils/assistantApp/unseenReply';
+import { faDigits } from '../../utils/faDigits';
 
 const PILL_W = 56;
 const PILL_H = 28;
@@ -62,7 +63,7 @@ function TabButton({
   const hasGlyph = icon in TAB_GLYPHS;
   const badgeText = badgeLabel(badge ?? 0);
   // The library sets aria-label from tabBarAccessibilityLabel; add the count for screen readers.
-  const a11yLabel = badgeText ? `${rest['aria-label'] ?? title}, ${badge} new` : dot ? `${rest['aria-label'] ?? title}, new reply` : rest['aria-label'];
+  const a11yLabel = badgeText ? `${rest['aria-label'] ?? title}، ${faDigits(badge ?? 0)} تازه` : dot ? `${rest['aria-label'] ?? title}، پاسخ تازه` : rest['aria-label'];
 
   const focus = useRef(new Animated.Value(focused ? 1 : 0)).current;
   const sink = useRef(new Animated.Value(0)).current;
@@ -166,12 +167,12 @@ export default function TabLayout() {
   // is off, or the Assistant while Settings > Assistant is off, has href null and no button.
   const shown = visibleTabs(prefs, { assistantEnabled: assistant.enabled });
   const screens: Record<TabId, React.ReactElement> = {
-    index: tab('index', 'Transfers', 'tab-transfers', !shown.includes('index')),
-    search: tab('search', 'Search', 'tab-search', !shown.includes('search')),
-    feeds: tab('feeds', 'Feeds', 'tab-feeds', !shown.includes('feeds'), true, feedsNew),
-    settings: tab('settings', 'Settings', 'tab-settings', !shown.includes('settings'), true),
-    assistant: tab('assistant', 'Assistant', 'tab-assistant', !shown.includes('assistant'), false, 0, unseenReply),
-    browse: tab('browse', 'Browser', 'tab-browse', !shown.includes('browse')),
+    index: tab('index', 'دانلودها', 'tab-transfers', !shown.includes('index')),
+    search: tab('search', 'جستجو', 'tab-search', !shown.includes('search')),
+    feeds: tab('feeds', 'خوراک‌ها', 'tab-feeds', !shown.includes('feeds'), true, feedsNew),
+    settings: tab('settings', 'تنظیمات', 'tab-settings', !shown.includes('settings'), true),
+    assistant: tab('assistant', 'دستیار', 'tab-assistant', !shown.includes('assistant'), false, 0, unseenReply),
+    browse: tab('browse', 'مرورگر', 'tab-browse', !shown.includes('browse')),
   };
 
   // If the tab being shown is turned off, go to Transfers. Only a change of the bar triggers this,
@@ -250,7 +251,7 @@ const makeStyles = (c: ThemeColors) =>
     badge: {
       position: 'absolute',
       top: -4,
-      right: 2,
+      end: 2,
       minWidth: 16,
       height: 16,
       paddingHorizontal: spacing.xs,
@@ -260,7 +261,7 @@ const makeStyles = (c: ThemeColors) =>
       backgroundColor: c.text,
     },
     // A small square dot: a reply is waiting in the Assistant.
-    dot: { position: 'absolute', top: -2, right: 6, width: 8, height: 8, backgroundColor: c.accent },
+    dot: { position: 'absolute', top: -2, end: 6, width: 8, height: 8, backgroundColor: c.accent },
     badgeText: { fontSize: 10, lineHeight: 12, fontFamily: fontFamily.bodyStrong, color: c.bg, fontVariant: ['tabular-nums'] }, // design-exception: badge text in a fixed 16 px badge
     glyph: { width: ICON, height: ICON },
     labelWrap: { marginTop: 2, alignItems: 'center' },

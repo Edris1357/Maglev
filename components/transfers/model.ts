@@ -1,6 +1,6 @@
 import type { DebridJob, DownloadSnapshot, TorrentTelemetry } from 'maglev-engine';
 import type { SortKey, TransferSort } from '../../utils/prefs/transfers';
-import { formatBytes, formatCompactAmount, formatSpeed } from '../../constants/format.ts';
+import { formatBytes, formatCompactAmount, formatSpeed, toFaDigits } from '../../constants/format.ts';
 import { resolvingLine } from '../detail/fileHealthMachine.ts';
 import { reasonFor, wifiOverrideAllowed, type BlockContext } from '../../utils/blocks/reasons.ts';
 import { COPY_FAILED_LEAD, downloadProgress } from '../../utils/downloadCopy.ts';
@@ -13,24 +13,24 @@ import { ERROR_ACTION_KIND, debridActionLabel, debridDetailCopy, debridErrorCopy
 export type TransferFilter = 'all' | 'downloading' | 'seeding' | 'paused' | 'done' | 'errors';
 
 export const FILTERS: readonly { id: TransferFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'downloading', label: 'Downloading' },
-  { id: 'seeding', label: 'Seeding' },
-  { id: 'paused', label: 'Paused' },
-  { id: 'done', label: 'Done' },
-  { id: 'errors', label: 'Errors' },
+  { id: 'all', label: 'همه' },
+  { id: 'downloading', label: 'در حال دانلود' },
+  { id: 'seeding', label: 'در حال اشتراک‌گذاری' },
+  { id: 'paused', label: 'متوقف‌شده' },
+  { id: 'done', label: 'تمام' },
+  { id: 'errors', label: 'خطاها' },
 ];
 
 export const SORT_LABELS: Record<SortKey, string> = {
-  name: 'Name',
-  progress: 'Progress',
-  downSpeed: 'Download speed',
-  upSpeed: 'Upload speed',
-  eta: 'ETA',
-  size: 'Size',
-  added: 'Date added',
-  recent: 'Newest first',
-  ratio: 'Ratio',
+  name: 'نام',
+  progress: 'پیشرفت',
+  downSpeed: 'سرعت دانلود',
+  upSpeed: 'سرعت بارگذاری',
+  eta: 'زمان باقی‌مانده',
+  size: 'حجم',
+  added: 'تاریخ افزودن',
+  recent: 'تازه‌ترین‌ها اول',
+  ratio: 'نسبت',
 };
 
 /** Done means the files are all here: completed, seeding, finished seeding (`seed_limit`) or seeding that waits for Wi-Fi (`seed_metered`). */
@@ -161,8 +161,8 @@ export type StatusTone = 'muted' | 'accent' | 'danger' | 'download';
 export type StatusSlot = 'speed' | 'upload' | 'size' | 'amount';
 
 /**
- * One status line. Left: one phrase for what is happening ("12 min left", "Downloading",
- * "Paused", "Checking files") and, last, the percent while the file is not done. Never an amount, never a trailing "…".
+ * One status line. Left: one phrase for what is happening ("12 min left", "در حال دانلود",
+ * "متوقف‌شده", "Checking files") and, last, the percent while the file is not done. Never an amount, never a trailing "…".
  * Right: exactly one value, in order: speed while data flows, else the amount ("320 MB of 2.1 GB"), else the size, else "—".
  */
 export interface TorrentStatus {
@@ -217,9 +217,9 @@ function wholePercent(t: Pick<TorrentTelemetry, 'includedBytes' | 'totalSizeByte
   return Math.min(99, Math.round(torrentProgressPercent(t)));
 }
 
-/** The card line for a hold: the table's short line, or plain "Paused". */
+/** The card line for a hold: the table's short line, or plain "متوقف‌شده". */
 function pausedReason(pausedBy: string | null | undefined, ctx: BlockContext): string {
-  return reasonFor(pausedBy, ctx)?.short ?? 'Paused';
+  return reasonFor(pausedBy, ctx)?.short ?? 'متوقف‌شده';
 }
 
 /** Percent once something has downloaded and the size is known. */
@@ -246,7 +246,7 @@ export interface StatusOpts {
 function amountOrSize(t: StatusRow, shortOpt: StatusOpts['shortAmount'] = false, extraChars = 0, compact = false): { value: string; slot: StatusSlot; full?: string } {
   const target = targetBytes(t);
   if (t.downloadedBytes > 0 && target > 0) {
-    const full = `${formatBytes(t.downloadedBytes)} of ${formatBytes(target)}`;
+    const full = `${formatBytes(t.downloadedBytes)} از ${formatBytes(target)}`;
     // `extraChars` is what sits beside the amount on the right (" · 2.1 MB/s"), so the narrow-card test sees the whole text.
     const short = typeof shortOpt === 'function' ? shortOpt(full.length + extraChars) : shortOpt;
     if (!short) return { value: full, slot: 'amount' };
@@ -262,14 +262,14 @@ function amountOrSize(t: StatusRow, shortOpt: StatusOpts['shortAmount'] = false,
 }
 
 function line(lead: string, tone: StatusTone, pct: number | null, value?: string, slot?: StatusSlot, extra?: string | null, amount?: string, spokenAmount?: string): TorrentStatus {
-  const left = pct == null ? lead : `${lead} · ${pct}%`;
+  const left = pct == null ? lead : `${lead} · ${toFaDigits(pct)}٪`;
   const head = [left, amount ? spokenAmount ?? amount : null, value].filter(Boolean).join(' · ');
-  return { text: extra ? `${head}. ${extra}` : head, lead, pct: pct == null ? undefined : `${pct}%`, value, amount, slot, tone };
+  return { text: extra ? `${head}. ${extra}` : head, lead, pct: pct == null ? undefined : `${toFaDigits(pct)}٪`, value, amount, slot, tone };
 }
 
-export const ALL_SKIPPED_TEXT = 'All files skipped';
-const CONNECTING_TEXT = 'Connecting to peers';
-const WAITING_TEXT = 'Waiting for peers';
+export const ALL_SKIPPED_TEXT = 'همهٔ فایل‌ها رد شدند';
+const CONNECTING_TEXT = 'در حال اتصال به همتاها';
+const WAITING_TEXT = 'در انتظار همتاها';
 
 /**
  * The connecting line. "Found" counts every address ever heard of, most of which may never answer, so the line says how
@@ -277,8 +277,8 @@ const WAITING_TEXT = 'Waiting for peers';
  */
 export function connectingLead(t: Pick<TorrentTelemetry, 'peersTotal'> & { peersConnected?: number }): string {
   const live = t.peersConnected ?? 0;
-  if (live > 0) return `Connected to ${live.toLocaleString('en-US')} ${live === 1 ? 'peer' : 'peers'}, waiting for data`;
-  if (t.peersTotal != null && t.peersTotal > 0) return `${CONNECTING_TEXT} · 0 of ${t.peersTotal.toLocaleString('en-US')} reachable`;
+  if (live > 0) return `به ${toFaDigits(live)} همتا متصل، در انتظار داده`;
+  if (t.peersTotal != null && t.peersTotal > 0) return `${CONNECTING_TEXT} · ۰ از ${toFaDigits(t.peersTotal)} قابل دسترس`;
   return CONNECTING_TEXT;
 }
 
@@ -331,7 +331,7 @@ export function torrentStatus(t: StatusRow, etaLabel: string, ctx: BlockContext 
       if (situation === 'waiting') return line(WAITING_TEXT, 'muted', startedPct(t), right.value, right.slot, right.full);
       const hasEta = !t.lastKnown && t.etaSeconds >= 0 && etaLabel !== '—';
       const pct = hasEta || flowing ? wholePercent(t) : startedPct(t);
-      const lead = readyLead(t) ?? (hasEta ? `${etaLabel} left` : 'Downloading');
+      const lead = readyLead(t) ?? (hasEta ? `${etaLabel} مانده` : 'در حال دانلود');
       if (flowing) {
         // Right side: the amount in the telemetry colour, then the speed.
         const speed = t.downloadSpeedBytes > 0 ? formatSpeed(t.downloadSpeedBytes) : '—';
@@ -343,30 +343,30 @@ export function torrentStatus(t: StatusRow, etaLabel: string, ctx: BlockContext 
       return line(lead, 'download', pct, right.value, right.slot, right.full);
     }
     case 'SEEDING':
-      return line('Done · Seeding', 'accent', null, `↑ ${t.lastKnown ? '—' : formatSpeed(t.uploadSpeedBytes)}`, 'upload');
+      return line('تمام · در حال اشتراک‌گذاری', 'accent', null, `↑ ${t.lastKnown ? '—' : formatSpeed(t.uploadSpeedBytes)}`, 'upload');
     case 'PAUSED':
       // Every file skipped (for example all were removed): nothing is wanted, so no percent, size or Resume.
       if (t.allSkipped) return line(ALL_SKIPPED_TEXT, 'muted', null);
-      if (t.pausedBy === 'seed_metered') return line(`Done · ${pausedReason(t.pausedBy, ctx)}`, 'accent', null, total, 'size');
+      if (t.pausedBy === 'seed_metered') return line(`تمام · ${pausedReason(t.pausedBy, ctx)}`, 'accent', null, total, 'size');
       if (t.pausedBy === 'seed_limit') return line(doneLead(t.activeSecs, t.finishedAt), 'accent', null, total, 'size');
       // A finished torrent never reads 99%. "Done · {reason}", no percent, the size on the right.
       if (t.pausedBy !== 'storage_full' && isFinished(t)) {
         const fileTag = t.health === 'files_changed' || t.health === 'files_missing' || t.health === 'files_foreign' || t.health === 'files_mismatch' ? t.health : null;
-        return line(`Done · ${pausedReason(fileTag ?? t.pausedBy, ctx)}`, 'muted', null, total, 'size');
+        return line(`تمام · ${pausedReason(fileTag ?? t.pausedBy, ctx)}`, 'muted', null, total, 'size');
       }
-      // Storage full: the card's button ("Free up space") is the way out.
+      // Storage full: the card's button ("آزادکردن فضا") is the way out.
       if (t.pausedBy === 'storage_full') return held(pausedReason(t.pausedBy, ctx), 'danger');
       return held(pausedReason(t.pausedBy, ctx), 'muted');
     case 'COMPLETED':
       return line(
-        t.sortFallback ? sortByTypeCopy.transferRow.savedToRoot(opts.rootName || 'Maglev') : doneLead(t.activeSecs, t.finishedAt),
+        t.sortFallback ? sortByTypeCopy.transferRow.savedToRoot(opts.rootName || 'دانلودر ادریس') : doneLead(t.activeSecs, t.finishedAt),
         'accent',
         null,
         total,
         'size',
       );
     case 'MOVING':
-      return line('Moving files', 'accent', t.moveProgress != null ? Math.round(t.moveProgress * 100) : null, total, 'size');
+      return line('در حال جابه‌جایی فایل‌ها', 'accent', t.moveProgress != null ? Math.round(t.moveProgress * 100) : null, total, 'size');
     case 'ERROR':
       // Words come from the code (Rust's own text can carry a path or a tracker address); an unknown code reads the fallback.
       return held(actionsFor(t.error?.code ?? '', { pausedBy: t.pausedBy }).message.replace(/\.$/, ''), 'danger');
@@ -374,12 +374,12 @@ export function torrentStatus(t: StatusRow, etaLabel: string, ctx: BlockContext 
       return held(reasonFor('queued', ctx)!.short, 'muted');
     case 'CHECKING':
       // "2.6 of 4.2 GB" once the check has read some bytes, the size before that.
-      return line('Checking', 'muted', t.progressPercent > 0 ? Math.min(99, Math.round(t.progressPercent)) : null, right.value, right.slot, right.full);
+      return line('در حال بررسی', 'muted', t.progressPercent > 0 ? Math.min(99, Math.round(t.progressPercent)) : null, right.value, right.slot, right.full);
     case 'INITIALIZING':
       if (t.resolvingSecs != null) return line(resolvingLine(t.peersTotal, t.resolvingSecs).replace(/…$/, ''), 'muted', null, '—', 'size');
-      return line('Getting info', 'muted', null, '—', 'size');
+      return line('در حال گرفتن اطلاعات', 'muted', null, '—', 'size');
     default:
-      return line('Getting info', 'muted', null, '—', 'size');
+      return line('در حال گرفتن اطلاعات', 'muted', null, '—', 'size');
   }
 }
 
@@ -396,16 +396,16 @@ export function finishedTransfers(
   };
 }
 
-/** Sheet copy for "Clear finished". Files always stay on the device. */
+/** Sheet copy for "پاک‌کردن تمام‌شده‌ها". Files always stay on the device. */
 export function clearFinishedCopy(count: number): { title: string; body: string; confirm: string } {
   return {
-    title: `Clear ${count} finished ${count === 1 ? 'transfer' : 'transfers'}?`,
-    body: 'Anything still seeding stops. They leave this list. The files stay on your device.',
-    confirm: 'Clear',
+    title: `${toFaDigits(count)} دانلود تمام‌شده پاک شود؟`,
+    body: 'هرچه هنوز در حال اشتراک‌گذاری است متوقف می‌شود. از این فهرست بیرون می‌روند. فایل‌ها روی دستگاهتان می‌مانند.',
+    confirm: 'پاک‌کردن',
   };
 }
 
-// ---- Resume anyway ----
+// ---- به هر حال ادامه بده ----
 
 /** Whether one tap may override the rule for this torrent only. The table decides. */
 export function canResumeAnyway(pausedBy: string | null | undefined, ctx: BlockContext = {}): boolean {
@@ -415,7 +415,7 @@ export function canResumeAnyway(pausedBy: string | null | undefined, ctx: BlockC
 
 /** Wi-Fi only is the one with a different name: it means "use mobile data now". */
 export function resumeAnywayLabel(pausedBy: string | null | undefined): string {
-  return pausedBy === 'wifi_only' ? 'Download now on mobile data' : 'Resume anyway';
+  return pausedBy === 'wifi_only' ? 'دانلود فوری با دادهٔ موبایل' : 'به هر حال ادامه بده';
 }
 
 // ---- Torrent card button ----
@@ -452,35 +452,35 @@ export function torrentCardAction(t: Pick<TorrentTelemetry, 'state' | 'pausedBy'
       return t.takingOver ? { icon: 'close', label: existingFilesCopy.checking.cancel, kind: 'cancelCheck' } : null;
     case 'DOWNLOADING':
     case 'SEEDING':
-      return { icon: 'pause', label: 'Pause', kind: 'pause' };
+      return { icon: 'pause', label: 'توقف موقت', kind: 'pause' };
     case 'PAUSED': {
       const by = t.pausedBy;
       // Nothing to resume: the page is where a file is ticked again.
-      if (t.allSkipped) return { icon: 'checkbox-empty', label: 'Choose files', kind: 'choose' };
+      if (t.allSkipped) return { icon: 'checkbox-empty', label: 'انتخاب فایل‌ها', kind: 'choose' };
       // Deleted files, or files from an earlier install: the button opens the torrent's page, where the choice is.
       // Files that were there and match nothing: the choice is Skip them or Replace, not a folder.
-      if (t.health === 'files_mismatch' || by === 'files_mismatch') return { icon: 'folder', label: 'Choose', kind: 'choose' };
-      if (needsChoice(t)) return { icon: 'folder', label: 'Choose folder', kind: 'choose' };
+      if (t.health === 'files_mismatch' || by === 'files_mismatch') return { icon: 'folder', label: 'انتخاب', kind: 'choose' };
+      if (needsChoice(t)) return { icon: 'folder', label: 'انتخاب پوشه', kind: 'choose' };
       // Changed files need Recheck on the page, never Resume, even when the user paused it first.
       if (isHeldByFiles(t)) return null;
-      if (by === 'no_peers') return { icon: 'retry', label: 'Keep trying', kind: 'keepTrying' };
+      if (by === 'no_peers') return { icon: 'retry', label: 'ادامهٔ تلاش', kind: 'keepTrying' };
       // Finished by the seed limit: the button opens the file. Seed again lives in the detail screen.
-      if (by === 'seed_limit') return { icon: 'external', label: 'Open', kind: 'open' };
+      if (by === 'seed_limit') return { icon: 'external', label: 'باز کردن', kind: 'open' };
       // Storage full: the card's button opens the list of finished downloads to remove.
-      if (by === 'storage_full') return { icon: 'trash', label: 'Free up space', kind: 'freeSpace' };
+      if (by === 'storage_full') return { icon: 'trash', label: 'آزادکردن فضا', kind: 'freeSpace' };
       if (by === 'files_changed' || by === 'storage_unavailable') return null;
       if (canResumeAnyway(by, ctx)) return { icon: 'play', label: resumeAnywayLabel(by), kind: 'resumeAnyway' };
       // Android stopped the app in the background: a plain Resume starts it again.
-      if (by === 'fgs_timeout') return { icon: 'play', label: 'Resume', kind: 'resume' };
+      if (by === 'fgs_timeout') return { icon: 'play', label: 'ادامه', kind: 'resume' };
       // A rule that Resume would only trip again: the card points at the setting that holds it, or waits for it to clear.
       if (by && GOVERNANCE_HOLDS.has(by)) {
         const setting = reasonFor(by, ctx)?.setting;
-        return setting ? { icon: 'settings', label: 'Change in Settings', kind: 'setting', route: setting.route } : null;
+        return setting ? { icon: 'settings', label: 'تغییر در تنظیمات', kind: 'setting', route: setting.route } : null;
       }
-      return { icon: 'play', label: 'Resume', kind: 'resume' };
+      return { icon: 'play', label: 'ادامه', kind: 'resume' };
     }
     case 'ERROR':
-      return { icon: 'retry', label: 'Retry', kind: 'resume' };
+      return { icon: 'retry', label: 'تلاش دوباره', kind: 'resume' };
     default:
       return null;
   }
@@ -728,9 +728,9 @@ export function debridStatus(
   const t = debridTotals(job, children);
   const size = t.size > 0 ? formatBytes(t.size) : undefined;
   const mk = (lead: string, tone: StatusTone, pct: number | null = null, value?: string, slot?: StatusSlot): TorrentStatus => {
-    const left = pct == null ? lead : `${lead} · ${pct}%`;
-    if (value) return { text: [left, value, via].join(' · '), lead, pct: pct == null ? undefined : `${pct}%`, value, amount: via, slot, tone, cloud: true };
-    return { text: `${left} · ${via}`, lead, pct: pct == null ? undefined : `${pct}%`, value: via, slot: 'size', tone, cloud: true };
+    const left = pct == null ? lead : `${lead} · ${toFaDigits(pct)}٪`;
+    if (value) return { text: [left, value, via].join(' · '), lead, pct: pct == null ? undefined : `${toFaDigits(pct)}٪`, value, amount: via, slot, tone, cloud: true };
+    return { text: `${left} · ${via}`, lead, pct: pct == null ? undefined : `${toFaDigits(pct)}٪`, value: via, slot: 'size', tone, cloud: true };
   };
   const note = job.phase === 'done' || job.phase === 'cancelled' ? null : retrying(job) ? debridRowCopy.notAnswering(svc, job.retryAtMs, opts.nowMs ?? Date.now()) : null;
   if (note) return mk(note, 'muted');
@@ -760,12 +760,12 @@ export function debridStatus(
         return mk(by === 'offline' ? debridRowCopy.offline : reasonFor(by, ctx)?.short ?? debridRowCopy.paused, 'muted', t.downloaded > 0 ? pct : null, size, size ? 'size' : undefined);
       }
       const hasEta = t.eta >= 0 && etaLabel !== '—';
-      const lead = hasEta ? `${etaLabel} left` : 'Downloading';
+      const lead = hasEta ? `${etaLabel} مانده` : 'در حال دانلود';
       if (t.downBps > 0 || opts.speedHold) {
-        const amount = t.downloaded > 0 && t.size > 0 ? `${formatBytes(t.downloaded)} of ${formatBytes(t.size)}` : undefined;
+        const amount = t.downloaded > 0 && t.size > 0 ? `${formatBytes(t.downloaded)} از ${formatBytes(t.size)}` : undefined;
         return { ...mk(lead, 'download', pct, t.downBps > 0 ? formatSpeed(t.downBps) : '—', 'speed'), amount: amount ? `${amount} · ${via}` : via };
       }
-      return mk(lead, 'download', pct, t.downloaded > 0 && t.size > 0 ? `${formatBytes(t.downloaded)} of ${formatBytes(t.size)}` : size, 'amount');
+      return mk(lead, 'download', pct, t.downloaded > 0 && t.size > 0 ? `${formatBytes(t.downloaded)} از ${formatBytes(t.size)}` : size, 'amount');
     }
     case 'sign_in':
       return mk(debridRowCopy.signIn(svc), 'danger');

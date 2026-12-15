@@ -12,7 +12,7 @@ export const ID = 'acgrip';
  * its info dictionary when the user adds the result.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<rss[\s>]/i.test(body) && !/<channel[\s>]/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<rss[\s>]/i.test(body) && !/<channel[\s>]/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const item of extractBlocks(body, 'item')) {
     const name = tagText(item, 'title');
@@ -57,7 +57,7 @@ export const acgrip: SearchProvider = {
     // Only the numeric id comes from the feed; the host is always ACG.RIP over https, so a hostile feed
     // can't point the add at another server.
     const id = result.detailUrl ? /\/t\/(\d+)$/.exec(result.detailUrl)?.[1] : undefined;
-    if (!id) throw new ProviderError('parse', 'No torrent file for this result');
+    if (!id) throw new ProviderError('parse', 'برای این نتیجه فایل تورنتی نیست');
     const bytes = await fetchTorrentBytes(`${acgrip.mirrors[0]}/t/${id}.torrent`, signal, USER_AGENT);
     const hash = infoHashFromTorrent(bytes);
     return { magnet: buildMagnet(hash, result.name), infoHash: hash };

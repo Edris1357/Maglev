@@ -295,7 +295,7 @@ impl MaglevEngine {
         if self.moves.lock().contains_key(&id) {
             return Err(EngineError::new(
                 ErrorCode::InvalidState,
-                "This torrent is moving. Wait for the move to finish.",
+                "این تورنت در حال جابه‌جایی است. صبر کنید جابه‌جایی تمام شود.",
             ));
         }
         let stats = h.stats();
@@ -326,7 +326,7 @@ impl MaglevEngine {
         if !tag.is_empty() && !is_health_tag(tag) {
             return Err(EngineError::new(
                 ErrorCode::InvalidArgument,
-                "That isn't a known health state",
+                "این وضعیت سلامت شناخته‌شده‌ای نیست",
             ));
         }
         let h = self.find(hash);

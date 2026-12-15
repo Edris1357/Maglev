@@ -32,26 +32,26 @@ export function sha1Hex(data: Uint8Array): string {
 
 /** Index just past the bencoded value that starts at `p`. Throws on malformed data. */
 function skipValue(b: Uint8Array, p: number, depth = 0): number {
-  if (depth > 32 || p >= b.length) throw new Error('bad bencode');
+  if (depth > 32 || p >= b.length) throw new Error('فایل تورنت خراب است');
   const c = b[p];
   if (c === 0x69) { // i<n>e
     while (p < b.length && b[p] !== 0x65) p++;
-    if (p >= b.length) throw new Error('bad bencode');
+    if (p >= b.length) throw new Error('فایل تورنت خراب است');
     return p + 1;
   }
   if (c === 0x6c || c === 0x64) { // l...e / d...e
     p++;
     while (p < b.length && b[p] !== 0x65) p = skipValue(b, p, depth + 1);
-    if (p >= b.length) throw new Error('bad bencode');
+    if (p >= b.length) throw new Error('فایل تورنت خراب است');
     return p + 1;
   }
   if (c >= 0x30 && c <= 0x39) { // <len>:<bytes>
     let n = 0;
     while (p < b.length && b[p] >= 0x30 && b[p] <= 0x39) n = n * 10 + (b[p++] - 0x30);
-    if (b[p] !== 0x3a || p + 1 + n > b.length) throw new Error('bad bencode');
+    if (b[p] !== 0x3a || p + 1 + n > b.length) throw new Error('فایل تورنت خراب است');
     return p + 1 + n;
   }
-  throw new Error('bad bencode');
+  throw new Error('فایل تورنت خراب است');
 }
 
 const text = (b: Uint8Array, s: number, e: number): string => new TextDecoder().decode(b.subarray(s, e));
@@ -75,9 +75,9 @@ export function readTorrent(bytes: Uint8Array): { infoHash: string; announce?: s
       p = valEnd;
     }
   } catch {
-    throw new ProviderError('parse', 'Not a torrent file');
+    throw new ProviderError('parse', 'فایل تورنت نیست');
   }
-  if (!info) throw new ProviderError('parse', 'No info section in the torrent file');
+  if (!info) throw new ProviderError('parse', 'بخش اطلاعات در فایل تورنت نیست');
   return { infoHash: sha1Hex(bytes.subarray(info[0], info[1])), announce };
 }
 
@@ -92,20 +92,20 @@ export async function fetchTorrentBytes(url: string, signal: AbortSignal, userAg
   try {
     res = await fetch(url, { signal, headers: { 'User-Agent': userAgent, Accept: 'application/x-bittorrent' }, credentials: 'omit' });
   } catch (e) {
-    if (signal.aborted) throw new ProviderError('cancelled', 'Cancelled');
-    throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+    if (signal.aborted) throw new ProviderError('cancelled', 'لغو شد');
+    throw new ProviderError('network', e instanceof Error ? e.message : 'خطای شبکه');
   }
   if (!res.ok) throw new ProviderError('http', `HTTP ${res.status}`, res.status);
   // Refuse a declared oversize body before reading it: arrayBuffer() holds the whole response in memory.
   const declared = Number(res.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > maxBytes) throw new ProviderError('parse', 'Torrent file is too large');
+  if (Number.isFinite(declared) && declared > maxBytes) throw new ProviderError('parse', 'فایل تورنت خیلی بزرگ است');
   let bytes: Uint8Array;
   try {
     bytes = new Uint8Array(await res.arrayBuffer());
   } catch (e) {
-    if (signal.aborted) throw new ProviderError('cancelled', 'Cancelled');
-    throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+    if (signal.aborted) throw new ProviderError('cancelled', 'لغو شد');
+    throw new ProviderError('network', e instanceof Error ? e.message : 'خطای شبکه');
   }
-  if (bytes.length > maxBytes) throw new ProviderError('parse', 'Torrent file is too large');
+  if (bytes.length > maxBytes) throw new ProviderError('parse', 'فایل تورنت خیلی بزرگ است');
   return bytes;
 }

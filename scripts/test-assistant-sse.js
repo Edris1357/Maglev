@@ -167,15 +167,15 @@ async function main() {
     assert.strictEqual(errEvents.length, 1);
     assert.strictEqual(r.outcome.ok, false);
     assert.strictEqual(r.outcome.error.code, 'provider');
-    assert.strictEqual(r.outcome.error.message, 'The provider stopped mid-answer.');
+    assert.strictEqual(r.outcome.error.message, 'ارائه‌دهنده وسط پاسخ متوقف شد.');
     assert.strictEqual(r.events.filter((e) => e.type === 'text').map((e) => e.delta).join(''), 'The download needs 3.2 GB.');
   });
 
   test('numeric error codes map to plain English (401, 402, 429)', () => {
     const cases = [
-      [401, 'Check your key.'],
-      [402, 'Out of credits.'],
-      [429, 'Rate limited. Try again in a minute.'],
+      [401, 'کلیدتان را بررسی کنید.'],
+      [402, 'اعتبار تمام شده است.'],
+      [429, 'محدودیت نرخ. یک دقیقهٔ دیگر دوباره تلاش کنید.'],
     ];
     for (const [status, msg] of cases) {
       const p = make();
@@ -196,9 +196,9 @@ async function main() {
     const p = make();
     const ev = p.push('data: {"choices":[{"index":0,"delta":{"content":"x"\n\n');
     assert.strictEqual(ev[0].type, 'error');
-    assert.strictEqual(ev[0].error.message, 'Bad response from the provider.');
+    assert.strictEqual(ev[0].error.message, 'پاسخ بدی از ارائه‌دهنده آمد.');
     const out = p.finish();
-    assert.deepStrictEqual(out.error, { code: 'bad_response', message: 'Bad response from the provider.' });
+    assert.deepStrictEqual(out.error, { code: 'bad_response', message: 'پاسخ بدی از ارائه‌دهنده آمد.' });
     assert.strictEqual(p.state, 'error');
   });
 
@@ -244,7 +244,7 @@ async function main() {
   test('stream that ends with no finish_reason and no [DONE] gives incomplete', () => {
     const p = make();
     p.push('data: {"choices":[{"index":0,"delta":{"content":"half"}}]}\n\n');
-    assert.deepStrictEqual(p.finish().error, { code: 'incomplete', message: 'The answer was cut off.' });
+    assert.deepStrictEqual(p.finish().error, { code: 'incomplete', message: 'پاسخ قطع شد.' });
   });
 
   test('a final event without a trailing blank line is still dispatched on finish', () => {

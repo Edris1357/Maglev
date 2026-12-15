@@ -42,7 +42,7 @@ export function Screen({
       {uiTraceOn() ? <ScreenTitleTrace title={title} /> : null}
       {hasHeader ? (
         <View style={styles.header}>
-          {onBack ? <IconButton icon="back" onPress={onBack} accessibilityLabel="Go back" /> : null}
+          {onBack ? <IconButton icon="back" onPress={onBack} accessibilityLabel="بازگشت" /> : null}
           {title ? (
             <Text style={[styles.title, !onBack && styles.titleNoBack]} numberOfLines={1} accessibilityRole="header" accessibilityLabel={titleAccessibilityLabel}>
               {title}

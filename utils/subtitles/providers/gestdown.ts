@@ -152,7 +152,7 @@ export const gestdown: SubtitleProvider = {
   },
   async download(c: SubtitleCandidate, ctx: SubtitleContext) {
     const url = downloadUrl(ctx.baseUrl, c.id);
-    if (!url) throw new ProviderError('parse', 'Bad subtitle id');
+    if (!url) throw new ProviderError('parse', 'شناسهٔ زیرنویس معتبر نیست');
     const { bytes } = await httpBytes(url, { signal: ctx.signal });
     return toPayload(bytes, c.language);
   },

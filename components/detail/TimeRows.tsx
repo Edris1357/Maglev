@@ -5,7 +5,7 @@ import { fullWhen } from '../../utils/stats/format';
 import { ListRow } from '../ui';
 
 /**
- * "Started" (when it was added) and "Finished" (when it first completed), as two info rows on a detail screen.
+ * "Started" (when it was added) and "تمام‌شده" (when it first completed), as two info rows on a detail screen.
  * Times come from the engine (`addedAt`, `finishedAt`, unix seconds). A time the engine does not
  * know (an item added by an older version, or one not finished yet) hides its row instead of showing a guess.
  */

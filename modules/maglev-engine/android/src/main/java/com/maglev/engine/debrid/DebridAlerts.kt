@@ -12,17 +12,17 @@ object DebridAlerts {
     data class Alert(val jobId: String, val title: String, val text: String)
 
     fun serviceName(wire: String?): String =
-        wire?.let { DebridService.fromWire(it) }?.label ?: "Your debrid service"
+        wire?.let { DebridService.fromWire(it) }?.label ?: "سرویس دبرید شما"
 
     /** The status line of a phase that needs the user, or null when nothing is asked of them. */
     fun line(service: String?, phase: String?): String? {
         val n = serviceName(service)
         return when (phase) {
-            "choose" -> "Ready on $n · Choose files"
-            "limit" -> "Your $n account is full"
-            "sign_in" -> "Sign in to $n again"
-            "failed" -> "$n couldn't fetch this"
-            "ask" -> "$n doesn't have this yet"
+            "choose" -> "در $n آماده است · فایل‌ها را انتخاب کنید"
+            "limit" -> "حساب $n شما پر است"
+            "sign_in" -> "دوباره وارد $n شوید"
+            "failed" -> "$n نتوانست این را بگیرد"
+            "ask" -> "$n هنوز این را ندارد"
             else -> null
         }
     }
@@ -42,7 +42,7 @@ object DebridAlerts {
             val text = line(j["service"] as? String, phase) ?: continue
             next[id] = phase
             if (announce && alerted[id] != phase) {
-                val name = (j["name"] as? String)?.takeIf { it.isNotBlank() } ?: "Torrent"
+                val name = (j["name"] as? String)?.takeIf { it.isNotBlank() } ?: "تورنت"
                 post.add(Alert(id, "${serviceName(j["service"] as? String)}: $name", text))
             }
         }

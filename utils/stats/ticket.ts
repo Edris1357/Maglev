@@ -3,6 +3,7 @@
  * write, so the lines can be tested without a screen. Nothing here ever holds a file name, title, page address or search word:
  * a line is a count, a site name the person chose to show, or a plain word.
  */
+import { faDigits } from '../faDigits.ts';
 import { kvGet, kvSet } from '../prefs/kv.ts';
 import { statsCopy as C } from '../../constants/copy.ts';
 import { dayKey, dayNumber, dayOfDate, partsOf } from './time.ts';
@@ -59,12 +60,12 @@ export function ticketWindow(nowMs: number, tz?: number): TicketWindow {
 }
 
 export const yearRange = (year: number) => rangeOf('year', dayOfDate(year, 5, 1));
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MON = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
 
 /** "1 Jan to 5 Dec" in December (today's date) and "1 Jan to 31 Dec" in January. */
 export function admitSpan(win: TicketWindow, nowMs: number, tz?: number): { from: string; to: string } {
   const p = partsOf(dayNumber(dayKey(nowMs, tz)));
-  return { from: '1 Jan', to: p.y === win.year ? `${p.d} ${MON[p.m]}` : '31 Dec' };
+  return { from: '۱ ژانویه', to: p.y === win.year ? `${faDigits(p.d)} ${MON[p.m]}` : '۳۱ دسامبر' };
 }
 
 /** A public IP address is stored but never printed on the ticket. */
@@ -90,10 +91,10 @@ export function ticketLines(s: Slice, win: TicketWindow, opts: TicketOptions, no
   const sum = (k: 'downloaded' | 'finished' | 'blocked') => s.daily.reduce((a, d) => a + Number(d[k] ?? 0), 0);
   const finished = sum('finished');
   const saved = savedOf(s);
-  const parts = [`${fmtCount(finished)} ${finished === 1 ? 'download' : 'downloads'}`];
+  const parts = [`${fmtCount(finished)} دانلود`];
   const hours = Math.floor(saved.videoSecs / 3600);
-  if (hours > 0) parts.push(`${fmtCount(hours)} h of video`);
-  if (saved.songs > 0) parts.push(`${fmtCount(saved.songs)} ${saved.songs === 1 ? 'song' : 'songs'}`);
+  if (hours > 0) parts.push(`${fmtCount(hours)} ساعت ویدیو`);
+  if (saved.songs > 0) parts.push(`${fmtCount(saved.songs)} ترانه`);
   const rows: TicketLines['rows'] = [];
   const R = C.year.rows;
   if (opts.sites) {
@@ -107,13 +108,13 @@ export function ticketLines(s: Slice, win: TicketWindow, opts: TicketOptions, no
   if (opts.streak) {
     const today = dayNumber(dayKey(nowMs, tz));
     const run = longestStreakIn(s.dailyAll, winRange(win), today);
-    if (run.days >= 2) rows.push({ label: R.streak, value: R.streakValue(String(run.days)) });
+    if (run.days >= 2) rows.push({ label: R.streak, value: R.streakValue(faDigits(run.days)) });
   }
   if (opts.quality) {
     const q = qualityOf(s);
-    const names: Record<string, string> = { '2160': '4K', '1440': '1440p', '1080': '1080p', '720': '720p', '480': '480p or less' };
+    const names: Record<string, string> = { '2160': '4K', '1440': '1440p', '1080': '1080p', '720': '720p', '480': '۴۸۰p یا کمتر' };
     const audio = [...q.audio].sort((a, b) => b.count - a.count)[0];
-    const bits = [q.mostlyVideo ? names[q.mostlyVideo] : null, audio && audio.count > 0 ? (audio.key === 'original' ? 'Original' : audio.key === 'mp3' ? 'MP3' : audio.key === 'opus' ? 'Opus' : 'M4A') : null].filter(Boolean);
+    const bits = [q.mostlyVideo ? names[q.mostlyVideo] : null, audio && audio.count > 0 ? (audio.key === 'original' ? 'اصلی' : audio.key === 'mp3' ? 'MP3' : audio.key === 'opus' ? 'Opus' : 'M4A') : null].filter(Boolean);
     if (bits.length > 0) rows.push({ label: R.quality, value: bits.join(' · ') });
   }
   if (opts.ads) {
@@ -121,8 +122,8 @@ export function ticketLines(s: Slice, win: TicketWindow, opts: TicketOptions, no
     if (n > 0) rows.push({ label: R.ads, value: fmtCount(n) });
   }
   return {
-    band: C.year.band(String(win.year)),
-    year: String(win.year),
+    band: C.year.band(faDigits(win.year)),
+    year: faDigits(win.year),
     admit: C.year.admit(span.from, span.to),
     no: opts.total ? C.year.stub.no(fmtCount(finished)) : null,
     big: opts.total ? fmtSize(sum('downloaded')) : null,

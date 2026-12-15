@@ -23,7 +23,7 @@ interface ListRow extends SearchResult {
  * `resolveMagnet` downloads the .torrent and reads the real info hash from it.
  */
 export function parseList(body: string, baseUrl = 'https://distrowatch.com'): ListRow[] {
-  if (!/<table/i.test(body) || !/class="torrent"/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<table/i.test(body) || !/class="torrent"/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const base = baseUrl.replace(/\/+$/, '');
   const out: ListRow[] = [];
   for (const tr of body.split(/<tr[\s>]/i).slice(1)) {
@@ -91,7 +91,7 @@ export const distrowatch: SearchProvider = {
     return filterList(rows, q, ctx.limit);
   },
   async resolveMagnet(result, signal) {
-    if (!result.infoHash.startsWith(PREFIX)) throw new ProviderError('parse', 'No torrent file for this result');
+    if (!result.infoHash.startsWith(PREFIX)) throw new ProviderError('parse', 'برای این نتیجه فایل تورنتی نیست');
     const file = result.infoHash.slice(PREFIX.length);
     const bytes = await fetchTorrentBytes(`${distrowatch.mirrors[0]}/dwres/torrents/${encodeURIComponent(file)}`, signal, 'Maglev/0.1.0 (Android)');
     const { infoHash, announce } = readTorrent(bytes);

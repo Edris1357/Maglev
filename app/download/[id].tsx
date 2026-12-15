@@ -304,7 +304,7 @@ export default function DownloadScreen() {
     setLink(clip);
   }, []);
 
-  // Copy link: the address goes to the clipboard and the app's one notice toast says so, as the browser does.
+  // کپی لینک: the address goes to the clipboard and the app's one notice toast says so, as the browser does.
   // `quiet` is the Change link sheet's Copy button, which shows a check instead of the success toast.
   // The private-link and failure notices carry news the check cannot, so they always show. Resolves true when copied.
   const copyLink = useCallback(async (quiet = false): Promise<boolean> => {
@@ -331,13 +331,13 @@ export default function DownloadScreen() {
   if (!id || !d) {
     // The missing state: never a blank page or a crash.
     return (
-      <Screen title="Download" onBack={goBack}>
+      <Screen title="دانلود" onBack={goBack}>
         <EmptyBlock
           icon="warning"
           error
           title={empty.detail.downloadNotFound.title}
           body={empty.detail.downloadNotFound.body}
-          primary={{ label: 'Back to transfers', onPress: goBack }}
+          primary={{ label: 'برگشت به دانلودها', onPress: goBack }}
         />
       </Screen>
     );
@@ -367,10 +367,10 @@ export default function DownloadScreen() {
   const frac = unknownSize ? 0 : downloadProgress(d);
   // Same rule as the card: an unfinished download never reads 100%.
   const rounded = Math.round(frac * 100);
-  const percent = unknownSize ? '—' : `${d.state === 'finished' ? rounded : Math.min(99, rounded)}%`;
+  const percent = unknownSize ? '—' : `${d.state === 'finished' ? rounded : Math.min(99, rounded)}٪`;
   const tint = toneColor(status.tone, colors);
   const limit = d.downLimitBps;
-  const limitText = limit > 0 ? formatLimit(limit) : 'No limit';
+  const limitText = limit > 0 ? formatLimit(limit) : 'بدون محدودیت';
   const subtitles = downloadEntryMode(d, subtitleAvail);
   const subtitleRow = downloadRowFacts(d, subtitleAvail);
   const copy = removeCopy(d);
@@ -405,7 +405,7 @@ export default function DownloadScreen() {
           testID="download-header-action"
         />
       ) : null}
-      <IconButton icon="more" accessibilityLabel="More options" onPress={() => setMoreOpen(true)} testID="download-more" />
+      <IconButton icon="more" accessibilityLabel="گزینه‌های بیشتر" onPress={() => setMoreOpen(true)} testID="download-more" />
     </>
   );
 
@@ -430,7 +430,7 @@ export default function DownloadScreen() {
         indeterminate={isIndeterminate(d)}
         tone={barTone(d)}
         flow={barFlow}
-        barLabel="Download progress"
+        barLabel="پیشرفت دانلود"
         accessibilityLabel={`${status.lead}, ${unknownSize ? downloadProgressLabel(d) : percent}`}
       >
         {/* Compact, downloading: "↓ speed · time left" under the bar; no line in any other state. */}
@@ -482,13 +482,13 @@ export default function DownloadScreen() {
       {d.state === 'paused' && d.pausedBy === 'wifi_only' ? <Text style={[styles.hint, styles.block]}>{WIFI_ANYWAY_NOTE}</Text> : null}
       {caption ? <Text style={[styles.hint, styles.block]}>{caption}</Text> : null}
 
-      {/* Link problem: "Why it stopped" in WhyHeld's style, then the same paste form the Change link sheet has.
+      {/* Link problem: "چرا متوقف شد" in WhyHeld's style, then the same paste form the Change link sheet has.
           The link is the whole job here, so the form stays on the page and has no Cancel. */}
       {problem ? (
         <View style={styles.block}>
           <View style={styles.why} testID="why-stopped">
             <Text style={styles.whyHeading} accessibilityRole="header">
-              Why it stopped
+              چرا متوقف شد
             </Text>
             <View style={styles.whyItem}>
               <Text style={styles.whyTitle}>{problem.title}</Text>
@@ -526,14 +526,14 @@ export default function DownloadScreen() {
         {fileThere ? (
           <View style={styles.row}>
             <View style={styles.half}>
-              <Button label="Share" icon="share" variant="secondary" fullWidth onPress={() => actions.share(d.id)} />
+              <Button label="اشتراک‌گذاری" icon="share" variant="secondary" fullWidth onPress={() => actions.share(d.id)} />
             </View>
             <View style={styles.half}>
-              <Button label="Open folder" icon="folder" variant="secondary" fullWidth onPress={() => actions.openFolder(d.id)} />
+              <Button label="بازکردن پوشه" icon="folder" variant="secondary" fullWidth onPress={() => actions.openFolder(d.id)} />
             </View>
           </View>
         ) : (
-          <Button label="Open folder" icon="folder" variant="secondary" fullWidth onPress={() => actions.openFolder(d.id)} />
+          <Button label="بازکردن پوشه" icon="folder" variant="secondary" fullWidth onPress={() => actions.openFolder(d.id)} />
         )}
       </View>
 
@@ -562,10 +562,10 @@ export default function DownloadScreen() {
             onPress={canChange ? () => void startChangeLink() : () => void copyLink()}
             accessibilityLabel={
               canChange
-                ? `Link, ${host}. Change the link.`
+                ? `لینک، ${host}. لینک را تغییر دهید.`
                 : privateLink
-                  ? `Link, ${host}. The link is private.`
-                  : `Link, ${host}. Copies the link.`
+                  ? `لینک، ${host}. لینک خصوصی است.`
+                  : `لینک، ${host}. لینک را کپی می‌کند.`
             }
             testID="download-link"
           />
@@ -573,22 +573,22 @@ export default function DownloadScreen() {
         {canChange && heldReason ? <Text style={styles.heldReason}>{heldReason}</Text> : null}
         {d.folder ? (
           <ListRow
-            title="Saved to"
+            title="ذخیره‌شده در"
             value={friendlyPath(d.folder)}
             icon="folder"
             onPress={() => actions.openFolder(d.id)}
-            accessibilityLabel={`Saved to ${friendlyPath(d.folder)}. Opens the folder.`}
+            accessibilityLabel={`ذخیره‌شده در ${friendlyPath(d.folder)}. پوشه را باز می‌کند.`}
           />
         ) : null}
         <TimeRows addedAt={d.addedAt} finishedAt={d.finishedAt} />
-        {/* In Compact the Speed limit row moves into the ⋮ menu. Detailed keeps the row. */}
+        {/* In Compact the محدودیت سرعت row moves into the ⋮ menu. Detailed keeps the row. */}
         {!compact ? (
           <ListRow
-            title="Speed limit"
+            title="محدودیت سرعت"
             icon="speed-limit"
             value={limitText}
             onPress={() => setLimitOpen(true)}
-            accessibilityLabel={`Speed limit, ${limitText}. Opens the speed limit options.`}
+            accessibilityLabel={`محدودیت سرعت، ${limitText}. گزینه‌های محدودیت سرعت را باز می‌کند.`}
           />
         ) : null}
         {subtitles !== 'hidden' ? (
@@ -629,7 +629,7 @@ export default function DownloadScreen() {
         onStartOver={() => void startOver()}
       />
 
-      {/* Header menu, laid out like the torrent's: quick actions, then Change link…, Speed limit and Find subtitles. */}
+      {/* Header menu, laid out like the torrent's: quick actions, then Change link…, محدودیت سرعت and Find subtitles. */}
       <DownloadMoreSheet
         visible={moreOpen}
         onClose={() => setMoreOpen(false)}
@@ -666,7 +666,7 @@ export default function DownloadScreen() {
         }}
       />
       {/* The sheet's copy and two-step confirm, unchanged. */}
-      <Sheet visible={removeStep === 'choose'} onClose={() => setRemoveStep('closed')} title="Remove download">
+      <Sheet visible={removeStep === 'choose'} onClose={() => setRemoveStep('closed')} title="حذف دانلود">
         <View style={styles.stack}>
           <Text style={styles.hint}>{copy.subtitle}</Text>
           <Button label={copy.keepLabel} variant="secondary" fullWidth onPress={() => removeNow(false)} />
@@ -682,18 +682,18 @@ export default function DownloadScreen() {
               }}
             />
           ) : null}
-          <Button label="Cancel" variant="ghost" fullWidth onPress={() => setRemoveStep('closed')} />
+          <Button label="لغو" variant="ghost" fullWidth onPress={() => setRemoveStep('closed')} />
         </View>
       </Sheet>
       <Sheet
         visible={removeStep === 'confirmDelete'}
         onClose={() => setRemoveStep('closed')}
-        title={finished ? 'Delete the file?' : 'Delete the partial file?'}
-        subtitle={d.downloaded > 0 ? `This permanently deletes ${formatBytes(d.downloaded)} from your device.` : 'This removes the download.'}
+        title={finished ? 'فایل پاک شود؟' : 'فایل ناقص پاک شود؟'}
+        subtitle={d.downloaded > 0 ? `این کار ${formatBytes(d.downloaded)} را برای همیشه از دستگاهتان پاک می‌کند.` : 'این کار دانلود را حذف می‌کند.'}
       >
         <View style={styles.stack}>
-          <Button label="Delete" variant="danger" icon="trash" fullWidth onPress={() => removeNow(true)} />
-          <Button label="Cancel" variant="ghost" fullWidth onPress={() => setRemoveStep('closed')} />
+          <Button label="پاک‌کردن" variant="danger" icon="trash" fullWidth onPress={() => removeNow(true)} />
+          <Button label="لغو" variant="ghost" fullWidth onPress={() => setRemoveStep('closed')} />
         </View>
       </Sheet>
       <SpeedLimitSheet visible={limitOpen} mode="download" onClose={() => setLimitOpen(false)} limits={{ downBps: limit, upBps: 0 }} onChange={(l) => actions.setLimit(d.id, l.downBps)} />

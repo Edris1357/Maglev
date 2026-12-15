@@ -55,22 +55,22 @@ export interface MediaMenu {
 }
 
 export const mediaMenuCopy = {
-  saveImage: 'Save image',
-  openImageNewTab: 'Open image in new tab',
-  copyImageAddress: 'Copy image address',
-  shareImageLink: 'Share image link',
-  downloadVideo: 'Download video',
-  downloadStream: 'Download stream',
-  savePoster: 'Save preview image',
-  openVideoNewTab: 'Open video in new tab',
-  copyVideoAddress: 'Copy video address',
-  showFound: 'Show files found on this page',
-  linkOptions: 'Link options',
-  imageInline: "This image is part of the page, so Maglev can't save it from here.",
-  downloadPageVideo: 'Download this video',
-  videoBlob: "This video plays in a way Maglev can't save directly. Try the files found on this page.",
-  videoInline: "This video is part of the page, so Maglev can't save it from here.",
-  videoNone: 'This video has no address Maglev can save.',
+  saveImage: 'ذخیرهٔ عکس',
+  openImageNewTab: 'باز کردن عکس در زبانهٔ تازه',
+  copyImageAddress: 'کپی نشانی عکس',
+  shareImageLink: 'اشتراک‌گذاری پیوند عکس',
+  downloadVideo: 'دانلود ویدیو',
+  downloadStream: 'دانلود پخش',
+  savePoster: 'ذخیرهٔ عکس پیش‌نمایش',
+  openVideoNewTab: 'باز کردن ویدیو در زبانهٔ تازه',
+  copyVideoAddress: 'کپی نشانی ویدیو',
+  showFound: 'نمایش فایل‌های پیدا‌شده در این صفحه',
+  linkOptions: 'گزینه‌های پیوند',
+  imageInline: "این عکس بخشی از صفحه است، پس برنامه نمی‌تواند آن را از اینجا ذخیره کند.",
+  downloadPageVideo: 'دانلود این ویدیو',
+  videoBlob: "این ویدیو به روشی پخش می‌شود که برنامه نمی‌تواند مستقیم ذخیره‌اش کند. فایل‌های پیدا‌شده در این صفحه را امتحان کنید.",
+  videoInline: "این ویدیو بخشی از صفحه است، پس برنامه نمی‌تواند آن را از اینجا ذخیره کند.",
+  videoNone: 'این ویدیو نشانی‌ای ندارد که برنامه بتواند ذخیره کند.',
 } as const;
 
 const MAX_URL = 4096;
@@ -177,7 +177,7 @@ export function parseMediaHit(raw: unknown): MediaHit | null {
   return { kind: p.kind, url, unusable, videoClass, poster: p.kind === 'video' ? poster : null, linkHref, alt: text(p.alt), pageUrl };
 }
 
-/** The menu for a hit. Image and video rows first, then "Link options" when the element sits in a link. */
+/** The menu for a hit. Image and video rows first, then "گزینه‌های پیوند" when the element sits in a link. */
 export function buildMediaMenu(hit: MediaHit): MediaMenu {
   const C = mediaMenuCopy;
   const items: MenuItem[] = [];

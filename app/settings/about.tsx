@@ -37,17 +37,17 @@ export default function AboutSettings() {
       .version()
       .then((v) => {
         if (!alive) return;
-        setEngine(v.engine === 'unavailable' || !v.version ? 'Unavailable' : `${v.engine} ${v.version}`);
+        setEngine(v.engine === 'unavailable' || !v.version ? 'در دسترس نیست' : `${v.engine} ${v.version}`);
       })
-      .catch(() => alive && setEngine('Unavailable'));
+      .catch(() => alive && setEngine('در دسترس نیست'));
     return () => {
       alive = false;
     };
   }, []);
 
   const links = [
-    extra.homepage && { title: 'Website', url: extra.homepage, icon: 'network' },
-    extra.privacyUrl && { title: 'Privacy policy', url: extra.privacyUrl, icon: 'shield' },
+    extra.homepage && { title: 'وب‌سایت', url: extra.homepage, icon: 'network' },
+    extra.privacyUrl && { title: 'سیاست حریم خصوصی', url: extra.privacyUrl, icon: 'shield' },
   ].filter(Boolean) as { title: string; url: string; icon: 'network' | 'shield' }[];
 
   const openUpdates = () => router.push('/settings/updates');
@@ -74,14 +74,21 @@ export default function AboutSettings() {
   const external = <PixelIcon name="external" size={16} color={colors.textFaint} />;
 
   return (
-    <SettingsPage title="About">
+    <SettingsPage title="درباره">
       <Stack.Screen options={{ headerShown: false }} />
       <View style={s.brand}>
         <EdrisMark size={96} />
         <Wordmark />
+        <Text style={s.subtitleFa} accessibilityRole="header">دانلودر ادریس</Text>
         <Text style={s.tagline}>{aboutExtrasCopy.tagline}</Text>
       </View>
       <Card>
+        <ListRow
+          title="طراح و سازنده: ادریس صالح زاده"
+          subtitle="دانلودر ادریس (Edris Downloader)"
+          icon="heart"
+          iconTone="accent"
+        />
         {hasUpdate && version ? (
           <ListRow title={updateCopy.available(version)} icon="download" onPress={openUpdates} />
         ) : null}
@@ -93,11 +100,11 @@ export default function AboutSettings() {
           onPress={() => setLogWarning(true)}
         />
         <ListRow
-          title="Based on Maglev by Harsh (Kaos599)"
-          subtitle="Edris Downloader fork — source code on GitHub"
+          title="بر پایهٔ Maglev ساختهٔ Harsh (Kaos599)"
+          subtitle="فورک Edris Downloader — کد منبع در GitHub؛ مجوز متن‌باز GPL-3.0"
           icon="code"
           onPress={() => void Linking.openURL(REPO_URL)}
-          accessibilityHint="Opens the Edris Downloader source code on GitHub"
+          accessibilityHint="کد منبع Edris Downloader را در GitHub باز می‌کند"
         />
         <ListRow
           title={aboutExtrasCopy.reddit.title}
@@ -146,9 +153,9 @@ export default function AboutSettings() {
         onPress={openUpdates}
         style={s.footer}
         accessibilityRole="button"
-        accessibilityLabel={`Version ${appVersion}. Opens Updates`}
+        accessibilityLabel={`نسخهٔ ${appVersion}. به‌روزرسانی‌ها را باز می‌کند`}
       >
-        <Text style={s.footerText}>{`Version ${appVersion} · ${engine}`}</Text>
+        <Text style={s.footerText}>{`نسخهٔ ${appVersion} · ${engine}`}</Text>
       </PressableScale>
       <Dialog
         visible={logWarning}
@@ -175,6 +182,7 @@ export default function AboutSettings() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     brand: { alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.xxl },
+    subtitleFa: { ...type.heading, fontSize: type.size.lg, color: c.accent, textAlign: 'center', marginTop: -spacing.md },
     tagline: { ...type.body, fontSize: type.size.base, color: c.textMuted, textAlign: 'center', paddingHorizontal: spacing.lg },
     footer: { minHeight: touch.min, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.md },
     dialogBody: { ...type.body, color: c.textMuted },

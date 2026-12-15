@@ -4,16 +4,16 @@ import type { SearchPrefs } from '../../utils/prefs/search';
 import { applyListOverrides, listDisabled } from '../../utils/lists/store';
 
 export const CATEGORY_LABEL: Record<Category, string> = {
-  all: 'All',
-  movies: 'Movies',
-  tv: 'TV',
-  anime: 'Anime',
-  music: 'Music',
-  apps: 'Apps',
-  games: 'Games',
-  books: 'Books',
-  other: 'Other',
-  adult: 'Adult',
+  all: 'همه',
+  movies: 'فیلم‌ها',
+  tv: 'تلویزیون',
+  anime: 'انیمه',
+  music: 'موسیقی',
+  apps: 'برنامه‌ها',
+  games: 'بازی‌ها',
+  books: 'کتاب‌ها',
+  other: 'دیگر',
+  adult: 'بزرگسالان',
 };
 
 /** The part of a provider the UI needs. Built-ins and user Torznab entries both fit. */
@@ -56,25 +56,25 @@ export function providerMap(prefs: SearchPrefs): Map<string, ProviderInfo> {
 export function methodLine(method: SearchProvider['method']): string {
   switch (method) {
     case 'json':
-      return 'JSON API';
+      return 'رابط JSON';
     case 'rss':
-      return 'RSS feed';
+      return 'خوراک RSS';
     case 'html':
-      return 'Web page, read directly';
+      return 'صفحهٔ وب، خوانده‌شده مستقیم';
     case 'torznab':
-      return 'Torznab indexer';
+      return 'نمایه‌ساز Torznab';
   }
 }
 
 /** Short plain-English summary of what a provider covers. */
 export function coverage(p: ProviderInfo): string {
   const cats = p.categories.filter((c) => c !== 'all');
-  if (cats.length === 0) return 'Everything else';
+  if (cats.length === 0) return 'همه‌چیز دیگر';
   const nonAdult = cats.filter((c) => c !== 'adult');
-  if (nonAdult.length >= 8) return 'Everything';
-  if (nonAdult.length === 0) return 'Adult';
+  if (nonAdult.length >= 8) return 'همه‌چیز';
+  if (nonAdult.length === 0) return 'بزرگسالان';
   const shown = nonAdult.slice(0, 3).map((c) => CATEGORY_LABEL[c]);
-  return nonAdult.length > 3 ? `${shown.join(', ')} and more` : shown.join(', ');
+  return nonAdult.length > 3 ? `${shown.join('، ')} و بیشتر` : shown.join('، ');
 }
 
 const MIN = 60_000;
@@ -84,14 +84,14 @@ const DAY = 86_400_000;
 export function formatAge(publishedAt: number | undefined, now = Date.now()): string {
   if (!publishedAt || publishedAt > now + DAY) return '';
   const diff = now - publishedAt;
-  if (diff < 60 * MIN) return `${Math.max(1, Math.round(diff / MIN))} min`;
-  if (diff < DAY) return `${Math.round(diff / (60 * MIN))} h`;
+  if (diff < 60 * MIN) return `${Math.max(1, Math.round(diff / MIN)).toLocaleString('fa-IR')} دقیقه`;
+  if (diff < DAY) return `${Math.round(diff / (60 * MIN)).toLocaleString('fa-IR')} ساعت`;
   const days = Math.round(diff / DAY);
-  if (days < 30) return `${days} d`;
-  if (days < 365) return `${Math.round(days / 30)} mo`;
-  return `${Math.round(days / 365)} yr`;
+  if (days < 30) return `${days.toLocaleString('fa-IR')} روز`;
+  if (days < 365) return `${Math.round(days / 30).toLocaleString('fa-IR')} ماه`;
+  return `${Math.round(days / 365).toLocaleString('fa-IR')} سال`;
 }
 
 export function formatSeconds(ms: number): string {
-  return `${(ms / 1000).toFixed(1)} s`;
+  return `${(ms / 1000).toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ثانیه`;
 }

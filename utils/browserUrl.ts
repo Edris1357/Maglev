@@ -31,13 +31,13 @@ const CUSTOM_PREFIX = 'custom:';
 const SAMPLE_QUERY = 'test';
 
 export const engineErrors = {
-  nameEmpty: 'Give the search engine a name.',
+  nameEmpty: 'به موتور جست‌وجو نامی بدهید.',
   nameLong: `Use ${MAX_ENGINE_NAME} letters or fewer.`,
-  addressEmpty: 'Enter the search address.',
-  noPlaceholder: 'Add %s where the search words go, like https://example.com/search?q=%s',
-  notHttps: 'The address must start with https://',
-  invalid: 'That is not a web address that works. Check it and try again.',
-  tooLong: 'That address is too long.',
+  addressEmpty: 'نشانی جست‌وجو را وارد کنید.',
+  noPlaceholder: '%s را جایی بگذارید که کلمات جست‌وجو می‌روند، مثل https://example.com/search?q=%s',
+  notHttps: 'نشانی باید با https:// شروع شود',
+  invalid: 'آن نشانی وب کار نمی‌کند. بررسی‌اش کنید و دوباره تلاش کنید.',
+  tooLong: 'آن نشانی خیلی بلند است.',
 } as const;
 
 /**
@@ -203,7 +203,7 @@ export function noticeAllowed(lastAt: number, now: number, gapMs = 5000): boolea
  * Other strings (magnet:, https:, file:, content:, plain paths) are returned unchanged.
  */
 export function appPath(path: string): string {
-  const m = /^maglev:(?:\/\/\/?)?(.*)$/is.exec(path);
+  const m = /^(?:edrisdownloader|maglev):(?:\/\/\/?)?(.*)$/is.exec(path);
   if (!m) return path;
   return m[1].startsWith('/') ? m[1] : `/${m[1]}`;
 }

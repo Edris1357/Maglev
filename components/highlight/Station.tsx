@@ -97,7 +97,7 @@ export function Station({ version, clock, cq }: { version: string; clock: Shared
             <View style={{ padding: step }}>
               <Cross color={colors.accent} step={step} />
               <View style={s.row}>
-                <Text style={[s.badgeText, pad(BADGE.newPad), { color: colors.onAccent }]}>{parts.label}</Text>
+                <Text style={[s.badgeText, pad(BADGE.newPad), { color: colors.onAccent, letterSpacing: 0 }]}>{parts.label}</Text>
                 <View>
                   <Cross color={colors.surface} step={verStep} />
                   <Text style={[s.badgeText, pad(BADGE.verPad), { color: colors.accentText }]}>{parts.version}</Text>

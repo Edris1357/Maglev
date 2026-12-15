@@ -87,7 +87,7 @@ object VideoSites {
     /** A read failed while the library's built-in copy still runs: the sites refuse that copy. The screen offers Update now. */
     const val OUTDATED = "VIDEO_SITES_OUTDATED"
     private const val OUTDATED_MESSAGE =
-        "Video support still runs the version that came with the app, and sites refuse it. Maglev gets the new one by itself on Wi-Fi, or tap Update now."
+        "پشتیبانی ویدیو هنوز نسخهٔ همراه برنامه را اجرا می‌کند و سایت‌ها آن را رد می‌کنند. برنامه نسخهٔ تازه را خودش روی Wi-Fi می‌گیرد، یا «همین حالا به‌روز کنید» را بزنید."
 
     @Volatile
     private var ready = false
@@ -233,7 +233,7 @@ object VideoSites {
             if (got != latest.sha256) {
                 tmp.delete()
                 Log.w(TAG, "yt-dlp ${latest.tag}: the download's SHA-256 doesn't match SHA2-256SUMS; deleted")
-                note(context, RESULT_FAILED, "The download didn't match its published checksum.", checked = true)
+                note(context, RESULT_FAILED, "دانلود با مجموع کنترلی منتشرشده‌اش یکی نبود.", checked = true)
                 return UpdateResult(UPDATE_FAILED, versionLabel(context))
             }
             val version = try {
@@ -327,7 +327,7 @@ object VideoSites {
                 YtDlpInstall.recover(context)
                 YoutubeDL.init(context)
             } catch (t: Throwable) {
-                throw VideoSitesException(UNAVAILABLE, "Video sites aren't available in this build.")
+                throw VideoSitesException(UNAVAILABLE, "سایت‌های ویدیویی در این نسخه در دسترس نیستند.")
             }
             ready = true
         }
@@ -417,8 +417,8 @@ object VideoSites {
     const val SNAPCHAT_DOWN = "SITE_SNAPCHAT_DOWN"
     /** A Snapchat story, profile or Discover page: no reader saves these. */
     const val SNAPCHAT_STORY = "SITE_SNAPCHAT_STORY"
-    private const val SNAPCHAT_DOWN_MESSAGE = "Snapchat isn't working right now. Maglev updates its video reader on its own, so try again later."
-    private const val SNAPCHAT_STORY_MESSAGE = "Snapchat stories and profiles can't be saved."
+    private const val SNAPCHAT_DOWN_MESSAGE = "Snapchat در حال حاضر کار نمی‌کند. دانلودر ادریس خوانندهٔ ویدیوی خود را خودش به‌روز می‌کند، پس بعداً دوباره تلاش کنید."
+    private const val SNAPCHAT_STORY_MESSAGE = "استوری‌ها و نمایه‌های Snapchat ذخیره نمی‌شوند."
 
     /** A fresh holder id for a caller that doesn't bring one (`maglev-hold-<n>`). */
     fun newHolder(): String = "maglev-hold-${readSeq.incrementAndGet()}"
@@ -454,10 +454,10 @@ object VideoSites {
         } else {
             null
         }
-        if (host.isNullOrBlank()) throw VideoSitesException(FAILED, "Couldn't read this video. Try again.")
+        if (host.isNullOrBlank()) throw VideoSitesException(FAILED, "این ویدیو خوانده نشد. دوباره تلاش کنید.")
         // The same guard the browser uses for a typed address: a page must not make Maglev read a phone on the network.
         if (com.maglev.engine.browser.LocalHost.isLanHost(host)) {
-            throw VideoSitesException(LAN_ADDRESS, "Maglev doesn't read video from addresses on your own network.")
+            throw VideoSitesException(LAN_ADDRESS, "برنامه از نشانی‌های شبکهٔ خودتان ویدیو نمی‌خواند.")
         }
         return clean
     }
@@ -536,7 +536,7 @@ object VideoSites {
         try {
             if (starts) run(context, read) else read.done.await()
             read.error?.let { throw it }
-            return read.answer ?: throw VideoSitesException(FAILED, "Couldn't read this video. Try again.")
+            return read.answer ?: throw VideoSitesException(FAILED, "این ویدیو خوانده نشد. دوباره تلاش کنید.")
         } finally {
             synchronized(readsLock) {
                 read.holders -= holder
@@ -558,7 +558,7 @@ object VideoSites {
         } catch (e: VideoSitesException) {
             read.error = if (VideoHosts.isSnapchat(read.url)) snapchatError(e) else e
         } catch (t: Throwable) {
-            read.error = VideoSitesException(FAILED, "Couldn't read this video. Try again.")
+            read.error = VideoSitesException(FAILED, "این ویدیو خوانده نشد. دوباره تلاش کنید.")
         } finally {
             synchronized(readsLock) {
                 read.finished = true
@@ -849,18 +849,18 @@ object VideoSites {
         val raw = try {
             JSONObject(resp.out.trim())
         } catch (e: Exception) {
-            throw VideoSitesException(FAILED, "Couldn't read this video. Try again.")
+            throw VideoSitesException(FAILED, "این ویدیو خوانده نشد. دوباره تلاش کنید.")
         }
         val use = useOf(context, read.url, acct, resp)
         // An Instagram link with `img_index` (a carousel item Maglev saved by its place) reads the video at that place.
         val position = if (VideoHosts.isInstagram(read.url)) VideoHosts.photoPosition(read.url) else null
         // A queue entry asked for one video; if that one is gone on this read, saving the first video under its name is wrong.
         // Only a queue read is that strict: a link someone pasted with a place that holds a photo still opens the post's choices.
-        if (read.queueId != null && requestedVideoMissing(raw, position)) throw VideoSitesException(FAILED, "Couldn't read this video. Try again.")
+        if (read.queueId != null && requestedVideoMissing(raw, position)) throw VideoSitesException(FAILED, "این ویدیو خوانده نشد. دوباره تلاش کنید.")
         val trimmed = trim(raw, position)
         // A post with neither a video nor a photo: what yt-dlp would have said without --ignore-no-formats-error.
         if ((trimmed.optJSONArray("formats")?.length() ?: 0) == 0 && !trimmed.has("images") && keepsPhotos(read.url)) {
-            throw VideoSitesException(NO_VIDEO, "There's no video in this post. Open it in Maglev's browser to see it.")
+            throw VideoSitesException(NO_VIDEO, "در این پست ویدیویی نیست. آن را در مرورگر برنامه باز کنید تا ببینیدش.")
         }
         checkReadable(trimmed)?.let { throw it }
         val text = trimmed.toString()
@@ -1110,29 +1110,29 @@ object VideoSites {
             val site = extractorSite(listOf(asking)) ?: extractorSite(errors) ?: linkSite
             if (use == null) {
                 return VideoSitesException(
-                    NEEDS_LOGIN, "This site only shows the video to signed-in people. Open it in Maglev's browser, sign in and play it.",
+                    NEEDS_LOGIN, "این سایت ویدیو را فقط به واردشده‌ها نشان می‌دهد. آن را در مرورگر برنامه باز کنید، وارد شوید و پخشش کنید.",
                     site,
                 )
             }
             val aboutAccount = ACCOUNT_HINTS.any { m.contains(it) }
             val blocked = site == SignInSites.YOUTUBE && SignInCookies.hasYoutubeAuth(use.cookies) && !stale && !aboutAccount
             return if (blocked) {
-                VideoSitesException(BLOCKED_WITH_SIGN_IN, "YouTube blocked this video even with your account.", site, null, stale)
+                VideoSitesException(BLOCKED_WITH_SIGN_IN, "YouTube این ویدیو را حتی با حساب شما مسدود کرد. ورود دوباره کمکی نمی‌کند. بعداً دوباره تلاش کنید.", site, null, stale)
             } else {
-                VideoSitesException(SIGN_IN_REFUSED, "The site didn't accept your account for this video.", site, null, stale)
+                VideoSitesException(SIGN_IN_REFUSED, "حساب شما نمی‌تواند این ویدیو را ببیند. ممکن است فقط برای اعضا باشد یا خصوصی باشد.", site, null, stale)
             }
         }
         return when {
             m.contains("unsupported url") ->
-                failed(NOT_SUPPORTED, "No video Maglev can read here. Open it in Maglev's browser to find the video.")
-            NO_VIDEO_HINTS.any { m.contains(it) } -> failed(NO_VIDEO, "There's no video in this post. Open it in Maglev's browser to see it.")
-            DRM_HINTS.any { m.contains(it) } -> failed(PROTECTED, "The site locks this video, so Maglev can't save it.")
-            m.contains("rate-limited by youtube") -> failed(RATE_LIMITED, "YouTube is limiting this connection or account for up to an hour.")
+                failed(NOT_SUPPORTED, "اینجا ویدیویی نیست که برنامه بتواند بخواند. آن را در مرورگر برنامه باز کنید تا ویدیو را پیدا کنید.")
+            NO_VIDEO_HINTS.any { m.contains(it) } -> failed(NO_VIDEO, "در این پست ویدیویی نیست. آن را در مرورگر برنامه باز کنید تا ببینیدش.")
+            DRM_HINTS.any { m.contains(it) } -> failed(PROTECTED, "سایت این ویدیو را قفل کرده است، پس برنامه نمی‌تواند آن را ذخیره کند.")
+            m.contains("rate-limited by youtube") -> failed(RATE_LIMITED, "YouTube این اتصال یا حساب را تا یک ساعت محدود کرده است.")
             m.contains("--cookies") -> signIn { it.contains("--cookies") }
-            UNAVAILABLE_HINTS.any { m.contains(it) } -> failed(VIDEO_UNAVAILABLE, "It may be private, removed or blocked where you are.")
-            UPCOMING_HINTS.any { m.contains(it) } -> failed(UPCOMING, "Try again once it's out.")
+            UNAVAILABLE_HINTS.any { m.contains(it) } -> failed(VIDEO_UNAVAILABLE, "ممکن است خصوصی باشد، حذف شده باشد یا در محل شما مسدود باشد.")
+            UPCOMING_HINTS.any { m.contains(it) } -> failed(UPCOMING, "وقتی منتشر شد دوباره تلاش کنید.")
             LOGIN_HINTS.any { m.contains(it) } -> signIn { line -> LOGIN_HINTS.any { line.contains(it) } }
-            else -> failed(FAILED, "Couldn't read this video. Try again.")
+            else -> failed(FAILED, "این ویدیو خوانده نشد. دوباره تلاش کنید.")
         }
     }
 
@@ -1173,9 +1173,9 @@ object VideoSites {
      */
     fun checkReadable(trimmed: JSONObject): VideoSitesException? {
         val liveStatus = trimmed.optString("live_status", "")
-        if (liveStatus == "is_upcoming") return VideoSitesException(UPCOMING, "Try again once it's out.")
+        if (liveStatus == "is_upcoming") return VideoSitesException(UPCOMING, "وقتی منتشر شد دوباره تلاش کنید.")
         if (trimmed.optBoolean("is_live", false) || liveStatus == "is_live") {
-            return VideoSitesException(LIVE, "Maglev can save it once the stream has ended.")
+            return VideoSitesException(LIVE, "وقتی پخش زنده تمام شد برنامه می‌تواند آن را ذخیره کند.")
         }
         val formats = trimmed.optJSONArray("formats") ?: return null
         if (formats.length() == 0) return null
@@ -1193,12 +1193,12 @@ object VideoSites {
                 if (VideoSiteInfo.streamSavable(f)) savable++
             }
         }
-        if (locked == formats.length()) return VideoSitesException(PROTECTED, "The site locks this video, so Maglev can't save it.")
+        if (locked == formats.length()) return VideoSitesException(PROTECTED, "سایت این ویدیو را قفل کرده است، پس برنامه نمی‌تواند آن را ذخیره کند.")
         // Pieces Maglev can save through the stream path are a readable page (SoundCloud); only the rest is stream-only.
         if (plain == 0 && pieces > 0 && savable == 0) {
             return VideoSitesException(
                 STREAM_ONLY,
-                "This site sends the video in small pieces. Open it in Maglev's browser, play it, then tap the video in Find videos.",
+                "این سایت ویدیو را تکه‌تکه می‌فرستد. آن را در مرورگر برنامه باز کنید، پخشش کنید، بعد در «پیدا کردن ویدیو» روی ویدیو بزنید.",
             )
         }
         return null
@@ -1435,12 +1435,12 @@ object VideoSites {
                         val raw = try {
                             JSONObject(resp.out.trim())
                         } catch (e: Exception) {
-                            throw VideoSitesException(FAILED, "Couldn't read this video. Try again.")
+                            throw VideoSitesException(FAILED, "این ویدیو خوانده نشد. دوباره تلاش کنید.")
                         }
                         val use = useOf(context, clean, a, resp)
                         val out = trimPlaylist(raw, first)
                         if (first == 1 && out.getJSONArray("entries").length() == 0) {
-                            throw VideoSitesException(PLAYLIST_EMPTY, "It's empty, or every video in it is private or removed.")
+                            throw VideoSitesException(PLAYLIST_EMPTY, "خالی است، یا همهٔ ویدیوهایش خصوصی یا حذف‌شده‌اند.")
                         }
                         Answer(out.toString(), use)
                     },

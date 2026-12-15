@@ -7,11 +7,11 @@ function cardLine(item: Extract<ChatItem, { kind: 'card' }>): string | null {
   const s = item.state;
   switch (s.kind) {
     case 'done':
-      return s.summary ?? 'Done.';
+      return s.summary ?? 'انجام شد.';
     case 'dismissed':
-      return 'Dismissed.';
+      return 'رد شد.';
     case 'expired':
-      return s.caption ?? 'Expired.';
+      return s.caption ?? 'منقضی شد.';
     case 'failed':
       return s.error ?? null;
     default:

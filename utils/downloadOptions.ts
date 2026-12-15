@@ -1,3 +1,4 @@
+import { faDigits } from './faDigits.ts';
 import { sizeLabel } from '../constants/format.ts';
 import type { AudioFormatPref } from './audioLadder.ts';
 import { languageName, type VideoSiteOption, type VideoSiteSubtitle } from './videoSites.ts';
@@ -94,7 +95,7 @@ export function allQueueQuality(setting: string): 'best' | '1080p' | '720p' | '4
 }
 
 /**
- * The "You'll get" line under the choices, from what is picked and nothing else: "1080p video, English sound, 2
+ * The "می‌گیرید" line under the choices, from what is picked and nothing else: "1080p video, English sound, 2
  * subtitles · 252 MB", "M4A audio, Small quality · ~4 MB". The sound language shows only when the video
  * has more than one; the sound quality only when there is a choice. The size is plain when the site gave the real length, "~" when it is an estimate, and "size unknown" when there is none.
  */
@@ -115,27 +116,27 @@ export function youllGet(p: {
   const parts: string[] = [];
   if (p.mode === 'audio' && p.audio) {
     const { format, rate, container } = p.audio;
-    parts.push(format === 'original' ? `Original audio${container ? ` (${container})` : ''}` : `${AUDIO_FORMAT_NAME[format]} audio`);
+    parts.push(format === 'original' ? `صدای اصلی${container ? ` (${container})` : ''}` : `صدای ${AUDIO_FORMAT_NAME[format]}`);
     if (rate) parts.push(rate);
   } else if (p.mode === 'audio' && p.mp3) {
-    parts.push('MP3 audio', `${p.mp3 === 'small' ? 'Small' : 'Normal'} quality`);
+    parts.push('صدای MP3', `کیفیت ${p.mp3 === 'small' ? 'کم' : 'معمولی'}`);
   } else if (p.mode === 'audio') {
-    parts.push('M4A audio');
-    if (p.soundQuality) parts.push(`${p.soundQuality === 'small' ? 'Small' : 'Normal'} quality`);
+    parts.push('صدای M4A');
+    if (p.soundQuality) parts.push(`کیفیت ${p.soundQuality === 'small' ? 'کم' : 'معمولی'}`);
   } else {
-    parts.push(p.picked.height ? `${p.picked.height}p${p.picked.hdr ? ' HDR' : ''} video` : 'Video');
-    if (p.soundLanguage) parts.push(`${p.soundLanguage} sound`);
-    if (p.subtitleCount > 0) parts.push(`${p.subtitleCount} ${p.subtitleCount === 1 ? 'subtitle' : 'subtitles'}`);
+    parts.push(p.picked.height ? `ویدیوی ${faDigits(p.picked.height)}p${p.picked.hdr ? ' HDR' : ''}` : 'ویدیو');
+    if (p.soundLanguage) parts.push(`صدای ${p.soundLanguage}`);
+    if (p.subtitleCount > 0) parts.push(`${faDigits(p.subtitleCount)} زیرنویس`);
   }
   const est = p.picked.estBytes;
   // M4A taken out of a video: the number is what is downloaded, the m4a that comes out is smaller.
   const converted = p.audio ? p.audio.format === 'mp3' || p.audio.format === 'opus' : !!p.mp3;
   const takenOut = p.mode === 'audio' && !converted && p.picked.extractAudio === true;
-  const size = !est ? 'size unknown' : takenOut ? `downloads ${sizeLabel(est, false)}` : sizeLabel(est, p.picked.sizeExact);
-  return `${parts.join(', ')} · ${size}`;
+  const size = !est ? 'حجم نامشخص' : takenOut ? `${sizeLabel(est, false)} دانلود می‌شود` : sizeLabel(est, p.picked.sizeExact);
+  return `${parts.join('، ')} · ${size}`;
 }
 
-const AUDIO_FORMAT_NAME: Record<AudioFormatPref, string> = { best: 'Best', original: 'Original', opus: 'Opus', m4a: 'M4A', mp3: 'MP3' };
+const AUDIO_FORMAT_NAME: Record<AudioFormatPref, string> = { best: 'بهترین کیفیت', original: 'اصلی', opus: 'Opus', m4a: 'M4A', mp3: 'MP3' };
 
 const CONTAINER_NAME: Record<string, string> = { webm: 'WebM', m4a: 'M4A', mp4: 'M4A', mp3: 'MP3', opus: 'Opus', ogg: 'Ogg', flac: 'FLAC', wav: 'WAV' };
 
@@ -146,13 +147,13 @@ export function containerName(ext: string): string {
 
 /** The Audio card's title when the sound is saved as MP3: the MP3's estimate with "~", or "—" when the length is unknown. */
 export function mp3RowLabel(estBytes: number | null): string {
-  return estBytes ? `Audio only · ${sizeLabel(estBytes, false)}` : 'Audio only · —';
+  return estBytes ? `فقط صدا · ${sizeLabel(estBytes, false)}` : 'فقط صدا · —';
 }
 
 /** The Languages row's value: the picked names, or "None". */
 export function subtitleSummary(picked: readonly string[]): string {
-  if (picked.length === 0) return 'None';
-  return picked.map((l) => languageName(l) || l).join(', ');
+  if (picked.length === 0) return 'هیچ‌کدام';
+  return picked.map((l) => languageName(l) || l).join('، ');
 }
 
 /** The site's own subtitle tracks, then the ones it made automatically. */
@@ -162,34 +163,34 @@ export function splitSubtitles(all: readonly VideoSiteSubtitle[]): { own: VideoS
 
 /** `edrisdownloader://download-options?url=&holder=&since=` as the router path. The holder is the read the Quick card handed over, `since` when it began (epoch ms). */
 export const OPTIONS_COPY = {
-  title: 'Download options',
-  reading: 'Reading the video…',
-  readAgain: 'Checking the video again…',
-  readThis: 'Read this video',
-  readThisBody: 'Maglev reads the page to find the sizes you can pick.',
+  title: 'گزینه‌های دانلود',
+  reading: 'در حال خواندن ویدیو…',
+  readAgain: 'در حال بررسی دوبارهٔ ویدیو…',
+  readThis: 'این ویدیو را بخوان',
+  readThisBody: 'برنامه صفحه را می‌خواند تا حجم‌هایی را که می‌توانید انتخاب کنید پیدا کند.',
   /** The site's address is on the card, so the one tap reads a link you have seen. */
-  readThisFrom: (host: string) => `Read this video from ${host}`,
-  pickLanguage: 'Pick a subtitle language, or turn Save subtitles off.',
-  updated: 'Updated. Tap Download again.',
-  video: 'Video',
-  audio: 'Audio',
-  youllGet: "You'll get",
-  saves: 'Save as',
-  sound: 'Sound',
-  soundLanguage: 'Sound language',
-  soundQuality: 'Sound quality',
-  audioFormat: 'Format',
-  subtitles: 'Subtitles',
-  saveSubtitles: 'Save subtitles',
-  saveSubtitlesBody: 'Saved as a separate file next to the video.',
-  languages: 'Languages',
-  subtitleLanguages: 'Subtitle languages',
-  subtitleLanguagesBody: 'Each one is saved as its own file.',
-  madeAutomatically: 'Made automatically',
-  madeAutomaticallyBody: 'Made by the site, may have mistakes',
-  done: 'Done',
-  saveTo: 'Save to',
-  download: 'Download',
-  tryAgain: 'Try again',
-  close: 'Close',
+  readThisFrom: (host: string) => `این ویدیو را از ${host} بخوان`,
+  pickLanguage: 'زبان زیرنویس را انتخاب کنید، یا «ذخیرهٔ زیرنویس» را خاموش کنید.',
+  updated: 'به‌روز شد. دوباره «دانلود» را بزنید.',
+  video: 'ویدیو',
+  audio: 'صدا',
+  youllGet: "می‌گیرید",
+  saves: 'ذخیره به‌صورت',
+  sound: 'صدا',
+  soundLanguage: 'زبان صدا',
+  soundQuality: 'کیفیت صدا',
+  audioFormat: 'قالب',
+  subtitles: 'زیرنویس‌ها',
+  saveSubtitles: 'ذخیرهٔ زیرنویس',
+  saveSubtitlesBody: 'به‌صورت فایلی جدا کنار ویدیو ذخیره می‌شود.',
+  languages: 'زبان‌ها',
+  subtitleLanguages: 'زبان‌های زیرنویس',
+  subtitleLanguagesBody: 'هر کدام به‌صورت فایل خودش ذخیره می‌شود.',
+  madeAutomatically: 'ساخته‌شده به‌صورت خودکار',
+  madeAutomaticallyBody: 'سایت آن را ساخته است و ممکن است اشتباه داشته باشد',
+  done: 'تمام شد',
+  saveTo: 'ذخیره در',
+  download: 'دانلود',
+  tryAgain: 'دوباره تلاش کنید',
+  close: 'بستن',
 } as const;

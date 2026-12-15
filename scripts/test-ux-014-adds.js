@@ -31,15 +31,15 @@ const add = read('app/add-download.tsx');
 const sheet = add.match(/<StreamSheet[\s\S]*?\/>\s*\n/);
 check(!!sheet && !/onClose=\{[^}]*close\(\)/.test(sheet[0]), 'add-download: dismissing the quality sheet does not call close()');
 check(!!sheet && /onStarted=/.test(sheet[0]), 'add-download: a started stream still leaves the screen');
-check(!/title="Add download"/.test(add) && /title="Add a link"/.test(add), 'add-download title is "Add a link"');
-check(/: 'Add a link'/.test(read('app/add-torrent.tsx')), 'add-torrent entry title is "Add a link"');
+check(!/title="افزودن دانلود"/.test(add) && /title="افزودن لینک"/.test(add), 'add-download title is "Add a link"');
+check(/: 'افزودن لینک'/.test(read('app/add-torrent.tsx')), 'add-torrent entry title is "Add a link"');
 
 
 (async () => {
   const { oneTapAddNote } = await import('../utils/addChecks.ts');
   check(oneTapAddNote({ sizeBytes: 5e9, onMetered: false, wifiOnly: false }) === null, 'oneTapAddNote: on Wi-Fi gives no note');
-  check(oneTapAddNote({ sizeBytes: 5e9, onMetered: true, wifiOnly: true }) === 'This waits for Wi-Fi.', 'oneTapAddNote: metered + Wi-Fi only waits');
-  check(/mobile data/.test(oneTapAddNote({ sizeBytes: 1.5e9, onMetered: true, wifiOnly: false }) || ''), 'oneTapAddNote: metered shows size line');
+  check(oneTapAddNote({ sizeBytes: 5e9, onMetered: true, wifiOnly: true }) === 'این منتظر Wi-Fi می‌ماند.', 'oneTapAddNote: metered + Wi-Fi only waits');
+  check(/دادهٔ موبایل/.test(oneTapAddNote({ sizeBytes: 1.5e9, onMetered: true, wifiOnly: false }) || ''), 'oneTapAddNote: metered shows size line');
   check(oneTapAddNote({ sizeBytes: null, onMetered: true, wifiOnly: false }) === null, 'oneTapAddNote: unknown size gives no note');
   check(read('utils/addChecks.ts').includes('mobileDataLine'), 'oneTapAddNote reuses mobileDataLine');
   if (failed) { console.log(`${failed} failed`); process.exit(1); }

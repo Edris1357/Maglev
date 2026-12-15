@@ -21,7 +21,7 @@ export function defaultPlaylistQuality(setting: string | undefined, type?: strin
 /** Entry availabilities that can't be downloaded. The same list Kotlin keeps (`VideoSites.UNAVAILABLE_ENTRY`). */
 const UNAVAILABLE = new Set(['private', 'needs_auth', 'subscriber_only', 'premium_only', 'removed']);
 /** Titles yt-dlp gives an entry it can't show. The same list Kotlin keeps (`VideoSites.UNAVAILABLE_TITLES`). */
-const UNAVAILABLE_TITLES = new Set(['[Private video]', '[Deleted video]', '[Unavailable video]']);
+const UNAVAILABLE_TITLES = new Set(['[ویدیوی خصوصی]', '[ویدیوی حذف‌شده]', '[ویدیوی در دسترس نیست]']);
 
 export interface VideoPlaylistEntry {
   id: string;

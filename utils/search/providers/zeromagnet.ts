@@ -13,7 +13,7 @@ export const ID = 'zeromagnet';
  * Every result is adult.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   if (ctx.hideAdult) return [];
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
@@ -47,7 +47,7 @@ export function parseMagnet(body: string): { magnet: string; infoHash: string } 
   const value = tag ? /\bvalue="([^"]*)"/i.exec(tag)?.[1] : undefined;
   const magnet = value ? decodeEntities(value) : '';
   const hash = infoHashFromMagnet(magnet);
-  if (!hash) throw new ProviderError('parse', 'No magnet link on the page');
+  if (!hash) throw new ProviderError('parse', 'پیوند مگنتی در صفحه نیست');
   return { magnet, infoHash: hash };
 }
 
@@ -59,7 +59,7 @@ export const zeromagnet: SearchProvider = {
   mirrors: ['https://9mag.net'],
   categories: ['adult'],
   nsfw: true,
-  unsafeReason: 'A search over the public DHT. Nobody checks what gets listed, so fake and harmful files turn up. Check the name and size before opening anything.',
+  unsafeReason: 'جست‌وجو در DHT عمومی است. کسی فهرست را بررسی نمی‌کند، پس فایل‌های جعلی و زیان‌بار پیدا می‌شوند. پیش از باز کردن هر چیز نام و حجم را بررسی کنید.',
   enabledByDefault: false,
   method: 'html',
   canPage: false,

@@ -95,7 +95,7 @@ object PermissionHelper {
             context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             null
         } catch (e: Exception) {
-            e.message ?: "Battery settings are not available"
+            e.message ?: "تنظیمات باتری در دسترس نیست"
         }
     }
 
@@ -122,7 +122,7 @@ object PermissionHelper {
             )
             null
         } catch (e: Exception) {
-            e.message ?: "Notification settings are not available"
+            e.message ?: "تنظیمات اعلان‌ها در دسترس نیست"
         }
     }
 }

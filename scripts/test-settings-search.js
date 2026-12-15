@@ -91,7 +91,8 @@ async function main() {
   const dark = searchSettings("dark");
   check(
     "'dark' finds the Appearance mode entry",
-    dark.some((e) => e.page === "interface" && /mode/i.test(e.title)),
+    dark.some((e) => e.page === "interface" && e.title === "حالت") &&
+      searchSettings("تیره").some((e) => e.id === "appearance-mode"),
     dark.map((e) => e.title).join(", "),
   );
 
@@ -101,8 +102,9 @@ async function main() {
   check("results are capped at 30", searchSettings("e").length <= 30);
   const redirectToggle = searchSettings("Block automatic redirects")[0];
   check(
-    "the exact redirect switch label opens the site manager",
-    redirectToggle?.title === "Block automatic redirects" && redirectToggle.page === "browser-site-list",
+    "the exact redirect switch label opens the site manager (en query, fa title; fa query too)",
+    redirectToggle?.title === "مسدودکردن تغییرمسیرهای خودکار" && redirectToggle.page === "browser-site-list" &&
+      searchSettings("مسدودکردن تغییرمسیرهای خودکار")[0]?.id === "browser-redirect-toggle",
     redirectToggle ? redirectToggle.title + " / " + redirectToggle.page : "no result",
   );
 
@@ -393,8 +395,8 @@ async function main() {
     !settingsTab.includes("persistentScrollbar"),
   );
   check(
-    "settings.tsx contains 'Search sources'",
-    settingsTab.includes("Search sources"),
+    "settings.tsx contains 'منابع جستجو' (Search sources row)",
+    settingsTab.includes("منابع جستجو") && settingsTab.includes("route: 'search-providers'"),
   );
   check(
     "settings.tsx routes to 'updates'",
@@ -465,10 +467,12 @@ async function main() {
     top("violet").join(","),
   );
   check(
-    "synonym table: exported, 1 to 25 groups",
+    "synonym table: exported, en+fa groups (1 to 40), with plugged and باتری groups",
     Array.isArray(SYNONYM_GROUPS) &&
       SYNONYM_GROUPS.length >= 1 &&
-      SYNONYM_GROUPS.length <= 25,
+      SYNONYM_GROUPS.length <= 40 &&
+      SYNONYM_GROUPS.some((g) => g.includes("plugged")) &&
+      SYNONYM_GROUPS.some((g) => g.includes("باتری")),
   );
   const accentEntry = SETTINGS_INDEX.find((e) => e.id === "appearance-accent");
   check(
@@ -477,20 +481,23 @@ async function main() {
       accentEntry?.keywords.includes(k),
     ),
   );
-  for (const t of [
-    "Hide from gallery",
-    "Offer to download copied links",
-    "Parts per download",
-    "Video stream chunks at once",
-    "Retry failed downloads",
-    "Keep trying",
-    "Read the licence",
-    "Built with",
-    "Open-source licence",
-    "Release notes",
-    "Source code on GitHub",
+  for (const [en, fa] of [
+    ["Hide from gallery", "پنهان از گالری"],
+    ["Offer to download copied links", "پیشنهاد دانلود لینک‌های کپی‌شده"],
+    ["Parts per download", "بخش‌های هر دانلود"],
+    ["Video stream chunks at once", "تکه‌های پخش ویدیو هم‌زمان"],
+    ["Retry failed downloads", "تلاش دوبارهٔ دانلودهای ناموفق"],
+    ["Keep trying", "به تلاش ادامه بده"],
+    ["Read the licence", "خواندن متن مجوز"],
+    ["Built with", "ساخته‌شده با"],
+    ["Open-source licence", "مجوز متن‌باز"],
+    ["Release notes", "یادداشت‌های انتشار"],
+    ["Source code on GitHub", "بر پایهٔ Maglev ساختهٔ Harsh (Kaos599)"],
   ]) {
-    check(`index has "${t}"`, SETTINGS_INDEX.some((e) => e.title === t));
+    check(
+      `index has "${fa}" with en keyword "${en}"`,
+      SETTINGS_INDEX.some((e) => e.title === fa && e.keywords.includes(en)),
+    );
   }
 
   // Rows added with swipe, file icons, tab swipe and stats backup are searchable.
@@ -562,13 +569,13 @@ async function main() {
 
   // Moved, renamed and merged rows: the index points at the page that shows them, under the visible label.
   for (const [id, page, title] of [
-    ["video-sites-keep-working", "video-sites", "Keep video sites working"],
-    ["video-sites-update-mobile", "video-sites", "Update on mobile data"],
-    ["video-sites-helper", "video-sites", "Video site helper"],
-    ["video-sites-type", "video-sites", "Save as"],
-    ["browser-hide-small", "browser-more", "Hide small files in Find videos"],
-    ["browser-https-first", "browser-more", "Try https first"],
-    ["browser-keep-private-site-choices", "browser-privacy", "Keep pop-up and ad choices from private tabs"],
+    ["video-sites-keep-working", "video-sites", "سایت‌های ویدیو را کارآمد نگه دار"],
+    ["video-sites-update-mobile", "video-sites", "به‌روزرسانی روی دادهٔ همراه"],
+    ["video-sites-helper", "video-sites", "دستیار سایت ویدیو"],
+    ["video-sites-type", "video-sites", "ذخیره به‌صورت"],
+    ["browser-hide-small", "browser-more", "پنهان‌کردن فایل‌های کوچک در «یافتن ویدیوها»"],
+    ["browser-https-first", "browser-more", "نخست https را امتحان کن"],
+    ["browser-keep-private-site-choices", "browser-privacy", "نگه‌داشتن انتخاب‌های پنجرهٔ بازشو و تبلیغات زبانه‌های خصوصی"],
   ]) {
     const entry = SETTINGS_INDEX.find((x) => x.id === id);
     check(`entry ${id} is "${title}" on ${page}`, !!entry && entry.page === page && entry.title === title, entry && `${entry.page} / ${entry.title}`);
@@ -580,7 +587,7 @@ async function main() {
     /historyCopy\.settings\.private\}[\s\S]{0,400}historyCopy\.settings\.keepSiteChoices\}[\s\S]{0,300}disabled=\{!prefs\.privateBrowsing\}/.test(read("app/settings/browser-privacy.tsx")),
   );
   const home = read("app/(tabs)/settings.tsx");
-  check("Settings home: Browser has its own icon and sits outside Network and power", /icon: 'browser', title: 'Browser'/.test(home) && !/networkRows[\s\S]{0,400}title: 'Browser'/.test(home));
+  check("Settings home: Browser (مرورگر) has its own icon and sits outside شبکه و توان", /icon: 'browser', title: 'مرورگر'/.test(home) && !/networkRows[\s\S]{0,400}title: 'مرورگر'/.test(home));
 
   if (failed > 0) {
     console.error(`\n${failed} check(s) failed`);

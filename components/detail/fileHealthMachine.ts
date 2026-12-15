@@ -1,14 +1,15 @@
-// Files changed outside Maglev, the Needs your choice answers, plus the copy for the
+// فایل‌ها تغییر کرده‌اند outside Maglev, the به انتخاب شما نیاز دارد answers, plus the copy for the
 // storage-gone and looking-for-metadata health banners.
 // Pure: no React, no IO. The detail screen runs the effects.
 // Anything not in the transition table is a no-op.
 
 import { banners, existingFilesCopy, longerFileCopy } from '../../constants/copy.ts';
+import { toFaDigits } from '../../constants/format.ts';
 
 export type ResolveAction = 'stop' | 'again' | 'folder' | 'recheck' | 'skip_mismatch' | 'replace_mismatch';
 
 /**
- * `missing`, `foreign` and `mismatch` are Needs your choice: files deleted outside Maglev, files from an earlier install in
+ * `missing`, `foreign` and `mismatch` are به انتخاب شما نیاز دارد: files deleted outside Maglev, files from an earlier install in
  * the torrent's folder, or files that were already there and match nothing in the torrent. `picking` is Android's folder picker over the app, `working` an engine call.
  */
 export type FileHealthKind = 'idle' | 'missing' | 'foreign' | 'mismatch' | 'changed' | 'picking' | 'working' | 'kept';
@@ -27,7 +28,7 @@ export interface FileHealthState {
 export type FileHealthEvent =
   | { type: 'SYNC'; health: string | null; missing: number[] }
   | { type: 'STOP' }
-  /** Use same folder, for deleted files: download the missing parts again in place. */
+  /** استفاده از همان پوشه, for deleted files: download the missing parts again in place. */
   | { type: 'AGAIN' }
   | { type: 'PICK_FOLDER' }
   | { type: 'FOLDER_PICKED'; dir: string }
@@ -55,23 +56,23 @@ export interface FileHealthStep {
 export const FILE_HEALTH_INITIAL: FileHealthState = { kind: 'idle', indices: [] };
 
 /** The engine's answer to a folder choice for a torrent that already got one. */
-export const ALREADY_HAS_FOLDER = 'This torrent already has a folder.';
+export const ALREADY_HAS_FOLDER = 'این تورنت از قبل پوشه دارد.';
 
 /** Copy for a failed resolve. Known codes get fixed text; anything else shows the native message. */
 export function resolveErrorCopy(code: string, message: string): string {
   switch (code) {
     case 'FILES_MISSING':
-      return message || "Those files aren't in that folder.";
+      return message || "آن فایل‌ها در آن پوشه نیستند.";
     case 'PERMISSION':
-      return message || "Maglev can't write to that folder. Pick another one.";
+      return message || "دانلودر ادریس نمی‌تواند در آن پوشه بنویسد. پوشهٔ دیگری انتخاب کنید.";
     case 'INVALID_STATE':
-      // A second Pick a folder answer after the first one went through: say so, rather than "wait".
+      // A second انتخاب پوشه answer after the first one went through: say so, rather than "wait".
       if (message === ALREADY_HAS_FOLDER) return message;
-      return 'Wait until the move or check finishes.';
+      return 'منتظر بمانید جابه‌جایی یا بررسی تمام شود.';
     case 'NOT_FOUND':
-      return 'This torrent is gone.';
+      return 'این تورنت رفته است.';
     default:
-      return message || "Couldn't do that. Try again.";
+      return message || "انجام نشد. دوباره تلاش کنید.";
   }
 }
 
@@ -119,8 +120,8 @@ export function fileHealthStep(state: FileHealthState, event: FileHealthEvent): 
       return same;
     }
     case 'foreign': {
-      // Pick a folder is the only way forward: Android doesn't let this install write to an earlier install's files,
-      // so there is no Use same folder here. The picked folder is checked again by the engine.
+      // انتخاب پوشه is the only way forward: Android doesn't let this install write to an earlier install's files,
+      // so there is no استفاده از همان پوشه here. The picked folder is checked again by the engine.
       if (event.type === 'PICK_FOLDER') {
         return {
           state: { kind: 'picking', indices: [], back: 'foreign', action: 'folder' },
@@ -169,7 +170,7 @@ export function fileHealthStep(state: FileHealthState, event: FileHealthEvent): 
       if (event.type === 'FOLDER_CANCELLED') return { state: { kind: back, indices: state.indices }, effects: [] };
       if (event.type === 'PICK_FAILED') {
         return {
-          state: { kind: back, indices: state.indices, error: "Couldn't open the folder picker. Try again." },
+          state: { kind: back, indices: state.indices, error: "انتخابگر پوشه باز نشد. دوباره تلاش کنید." },
           effects: [{ type: 'haptic', style: 'warning' }],
         };
       }
@@ -220,15 +221,15 @@ export interface HealthBanner {
 }
 
 /**
- * The Needs your choice buttons for an earlier install's files: Pick a folder only. Android refuses this install's
- * writes to those files even with the folder granted, so Use same folder would only lead back here.
+ * The به انتخاب شما نیاز دارد buttons for an earlier install's files: انتخاب پوشه only. Android refuses this install's
+ * writes to those files even with the folder granted, so استفاده از همان پوشه would only lead back here.
  */
-const FOREIGN_BUTTONS: BannerButton[] = [{ id: 'folder', label: 'Pick a folder', variant: 'primary' }];
+const FOREIGN_BUTTONS: BannerButton[] = [{ id: 'folder', label: 'انتخاب پوشه', variant: 'primary' }];
 
-const FOREIGN_TITLE = 'Files from an earlier install are in this folder.';
+const FOREIGN_TITLE = 'فایل‌های نصب قبلی در این پوشه‌اند.';
 /** The one-line reason under the title, in plain words. */
-export const FOREIGN_REASON = "Android doesn't let this install of Maglev change files an earlier install made.";
-const MISSING_TITLE = 'Some files were deleted outside Maglev.';
+export const FOREIGN_REASON = "اندروید نمی‌گذارد این نصب دانلودر ادریس فایل‌هایی را که نصب قبلی ساخته تغییر دهد.";
+const MISSING_TITLE = 'برخی فایل‌ها بیرون از دانلودر ادریس پاک شدند.';
 
 /** Why a `files_foreign` hold waits, from the snapshot: `longer` is a bigger file of the same name in the folder. */
 export type HoldReason = 'longer' | null | undefined;
@@ -253,21 +254,21 @@ export function fileHealthBanner(state: FileHealthState, holdReason?: HoldReason
     const n = state.indices.length;
     return {
       tone: 'warning',
-      title: n === 1 ? '1 file was deleted outside Maglev.' : `${n} files were deleted outside Maglev.`,
+      title: n === 1 ? '۱ فایل بیرون از دانلودر ادریس پاک شد.' : `${toFaDigits(n)} فایل بیرون از دانلودر ادریس پاک شد.`,
       buttons: [
-        { id: 'stop', label: 'Stop downloading them', variant: 'secondary' },
-        { id: 'again', label: 'Use same folder', variant: 'primary' },
-        { id: 'folder', label: 'Pick a folder', variant: 'secondary' },
+        { id: 'stop', label: 'توقف دانلود آن‌ها', variant: 'secondary' },
+        { id: 'again', label: 'استفاده از همان پوشه', variant: 'primary' },
+        { id: 'folder', label: 'انتخاب پوشه', variant: 'secondary' },
       ],
     };
   }
   if (state.kind === 'changed' || (state.kind === 'working' && state.back === 'changed')) {
     return {
       tone: 'warning',
-      title: 'Files were changed after downloading. Recheck before sharing them?',
+      title: 'فایل‌ها پس از دانلود تغییر کرده‌اند. پیش از اشتراک‌گذاری دوباره بررسی شوند؟',
       buttons: [
-        { id: 'recheck', label: 'Recheck', variant: 'primary' },
-        { id: 'stopSharing', label: 'Stop sharing', variant: 'secondary' },
+        { id: 'recheck', label: 'بررسی دوباره', variant: 'primary' },
+        { id: 'stopSharing', label: 'توقف اشتراک‌گذاری', variant: 'secondary' },
       ],
     };
   }
@@ -277,12 +278,12 @@ export function fileHealthBanner(state: FileHealthState, holdReason?: HoldReason
 export interface FolderChoiceDialog {
   title: string;
   body: string;
-  /** Use same folder (deleted files only) and Pick a folder; Cancel is always added by the dialog itself. */
+  /** استفاده از همان پوشه (deleted files only) and انتخاب پوشه; Cancel is always added by the dialog itself. */
   buttons: BannerButton[];
 }
 
 /**
- * The Needs your choice dialog, or null when the torrent doesn't need a choice right now (or a picker or a call owns
+ * The به انتخاب شما نیاز دارد dialog, or null when the torrent doesn't need a choice right now (or a picker or a call owns
  * the screen). The screen shows it only for something the person did there: adding, resuming or opening the torrent,
  * or tapping its Choose folder button. Background checks only change the row.
  */
@@ -294,17 +295,17 @@ export function folderChoiceDialog(state: FileHealthState, holdReason?: HoldReas
   if (state.kind === 'foreign') {
     return {
       title: FOREIGN_TITLE,
-      body: `${FOREIGN_REASON} Pick a different folder, not the one that holds the old files. The old files stay where they are.`,
+      body: `${FOREIGN_REASON} پوشهٔ دیگری انتخاب کنید، نه آنکه فایل‌های قدیمی را دارد. فایل‌های قدیمی سر جایشان می‌مانند.`,
       buttons: FOREIGN_BUTTONS,
     };
   }
   if (state.kind === 'missing') {
     return {
       title: MISSING_TITLE,
-      body: 'Use same folder downloads the missing parts again here. Files that are still there keep their progress.',
+      body: '«استفاده از همان پوشه» بخش‌های گمشده را اینجا دوباره دانلود می‌کند. فایل‌های موجود پیشرفت‌شان را نگه می‌دارند.',
       buttons: [
-        { id: 'again', label: 'Use same folder', variant: 'primary' },
-        { id: 'folder', label: 'Pick a folder', variant: 'secondary' },
+        { id: 'again', label: 'استفاده از همان پوشه', variant: 'primary' },
+        { id: 'folder', label: 'انتخاب پوشه', variant: 'secondary' },
       ],
     };
   }
@@ -317,25 +318,25 @@ export function healthBannerFor(tag: string | null | undefined): HealthBanner | 
     case 'storage_full':
       return {
         tone: 'warning',
-        title: 'Storage full.',
+        title: 'حافظه پر است.',
         buttons: [
-          { id: 'freeSpace', label: 'Free up space', variant: 'primary' },
-          { id: 'move', label: 'Move', variant: 'secondary' },
+          { id: 'freeSpace', label: 'آزادکردن فضا', variant: 'primary' },
+          { id: 'move', label: 'جابه‌جایی', variant: 'secondary' },
         ],
       };
     case 'storage_unavailable':
       return {
         tone: 'warning',
-        title: "The SD card isn't there.",
-        buttons: [{ id: 'move', label: 'Move', variant: 'secondary' }],
+        title: "کارت SD آنجا نیست.",
+        buttons: [{ id: 'move', label: 'جابه‌جایی', variant: 'secondary' }],
       };
     case 'no_peers':
       return {
         tone: 'info',
-        title: 'No one is sharing this yet',
+        title: 'هنوز کسی این را به اشتراک نمی‌گذارد',
         buttons: [
-          { id: 'keepTrying', label: 'Keep trying', variant: 'primary' },
-          { id: 'remove', label: 'Remove', variant: 'secondary' },
+          { id: 'keepTrying', label: 'ادامهٔ تلاش', variant: 'primary' },
+          { id: 'remove', label: 'حذف', variant: 'secondary' },
         ],
       };
     default:
@@ -349,15 +350,15 @@ export function healthLabel(tag: string | null | undefined): string | undefined 
     case 'files_missing':
     case 'files_foreign':
     case 'files_mismatch':
-      return 'Needs your choice';
+      return 'به انتخاب شما نیاز دارد';
     case 'files_changed':
-      return 'Files changed';
+      return 'فایل‌ها تغییر کرده‌اند';
     case 'storage_full':
-      return 'Storage full';
+      return 'حافظه پر است';
     case 'storage_unavailable':
-      return 'SD card removed';
+      return 'کارت SD برداشته شد';
     case 'no_peers':
-      return 'No one sharing';
+      return 'کسی به اشتراک نمی‌گذارد';
     default:
       return undefined;
   }
@@ -366,19 +367,19 @@ export function healthLabel(tag: string | null | undefined): string | undefined 
 /** "45s", "3m 05s", "1h 02m". */
 export function formatElapsed(secs: number): string {
   const s = Math.max(0, Math.floor(secs));
-  if (s < 60) return `${s}s`;
-  if (s < 3600) return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
-  return `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`;
+  if (s < 60) return `${toFaDigits(s)} ثانیه`;
+  if (s < 3600) return `${toFaDigits(Math.floor(s / 60))} دقیقه و ${toFaDigits(s % 60)} ثانیه`;
+  return `${toFaDigits(Math.floor(s / 3600))} ساعت و ${toFaDigits(Math.floor((s % 3600) / 60))} دقیقه`;
 }
 
 /** The line while a magnet looks for its metadata. */
 export function resolvingLine(peersSeen: number | null, secs: number): string {
   // These are addresses the network handed back, not peers known to have the torrent: a hash nobody shares
   // can still return a few hundred. So they are called addresses, and no count shows until there is one.
-  const found = peersSeen ? ` · trying ${peersSeen} ${peersSeen === 1 ? 'address' : 'addresses'}` : '';
+  const found = peersSeen ? ` · امتحان ${toFaDigits(peersSeen)} نشانی` : '';
   // After this long the usual wait is over: say so plainly instead of promising peers.
-  if (secs >= STUCK_MAGNET_SECS) return `No one has sent the file list${found} · ${formatElapsed(secs)}`;
-  return `Looking for people sharing it${found} · ${formatElapsed(secs)}`;
+  if (secs >= STUCK_MAGNET_SECS) return `هنوز کسی فهرست فایل‌ها را نفرستاده است${found} · ${formatElapsed(secs)}`;
+  return `در حال جستجوی اشتراک‌گذاران${found} · ${formatElapsed(secs)}`;
 }
 
 /** A magnet with no file list after this many seconds is called stuck. */

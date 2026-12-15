@@ -4,6 +4,7 @@
 //
 // Events are queued and applied one at a time, so an effect that raises an event never re-enters the machine.
 
+import { faDigits } from '../faDigits.ts';
 import { CARD_EXPIRED_CAPTION, CARD_REPLACED_CAPTION, cardSettledKind, cardStep, type CardEffect, type CardEvent, type CardState } from '../assistant/cardMachine.ts';
 import { planInitial, planStep, type PlanEffect, type PlanEvent, type PlanState } from '../assistant/planMachine.ts';
 import type { ChatMessage } from '../assistant/context.ts';
@@ -37,7 +38,7 @@ import { presetById, type AssistantPrefs } from '../prefs/assistant.ts';
 import type { StreamFn } from './client.ts';
 import { restoreItems, type ChatStore } from './chatStore.ts';
 
-/** A read tool that has not finished after this long is answered "That took too long." */
+/** A read tool that has not finished after this long is answered "خیلی طول کشید." */
 export const TOOL_TIMEOUT_MS = 60_000;
 /** UI text updates are batched at 50 ms. */
 const TEXT_BATCH_MS = 50;
@@ -50,13 +51,13 @@ const REVALIDATE_TIMEOUT_MS = 20_000;
 const EXECUTE_TIMEOUT_MS = 60_000;
 
 /** Shown when a saved chat was mid-turn and the process ended. Offers Retry, which asks the last question again. */
-export const INTERRUPTED = 'Interrupted. Tap Retry to ask again.';
+export const INTERRUPTED = 'قطع شد. برای پرسش دوباره «تلاش دوباره» را لمس کنید.';
 /** Debounce for saving the chat while it changes. A turn start and a turn end save at once. */
 export const SAVE_DEBOUNCE_MS = 500;
 
-const SLOW_PREP = 'That took too long. Ask me again.';
-const SLOW_CHECK = 'That took too long to check. Try again.';
-const SLOW_RUN = "That is taking too long. Check your downloads before you try again.";
+const SLOW_PREP = 'خیلی طول کشید. دوباره از من بپرسید.';
+const SLOW_CHECK = 'بررسی خیلی طول کشید. دوباره تلاش کنید.';
+const SLOW_RUN = "خیلی طول می‌کشد. پیش از تلاش دوباره دانلودهایتان را بررسی کنید.";
 
 export interface ChatTimers {
   setTimeout(fn: () => void, ms: number): unknown;
@@ -154,9 +155,9 @@ function withStop(text: string): string {
 
 /** "Step 2 of 3 stopped: It no longer fits. Step 3 did not run." */
 function planStopMessage(step: number, total: number, reason: string, notRun: readonly number[]): string {
-  let out = `Step ${step + 1} of ${total} stopped: ${withStop(bareReason(reason))}`;
-  if (notRun.length === 1) out += ` Step ${notRun[0] + 1} did not run.`;
-  else if (notRun.length > 1) out += ` Steps ${notRun[0] + 1} to ${notRun[notRun.length - 1] + 1} did not run.`;
+  let out = `گام ${faDigits(step + 1)} از ${faDigits(total)} متوقف شد: ${withStop(bareReason(reason))}`;
+  if (notRun.length === 1) out += ` گام ${faDigits(notRun[0] + 1)} اجرا نشد.`;
+  else if (notRun.length > 1) out += ` گام‌های ${faDigits(notRun[0] + 1)} تا ${faDigits(notRun[notRun.length - 1] + 1)} اجرا نشدند.`;
   return out;
 }
 
@@ -205,12 +206,13 @@ export function goneTargets(
 function nonEnglishLanguage(locale?: string): string | undefined {
   try {
     const tag = locale ?? Intl.DateTimeFormat().resolvedOptions().locale;
-    if (!tag || /^en(?:[-_]|$)/i.test(tag)) return undefined;
+    // The app is Persian: default to Persian replies unless the device language says otherwise.
+    if (!tag || /^en(?:[-_]|$)/i.test(tag)) return 'Persian';
     const lang = tag.split(/[-_]/)[0];
     const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(lang);
-    return name && name !== lang ? name : undefined;
+    return name && name !== lang ? name : 'Persian';
   } catch {
-    return undefined;
+    return 'Persian';
   }
 }
 
@@ -734,10 +736,10 @@ export function createChatController(deps: ChatDeps): ChatController {
         },
       );
     } catch {
-      run = Promise.resolve({ content: toolErrorContent('tool_failed', 'That did not work.') });
+      run = Promise.resolve({ content: toolErrorContent('tool_failed', 'نشد.') });
     }
     void run
-      .catch((): ToolRunOutput => ({ content: toolErrorContent('tool_failed', 'That did not work.') }))
+      .catch((): ToolRunOutput => ({ content: toolErrorContent('tool_failed', 'نشد.') }))
       .then((out) => {
         toolAborts.delete(callId);
         clearToolTimer(callId);
@@ -785,12 +787,12 @@ export function createChatController(deps: ChatDeps): ChatController {
       let result: ProposalCardView | { error: string };
       try {
         result = await timed(
-          runner.prepareCard(cardId, tool, args).catch((): { error: string } => ({ error: 'That could not be set up.' })),
+          runner.prepareCard(cardId, tool, args).catch((): { error: string } => ({ error: 'نشد آن را راه‌اندازی کرد.' })),
           PREP_TIMEOUT_MS,
           { error: SLOW_PREP },
         );
       } catch {
-        result = { error: 'That could not be set up.' };
+        result = { error: 'نشد آن را راه‌اندازی کرد.' };
       }
       preparing.delete(cardId);
       // Cleared, expired (target gone, replaced) or the Assistant turned off while preparing: nothing to show.
@@ -897,7 +899,7 @@ export function createChatController(deps: ChatDeps): ChatController {
         const ac = new AbortController();
         void timed(
           runner.revalidate(cardId, ac.signal).catch(
-            (): RevalidateResult => ({ ok: false, reason: 'Could not check this right now. Try again.' }),
+            (): RevalidateResult => ({ ok: false, reason: 'الان نشد بررسی کرد. دوباره تلاش کنید.' }),
           ),
           REVALIDATE_TIMEOUT_MS,
           { ok: false, reason: SLOW_CHECK } as RevalidateResult,
@@ -909,12 +911,12 @@ export function createChatController(deps: ChatDeps): ChatController {
         void (planSizes.has(cardId)
           ? runPlan(cardId, planSizes.get(cardId) as number)
           : timed(
-              runner.execute(cardId).catch((): ExecuteResult => ({ ok: false, code: 'failed', message: 'That did not work. Try again.' })),
+              runner.execute(cardId).catch((): ExecuteResult => ({ ok: false, code: 'failed', message: 'نشد. دوباره تلاش کنید.' })),
               EXECUTE_TIMEOUT_MS,
               { ok: false, code: 'timeout', message: SLOW_RUN } as ExecuteResult,
             )
         )
-          .catch((): ExecuteResult => ({ ok: false, code: 'failed', message: 'That did not work. Try again.' }))
+          .catch((): ExecuteResult => ({ ok: false, code: 'failed', message: 'نشد. دوباره تلاش کنید.' }))
           .then((r) => cardEvent(cardId, r.ok ? { type: 'EXEC_OK', summary: r.summary } : { type: 'EXEC_ERR', code: r.code, message: r.message }));
         break;
       case 'appendToolNote': {
@@ -951,7 +953,7 @@ export function createChatController(deps: ChatDeps): ChatController {
       switch (eff.type) {
         case 'revalidate': {
           const r: RevalidateResult = await timed(
-            runner.revalidate(stepId(cardId, eff.step)).catch((): RevalidateResult => ({ ok: false, reason: 'Could not check this right now. Try again.' })),
+            runner.revalidate(stepId(cardId, eff.step)).catch((): RevalidateResult => ({ ok: false, reason: 'الان نشد بررسی کرد. دوباره تلاش کنید.' })),
             REVALIDATE_TIMEOUT_MS,
             { ok: false, reason: SLOW_CHECK } as RevalidateResult,
           );
@@ -960,7 +962,7 @@ export function createChatController(deps: ChatDeps): ChatController {
         }
         case 'execute': {
           const r: ExecuteResult = await timed(
-            runner.execute(stepId(cardId, eff.step)).catch((): ExecuteResult => ({ ok: false, code: 'failed', message: 'That did not work. Try again.' })),
+            runner.execute(stepId(cardId, eff.step)).catch((): ExecuteResult => ({ ok: false, code: 'failed', message: 'نشد. دوباره تلاش کنید.' })),
             EXECUTE_TIMEOUT_MS,
             { ok: false, code: 'timeout', message: SLOW_RUN } as ExecuteResult,
           );
@@ -978,7 +980,7 @@ export function createChatController(deps: ChatDeps): ChatController {
           break;
       }
     }
-    return { ok: false, code: 'plan_halted', message: 'The plan stopped. Try again.' };
+    return { ok: false, code: 'plan_halted', message: 'برنامه متوقف شد. دوباره تلاش کنید.' };
   }
 
   // ---- public actions -------------------------------------------------------------------------------
@@ -1029,8 +1031,8 @@ export function createChatController(deps: ChatDeps): ChatController {
     const p = getPrefs();
     dispatch({
       type: 'Send',
-      text: `Tell me more about ${handle}. Is it a good pick?`,
-      display: title ? `Tell me about ${title}` : 'Tell me more about this one. Is it a good pick?',
+      text: `دربارهٔ ${handle} بیشتر بگو. انتخاب خوبی است؟`,
+      display: title ? `دربارهٔ ${title} بگو` : 'دربارهٔ این یکی بیشتر بگو. انتخاب خوبی است؟',
       enabled: p.enabled,
       warningAccepted: p.warningAcceptedAt !== null,
       hasKey: hasKey(),

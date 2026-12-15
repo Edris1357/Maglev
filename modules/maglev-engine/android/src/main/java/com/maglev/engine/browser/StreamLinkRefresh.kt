@@ -39,11 +39,11 @@ object StreamLinkRefresh {
         val html = try {
             fetch(page, userAgent, if (RegistrableHost.same(hostOf(page), hostOf(frameUrl))) cookie else null, if (outer != null) null else referer, readMs)
         } catch (e: IllegalArgumentException) {
-            return Json.failure("INVALID_SOURCE", "That page address isn't one Maglev can read.")
+            return Json.failure("INVALID_SOURCE", "آن نشانی صفحه را برنامه نمی‌تواند بخواند.")
         } catch (e: java.net.SocketTimeoutException) {
-            return Json.failure("NETWORK", "The page took too long to answer.")
+            return Json.failure("NETWORK", "صفحه خیلی دیر جواب داد.")
         } catch (e: Exception) {
-            return Json.failure("NETWORK", "Couldn't read the page.")
+            return Json.failure("NETWORK", "صفحه خوانده نشد.")
         }
         findFresh(foundUrl, html)?.let { return linkedMapOf("ok" to true, "url" to it, "userAgent" to userAgent) }
         // The player is often an iframe of the page: read those too, a few at most, the player's own site first.
@@ -55,7 +55,7 @@ object StreamLinkRefresh {
             }
             findFresh(foundUrl, inner)?.let { return linkedMapOf("ok" to true, "url" to it, "userAgent" to userAgent) }
         }
-        return Json.failure("NOT_FOUND", "The page doesn't hold a new link for this stream.")
+        return Json.failure("NOT_FOUND", "صفحه پیوند تازه‌ای برای این پخش ندارد.")
     }
 
     private val iframeRe = Regex("""<iframe[^>]+?src\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)

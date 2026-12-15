@@ -58,45 +58,45 @@ export default function NetworkAdvancedSettings() {
       <Stack.Screen options={{ headerShown: false }} />
       <NetworkRestartBanner restartPending={restartPending} busy={busy} onRestart={() => void restart()} />
 
-      <SectionHeader title="Connection" />
+      <SectionHeader title="اتصال" />
       <Card>
-        <ListRow title="Incoming port" value={String(n.listeningPort)} onPress={() => setField('port')} />
-        <ListRow title="UPnP" subtitle="Open the port on your router." accessory={sw('UPnP', n.upnpEnabled, (v) => set({ upnpEnabled: v }))} />
-        <ListRow title="DHT" subtitle="Find peers without a tracker." accessory={sw('DHT', n.dhtEnabled, (v) => set({ dhtEnabled: v }))} />
-        <ListRow title="Local peer discovery" subtitle="Find peers on your Wi-Fi." accessory={sw('Local peer discovery', n.lsdEnabled, (v) => set({ lsdEnabled: v }))} />
+        <ListRow title="درگاه ورودی" value={String(n.listeningPort)} onPress={() => setField('port')} />
+        <ListRow title="UPnP" subtitle="درگاه را روی مسیریاب خود باز کنید." accessory={sw('UPnP', n.upnpEnabled, (v) => set({ upnpEnabled: v }))} />
+        <ListRow title="DHT" subtitle="همتایان را بدون ردیاب پیدا کن." accessory={sw('DHT', n.dhtEnabled, (v) => set({ dhtEnabled: v }))} />
+        <ListRow title="کشف همتای محلی" subtitle="همتایان را روی Wi-Fi شما پیدا کن." accessory={sw('کشف همتای محلی', n.lsdEnabled, (v) => set({ lsdEnabled: v }))} />
       </Card>
 
-      <SectionHeader title="Proxy" />
+      <SectionHeader title="پروکسی" />
       <Card>
-        <ListRow title="SOCKS5 proxy" accessory={sw('SOCKS5 proxy', n.proxy.enabled, (v) => setProxy({ enabled: v, type: 'SOCKS5' }))} />
+        <ListRow title="پروکسی SOCKS5" accessory={sw('پروکسی SOCKS5', n.proxy.enabled, (v) => setProxy({ enabled: v, type: 'SOCKS5' }))} />
         {n.proxy.enabled ? (
           <>
-            <ListRow title="Host" value={proxyHostValue} onPress={() => setField('proxyHost')} />
-            <ListRow title="Port" value={String(n.proxy.port)} onPress={() => setField('proxyPort')} />
-            <ListRow title="Username" value={n.proxy.username || 'None'} onPress={() => setField('proxyUser')} />
-            <ListRow title="Password" value={n.proxy.password ? '••••••' : 'None'} onPress={() => setField('proxyPass')} />
+            <ListRow title="میزبان" value={proxyHostValue} onPress={() => setField('proxyHost')} />
+            <ListRow title="درگاه" value={String(n.proxy.port)} onPress={() => setField('proxyPort')} />
+            <ListRow title="نام کاربری" value={n.proxy.username || 'هیچ‌کدام'} onPress={() => setField('proxyUser')} />
+            <ListRow title="گذرواژه" value={n.proxy.password ? '••••••' : 'هیچ‌کدام'} onPress={() => setField('proxyPass')} />
           </>
         ) : null}
       </Card>
-      <Caption>Peer and web traffic only</Caption>
+      <Caption>فقط ترافیک همتا و وب</Caption>
 
-      <SectionHeader title="Encryption" />
+      <SectionHeader title="رمزگذاری" />
       <Card>
         <ListRow title={copy.encryptionTitle} subtitle={encryption.title} pressableRef={encryptionRowRef} onPress={() => setEncryptionOpen(true)} />
       </Card>
       <Caption>{copy.encryptionCaption}</Caption>
 
-      <SectionHeader title="IP blocklist" />
+      <SectionHeader title="فهرست مسدودی IP" />
       <Card>
         <ListRow
-          title="Block bad addresses"
+          title="مسدود کردن نشانی‌های بد"
           subtitle={blocklistLine.text}
           subtitleTone={blocklistLine.danger ? 'danger' : undefined}
-          accessory={sw('Block bad addresses', n.ipFilterEnabled && !!n.ipFilterPath, (v) => set({ ipFilterEnabled: v && !!n.ipFilterPath }))}
+          accessory={sw('مسدود کردن نشانی‌های بد', n.ipFilterEnabled && !!n.ipFilterPath, (v) => set({ ipFilterEnabled: v && !!n.ipFilterPath }))}
         />
       </Card>
-      {fileError ? <Banner tone="danger" title={fileError} actionLabel="Retry" onAction={pickBlocklist} /> : null}
-      <Button label={n.ipFilterPath ? 'Choose another file' : 'Choose blocklist file'} variant="secondary" onPress={pickBlocklist} />
+      {fileError ? <Banner tone="danger" title={fileError} actionLabel="تلاش دوباره" onAction={pickBlocklist} /> : null}
+      <Button label={n.ipFilterPath ? 'انتخاب فایل دیگر' : 'انتخاب فایل فهرست مسدودی'} variant="secondary" onPress={pickBlocklist} />
 
       <Sheet visible={encryptionOpen} onClose={() => setEncryptionOpen(false)} title={copy.encryptionTitle} returnFocusRef={encryptionRowRef} testID="encryption-sheet">
         {ENCRYPTION_CHOICES.map((o) => (
@@ -118,11 +118,11 @@ export default function NetworkAdvancedSettings() {
       </Sheet>
       <InputSheet
         visible={field === 'port'}
-        title="Incoming port"
-        subtitle="Enter a port from 1024 to 65535."
+        title="درگاه ورودی"
+        subtitle="درگاهی از ۱۰۲۴ تا ۶۵۵۳۵ وارد کنید."
         initial={String(n.listeningPort)}
         numeric
-        validate={(r) => (parseIntIn(r, 1024, 65535) === null ? 'Enter a whole number from 1024 to 65535.' : null)}
+        validate={(r) => (parseIntIn(r, 1024, 65535) === null ? 'یک عدد صحیح از ۱۰۲۴ تا ۶۵۵۳۵ وارد کنید.' : null)}
         onClose={() => setField(null)}
         onSubmit={(r) => {
           const v = parseIntIn(r, 1024, 65535);
@@ -132,10 +132,10 @@ export default function NetworkAdvancedSettings() {
       />
       <InputSheet
         visible={field === 'proxyHost'}
-        title="Proxy host"
+        title="میزبان پروکسی"
         initial={n.proxy.host}
         placeholder="127.0.0.1"
-        validate={(r) => (/^[A-Za-z0-9.\-]+$/.test(r) ? null : 'Enter a host name or IP address.')}
+        validate={(r) => (/^[A-Za-z0-9.\-]+$/.test(r) ? null : 'نام میزبان یا نشانی IP وارد کنید.')}
         onClose={() => setField(null)}
         onSubmit={(r) => {
           setProxy({ host: r });
@@ -144,11 +144,11 @@ export default function NetworkAdvancedSettings() {
       />
       <InputSheet
         visible={field === 'proxyPort'}
-        title="Proxy port"
-        subtitle="Enter a port from 1 to 65535."
+        title="درگاه پروکسی"
+        subtitle="درگاهی از ۱ تا ۶۵۵۳۵ وارد کنید."
         initial={String(n.proxy.port)}
         numeric
-        validate={(r) => (parseIntIn(r, 1, 65535) === null ? 'Enter a whole number from 1 to 65535.' : null)}
+        validate={(r) => (parseIntIn(r, 1, 65535) === null ? 'یک عدد صحیح از ۱ تا ۶۵۵۳۵ وارد کنید.' : null)}
         onClose={() => setField(null)}
         onSubmit={(r) => {
           const v = parseIntIn(r, 1, 65535);
@@ -158,8 +158,8 @@ export default function NetworkAdvancedSettings() {
       />
       <InputSheet
         visible={field === 'proxyUser'}
-        title="Proxy username"
-        subtitle="Leave empty for none."
+        title="نام کاربری پروکسی"
+        subtitle="برای هیچ‌کدام خالی بگذارید."
         initial={n.proxy.username ?? ''}
         validate={() => null}
         onClose={() => setField(null)}
@@ -170,8 +170,8 @@ export default function NetworkAdvancedSettings() {
       />
       <InputSheet
         visible={field === 'proxyPass'}
-        title="Proxy password"
-        subtitle="Leave empty for none."
+        title="گذرواژهٔ پروکسی"
+        subtitle="برای هیچ‌کدام خالی بگذارید."
         initial={n.proxy.password ?? ''}
         secure
         validate={() => null}

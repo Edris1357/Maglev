@@ -41,7 +41,7 @@ export function ProgressSquares({ index, total }: ProgressSquaresProps) {
       style={styles.row}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`Step ${index + 1} of ${total}`}
+      accessibilityLabel={`گام ${index + 1} از ${total}`}
       accessibilityValue={{ min: 1, max: total, now: index + 1 }}
     >
       {Array.from({ length: total }, (_, i) => {

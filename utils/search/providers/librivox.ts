@@ -13,7 +13,7 @@ export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
   if (json && typeof json === 'object' && !Array.isArray(json.books) && typeof json.error === 'string') return [];
   const books = json?.books;
-  if (!Array.isArray(books)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(books)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const b of books) {
     const id = typeof b?.id === 'string' || typeof b?.id === 'number' ? String(b.id) : '';

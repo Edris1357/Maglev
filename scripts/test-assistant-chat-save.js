@@ -299,7 +299,7 @@ async function main() {
     );
     const b = reboot(st);
     const it = (id) => b.chat().items.find((i) => i.id === id);
-    check('open card restores as expired', it('c1').state.kind === 'expired' && /Expired/.test(it('c1').state.caption), it('c1').state);
+    check('open card restores as expired', it('c1').state.kind === 'expired' && /منقضی شده است/.test(it('c1').state.caption), it('c1').state);
     check('a card that was executing restores as expired', it('c2').state.kind === 'expired');
     check('a finished card stays done', it('c3').state.kind === 'done');
     check('result cards restore expired', it('x1').results.every((r) => r.expired === true));

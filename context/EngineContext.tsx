@@ -832,7 +832,7 @@ export const EngineProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             try {
               res = sent === 'pause' ? await maglevEngine.pause(id) : await maglevEngine.resume(id);
             } catch (e) {
-              res = { ok: false, code: 'INTERNAL', debugMessage: e instanceof Error ? e.message : 'Engine call failed' };
+              res = { ok: false, code: 'INTERNAL', debugMessage: e instanceof Error ? e.message : 'تماس با موتور دانلود ناموفق بود' };
             }
           }
           tapQueues.current.delete(id);
@@ -981,7 +981,7 @@ export const EngineProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (ids.length === 0 && downloadIds.length === 0) return;
       flushRemoval(); // a second removal ends the first one's undo window
       // Names come before the rows are hidden. Torrent names first, then link names, matching runRemoval's order.
-      const names = [...ids.map(nameOf), ...downloadIds.map((id) => downloadsRef.current.find((d) => d.id === id)?.name ?? 'download')];
+      const names = [...ids.map(nameOf), ...downloadIds.map((id) => downloadsRef.current.find((d) => d.id === id)?.name ?? 'دانلود')];
       if (ids.length > 0) setRemoving((prev) => [...prev, ...ids]);
       if (downloadIds.length > 0) setRemovingDl((prev) => [...prev, ...downloadIds]);
       const timer = setTimeout(flushRemoval, undoMs.current);
@@ -990,7 +990,7 @@ export const EngineProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       showNotice(
         {
           message: names.length === 1 ? notices.engine.removed(names[0]) : notices.engine.removedMany(names.length),
-          actionLabel: 'Undo',
+          actionLabel: 'برگردان',
           onAction: undoRemove,
         },
         null

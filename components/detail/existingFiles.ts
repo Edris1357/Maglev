@@ -57,7 +57,7 @@ export function filesHereSheet(
 ): ExistingSheet {
   return {
     title: copy.filesHere.title(existing.files),
-    line: { icon: 'folder', text: `${formatBytes(existing.bytes)} of ${formatBytes(existing.ofBytes)}` },
+    line: { icon: 'folder', text: `${formatBytes(existing.bytes)} از ${formatBytes(existing.ofBytes)}` },
     details: canContinue ? copy.filesHere.detailsContinue : copy.filesHere.detailsNoAccess,
     buttons: canContinue
       ? [b('continue', 'primary'), b('newFolder', 'secondary'), b('notNow', 'ghost')]

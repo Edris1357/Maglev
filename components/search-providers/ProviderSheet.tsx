@@ -103,8 +103,8 @@ export function ProviderSheet({
 
         <View style={styles.headRow}>
           <Monogram abbr={provider.abbr} tint={enabled} />
-          <Text style={styles.headText}>{enabled ? 'Used when you search' : 'Not used for search'}</Text>
-          <Toggle value={enabled} onValueChange={onToggle} disabled={!!provider.turnedOff} accessibilityLabel={`Use ${provider.name} for search`} />
+          <Text style={styles.headText}>{enabled ? 'هنگام جستجو به کار می‌رود' : 'برای جستجو به کار نمی‌رود'}</Text>
+          <Toggle value={enabled} onValueChange={onToggle} disabled={!!provider.turnedOff} accessibilityLabel={`استفاده از ${provider.name} برای جستجو`} />
         </View>
 
         <View style={styles.testRow} accessibilityLiveRegion="polite">
@@ -115,38 +115,38 @@ export function ProviderSheet({
           )}
           <Text style={styles.testText}>
             {testing
-              ? 'Checking…'
+              ? 'در حال بررسی…'
               : test
                 ? test.ok
-                  ? `Answered in ${formatSeconds(test.ms)}`
-                  : test.message || "Didn't answer"
-                : 'Not checked yet'}
+                  ? `در ${formatSeconds(test.ms)} پاسخ داد`
+                  : test.message || 'پاسخ نداد'
+                : 'هنوز بررسی نشده'}
           </Text>
-          <Button label="Test now" variant="secondary" onPress={onTest} loading={testing} />
+          <Button label="اکنون بیازما" variant="secondary" onPress={onTest} loading={testing} />
         </View>
 
         <View style={styles.group}>
           <TextField
             onSurface
-            label="Address"
+            label="نشانی"
             value={address}
             onChangeText={setAddress}
             onBlur={commitAddress}
             mono
             keyboardType="url"
-            accessibilityLabel={`${provider.name} address`}
+            accessibilityLabel={`نشانی ${provider.name}`}
           />
           <View style={styles.hintRow}>
-            <Text style={styles.hint}>Use a mirror if this address is blocked on your network.</Text>
+            <Text style={styles.hint}>اگر این نشانی در شبکه‌تان مسدود است، از آینه استفاده کنید.</Text>
             {modified ? (
-              <Button label="Reset" variant="ghost" onPress={() => onAddress('')} accessibilityLabel="Reset address to default" />
+              <Button label="بازنشانی" variant="ghost" onPress={() => onAddress('')} accessibilityLabel="بازنشانی نشانی به پیش‌فرض" />
             ) : null}
           </View>
         </View>
 
         {cats.length > 1 ? (
           <View style={styles.group}>
-            <Text style={styles.label}>Use for</Text>
+            <Text style={styles.label}>کاربرد برای</Text>
             <View style={styles.wrap}>
               {cats.map((c) => (
                 <Chip key={c} label={CATEGORY_LABEL[c]} selected={chosen.includes(c)} onPress={() => toggleCat(c)} />
@@ -157,19 +157,19 @@ export function ProviderSheet({
 
         {enabled && position >= 0 ? (
           <View style={styles.group}>
-            <Text style={styles.label}>Priority</Text>
+            <Text style={styles.label}>اولویت</Text>
             <Text style={styles.hint}>
-              Number {position + 1} of {onCount}. When two sources return the same torrent, the higher one wins.
+              شمارهٔ {(position + 1).toLocaleString('fa-IR')} از {onCount.toLocaleString('fa-IR')}. وقتی دو منبع یک تورنت را برگردانند، بالاتر برنده است.
             </Text>
             <View style={styles.wrap}>
-              <Button label="Move up" variant="secondary" onPress={() => onMove(-1)} disabled={position === 0} />
-              <Button label="Move down" variant="secondary" onPress={() => onMove(1)} disabled={position === onCount - 1} />
+              <Button label="انتقال به بالا" variant="secondary" onPress={() => onMove(-1)} disabled={position === 0} />
+              <Button label="انتقال به پایین" variant="secondary" onPress={() => onMove(1)} disabled={position === onCount - 1} />
             </View>
           </View>
         ) : null}
 
-        {onRemove ? <Button label="Remove indexer" variant="danger" onPress={onRemove} /> : null}
-        <Button label="Done" onPress={done} fullWidth />
+        {onRemove ? <Button label="حذف نمایه‌ساز" variant="danger" onPress={onRemove} /> : null}
+        <Button label="تمام" onPress={done} fullWidth />
       </ScrollView>
     </Sheet>
   );

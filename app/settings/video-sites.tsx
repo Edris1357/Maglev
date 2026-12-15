@@ -20,8 +20,8 @@ const SHARE_ACTIONS: readonly { value: ShareAction; label: string }[] = [
 
 
 const TYPES: readonly { value: VideoType; label: string }[] = [
-  { value: 'video', label: 'Video' },
-  { value: 'audio', label: 'Audio' },
+  { value: 'video', label: 'ویدیو' },
+  { value: 'audio', label: 'صدا' },
 ];
 
 // The list goes up to 2160p and has no "Best available": 4K only when it is picked here. Default 1080p.
@@ -32,12 +32,12 @@ const QUALITIES: readonly { value: StreamQuality; label: string }[] = [
   { value: '720', label: '720p' },
   { value: '480', label: '480p' },
   { value: '360', label: '360p' },
-  { value: 'ask', label: 'Ask each time' },
+  { value: 'ask', label: 'هر بار بپرس' },
 ];
 
 const LANGUAGES: readonly { value: SoundLanguage; label: string }[] = [
-  { value: 'original', label: 'Original' },
-  { value: 'phone', label: "Phone's language" },
+  { value: 'original', label: 'اصلی' },
+  { value: 'phone', label: 'زبان گوشی' },
 ];
 
 const AUDIO_QUALITY_OPTIONS = AUDIO_QUALITIES.map((value) => ({ value, label: audioCopy.qualities[value] }));
@@ -92,7 +92,7 @@ export default function VideoSitesSettings() {
   );
 
   return (
-    <SettingsPage title="Video sites">
+    <SettingsPage title="سایت‌های ویدیو">
       <Stack.Screen options={{ headerShown: false }} />
       <Card>
         <ChipGroup
@@ -106,14 +106,14 @@ export default function VideoSitesSettings() {
           <ListRow
             title={videoSitesCopy.shareAction.turnOnNotifications}
             onPress={() => void maglevEngine.openNotificationSettings(permissionGranted ? 'problems' : 'completed')}
-            accessibilityHint="Opens Android settings"
+            accessibilityHint="تنظیمات اندروید را باز می‌کند"
           />
         ) : null}
       </Card>
       <Card>
         <ChipGroup
-          label="Save as"
-          caption="Used for video links. Audio uses the audio settings below."
+          label="ذخیره به‌صورت"
+          caption="برای لینک‌های ویدیو استفاده می‌شود. صدا از تنظیمات صدای پایین استفاده می‌کند."
           options={TYPES}
           value={prefs.videoType}
           onChange={(videoType) => setPrefs({ videoType })}
@@ -121,8 +121,8 @@ export default function VideoSitesSettings() {
       </Card>
       <Card>
         <ChipGroup
-          label="Video quality"
-          caption="Maglev takes this height, or the closest one below it. HDR versions are their own choices on the download screen and are never picked for you."
+          label="کیفیت ویدیو"
+          caption="برنامه همین ارتفاع یا نزدیک‌ترین ارتفاع پایین‌تر از آن را می‌گیرد. نسخه‌های HDR در صفحهٔ دانلود انتخاب‌های جداگانهٔ خودشان را دارند و هرگز برای شما انتخاب نمی‌شوند."
           options={QUALITIES}
           value={prefs.streamQuality}
           onChange={(streamQuality) => setPrefs({ streamQuality })}
@@ -130,8 +130,8 @@ export default function VideoSitesSettings() {
       </Card>
       <Card>
         <ChipGroup
-          label="Sound language"
-          caption="Used when a video has more than one. If it has none in your language, you get the original."
+          label="زبان صدا"
+          caption="وقتی ویدیو بیش از یک زبان دارد استفاده می‌شود. اگر به زبان شما نداشت، نسخهٔ اصلی را می‌گیرید."
           options={LANGUAGES}
           value={prefs.soundLanguage}
           onChange={(soundLanguage) => setPrefs({ soundLanguage })}

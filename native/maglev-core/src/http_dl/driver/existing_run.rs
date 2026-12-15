@@ -1,7 +1,7 @@
 //! Files already in the folder, as the driver meets them: the look at the first probe, and the user's answer.
 //!
 //! The pure rules are in `http_dl::existing`. A found file never changes without an answer: a finished file waits as
-//! "Already here" until Keep file or Download again; Maglev's own part files wait for Continue or Start over (a plain
+//! "از قبل اینجاست" until Keep file or Download again; Maglev's own part files wait for Continue or Start over (a plain
 //! link's own part with the same link just continues). Another app's shorter file is offered as a part too; Continue
 //! takes it over through the folder the user allowed (`take_over_part`), the same way a torrent's files are.
 
@@ -36,7 +36,7 @@ fn own_record(side: &Path, side_url: &str, total: u64) -> bool {
 }
 
 fn different_notice(wanted: &str, name: &str) -> String {
-    format!("A different file called {wanted} was already here. This one is saved as {name}.")
+    format!("فایل دیگری به نام {wanted} از قبل اینجا بود. این یکی با نام {name} ذخیره می‌شود.")
 }
 
 impl Downloads {
@@ -223,9 +223,9 @@ impl Downloads {
             return Err(EngineError::not_found());
         };
         let Some(ex) = existing else {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This download isn't waiting on a file"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "این دانلود در انتظار فایل نیست"));
         };
-        let bad = || Err(EngineError::new(ErrorCode::InvalidArgument, "That answer doesn't fit this file"));
+        let bad = || Err(EngineError::new(ErrorCode::InvalidArgument, "آن پاسخ با این فایل جور نیست"));
         match (ex.kind, action) {
             (Kind::Finished, "keep") => {
                 if ex.own {
@@ -247,7 +247,7 @@ impl Downloads {
             }
             // Another app's part: Continue goes through `take_over_part`, which needs the folder grant.
             (Kind::Part, "continue") if !ex.own => {
-                Err(EngineError::new(ErrorCode::Permission, "Allow this folder for Maglev first."))
+                Err(EngineError::new(ErrorCode::Permission, "اول این پوشه را برای دانلودر ادریس اجازه بدهید."))
             }
             (Kind::Part, "continue") => {
                 self.update(id, |r, _| {
@@ -338,10 +338,10 @@ impl Downloads {
             return Err(EngineError::not_found());
         };
         if !existing.as_ref().is_some_and(|e| e.kind == Kind::Part && !e.own) {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This download isn't waiting on a file"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "این دانلود در انتظار فایل نیست"));
         }
-        let total = total.ok_or_else(|| EngineError::new(ErrorCode::InvalidState, "This download isn't waiting on a file"))?;
-        let no_access = || EngineError::new(ErrorCode::Permission, "No access to this folder");
+        let total = total.ok_or_else(|| EngineError::new(ErrorCode::InvalidState, "این دانلود در انتظار فایل نیست"))?;
+        let no_access = || EngineError::new(ErrorCode::Permission, "به این پوشه دسترسی نیست");
         let fin = final_path(&folder, &name);
         let part = part_path(&folder, &name);
         let side = sidecar_path(&folder, &name);
@@ -349,11 +349,11 @@ impl Downloads {
         // One Continue at a time for this download and for this file: a second one would delete the copy the first
         // just made, and the first would then delete the original.
         let Some(_claim) = claim(vec![format!("download:{id}"), fin_s.clone()]) else {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This file is already being continued."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "این فایل از قبل در حال ادامه است."));
         };
         // Nothing is cleaned up unless the original is there: every file below is then only a copy of it.
         if fin.symlink_metadata().is_err() {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This file isn't here any more."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "این فایل دیگر اینجا نیست."));
         }
         // This download's own temporary name: a copy an earlier Continue left when Android closed Maglev.
         let temp = temp_path(&part, &run_tag(id));
@@ -361,10 +361,10 @@ impl Downloads {
         let src = io.open(&fin_s).ok_or_else(no_access)?;
         let stamp = Stamp::of(&src).map_err(|_| no_access())?;
         if stamp.size == 0 || stamp.size >= total {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This file isn't part of the link any more."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "این فایل دیگر بخشی از لینک نیست."));
         }
         if free_space(&folder).is_some_and(|f| f < stamp.size.saturating_add(crate::takeover::SPACE_MARGIN)) {
-            return Err(EngineError::new(ErrorCode::DiskFull, "Not enough space to continue this file."));
+            return Err(EngineError::new(ErrorCode::DiskFull, "برای ادامهٔ این فایل فضا کافی نیست."));
         }
         let copy = (|| -> io::Result<()> {
             let out = std::fs::OpenOptions::new().write(true).create_new(true).open(&temp)?;
@@ -403,7 +403,7 @@ impl Downloads {
         if part.symlink_metadata().is_ok() {
             if !own_leftover(&part, &side, &side_url, total) {
                 let _ = std::fs::remove_file(&temp);
-                return Err(EngineError::new(ErrorCode::InvalidState, "Another part of this file is already here."));
+                return Err(EngineError::new(ErrorCode::InvalidState, "بخش دیگری از این فایل از قبل اینجاست."));
             }
             let _ = std::fs::remove_file(&part);
             let _ = std::fs::remove_file(&side);
@@ -416,12 +416,12 @@ impl Downloads {
         if record.save(&side).is_err() {
             let _ = std::fs::remove_file(&temp);
             let _ = std::fs::remove_file(&side);
-            return Err(EngineError::internal("Couldn't continue this file. Try again."));
+            return Err(EngineError::internal("این فایل ادامه نیافت. دوباره تلاش کنید."));
         }
         if rename_no_replace(&temp, &part).is_err() {
             let _ = std::fs::remove_file(&temp);
             let _ = std::fs::remove_file(&side);
-            return Err(EngineError::internal("Couldn't continue this file. Try again."));
+            return Err(EngineError::internal("این فایل ادامه نیافت. دوباره تلاش کنید."));
         }
         // The copy is dropped only while the original still holds its bytes.
         let drop_copy = || {
@@ -439,7 +439,7 @@ impl Downloads {
         let original_left = fin.symlink_metadata().is_ok() && io.open(&fin_s).is_some_and(|f| unchanged(&stamp, &f, &part));
         if original_left || (!fresh_ok && fin.symlink_metadata().is_ok()) {
             drop_copy();
-            return Err(if fresh_ok { no_access() } else { EngineError::new(ErrorCode::InvalidState, "The file changed. Try again.") });
+            return Err(if fresh_ok { no_access() } else { EngineError::new(ErrorCode::InvalidState, "فایل عوض شد. دوباره تلاش کنید.") });
         }
         self.update(id, |r, _| {
             r.existing = None;

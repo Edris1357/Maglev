@@ -19,7 +19,7 @@ import { dayKey, dayNumber } from '../../utils/stats/time';
 import { useMotion } from '../ui/useMotion';
 
 const GB = 1024 ** 3;
-const TITLES: Record<string, string> = { gb100: '100 GB', dl1000: '1,000', first4k: '4K', firstDebrid: 'Debrid', night50: 'Night train', tb1: '1 TB', dl5000: '5,000' };
+const TITLES: Record<string, string> = { gb100: '۱۰۰ گیگابایت', dl1000: '1,000', first4k: '4K', firstDebrid: 'Debrid', night50: 'قطار شبانه', tb1: '۱ ترابایت', dl5000: '5,000' };
 const ORDER = ['gb100', 'dl1000', 'first4k', 'streak', 'firstDebrid', 'night50', 'tb1', 'dl5000'] as const;
 
 export function RecordsSection({ slice, cards, today, kind, off, now, onTicket }: SectionProps & { off: boolean; now: number; onTicket: () => void }) {
@@ -37,7 +37,7 @@ export function RecordsSection({ slice, cards, today, kind, off, now, onTicket }
     const t = view(key);
     if (!t) continue;
     if (key === 'streak') {
-      if (t.reached && t.from != null && t.to != null) tickets.push({ key, title: `${t.days} days`, sub: C.streak.milestones.streak, date: spanLabel(t.from, t.to), state: 'earned' });
+      if (t.reached && t.from != null && t.to != null) tickets.push({ key, title: `${t.days} روز`, sub: C.streak.milestones.streak, date: spanLabel(t.from, t.to), state: 'earned' });
       continue;
     }
     if (t.reached) {
@@ -120,7 +120,7 @@ export function RecordsSection({ slice, cards, today, kind, off, now, onTicket }
             <Text style={h.bk}>{bd.button}</Text>
             <Text style={s.cap}>{bd.sub}</Text>
           </View>
-          <PixelIcon name={board ? 'chevron-down' : 'chevron-right'} size={16} color={colors.textMuted} />
+          <View style={{ transform: [{ scaleX: -1 }] }}><PixelIcon name={board ? 'chevron-down' : 'chevron-right'} size={16} color={colors.textMuted} /></View>
         </PressableScale>
         {board ? (
           <View style={h.board}>
@@ -133,7 +133,7 @@ export function RecordsSection({ slice, cards, today, kind, off, now, onTicket }
             ])}
             {rows(bd.p3, [[bd.firstTry, fmtCount(b.firstTry)], [bd.retried, fmtCount(b.retried)], [bd.failed, fmtCount(b.failed)], [bd.cancelled, fmtCount(b.cancelled)]])}
             {rows(bd.p4, [
-              [bd.downloading, b.downloadingSecs > 0 ? fmtDuration(b.downloadingSecs) : '0 min'],
+              [bd.downloading, b.downloadingSecs > 0 ? fmtDuration(b.downloadingSecs) : '۰ دقیقه'],
               [bd.avgWait, b.avgWaitSecs == null ? '—' : fmtDuration(Math.max(1, Math.round(b.avgWaitSecs)))],
               [bd.kept, fmtCount(b.recordsKept)],
             ])}

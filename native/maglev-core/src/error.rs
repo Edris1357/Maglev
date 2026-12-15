@@ -70,11 +70,22 @@ pub enum ErrorCode {
     Debrid(crate::debrid::errors::DebridCode),
 }
 
+/// Persian digits (۰۱۲۳۴۵۶۷۸۹) for a number inside a user-facing message.
+pub fn fa_digits(n: impl std::fmt::Display) -> String {
+    n.to_string()
+        .chars()
+        .map(|c| match c {
+            '0'..='9' => char::from_u32('۰' as u32 + (c as u32 - '0' as u32)).unwrap_or(c),
+            _ => c,
+        })
+        .collect()
+}
+
 /// Copy of the stream errors. `scripts/test-stream-contract.js` checks these strings.
-pub const STREAM_PROTECTED_MSG: &str = "This stream is protected. Maglev can't save it.";
-pub const STREAM_LIVE_MSG: &str = "This is a live stream. Maglev can only save videos that have an end.";
-pub const STREAM_UNSUPPORTED_MSG: &str = "Maglev can't save this kind of stream yet.";
-pub const MUX_FAILED_MSG: &str = "Couldn't join the video and audio. Try again.";
+pub const STREAM_PROTECTED_MSG: &str = "این پخش محافظت‌شده است. دانلودر ادریس نمی‌تواند ذخیره‌اش کند.";
+pub const STREAM_LIVE_MSG: &str = "این پخش زنده است. دانلودر ادریس فقط ویدیوهایی را ذخیره می‌کند که پایان دارند.";
+pub const STREAM_UNSUPPORTED_MSG: &str = "دانلودر ادریس هنوز این گونه پخش را ذخیره نمی‌کند.";
+pub const MUX_FAILED_MSG: &str = "ویدیو و صدا به هم وصل نشدند. دوباره تلاش کنید.";
 
 impl ErrorCode {
     pub fn as_str(&self) -> &'static str {
@@ -164,7 +175,7 @@ impl EngineError {
     pub fn duplicate(id: impl Into<String>) -> Self {
         Self {
             code: ErrorCode::Duplicate,
-            message: "This torrent is already in your list".to_string(),
+            message: "این تورنت از قبل در فهرست شماست".to_string(),
             id: Some(id.into()),
             retry_after_secs: None,
             merged_trackers: None,
@@ -175,7 +186,7 @@ impl EngineError {
     /// The torrent is already fetched through a debrid service.
     pub fn duplicate_in_debrid(id: impl Into<String>) -> Self {
         Self {
-            message: "This torrent is already downloading through a debrid service".to_string(),
+            message: "این تورنت از قبل از راه یک سرویس Debrid در حال دانلود است".to_string(),
             ..Self::duplicate(id)
         }
     }
@@ -183,7 +194,7 @@ impl EngineError {
     /// The torrent is already in Maglev's own engine, so a debrid job would fetch it twice.
     pub fn duplicate_in_maglev(id: impl Into<String>) -> Self {
         Self {
-            message: "This torrent is already in Maglev.".to_string(),
+            message: "این تورنت از قبل در دانلودر ادریس است.".to_string(),
             ..Self::duplicate(id)
         }
     }
@@ -197,13 +208,13 @@ impl EngineError {
     }
 
     pub fn not_found() -> Self {
-        Self::new(ErrorCode::NotFound, "That torrent isn't in your list")
+        Self::new(ErrorCode::NotFound, "آن تورنت در فهرست شما نیست")
     }
 
     pub fn not_initialized() -> Self {
         Self::new(
             ErrorCode::NotInitialized,
-            "The download engine isn't running yet",
+            "موتور دانلود هنوز اجرا نشده است",
         )
     }
 
@@ -242,7 +253,7 @@ impl std::error::Error for EngineError {}
 
 /// Shown when a Rust panic is caught at the JNI boundary.
 pub fn panic_envelope() -> String {
-    EngineError::internal("Something went wrong inside the download engine").to_json()
+    EngineError::internal("درون موتور دانلود مشکلی پیش آمد").to_json()
 }
 
 /// `{"ok":true}` with the fields of `payload` merged in. A payload that is not a
@@ -261,7 +272,7 @@ pub fn ok_envelope<T: Serialize>(payload: &T) -> String {
             m.insert("value".into(), other);
         }
         Err(_) => {
-            return EngineError::internal("Couldn't encode the engine's answer").to_json();
+            return EngineError::internal("پاسخ موتور نوشته نشد").to_json();
         }
     }
     Value::Object(m).to_string()
@@ -278,7 +289,7 @@ pub fn result_envelope<T: Serialize>(r: Result<T, EngineError>) -> String {
     }
 }
 
-/// Maps a raw runtime error text (anyhow chain, OS error) to a code and a plain English message.
+/// Maps a raw runtime error text (anyhow chain, OS error) to a code and a plain Persian message.
 /// The raw text is only used for matching; it is never shown to the user.
 pub fn classify_runtime_error(raw: &str) -> (ErrorCode, String) {
     let t = raw.to_ascii_lowercase();
@@ -290,7 +301,7 @@ pub fn classify_runtime_error(raw: &str) -> (ErrorCode, String) {
     {
         return (
             ErrorCode::DiskFull,
-            "Storage is full. Free up some space, then resume.".to_string(),
+            "حافظه پر است. کمی فضا آزاد کنید، بعد ادامه دهید.".to_string(),
         );
     }
     if t.contains("permission denied")
@@ -302,7 +313,7 @@ pub fn classify_runtime_error(raw: &str) -> (ErrorCode, String) {
     {
         return (
             ErrorCode::Permission,
-            "Maglev can't write to this download folder. Check the folder permission.".to_string(),
+            "دانلودر ادریس در این پوشهٔ دانلود نمی‌نویسد. اجازهٔ پوشه را بررسی کنید.".to_string(),
         );
     }
     if t.contains("no such file")
@@ -312,18 +323,18 @@ pub fn classify_runtime_error(raw: &str) -> (ErrorCode, String) {
     {
         return (
             ErrorCode::FilesMissing,
-            "Some downloaded files are missing. Recheck to download them again.".to_string(),
+            "بعضی فایل‌های دانلودشده نیستند. بررسی دوباره کنید تا دوباره دانلود شوند.".to_string(),
         );
     }
     if t.contains("tracker") {
         return (
             ErrorCode::Tracker,
-            "A tracker isn't responding.".to_string(),
+            "یک ردیاب پاسخ نمی‌دهد.".to_string(),
         );
     }
     (
         ErrorCode::Internal,
-        "Something went wrong with this torrent.".to_string(),
+        "برای این تورنت مشکلی پیش آمد.".to_string(),
     )
 }
 
@@ -339,7 +350,7 @@ pub fn classify_add_error(raw: &str) -> EngineError {
     {
         return EngineError::new(
             ErrorCode::InvalidSource,
-            "That doesn't look like a valid torrent",
+            "این تورنت معتبری به نظر نمی‌رسد",
         );
     }
     let (code, message) = classify_runtime_error(raw);
@@ -363,12 +374,12 @@ pub fn classify_add_error(raw: &str) -> EngineError {
     if NETWORK_HINTS.iter().any(|h| t.contains(h)) {
         return EngineError::new(
             ErrorCode::Network,
-            "Couldn't reach the torrent. Check your connection and try again.",
+            "به تورنت نرسیدیم. اتصالتان را بررسی کنید و دوباره تلاش کنید.",
         );
     }
     let first = raw.lines().next().unwrap_or("").trim();
     let detail: String = first.chars().take(200).collect();
-    EngineError::internal(format!("Couldn't add this torrent: {detail}"))
+    EngineError::internal(format!("این تورنت اضافه نشد: {detail}"))
 }
 
 #[cfg(test)]
@@ -379,7 +390,7 @@ mod tests {
     fn enospc_maps_to_disk_full() {
         let (c, m) = classify_runtime_error("write failed\n\nCaused by:\n    No space left on device (os error 28)");
         assert_eq!(c, ErrorCode::DiskFull);
-        assert!(m.contains("Storage is full"));
+        assert!(m.contains("حافظه پر است"));
         assert_eq!(classify_runtime_error("os error 28").0, ErrorCode::DiskFull);
     }
 

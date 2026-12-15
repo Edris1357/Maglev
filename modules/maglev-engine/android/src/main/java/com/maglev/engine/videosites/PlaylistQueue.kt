@@ -101,11 +101,11 @@ object PlaylistQueue {
      */
     fun start(c: Context, spec: Map<String, Any?>): Map<String, Any?> {
         val entries = Json.list(spec["entries"]).take(MAX_ENTRIES)
-        if (entries.isEmpty()) return Json.failure("INVALID_ARGUMENT", "Pick at least one video.")
+        if (entries.isEmpty()) return Json.failure("INVALID_ARGUMENT", "دست‌کم یک ویدیو انتخاب کنید.")
         val quality = (spec["quality"] as? String)?.takeIf { it in QUALITIES } ?: "720p"
         val useAccount = spec["useAccount"] == true
         val usedSite = (spec["usedSite"] as? String)?.takeIf { it.isNotBlank() }?.let { SignInSites.siteOf(it) }
-        if (useAccount && usedSite == null) return Json.failure("INVALID_ARGUMENT", "Pick the site the account is for.")
+        if (useAccount && usedSite == null) return Json.failure("INVALID_ARGUMENT", "سایتی را که حساب برای آن است انتخاب کنید.")
         val id = VideoWork.newId("queue")
         val arr = JSONArray()
         // Every update finds its entry by id, so two entries sharing one (the screen numbers entries without an id per page)
@@ -128,7 +128,7 @@ object PlaylistQueue {
             (e["kind"] as? String)?.takeIf { it == "photo" || it == "video" }?.let { entry.put("kind", it) }
             arr.put(entry)
         }
-        if (arr.length() == 0) return Json.failure("INVALID_ARGUMENT", "Pick at least one video.")
+        if (arr.length() == 0) return Json.failure("INVALID_ARGUMENT", "دست‌کم یک ویدیو انتخاب کنید.")
         val q = JSONObject()
             .put("id", id)
             .put("kind", "queue")
@@ -161,7 +161,7 @@ object PlaylistQueue {
             synchronized(VideoWork.lock) { VideoWork.save(c, q) }
         } catch (t: Throwable) {
             if (useAccount) SignInGrants.revokeQueue(c, id)
-            return Json.failure("DISK_FULL", "Couldn't save the list of videos.")
+            return Json.failure("DISK_FULL", "فهرست ویدیوها ذخیره نشد.")
         }
         // The app is on screen, so Android lets the service start; it keeps running while the queue has work.
         BackgroundStart.start(c, MaglevTorrentService.ACTION_START)
@@ -200,11 +200,11 @@ object PlaylistQueue {
                     .put("result", "waiting"),
             )
         }
-        if (arr.length() == 0) return Json.failure("INVALID_ARGUMENT", "Pick at least one link.")
+        if (arr.length() == 0) return Json.failure("INVALID_ARGUMENT", "دست‌کم یک پیوند انتخاب کنید.")
         // The runner cannot work without the downloader: say so now, so the screen offers to start it, and nothing is saved.
         EngineHost.attach(c)
         val started = EngineHost.ensureStarted()
-        if (started["ok"] != true) return Json.failure("NOT_INITIALIZED", (started["message"] as? String) ?: "The downloader isn't running.")
+        if (started["ok"] != true) return Json.failure("NOT_INITIALIZED", (started["message"] as? String) ?: "دانلودکننده در حال اجرا نیست.")
         val id = VideoWork.newId("queue")
         val q = JSONObject()
             .put("id", id)
@@ -223,7 +223,7 @@ object PlaylistQueue {
         try {
             synchronized(VideoWork.lock) { VideoWork.save(c, q) }
         } catch (t: Throwable) {
-            return Json.failure("DISK_FULL", "Couldn't save the list of links.")
+            return Json.failure("DISK_FULL", "فهرست پیوندها ذخیره نشد.")
         }
         BackgroundStart.start(c, MaglevTorrentService.ACTION_START)
         kick(c)
@@ -232,8 +232,8 @@ object PlaylistQueue {
 
     /** `linkQueueGet`: the queue with every entry, for Show details. */
     fun get(c: Context, id: String): Map<String, Any?> {
-        val q = synchronized(VideoWork.lock) { VideoWork.load(c, id) } ?: return Json.failure("NOT_FOUND", "That list is gone.")
-        if (q.optString("kind") != "queue") return Json.failure("NOT_FOUND", "That list is gone.")
+        val q = synchronized(VideoWork.lock) { VideoWork.load(c, id) } ?: return Json.failure("NOT_FOUND", "آن فهرست دیگر نیست.")
+        if (q.optString("kind") != "queue") return Json.failure("NOT_FOUND", "آن فهرست دیگر نیست.")
         return mapOf("ok" to true, "queue" to toMap(q, withEntries = true))
     }
 
@@ -254,7 +254,7 @@ object PlaylistQueue {
                 entries(q).mapNotNull { resumeTarget(it) }
             }
         } catch (t: Throwable) {
-            return Json.failure("DISK_FULL", "Couldn't save the list of videos.")
+            return Json.failure("DISK_FULL", "فهرست ویدیوها ذخیره نشد.")
         }
         var started = 0
         for ((torrent, d) in ids) if ((if (torrent) EngineHost.resumeTorrent(d) else EngineHost.resumeDownload(d))["ok"] == true) started++
@@ -437,7 +437,7 @@ object PlaylistQueue {
     private val retryLock = Any()
 
     private fun retryWithAccountLocked(c: Context, id: String): Map<String, Any?> {
-        val refused = Json.failure("INVALID_STATE", "These can't be run again.")
+        val refused = Json.failure("INVALID_STATE", "این‌ها دوباره اجرا نمی‌شوند.")
         val q0 = synchronized(VideoWork.lock) { VideoWork.load(c, id) } ?: return refused
         val sites = retrySites(q0) ?: return refused
         if (sites.isEmpty()) return refused
@@ -1066,7 +1066,7 @@ object PlaylistQueue {
     fun undo(c: Context, id: String): Map<String, Any?> {
         synchronized(VideoWork.lock) {
             val q = VideoWork.load(c, id) ?: return mapOf("ok" to true)
-            if (!q.optBoolean("batch")) return Json.failure("INVALID_STATE", "That list can't be undone.")
+            if (!q.optBoolean("batch")) return Json.failure("INVALID_STATE", "آن فهرست برگردانده نمی‌شود.")
             if (q.optString("state") == "undoing" || q.optString("state") == "undone") return mapOf("ok" to true)
             adoptAdding(q)
             endAll(q, "stopped")

@@ -13,9 +13,9 @@ import { SPEED_LABELS } from '../../utils/stats/slice';
 import { fmtCount, fmtHour, fmtSize, fmtSpeed, shortDate, sourceLabel } from '../../utils/stats/format';
 import { dayKey, dayNumber } from '../../utils/stats/time';
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const SHORT_DAYS = DAYS.map((d) => d.slice(0, 3));
-const HOUR_LABELS = ['00', '06', '12', '18', '23'];
+const DAYS = ['دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه', 'یکشنبه'];
+const SHORT_DAYS = ['دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه', 'یکشنبه'];
+const HOUR_LABELS = ['۰۰', '۰۶', '۱۲', '۱۸', '۲۳'];
 const MB = 1024 * 1024;
 
 export function SpeedSection({ cards }: SectionProps) {

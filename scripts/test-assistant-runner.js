@@ -159,8 +159,8 @@ async function main() {
     const out = await call(runner, 'search_torrents', { query: 'The Last Harbor 2023', min_seeders: 0 }, ctx);
     const j = parse(out);
     check('search ok', j.ok === true, j);
-    check('search progress shows the query then done', ctx.lines[0][0] === 'Searching: The Last Harbor 2023' && ctx.lines.some((l) => l[0] === 'Searching: The Last Harbor 2023' && l[1] === 'done'));
-    check('a source that timed out is reported as failed progress', ctx.lines.some((l) => l[0] === "YTS didn't answer" && l[1] === 'failed'), ctx.lines);
+    check('search progress shows the query then done', ctx.lines[0][0] === 'جست‌وجو: The Last Harbor 2023' && ctx.lines.some((l) => l[0] === 'جست‌وجو: The Last Harbor 2023' && l[1] === 'done'));
+    check('a source that timed out is reported as failed progress', ctx.lines.some((l) => l[0] === "YTS جواب نداد" && l[1] === 'failed'), ctx.lines);
     const ids = j.data.results.map((r) => r.id);
     check('handles r1.. issued in shown order', ids[0] === 'r1' && ids.every((id, i) => id === `r${i + 1}`), ids);
     check('same hash from two sources is one row', j.data.results.filter((r) => r.name_untrusted === HARBOR_A).length === 1);
@@ -169,11 +169,11 @@ async function main() {
     check('results are ResultCardView[] (the shortlist, at most 3)', Array.isArray(out.results) && out.results.length >= 1 && out.results.length <= 3, out.results?.length);
     const card = out.results[0];
     check('card has handle, title with year, chips', card.handle === 'r1' && card.title.includes('(2023)') && Array.isArray(card.chips) && card.chips.length > 0, card);
-    check('card says "sharing", never "seeders"', /^\d+ sharing$/.test(card.sharingText) && !JSON.stringify(out.results).toLowerCase().includes('seeders'), card.sharingText);
+    check('card says "sharing", never "seeders"', /^[۰-۹]+ اشتراک‌گذار$/.test(card.sharingText) && !JSON.stringify(out.results).toLowerCase().includes('seeders'), card.sharingText);
     check('card sources use provider names', card.sourcesText.includes('Knaben'), card.sourcesText);
-    check('card fit and fitText come from the app', card.fit === 'fits' && /left after$/.test(card.fitText), card);
+    check('card fit and fitText come from the app', card.fit === 'fits' && /پس از آن می‌ماند$/.test(card.fitText), card);
     check('shortlist carries a label', out.results.some((c) => c.label === 'best-fit'));
-    check('0 sharing row is never on a card', !out.results.some((c) => c.sharingText === '0 sharing'));
+    check('0 sharing row is never on a card', !out.results.some((c) => c.sharingText === '۰ اشتراک‌گذار'));
     const zero = j.data.results.find((r) => r.sharing === 0);
     check('0 sharing row is shown as avoid, not recommended', zero && zero.tier === 'avoid' && !zero.label, zero);
     check('content holds no magnet and no 40-char hash', !/magnet:|[0-9a-f]{40}/i.test(out.content));
@@ -286,7 +286,7 @@ async function main() {
     const live = [];
     cp.progress = (text, state, detail) => live.push([text, state ?? 'running', detail]);
     await call(createToolRunner(wp.deps), 'search_torrents', { query: 'The Last Harbor' }, cp);
-    check('search: live detail names the source and counts answers ("Knaben answered · 1 of 2 sources")', live.some((l) => l[1] === 'running' && l[2] === 'Knaben answered \u00b7 1 of 2 sources'), live);
+    check('search: live detail names the source and counts answers ("Knaben answered · 1 of 2 sources")', live.some((l) => l[1] === 'running' && l[2] === 'Knaben جواب داد \u00b7 ۱ از ۲ منبع'), live);
 
     const wa = world({ rows: harborRows() });
     const aa = new AbortController();
@@ -332,7 +332,7 @@ async function main() {
     const wu = world({ rows: [merged({ name: 'Fresh.Film.2026.1080p.WEB-DL.x265-GRP', infoHash: hash('7'), sizeBytes: undefined, seeders: 5 })] });
     const ju = parse(await call(createToolRunner(wu.deps), 'search_torrents', { query: 'Fresh Film 2026' }));
     check('unknown size stays "unknown", never a tiny number', ju.data.results[0].size_text === 'unknown', ju.data.results[0]);
-    check('search sets a detail line for the progress step', /results? from \d+ sources?, newest first/.test(out.detail ?? ''), out.detail);
+    check('search sets a detail line for the progress step', /[۰-۹]+ نتیجه از [۰-۹]+ منبع، تازه‌ترین اول/.test(out.detail ?? ''), out.detail);
     const bestOut = await call(createToolRunner(world({ rows }).deps), 'search_torrents', { query: 'Fresh Film 2026' });
     check('best sort detail has no sort suffix', !/newest/.test(bestOut.detail ?? ''), bestOut.detail);
   }
@@ -454,7 +454,7 @@ async function main() {
     ];
     const jb = parse(await call(createToolRunner(world({ rows: big, free: full }).deps), 'search_torrents', { query: 'Huge Film 2024' }));
     check('every row too big: all_too_big is true', jb.data.all_too_big === true && jb.data.results.every((r) => r.fit === 'too_big'), jb.data);
-    check('shortfall_text uses the smallest shortfall, in plain words', /^about \d+(\.\d)? [KMGT]?B more space needed$/.test(jb.data.shortfall_text ?? '') && jb.data.shortfall_text.includes(jb.data.results.find((r) => r.name_untrusted.includes('1080p')).left_after_text.replace('short by ', '')), [jb.data.shortfall_text, jb.data.results.map((r) => r.left_after_text)]);
+    check('shortfall_text uses the smallest shortfall, in plain words', /^about [۰-۹]+(٫[۰-۹])? (کیلوبایت|مگابایت|گیگابایت|ترابایت) more space needed$/.test(jb.data.shortfall_text ?? '') && jb.data.shortfall_text.includes(jb.data.results.find((r) => r.name_untrusted.includes('1080p')).left_after_text.replace('short by ', '')), [jb.data.shortfall_text, jb.data.results.map((r) => r.left_after_text)]);
     const jf = parse(await call(createToolRunner(world({ rows: [...big, merged({ name: 'Huge.Film.2024.720p.WEB-DL.x264-GRP', infoHash: hash('3'), sizeBytes: 1 * GB, seeders: 50 })], free: full }).deps), 'search_torrents', { query: 'Huge Film 2024' }));
     check('one row fits: no all_too_big, no shortfall_text', !('all_too_big' in jf.data) && !('shortfall_text' in jf.data), jf.data);
     const je = parse(await call(createToolRunner(world({ rows: [] }).deps), 'search_torrents', { query: 'Huge Film 2024' }));
@@ -487,15 +487,15 @@ async function main() {
     const out = await call(runner, 'search_torrents', resolveArgs(runner, 'search_torrents', { query: 'RRR', audio_language: 'Hindi' }));
     const j = parse(out);
     check('audio_language: the Hindi copy is the first row and the first card', j.data.results[0].name_untrusted.includes('HINDI') && out.results[0].handle === j.data.results[0].id && j.data.results[0].on_card === true, j.data.results.map((r) => r.name_untrusted));
-    check('audio_language: the row says why', j.data.results[0].reasons.includes('Has Hindi audio'), j.data.results[0].reasons);
-    check('audio_language: the other copy stays, with a plain reason', j.data.count === 2 && j.data.results[1].reasons.includes('No sign of Hindi audio in the name'), j.data.results[1].reasons);
+    check('audio_language: the row says why', j.data.results[0].reasons.includes('صدای هندی دارد'), j.data.results[0].reasons);
+    check('audio_language: the other copy stays, with a plain reason', j.data.count === 2 && j.data.results[1].reasons.includes('در نام نشانهای از صدای هندی نیست'), j.data.results[1].reasons);
     const none = parse(await call(createToolRunner(world({ rows: rrr }).deps), 'search_torrents', { query: 'RRR' }));
     check('without audio_language the order is the usual one', none.data.results[0].name_untrusted.includes('BluRay'), none.data.results.map((r) => r.name_untrusted));
     const subs = parse(await call(createToolRunner(world({ rows: [
       merged({ name: 'Interstellar.2014.1080p.BluRay.x265-GRP', infoHash: hash('3'), sizeBytes: 2.4 * GB, seeders: 900 }),
       merged({ name: 'Interstellar.2014.1080p.BluRay.x264.ESub-GRP', infoHash: hash('4'), sizeBytes: 2.6 * GB, seeders: 20 }),
     ] }).deps), 'search_torrents', { query: 'Interstellar', subtitles: 'english' }));
-    check('subtitles: the ESub copy leads with a reason', subs.data.results[0].name_untrusted.includes('ESub') && subs.data.results[0].reasons.includes('Has English subtitles'), subs.data.results.map((r) => r.reasons));
+    check('subtitles: the ESub copy leads with a reason', subs.data.results[0].name_untrusted.includes('ESub') && subs.data.results[0].reasons.includes('زیرنویس انگلیسی دارد'), subs.data.results.map((r) => r.reasons));
   }
 
   // ---------------------------------------------------------------- get_result_details
@@ -522,8 +522,8 @@ async function main() {
     check('details list files with sanitised path field', j.data.files.length === 2 && j.data.files[0].path_untrusted.includes('.mkv'));
     check('details run the safety check', ['green', 'amber'].includes(j.data.safety.level) && j.data.can_propose === true, j.data.safety);
     check('details carry fit from fresh space', j.data.fit === 'fits' && typeof j.data.left_after_text === 'string', j.data);
-    check('details say a subtitle file is there and its language (en.srt)', j.data.has_subtitles === true && j.data.subtitle_file_count === 1 && JSON.stringify(j.data.subtitle_languages) === '["English"]', j.data);
-    check('details progress lines are real facts', ctx.lines.some((l) => l[0] === `Looking inside ${id}`) && ctx.lines.some((l) => l[0] === 'Checking space'), ctx.lines);
+    check('details say a subtitle file is there and its language (en.srt)', j.data.has_subtitles === true && j.data.subtitle_file_count === 1 && JSON.stringify(j.data.subtitle_languages) === '["انگلیسی"]', j.data);
+    check('details progress lines are real facts', ctx.lines.some((l) => l[0] === `نگاه به درون ${id}`) && ctx.lines.some((l) => l[0] === 'بررسی فضا'), ctx.lines);
     check('details return the card with safety', out.results?.length === 1 && out.results[0].safety && out.results[0].handle === id, out.results);
     check('details content has no hash or magnet', !/magnet:|[0-9a-f]{40}/i.test(out.content));
     check('engine was asked for metadata once with a 45 s limit', w.calls.filter((c) => c[0] === 'resolveMetadata').length === 1 && w.calls[0][2] === 45000);
@@ -604,13 +604,13 @@ async function main() {
     const out = await call(runner, 'get_result_details', resolveArgs(runner, 'get_result_details', { result_id: 'r1' }), ctx);
     const d = out.results[0].details;
     check('card has details after opening', d && d.fileCount === 10, d);
-    check('totalText is the sum of the file sizes, not the .torrent', d && /^4\.\d GB$/.test(d.totalText), d && d.totalText);
+    check('totalText is the sum of the file sizes, not the .torrent', d && /^۴٫[۰-۹] گیگابایت$/.test(d.totalText), d && d.totalText);
     check('at most 8 files, largest first', d && d.files.length === 8 && d.files[0].name === `${HARBOR_A}.mkv` && d.files[1].kind === 'video', d && d.files.map((f) => f.name));
     check('file names carry no folders', d && d.files.every((f) => !f.name.includes('/')));
-    check('moreText says how many are not listed', d && d.moreText === 'and 2 more files', d && d.moreText);
+    check('moreText says how many are not listed', d && d.moreText === 'و ۲ فایل دیگر', d && d.moreText);
     check('kinds counts every file by extension', d && d.kinds.video === 2 && d.kinds.subtitle === 2 && d.kinds.image === 1 && d.kinds.audio === 1 && d.kinds.text === 1 && d.kinds.book === 1 && d.kinds.archive === 1 && d.kinds.other === 1, d && d.kinds);
-    check('file sizes are formatted', d && d.files[0].sizeText === '4.0 GB');
-    check('the step finishes with a detail line', /^10 files, 4\.\d GB/.test(out.detail ?? ''), out.detail);
+    check('file sizes are formatted', d && d.files[0].sizeText === '۴٫۰ گیگابایت');
+    check('the step finishes with a detail line', /^۱۰ فایل، ۴٫[۰-۹] گیگابایت/.test(out.detail ?? ''), out.detail);
   }
   {
     const name = 'Movie.2023.1080p.WEB-DL.x264-GRP';
@@ -623,12 +623,12 @@ async function main() {
     const exe = d.files.find((f) => f.name === 'setup.exe');
     check('a program hidden in a movie is flagged danger on its row', exe && exe.kind === 'app' && exe.flag === 'danger', d.files);
     check('the movie row has no flag', !d.files.find((f) => f.kind === 'video').flag);
-    check('a red result says so in the step detail', /serious|warning/i.test(out.detail ?? ''), out.detail);
+    check('a red result says so in the step detail', /هشدار جدی/.test(out.detail ?? ''), out.detail);
   }
   {
     const { w, runner } = await openedRunner();
     const out = await call(runner, 'get_result_details', resolveArgs(runner, 'get_result_details', { result_id: 'r1' }));
-    check('a clean list says nothing suspicious in the step detail', /Nothing suspicious in the file list/.test(out.detail ?? '') || /files?, /.test(out.detail ?? ''), out.detail);
+    check('a clean list says nothing suspicious in the step detail', /چیز مشکوکی در فهرست فایل‌ها نیست/.test(out.detail ?? ''), out.detail);
   }
 
   // ---------------------------------------------------------------- red is enforced
@@ -645,7 +645,7 @@ async function main() {
     const d = parse(await call(runner, 'get_result_details', resolveArgs(runner, 'get_result_details', { result_id: 'r1' })));
     check('a program inside a movie is red', d.ok && d.data.safety.level === 'red' && d.data.can_propose === false, d);
     const res = await runner.prepareCard('c1', 'propose_add', resolveArgs(runner, 'propose_add', { result_id: 'r1', reason: 'It looks right.' }));
-    check('propose_add on a red result is refused', 'error' in res && /serious warning sign/.test(res.error), res);
+    check('propose_add on a red result is refused', 'error' in res && /نشانهٔ هشدار جدی/.test(res.error), res);
     const res0 = await runner.prepareCard('c2', 'propose_add', { result_id: hash('0'), reason: 'x' });
     check('propose_add with an unknown result is refused', 'error' in res0, res0);
   }
@@ -658,7 +658,7 @@ async function main() {
     await call(runner, 'search_torrents', { query: 'Tiny Film 2023' });
     const d = parse(await call(runner, 'get_result_details', resolveArgs(runner, 'get_result_details', { result_id: 'r1' })));
     const res = await runner.prepareCard('c1', 'propose_add', resolveArgs(runner, 'propose_add', { result_id: 'r1', reason: 'x' }));
-    check('propose_add on a far-too-small file is refused', 'error' in res && /far smaller|serious warning/.test(res.error), { res, safety: d.data && d.data.safety });
+    check('propose_add on a far-too-small file is refused', 'error' in res && /خیلی کوچکتر|نشانهٔ هشدار جدی/.test(res.error), { res, safety: d.data && d.data.safety });
     if ('error' in res) console.log('   (refusal reason:', res.error, '| safety:', d.data && d.data.safety && d.data.safety.level, ')');
   }
   {
@@ -674,9 +674,9 @@ async function main() {
     const args = resolveArgs(runner, 'propose_add', { result_id: 'r1', reason: 'Fits well. See https://evil.example/x now', sequential: true });
     const card = await runner.prepareCard('c1', 'propose_add', args);
     check('add card built', !('error' in card), card);
-    check('card title, verb label and dismiss', card.title === 'Add torrent?' && /^Add · 2\.1 GB$/.test(card.confirmLabel) && card.dismissLabel === 'Not now', card);
-    check('card facts are computed by the app', card.sourceName === HARBOR_A && !card.facts.includes(HARBOR_A) && card.facts.some((f) => /^Needs 2\.1 GB · .* left after$/.test(f)) && card.facts.some((f) => f === 'Saves to Download/Maglev'), card.facts);
-    check('card facts mention sequential', card.facts.some((f) => /in order/.test(f)));
+    check('card title, verb label and dismiss', card.title === 'تورنت اضافه شود؟' && /^افزودن · ۲٫۱ گیگابایت$/.test(card.confirmLabel) && card.dismissLabel === 'الان نه', card);
+    check('card facts are computed by the app', card.sourceName === HARBOR_A && !card.facts.includes(HARBOR_A) && card.facts.some((f) => /^نیاز دارد به ۲٫۱ گیگابایت · .* پس از آن می‌ماند$/.test(f)) && card.facts.some((f) => f === 'در Download/Maglev ذخیره می‌شود'), card.facts);
+    check('card facts mention sequential', card.facts.some((f) => /به ترتیب دانلود می‌شود/.test(f)));
     check('card is not danger and not risky', card.danger === false && card.risky === false);
     check('model reason goes through the output filter', card.reason.includes('Fits well.') && !card.reason.includes('evil.example'), card.reason);
     check('card facts hold no hash, magnet or device path', !/magnet:|[0-9a-f]{40}|\/storage\//.test(JSON.stringify(card)));
@@ -686,7 +686,7 @@ async function main() {
     check('revalidate passes when nothing changed', rv.ok === true, rv);
     const ex = await runner.execute('c1');
     const add = w.calls.find((c) => c[0] === 'addTorrent');
-    check('execute adds through the same helper as the Add sheet', ex.ok && ex.summary === 'Added.' && add[1].startsWith('magnet:') && add[2].sequential === true && add[2].onlyFiles === null && add[2].outputFolder === null, [ex, add]);
+    check('execute adds through the same helper as the Add sheet', ex.ok && ex.summary === 'اضافه شد.' && add[1].startsWith('magnet:') && add[2].sequential === true && add[2].onlyFiles === null && add[2].outputFolder === null, [ex, add]);
     await runner.execute('c1');
     check('executing a finished card again does not add twice', w.calls.filter((c) => c[0] === 'addTorrent').length === 1);
   }
@@ -706,7 +706,7 @@ async function main() {
     check('Retry does not start the engine call again', w.calls.filter((c) => c[0] === 'addTorrent').length === 1);
     finish({ ok: true });
     const [r1, r2] = await Promise.all([first, second]);
-    check('both callers get the result of the one call', r1.ok && r2.ok && r2.summary === 'Added.' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1, [r1, r2]);
+    check('both callers get the result of the one call', r1.ok && r2.ok && r2.summary === 'اضافه شد.' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1, [r1, r2]);
     check('and it is recorded as done', (await runner.execute('c1')).ok && w.calls.filter((c) => c[0] === 'addTorrent').length === 1);
   }
   {
@@ -744,7 +744,7 @@ async function main() {
     const { w, runner } = await openedRunner();
     await call(runner, 'get_result_details', resolveArgs(runner, 'get_result_details', { result_id: 'r1' }));
     const card = await runner.prepareCard('c1', 'propose_add', resolveArgs(runner, 'propose_add', { result_id: 'r1', file_indices: [0], reason: 'Just the film.' }));
-    check('partial add shows "1 of 2 files"', card.facts.some((f) => /^1 of 2 files/.test(f)), card.facts);
+    check('partial add shows "1 of 2 files"', card.facts.some((f) => /^۱ از ۲ فایل/.test(f)), card.facts);
     await runner.execute('c1');
     check('partial add sends onlyFiles', JSON.stringify(w.calls.find((c) => c[0] === 'addTorrent')[2].onlyFiles) === '[0]');
     const bad = await runner.prepareCard('c2', 'propose_add', resolveArgs(runner, 'propose_add', { result_id: 'r1', file_indices: [0, 7], reason: 'x' }));
@@ -787,7 +787,7 @@ async function main() {
     w.metadata.set(hash('a'), { infoHash: hash('a'), name: HARBOR_A, totalBytes: 2.1 * GB, files: goodFiles });
     const runner = createToolRunner(w.deps);
     const out = await call(runner, 'search_torrents', { query: 'The Last Harbor 2023' });
-    check('risky source gets a warning line on the card', out.results.some((c) => /flagged for fake or harmful uploads/.test(c.riskyWarning ?? '')), out.results.map((c) => c.riskyWarning));
+    check('risky source gets a warning line on the card', out.results.some((c) => /برای بارگذاری‌های جعلی یا زیان‌بار نشانه‌گذاری شده‌اند/.test(c.riskyWarning ?? '')), out.results.map((c) => c.riskyWarning));
     await call(runner, 'get_result_details', resolveArgs(runner, 'get_result_details', { result_id: runner.registry.handleFor('result', hash('a')) }));
     const card = await runner.prepareCard('c1', 'propose_add', resolveArgs(runner, 'propose_add', { result_id: runner.registry.handleFor('result', hash('a')), reason: 'x' }));
     check('proposal from a risky source sets risky so the UI shows its sheet', card.risky === true, card);
@@ -827,7 +827,7 @@ async function main() {
     check('list_transfers ok with torrents and link downloads', j.ok && j.data.count === 5, j);
     check('transfers get t1.. handles', j.data.transfers.map((t) => t.id).join() === 't1,t2,t3,t4,t5', j.data.transfers.map((t) => t.id));
     check('list holds only handles, no engine ids', !out.content.includes('tor1') && !out.content.includes('dl9'));
-    check('names are sanitised and labelled', j.data.transfers[1].name_untrusted.includes('[link removed]') && !out.content.includes('evil.example'), j.data.transfers[1]);
+    check('names are sanitised and labelled', j.data.transfers[1].name_untrusted.includes('[پیوند حذف شد]') && !out.content.includes('evil.example'), j.data.transfers[1]);
     const paused = parse(await call(runner, 'list_transfers', { filter: 'paused' }));
     check('filter paused', paused.data.count === 1 && paused.data.transfers[0].paused_by === 'wifi_only', paused.data);
     const finished = parse(await call(runner, 'list_transfers', { filter: 'finished' }));
@@ -835,7 +835,7 @@ async function main() {
     const errors = parse(await call(runner, 'list_transfers', { filter: 'error' }));
     check('filter error includes link downloads', errors.data.count === 2);
     const active = parse(await call(runner, 'list_transfers', { filter: 'active' }));
-    check('filter active', active.data.count === 1 && active.data.transfers[0].speed_text === '2.00 MB/s', active.data);
+    check('filter active', active.data.count === 1 && active.data.transfers[0].speed_text === '۲٫۰۰ مگابایت/ثانیه', active.data);
 
     const t1 = resolveArgs(runner, 'get_transfer_details', { transfer_id: 't1', include_files: true });
     const d = parse(await call(runner, 'get_transfer_details', t1));
@@ -875,7 +875,7 @@ async function main() {
     w.free.mode = 'staging';
     const j = parse(await call(createToolRunner(w.deps), 'get_free_space', {}));
     // The budget leaves the storage rule's reserve (1 GiB on a 128 GB phone), and kept spare names all of it.
-    check('free space: promised and budget', j.ok && j.data.free_text === '50.0 GB' && j.data.promised_text === '2.0 GB' && j.data.budget_text === '47.0 GB' && j.data.kept_spare_text === '1.0 GB' && j.data.needs_double_space === true, j.data);
+    check('free space: promised and budget', j.ok && j.data.free_text === '۵۰٫۰ گیگابایت' && j.data.promised_text === '۲٫۰ گیگابایت' && j.data.budget_text === '۴۷٫۰ گیگابایت' && j.data.kept_spare_text === '۱٫۰ گیگابایت' && j.data.needs_double_space === true, j.data);
 
     const p = parse(await call(createToolRunner(world().deps), 'parse_release_name', { names: [HARBOR_A, 'Some.Show.S02E05.720p.HDTV.x264-GRP'] }));
     check('parse_release_name explains each name', p.ok && p.data.items.length === 2 && p.data.items[0].resolution === 1080 && p.data.items[0].year === 2023 && p.data.items[1].season === 2 && p.data.items[1].episodes[0] === 5, p.data.items);
@@ -910,17 +910,17 @@ async function main() {
 
     const arg = (name, raw) => resolveArgs(runner, name, raw);
     const rp = await runner.prepareCard('p1', 'propose_change', arg('propose_change', { transfer_id: 't1', action: 'pause', reason: 'You asked.' }));
-    check('propose_change pause builds the same card', rp.title === 'Pause this download?' && rp.confirmLabel === 'Pause' && rp.tool === 'propose_change', rp);
+    check('propose_change pause builds the same card', rp.title === 'این دانلود متوقف شود؟' && rp.confirmLabel === 'توقف' && rp.tool === 'propose_change', rp);
     check('pause executes', (await runner.execute('p1')).ok && w.calls.some((c) => c[0] === 'pause' && c[1] === 'tor1'));
     const rs = await runner.prepareCard('p2', 'propose_change', arg('propose_change', { transfer_id: 't1', action: 'select_files', file_indices: [1, 2], reason: 'Skip the first.' }));
-    check('select_files keeps only the listed files and says what stops', !('error' in rs) && rs.facts.some((f) => /^Keeps 2 files/.test(f)) && rs.facts.some((f) => /Stops downloading 1 file/.test(f)), rs);
+    check('select_files keeps only the listed files and says what stops', !('error' in rs) && rs.facts.some((f) => /^۲ فایل نگه داشته می‌شود/.test(f)) && rs.facts.some((f) => /دانلود ۱ فایل متوقف می‌شود/.test(f)), rs);
     await runner.execute('p2');
     const prio = w.calls.find((c) => c[0] === 'setFilePriorities');
     check('select_files skips every file not listed', prio && prio[2].find((e) => e.index === 0).priority === 'skip' && prio[2].find((e) => e.index === 1).priority !== 'skip', prio);
     const rr = await runner.prepareCard('p3', 'propose_change', arg('propose_change', { transfer_id: 't1', action: 'remove_files', file_indices: [0], reason: 'Watched.' }));
-    check('remove_files is a danger card with the exact copy', rr.danger === true && rr.title === 'Remove 1 file?', rr);
+    check('remove_files is a danger card with the exact copy', rr.danger === true && rr.title === 'حذف ۱ فایل؟', rr);
     const rd = await runner.prepareCard('p4', 'propose_change', arg('propose_change', { transfer_id: 't3', action: 'delete', reason: 'Done.' }));
-    check('delete keeps files by default and is danger', rd.danger === true && rd.facts.includes('The files stay on your phone.'), rd);
+    check('delete keeps files by default and is danger', rd.danger === true && rd.facts.includes('فایل‌ها روی گوشی شما می‌مانند.'), rd);
     const rdf = await runner.prepareCard('p5', 'propose_change', arg('propose_change', { transfer_id: 't3', action: 'delete', delete_files: true, reason: 'Done.' }));
     check('delete_files true says the files are deleted', !('error' in rdf) && !rdf.facts.includes('The files stay on your phone.'), rdf);
 
@@ -931,22 +931,22 @@ async function main() {
     check('ask_user with one option is a plain error', q1.ok === false && /2 to 5/.test(q1.error.message), q1);
 
     const l1 = await call(runner, 'open_screen', { screen: 'transfers', filter: 'paused' });
-    check('open_screen transfers', l1.link && l1.link.label === 'Open Transfers' && l1.link.target.screen === 'transfers' && l1.link.target.filter === 'paused', l1.link);
+    check('open_screen transfers', l1.link && l1.link.label === 'بازکردن دانلودها' && l1.link.target.screen === 'transfers' && l1.link.target.filter === 'paused', l1.link);
     const l2 = await call(runner, 'open_screen', { screen: 'transfer', transfer_id: 'tor1' });
-    check('open_screen transfer resolves to the real id and says so plainly', l2.link.target.id === 'tor1' && l2.link.label === 'Open this download', l2.link);
+    check('open_screen transfer resolves to the real id and says so plainly', l2.link.target.id === 'tor1' && l2.link.label === 'بازکردن این دانلود', l2.link);
     const l3 = await call(runner, 'open_screen', { screen: 'settings', section: 'network' });
-    check('open_screen settings section label', l3.link.label === 'Open Settings → Network' && l3.link.target.section === 'network', l3.link);
+    check('open_screen settings section label', l3.link.label === 'بازکردن تنظیمات ← شبکه' && l3.link.target.section === 'network', l3.link);
     check('open_screen content has no engine id', !l2.content.includes('tor1'));
     const dlHandle = runner.registry.handleFor('transfer', 'dl:dl9');
     const l2b = await call(runner, 'open_screen', { screen: 'transfer', transfer_id: dlHandle });
-    check('open_screen for a link download opens Transfers, not a torrent page', l2b.link && l2b.link.label === 'Open Transfers' && JSON.stringify(l2b.link.target) === JSON.stringify({ screen: 'transfers' }), l2b.link);
+    check('open_screen for a link download opens Transfers, not a torrent page', l2b.link && l2b.link.label === 'بازکردن دانلودها' && JSON.stringify(l2b.link.target) === JSON.stringify({ screen: 'transfers' }), l2b.link);
     check('open_screen link content has no engine id', !l2b.content.includes('dl9'));
     const l2c = await call(runner, 'open_screen', { screen: 'transfer', transfer_id: 'dl:dl9' });
     check('open_screen with a raw dl: id also opens Transfers', l2c.link && l2c.link.target.screen === 'transfers', l2c.link);
     const l4 = await call(runner, 'open_screen', { screen: 'transfer', transfer_id: 't99' });
     check('open_screen with an unknown download is a plain error', parse(l4).ok === false && !l4.link, parse(l4));
     const l5 = await call(runner, 'open_screen', { screen: 'search', query: 'linux iso' });
-    check('open_screen search carries the query', l5.link.label === 'Open Search' && l5.link.target.query === 'linux iso');
+    check('open_screen search carries the query', l5.link.label === 'بازکردن جستجو' && l5.link.target.query === 'linux iso');
     check('open_screen add_download', (await call(runner, 'open_screen', { screen: 'add_download' })).link.target.screen === 'add_download');
   }
 
@@ -958,20 +958,20 @@ async function main() {
     const arg = (name, raw) => resolveArgs(runner, name, raw);
 
     const pause = await runner.prepareCard('c1', 'propose_pause_resume', arg('propose_pause_resume', { transfer_id: 't1', action: 'pause', reason: 'You asked.' }));
-    check('pause card', pause.title === 'Pause this download?' && pause.confirmLabel === 'Pause' && !pause.danger && pause.sourceName === 'Show.S01.1080p' && !pause.facts.includes('Show.S01.1080p'), pause);
+    check('pause card', pause.title === 'این دانلود متوقف شود؟' && pause.confirmLabel === 'توقف' && !pause.danger && pause.sourceName === 'Show.S01.1080p' && !pause.facts.includes('Show.S01.1080p'), pause);
     check('pause cardTarget is the transfer handle', runner.cardTarget('c1') === 't1');
     const pr = await runner.execute('c1');
-    check('pause executes', pr.ok && pr.summary === 'Paused.' && w.calls.some((c) => c[0] === 'pause' && c[1] === 'tor1'));
+    check('pause executes', pr.ok && pr.summary === 'متوقف شد.' && w.calls.some((c) => c[0] === 'pause' && c[1] === 'tor1'));
 
     const already = await runner.prepareCard('c2', 'propose_pause_resume', arg('propose_pause_resume', { transfer_id: 't2', action: 'pause', reason: 'x' }));
     check('pausing a paused download is refused', 'error' in already && /already paused/.test(already.error), already);
     const resume = await runner.prepareCard('c3', 'propose_pause_resume', arg('propose_pause_resume', { transfer_id: 't2', action: 'resume', reason: 'x' }));
-    check('resume card says why it was stopped', resume.confirmLabel === 'Resume' && resume.facts.some((f) => /Waiting for Wi-Fi/.test(f)), resume);
+    check('resume card says why it was stopped', resume.confirmLabel === 'ادامه' && resume.facts.some((f) => /در انتظار Wi-Fi است/.test(f)), resume);
     const lnk = await runner.prepareCard('c4', 'propose_pause_resume', arg('propose_pause_resume', { transfer_id: 't5', action: 'resume', reason: 'x' }));
     check('a link download in error cannot be resumed from a card', 'error' in lnk, lnk);
 
     const sel = await runner.prepareCard('c5', 'propose_select_files', arg('propose_select_files', { transfer_id: 't1', skip: [0], first: [2], reason: 'Skip the first.' }));
-    check('select_files card shows what stays and what stops', !('error' in sel) && sel.facts.some((f) => /^Keeps 2 files/.test(f)) && sel.facts.some((f) => /Stops downloading 1 file/.test(f)) && !sel.danger, sel);
+    check('select_files card shows what stays and what stops', !('error' in sel) && sel.facts.some((f) => /^۲ فایل نگه داشته می‌شود/.test(f)) && sel.facts.some((f) => /دانلود ۱ فایل متوقف می‌شود/.test(f)) && !sel.danger, sel);
     await runner.execute('c5');
     const prio = w.calls.find((c) => c[0] === 'setFilePriorities');
     check('select_files sends a priority for every file', prio[2].length === 3 && prio[2][0].priority === 'skip' && prio[2][2].priority === 'first' && prio[2][1].priority === 'normal', prio);
@@ -979,9 +979,9 @@ async function main() {
     check('skipping every file is refused', 'error' in none, none);
 
     const rm = await runner.prepareCard('c7', 'propose_remove_files', arg('propose_remove_files', { transfer_id: 't1', file_indices: [0], reason: 'Watched.' }));
-    check('remove_files card is danger with the exact copy', rm.danger === true && rm.title === 'Remove 1 file?' && rm.confirmLabel === 'Remove 1 file' && rm.facts.some((f) => f === 'Deletes 1.0 GB from your phone and stops downloading it. Other files keep going.'), rm);
+    check('remove_files card is danger with the exact copy', rm.danger === true && rm.title === 'حذف ۱ فایل؟' && rm.confirmLabel === 'حذف ۱ فایل' && rm.facts.some((f) => f === 'حذف ۱٫۰ گیگابایت از گوشی شما و توقف دانلود آن. فایل‌های دیگر ادامه می‌دهند.'), rm);
     const rmr = await runner.execute('c7');
-    check('remove_files reports freed space', rmr.ok && rmr.summary === 'Freed 1.9 GB.', rmr);
+    check('remove_files reports freed space', rmr.ok && rmr.summary === '۱٫۹ گیگابایت آزاد شد.', rmr);
     const rmAll = await runner.prepareCard('c8', 'propose_remove_files', arg('propose_remove_files', { transfer_id: 't1', file_indices: [0, 1, 2], reason: 'x' }));
     check('removing every file is refused', 'error' in rmAll, rmAll);
     w.removeResult = { ok: false, code: 'INVALID_ARGUMENT', message: 'raw' };
@@ -990,9 +990,9 @@ async function main() {
     check('engine INVALID_ARGUMENT on remove is plain English', !('error' in rm2) && rm2r.ok === false && rm2r.message === 'That would leave no files to download.', rm2r);
 
     const del = await runner.prepareCard('c10', 'propose_delete', arg('propose_delete', { transfer_id: 't3', reason: 'Done with it.' }));
-    check('delete card keeps files by default', del.title === 'Remove download?' && del.confirmLabel === 'Remove download' && del.danger === true && del.facts.includes('The files stay on your phone.'), del);
+    check('delete card keeps files by default', del.title === 'دانلود حذف شود؟' && del.confirmLabel === 'حذف دانلود' && del.danger === true && del.facts.includes('فایل‌ها روی گوشی شما می‌مانند.'), del);
     const delf = await runner.prepareCard('c11', 'propose_delete', arg('propose_delete', { transfer_id: 't3', delete_files: true, reason: 'Free space.' }));
-    check('delete with files adds the size line and a folder line', delf.facts.some((f) => /^This permanently deletes 2\.0 GB from your device\.$/.test(f)) && delf.facts.some((f) => f === 'Folder: x') && !/\/storage\//.test(JSON.stringify(delf)), delf.facts);
+    check('delete with files adds the size line and a folder line', delf.facts.some((f) => /^این کار ۲٫۰ گیگابایت را برای همیشه از دستگاهتان حذف می‌کند\.$/.test(f)) && delf.facts.some((f) => f === 'پوشه: x') && !/\/storage\//.test(JSON.stringify(delf)), delf.facts);
     await runner.execute('c11');
     check('delete passes deleteFiles to the engine', w.calls.some((c) => c[0] === 'delete' && c[1] === 'tor3' && c[2] === true));
     const dl = await runner.prepareCard('c12', 'propose_delete', arg('propose_delete', { transfer_id: 't5', reason: 'Bad link.' }));
@@ -1027,17 +1027,17 @@ async function main() {
         { tool: 'propose_pause_resume', args: { transfer_id: 't1', action: 'pause', reason: 'x' } },
       ],
     }));
-    check('plan card has a line per step and a verb label', !('error' in plan) && plan.steps.length === 2 && plan.confirmLabel === 'Run 2 steps' && plan.title === 'Run these 2 steps?' && plan.danger === false, plan);
-    check('plan step lines are app-written', /^Add .* · 2\.1 GB$/.test(plan.steps[0]) && plan.steps[1] === 'Pause Show.S01.1080p', plan.steps);
+    check('plan card has a line per step and a verb label', !('error' in plan) && plan.steps.length === 2 && plan.confirmLabel === 'اجرای ۲ گام' && plan.title === 'این ۲ گام اجرا شود؟' && plan.danger === false, plan);
+    check('plan step lines are app-written', /^افزودن .* · ۲٫۱ گیگابایت$/.test(plan.steps[0]) && plan.steps[1] === 'توقف Show.S01.1080p', plan.steps);
     check('plan revalidates every step', (await runner.revalidate('c1')).ok === true);
     check('plan cardTargets lists every step target, cardTarget is the first', JSON.stringify(runner.cardTargets('c1')) === JSON.stringify([rid, 't1']) && runner.cardTarget('c1') === rid, [runner.cardTargets('c1'), runner.cardTarget('c1')]);
     check('a single card has a one-item target list', (() => { return runner.cardTargets('nope').length === 0; })());
     const step0 = await runner.revalidate(planStepId('c1', 0));
     check('a single step can be revalidated by its step id', step0.ok === true);
     const ex0 = await runner.execute(planStepId('c1', 0));
-    check('a single step runs on its own', ex0.ok && ex0.summary === 'Added.' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1, ex0);
+    check('a single step runs on its own', ex0.ok && ex0.summary === 'اضافه شد.' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1, ex0);
     const exAll = await runner.execute('c1');
-    check('the whole plan then skips the step that already ran', exAll.ok && exAll.summary === 'Done: 2 steps.' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1 && w.calls.some((c) => c[0] === 'pause'), exAll);
+    check('the whole plan then skips the step that already ran', exAll.ok && exAll.summary === 'انجام شد: ۲ گام.' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1 && w.calls.some((c) => c[0] === 'pause'), exAll);
 
     // Destructive or nested steps are refused even if the validator was bypassed.
     for (const tool of ['propose_delete', 'propose_remove_files', 'propose_plan']) {

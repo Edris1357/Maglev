@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// "Stop waiting for peers after": the setting round trip, migration, the Settings row,
+// «رها کردن تورنت گیرکرده پس از»: the setting round trip, migration, the Settings row,
 // the search entry, and the Rust wiring. Rust behaviour itself is covered by the unit tests in scheduler.rs.
 // Needs Node 22.18+ (runs the TypeScript source directly).
 process.removeAllListeners('warning');
@@ -65,13 +65,13 @@ async function main() {
 
   console.log('settings row and search');
   const q = read('components/settings/QueueSection.tsx');
-  check('row label', /label="Give up on a stuck torrent after"/.test(q));
-  check('options 10 min, 30 min, 1 hour, 6 hours, Never', ['10 min', '30 min', '1 hour', '6 hours', 'Never'].every((l) => q.includes(`label: '${l}'`)));
+  check('row label', /label="رها کردن تورنت گیرکرده پس از"/.test(q));
+  check('options ۱۰ دقیقه, ۳۰ دقیقه, ۱ ساعت, ۶ ساعت, هرگز', ['۱۰ دقیقه', '۳۰ دقیقه', '۱ ساعت', '۶ ساعت', 'هرگز'].every((l) => q.includes(`label: '${l}'`)));
   check('row writes peerTimeoutMins', /peerTimeoutMins: v/.test(q));
-  const entry = SETTINGS_INDEX.find((x) => x.title === 'Give up on a stuck torrent after');
+  const entry = SETTINGS_INDEX.find((x) => x.title === 'رها کردن تورنت گیرکرده پس از');
   check('search entry exists on the speed page', !!entry && entry.page === 'speed');
-  for (const kw of ['timeout', 'peers', 'stalled', 'stuck', 'waiting']) {
-    check(`searching "${kw}" finds it`, searchSettings(kw).some((r) => (r.entry ?? r).title === 'Give up on a stuck torrent after'));
+  for (const kw of ['timeout', 'peers', 'stalled', 'stuck', 'waiting', 'گیرکرده', 'همتایان', 'رها کردن تورنت گیرکرده پس از']) {
+    check(`searching "${kw}" finds it`, searchSettings(kw).some((r) => (r.entry ?? r).title === 'رها کردن تورنت گیرکرده پس از'));
   }
 
   console.log('Rust wiring');

@@ -15,8 +15,8 @@ export interface FollowSheetProps {
 }
 
 const SOURCE_NOTE = {
-  anime: 'Maglev watches Nyaa for new episodes of this show.',
-  tv: "Maglev watches EZTV's latest releases. An episode posted during a very busy hour can be missed.",
+  anime: 'Edris Downloader در Nyaa مراقب قسمت‌های تازهٔ این برنامه است.',
+  tv: 'Edris Downloader تازه‌ترین انتشارهای EZTV را زیر نظر دارد. قسمتی که در ساعتی بسیار شلوغ منتشر شود ممکن است از دست برود.',
 } as const;
 
 /** Confirm sheet for "Follow this". Automatic download starts off. */
@@ -46,14 +46,14 @@ export function FollowSheet({ target, onClose, onDone }: FollowSheetProps) {
   };
 
   return (
-    <Sheet visible={!!target} onClose={onClose} title={target ? `Follow ${target.title}?` : 'Follow'} subtitle="New episodes appear in Feeds.">
+    <Sheet visible={!!target} onClose={onClose} title={target ? `دنبال‌کردن ${target.title}؟` : 'دنبال‌کردن'} subtitle="قسمت‌های تازه در خوراک‌ها نشان داده می‌شوند.">
       {target ? (
         <View style={styles.body}>
           <Text style={styles.note}>{SOURCE_NOTE[target.kind]}</Text>
           <ListRow
-            title="Download new episodes automatically"
-            subtitle={auto && globalOff ? 'This also turns on automatic downloads for feeds.' : undefined}
-            accessory={<Toggle value={auto} onValueChange={setAuto} accessibilityLabel="Download new episodes automatically" />}
+            title="دانلود خودکار قسمت‌های تازه"
+            subtitle={auto && globalOff ? 'این کار دانلود خودکار خوراک‌ها را هم روشن می‌کند.' : undefined}
+            accessory={<Toggle value={auto} onValueChange={setAuto} accessibilityLabel="دانلود خودکار قسمت‌های تازه" />}
           />
           {error ? (
             <Text style={styles.error} accessibilityLiveRegion="assertive">
@@ -61,8 +61,8 @@ export function FollowSheet({ target, onClose, onDone }: FollowSheetProps) {
             </Text>
           ) : null}
           <View style={styles.actions}>
-            <Button label={busy ? 'Following…' : 'Follow'} fullWidth onPress={submit} disabled={busy} />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+            <Button label={busy ? 'در حال دنبال‌کردن…' : 'دنبال کن'} fullWidth onPress={submit} disabled={busy} />
+            <Button label="لغو" variant="secondary" fullWidth onPress={onClose} />
           </View>
         </View>
       ) : null}

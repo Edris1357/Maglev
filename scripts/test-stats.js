@@ -654,9 +654,9 @@ async function main() {
     check('vs month: open range says so far', dmonth === null || /so far/.test(dmonth.text));
     const dd = [{ day: '2026-10-03', downloaded: 100 }, { day: '2026-11-03', downloaded: 50 }];
     const vm = Dl.vsPrevious(dd, { kind: 'month', start: DN(2026, 11, 1), end: DN(2026, 11, 30) }, DN(2026, 11, 10));
-    check('vs month text', vm.dir === 'down' && vm.text === '50 B less than October so far');
+    check('vs month text', vm.dir === 'down' && vm.text === '۵۰ B کمتر از اکتبر تا اینجا');
     const vy = Dl.vsPrevious([{ day: '2025-05-03', downloaded: 10 }, { day: '2026-02-01', downloaded: 30 }], { kind: 'year', start: DN(2026, 1, 1), end: DN(2026, 12, 31) }, DN(2026, 11, 10));
-    check('vs year text', vy.dir === 'up' && /than 2025 so far$/.test(vy.text));
+    check('vs year text', vy.dir === 'up' && /بیشتر از ۲۰۲۵ تا اینجا$/.test(vy.text));
     check('vs hidden without a previous range', Dl.vsPrevious([{ day: '2026-11-03', downloaded: 5 }], { kind: 'month', start: DN(2026, 11, 1), end: DN(2026, 11, 30) }, T) === null);
   }
 

@@ -9,6 +9,7 @@
  * Rows are keyed by info hash. This module assigns no handles; the runner issues
  * r1, r2, ... through HandleRegistry.
  */
+import { faDigits } from '../faDigits.ts';
 import { formatBytes } from '../../constants/format.ts';
 import { admit } from '../admission.ts';
 import type { AdmissionResult } from '../admission.ts';
@@ -117,7 +118,7 @@ export interface ScoreOutput {
 }
 
 /** Said once per list, not on every row. */
-export const SEEDER_NOTE = 'Sharing counts come from the sites and can be out of date.';
+export const SEEDER_NOTE = 'شمار اشتراک‌گذاران از سایت‌ها می‌آید و ممکن است کهنه باشد.';
 
 // ---------------------------------------------------------------- tables
 
@@ -230,8 +231,8 @@ function coveredSeasons(parsed: ParsedRelease): number[] {
 function seasonSpan(seasons: readonly number[]): string {
   const first = seasons[0];
   const last = seasons[seasons.length - 1];
-  if (seasons.length === last - first + 1) return `seasons ${first}\u2013${last}`;
-  return `seasons ${seasons.slice(0, -1).join(', ')} and ${last}`;
+  if (seasons.length === last - first + 1) return `فصل‌های ${faDigits(first)} تا ${faDigits(last)}`;
+  return `فصل‌های ${seasons.slice(0, -1).map(faDigits).join('، ')} و ${faDigits(last)}`;
 }
 
 /** A pack that holds more than the one season the user asked for. */
@@ -323,7 +324,7 @@ function wrongRawName(name: string, q: ScoreContext['query']): TitleVerdict {
   const missing = missingTokens(want, have);
   // A version number the user typed must be there: "ubuntu 22.04" is not "ubuntu 24.04".
   if (missing.length > 1 || (missing.length === 1 && want.length < 2) || missing.some((t) => /^\d+$/.test(t))) {
-    return { reason: `The name does not match "${q.raw ?? q.title}".`, partial: false };
+    return { reason: `نام با «${q.raw ?? q.title}» جور نیست.`, partial: false };
   }
   return { reason: null, partial: missing.length === 1 };
 }
@@ -339,36 +340,36 @@ function wrongTitle(parsed: ParsedRelease, q: ScoreContext['query'], browse = fa
   const want = browse ? [] : titleTokens(q.title);
   if (want.length > 0) {
     const have = titleTokens(parsed.title ?? '');
-    if (have.length === 0) return { reason: 'The name does not show a title.', partial };
+    if (have.length === 0) return { reason: 'نام عنوانی نشان نمی‌دهد.', partial };
     const missing = missingTokens(want, have);
     // Exclude when more than one word is missing. One missing word is a partial match only in a title of 3+ words:
     // in a two-word one it is the other film ("Prime Suspect" is not "Prime Time").
     if (missing.length > 1 || (missing.length === 1 && want.length < 3)) {
-      return { reason: `The title does not match "${q.title}".`, partial };
+      return { reason: `عنوان با «${q.title}» جور نیست.`, partial };
     }
     if (missing.length === 1) partial = true;
     // A sequel or part number the user did not ask for means a different film.
     const wantSet = new Set(want);
     const extra = have.find((t) => !wantSet.has(t) && (/^\d+$/.test(t) || SEQUEL_WORDS.has(t)));
-    if (extra !== undefined) return { reason: `This looks like a different film or part than "${q.title}".`, partial };
+    if (extra !== undefined) return { reason: `این فیلم یا بخش دیگری نسبت به «${q.title}» به نظر می‌رسد.`, partial };
   }
   // A year that differs by more than 1 is a different film.
   if (q.year !== undefined && parsed.year !== undefined && Math.abs(parsed.year - q.year) > 1) {
-    return { reason: `It is from ${parsed.year}, but you asked for ${q.year}.`, partial };
+    return { reason: `از سال ${faDigits(parsed.year)} است، ولی شما ${faDigits(q.year)} خواستید.`, partial };
   }
   if (q.season !== undefined && parsed.season !== undefined) {
     const covered = coveredSeasons(parsed);
     if (!covered.includes(q.season)) {
       return {
         reason: covered.length > 1
-          ? `It covers ${seasonSpan(covered)}, but you asked for season ${q.season}.`
-          : `It is season ${parsed.season}, but you asked for season ${q.season}.`,
+          ? `${seasonSpan(covered)} را در بر می‌گیرد، ولی شما فصل ${faDigits(q.season)} خواستید.`
+          : `فصل ${faDigits(parsed.season)} است، ولی شما فصل ${faDigits(q.season)} خواستید.`,
         partial,
       };
     }
   }
   if (q.episode !== undefined && parsed.episodes && parsed.episodes.length > 0 && !parsed.episodes.includes(q.episode)) {
-    return { reason: `It is not episode ${q.episode}.`, partial };
+    return { reason: `قسمت ${faDigits(q.episode)} نیست.`, partial };
   }
   return { reason: null, partial };
 }
@@ -527,13 +528,13 @@ function headline(r: MergedResult, parsed: ParsedRelease, adm: Ranked['admission
   if (codec) parts.push(codec);
   let head = parts.join(' ');
   if (parsed.bitDepth === 10 && head) head += ' 10-bit';
-  const size = r.sizeBytes !== undefined && r.sizeBytes > 0 ? formatBytes(r.sizeBytes) : 'size unknown';
-  const sharing = r.seeders === undefined ? 'no sharing count' : `${r.seeders} sharing`;
+  const size = r.sizeBytes !== undefined && r.sizeBytes > 0 ? formatBytes(r.sizeBytes) : 'حجم نامعلوم';
+  const sharing = r.seeders === undefined ? 'شمار اشتراک‌گذاران نیست' : `${faDigits(r.seeders)} اشتراک‌گذار`;
   let fit: string;
-  if (!adm) fit = 'fit unknown';
-  else if (adm.result === 'Fits') fit = `fits with ${formatBytes(adm.leftAfter)} to spare`;
-  else if (adm.result === 'Tight') fit = `fits, leaves ${formatBytes(adm.leftAfter)} free`;
-  else fit = `doesn't fit by ${formatBytes(-adm.leftAfter)}`;
+  if (!adm) fit = 'جا شدن نامعلوم است';
+  else if (adm.result === 'Fits') fit = `جا می‌شود و ${formatBytes(adm.leftAfter)} اضافه می‌ماند`;
+  else if (adm.result === 'Tight') fit = `جا می‌شود، ${formatBytes(adm.leftAfter)} آزاد می‌ماند`;
+  else fit = `${formatBytes(-adm.leftAfter)} کم می‌آورد و جا نمی‌شود`;
   return [head, size, sharing, fit].filter((x) => x.length > 0).join(', ');
 }
 
@@ -546,27 +547,27 @@ function extraReasons(
     switch (f) {
       case 'risky_source': {
         const names = riskySources(r, ctx.providers, ctx.warnUnsafe);
-        const list = names && names.length > 0 ? names.join(' and ') : 'some sites';
-        out.push(`Maglev flags ${list} as unsafe, and only ${names && names.length > 1 ? 'those sites list' : `${list} lists`} this one.`);
+        const list = names && names.length > 0 ? names.join(' and ') : 'بعضی سایت‌ها';
+        out.push(`برنامه ${list} را ناامن می‌داند و فقط ${names && names.length > 1 ? 'همان سایت‌ها' : list} این را فهرست کرده‌اند.`);
         break;
       }
-      case 'size_unknown': out.push('The site gave no size, so the fit and the size check could not run.'); break;
-      case 'too_small_for_claim': out.push(`The file is far smaller than a real ${res}copy should be. It is probably not what the name says.`); break;
-      case 'small_for_quality': out.push(`Smaller than usual for ${res}video, so expect lower quality.`); break;
-      case 'bigger_than_needed': out.push(`Bigger than usual for ${res}video. A smaller copy would likely look the same on a phone.`); break;
-      case 'dv_no_fallback': out.push('Dolby Vision only. On phones without it, colours can look green or purple.'); break;
-      case 'lossless_audio_only': out.push("The sound track is disc-quality and adds gigabytes a phone can't use."); break;
-      case 'hardcoded_subs': out.push('Subtitles are burned into the picture.'); break;
-      case 'over_size_cap': out.push(`Bigger than your limit of ${formatBytes(ctx.maxBytes ?? 0)}.`); break;
-      case 'partial_fits': out.push(`The whole pack does not fit, but ${partial} episode${partial === 1 ? '' : 's'} would.`); break;
+      case 'size_unknown': out.push('سایت حجمی نداد، پس بررسی جا شدن و حجم اجرا نشد.'); break;
+      case 'too_small_for_claim': out.push(`فایل خیلی کوچک‌تر از نسخهٔ واقعی ${res} است. احتمالاً چیزی نیست که نام می‌گوید.`); break;
+      case 'small_for_quality': out.push(`برای ویدیوی ${res} کوچک‌تر از معمول است، پس کیفیت پایین‌تری انتظار داشته باشید.`); break;
+      case 'bigger_than_needed': out.push(`برای ویدیوی ${res} بزرگ‌تر از معمول است. نسخهٔ کوچک‌تر روی گوشی احتمالاً همان‌طور دیده می‌شود.`); break;
+      case 'dv_no_fallback': out.push('فقط Dolby Vision است. در گوشی‌های بدون آن، رنگ‌ها ممکن است سبز یا بنفش دیده شوند.'); break;
+      case 'lossless_audio_only': out.push("ترک صدا کیفیت دیسک دارد و گیگابایت‌هایی می‌افزاید که گوشی نمی‌تواند استفاده کند."); break;
+      case 'hardcoded_subs': out.push('زیرنویس‌ها روی تصویر حک شده‌اند.'); break;
+      case 'over_size_cap': out.push(`از سقف شما یعنی ${formatBytes(ctx.maxBytes ?? 0)} بزرگ‌تر است.`); break;
+      case 'partial_fits': out.push(`همهٔ بسته جا نمی‌شود، ولی ${faDigits(partial ?? 0)} قسمت جا می‌شود.`); break;
       case 'multi_season_pack': {
-        const span = parsed.seasons && parsed.seasons.length > 1 ? seasonSpan(parsed.seasons) : 'complete series';
-        out.push(`Pack: ${span} (bigger download)`);
+        const span = parsed.seasons && parsed.seasons.length > 1 ? seasonSpan(parsed.seasons) : 'سریال کامل';
+        out.push(`بسته: ${span} (دانلود بزرگ‌تر)`);
         break;
       }
-      case 'title_partial': out.push('The title is close, but one word you searched for is missing from the name.'); break;
-      case 'no_sharing': out.push('Nobody is sharing it right now, so it would not download.'); break;
-      case 'unsafe_files': out.push('The file list has a serious warning sign.'); break;
+      case 'title_partial': out.push('عنوان نزدیک است، ولی یکی از واژه‌هایی که جست‌وجو کردید در نام نیست.'); break;
+      case 'no_sharing': out.push('الان کسی آن را به اشتراک نمی‌گذارد، پس دانلود نمی‌شود.'); break;
+      case 'unsafe_files': out.push('فهرست فایل‌ها نشانهٔ هشدار جدی دارد.'); break;
       default: break;
     }
   }
@@ -594,35 +595,35 @@ function preferenceOf(name: string, ctx: ScoreContext): Preference | null {
     const label = languageLabel(audioWant);
     if (audioWant === 'multi') {
       pref.audio = info.multiAudio ? 'yes' : 'no';
-      if (info.multiAudio) pref.good.push(info.audio.length > 1 ? `Has ${info.audio.map(languageLabel).join(' and ')} audio` : 'Has more than one audio track');
-      else pref.bad.push('No sign of more than one audio track in the name');
+      if (info.multiAudio) pref.good.push(info.audio.length > 1 ? `صدای ${info.audio.map(languageLabel).join(' و ')} دارد` : 'بیش از یک ترک صدا دارد');
+      else pref.bad.push('در نام نشانه‌ای از بیش از یک ترک صدا نیست');
     } else if (hasAudioLanguage(info, audioWant)) {
       pref.audio = 'yes';
-      pref.good.push(`Has ${label} audio`);
+      pref.good.push(`صدای ${label} دارد`);
     } else if (info.multiAudio && info.audio.length < 2) {
       pref.audio = 'maybe';
-      pref.good.push(`Has more than one audio track, but the name doesn't say if ${label} is one`);
+      pref.good.push(`بیش از یک ترک صدا دارد، ولی نام نمی‌گوید ${label} یکی از آن‌هاست یا نه`);
     } else {
       pref.audio = 'no';
-      pref.bad.push(`No sign of ${label} audio in the name`);
+      pref.bad.push(`در نام نشانه‌ای از صدای ${label} نیست`);
     }
   }
   if (subWant !== undefined) {
     if (subWant === 'any' || subWant === 'multi') {
       pref.subtitles = info.subtitles ? 'yes' : 'no';
-      if (info.subtitles) pref.good.push(info.subtitleLanguages.length > 0 ? `Has ${info.subtitleLanguages.map(languageLabel).join(' and ')} subtitles` : 'Has subtitles');
-      else pref.bad.push('No sign of subtitles in the name');
+      if (info.subtitles) pref.good.push(info.subtitleLanguages.length > 0 ? `زیرنویس ${info.subtitleLanguages.map(languageLabel).join(' و ')} دارد` : 'زیرنویس دارد');
+      else pref.bad.push('در نام نشانه‌ای از زیرنویس نیست');
     } else {
       const label = languageLabel(subWant);
       if ((info.subtitleLanguages as string[]).includes(subWant)) {
         pref.subtitles = 'yes';
-        pref.good.push(`Has ${label} subtitles`);
+        pref.good.push(`زیرنویس ${label} دارد`);
       } else if (info.subtitles) {
         pref.subtitles = 'maybe';
-        pref.good.push(info.multiSubs ? `Has subtitles in several languages; ${label} is likely but not named` : `Has subtitles, but the name doesn't say ${label}`);
+        pref.good.push(info.multiSubs ? `زیرنویس چند زبان دارد؛ ${label} محتمل است ولی نام برده نشده` : `زیرنویس دارد، ولی نام ${label} را نمی‌گوید`);
       } else {
         pref.subtitles = 'no';
-        pref.bad.push(`No sign of ${label} subtitles in the name`);
+        pref.bad.push(`در نام نشانه‌ای از زیرنویس ${label} نیست`);
       }
     }
   }
@@ -828,10 +829,10 @@ export function canPropose(
 ): ProposeCheck {
   const level = result?.safety?.level ?? result?.level;
   if (level === 'red' || result?.flags?.includes('unsafe_files')) {
-    return { ok: false, reason: "The file list has a serious warning sign, so Maglev won't add it." };
+    return { ok: false, reason: "فهرست فایل‌ها نشانهٔ هشدار جدی دارد، پس برنامه آن را اضافه نمی‌کند." };
   }
   if (result?.flags?.includes('too_small_for_claim')) {
-    return { ok: false, reason: "The file is far smaller than the name claims, so Maglev won't add it." };
+    return { ok: false, reason: "فایل خیلی کوچک‌تر از چیزی است که نام می‌گوید، پس برنامه آن را اضافه نمی‌کند." };
   }
   return { ok: true };
 }
@@ -859,7 +860,7 @@ export function scoreResults(results: readonly MergedResult[], ctx: ScoreContext
     const parsed = parseRelease(r.name);
     // Adult content is never recommended, and never goes into a shortlist.
     if (r.category === 'adult') {
-      excluded.push({ id: hash, result: r, reason: 'adult', detail: 'Adult content is never suggested.' });
+      excluded.push({ id: hash, result: r, reason: 'adult', detail: 'محتوای بزرگسال هرگز پیشنهاد نمی‌شود.' });
       continue;
     }
     // Browse queries skip the title match; non-video releases are matched on their raw name (no year or
@@ -874,14 +875,14 @@ export function scoreResults(results: readonly MergedResult[], ctx: ScoreContext
     if (EARLY_SOURCES.has(parsed.source) && !ctx.allowEarlySources) {
       excluded.push({
         id: hash, result: r, reason: 'cam_source',
-        detail: 'Recorded in a cinema or from an early source. The picture and sound are poor.',
+        detail: 'در سینما یا از منبعی زودهنگام ضبط شده است. تصویر و صدا ضعیف‌اند.',
       });
       continue;
     }
     if (brokenSize(r, parsed)) {
       excluded.push({
         id: hash, result: r, reason: 'broken_size',
-        detail: 'The size is far too small for a video, so it is probably a fake or broken upload.',
+        detail: 'حجم برای یک ویدیو خیلی کم است، پس احتمالاً بارگذاری جعلی یا خراب است.',
       });
       continue;
     }

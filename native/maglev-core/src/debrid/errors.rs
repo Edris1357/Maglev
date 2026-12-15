@@ -71,29 +71,29 @@ impl DebridCode {
         })
     }
 
-    /// Plain-English title. Uses the service's name where the design does.
+    /// Plain Persian title. Uses the service's name where the design does.
     pub fn title(&self, service: Service) -> String {
         let n = service.display();
         match self {
-            DebridCode::SignIn => format!("{n} signed you out"),
-            DebridCode::Confirm => format!("{n} wants to confirm this sign-in"),
-            DebridCode::AccountClosed => format!("{n} has closed this account"),
-            DebridCode::Plan => format!("Your {n} plan doesn't allow this"),
-            DebridCode::PlanNoApps => format!("Your {n} plan can't be used from apps"),
-            DebridCode::TooLarge => format!("Too big for your {n} plan"),
-            DebridCode::Limit => format!("Your {n} account is full"),
-            DebridCode::Quota => format!("You've used today's {n} download allowance"),
-            DebridCode::Unavailable => format!("{n} isn't answering"),
-            DebridCode::Failed => format!("{n} couldn't fetch this torrent"),
-            DebridCode::Refused => format!("{n} refused this torrent"),
-            DebridCode::NetworkRefused => format!("{n} doesn't allow this network"),
-            DebridCode::Gone => format!("This torrent is no longer on {n}"),
-            DebridCode::OtherAccount => format!("This was sent with another {n} account"),
-            DebridCode::Unknown => format!("{n} answered in a way Maglev doesn't understand"),
-            DebridCode::InvalidSource => "This magnet link isn't valid".to_string(),
-            DebridCode::AlreadyOnService => format!("This torrent is already on {n}"),
-            DebridCode::NotCached => format!("{n} doesn't have this yet"),
-            DebridCode::AuthPending => "Waiting for you to sign in".to_string(),
+            DebridCode::SignIn => format!("{n} شما را بیرون کرد"),
+            DebridCode::Confirm => format!("{n} می‌خواهد این ورود را تأیید کنید"),
+            DebridCode::AccountClosed => format!("{n} این حساب را بسته است"),
+            DebridCode::Plan => format!("طرح {n} شما این را اجازه نمی‌دهد"),
+            DebridCode::PlanNoApps => format!("طرح {n} شما از برنامه‌ها به کار نمی‌رود"),
+            DebridCode::TooLarge => format!("برای طرح {n} شما زیادی بزرگ است"),
+            DebridCode::Limit => format!("حساب {n} شما پر است"),
+            DebridCode::Quota => format!("سهمیهٔ دانلود امروز {n} را مصرف کرده‌اید"),
+            DebridCode::Unavailable => format!("{n} پاسخ نمی‌دهد"),
+            DebridCode::Failed => format!("{n} این تورنت را نیاورد"),
+            DebridCode::Refused => format!("{n} این تورنت را رد کرد"),
+            DebridCode::NetworkRefused => format!("{n} این شبکه را اجازه نمی‌دهد"),
+            DebridCode::Gone => format!("این تورنت دیگر روی {n} نیست"),
+            DebridCode::OtherAccount => format!("این با حساب {n} دیگری فرستاده شده بود"),
+            DebridCode::Unknown => format!("{n} جوری پاسخ داد که دانلودر ادریس نمی‌فهمد"),
+            DebridCode::InvalidSource => "این لینک مگنت معتبر نیست".to_string(),
+            DebridCode::AlreadyOnService => format!("این تورنت از قبل روی {n} است"),
+            DebridCode::NotCached => format!("{n} هنوز این را ندارد"),
+            DebridCode::AuthPending => "در انتظار ورود شما".to_string(),
         }
     }
 
@@ -174,11 +174,11 @@ mod tests {
 
     #[test]
     fn titles_match_the_design_table() {
-        assert_eq!(DebridCode::SignIn.title(Service::TorBox), "TorBox signed you out");
-        assert_eq!(DebridCode::Limit.title(Service::TorBox), "Your TorBox account is full");
-        assert_eq!(DebridCode::PlanNoApps.title(Service::TorBox), "Your TorBox plan can't be used from apps");
-        assert_eq!(DebridCode::TooLarge.title(Service::TorBox), "Too big for your TorBox plan");
-        assert_eq!(DebridCode::NetworkRefused.title(Service::AllDebrid), "AllDebrid doesn't allow this network");
+        assert_eq!(DebridCode::SignIn.title(Service::TorBox), "TorBox شما را بیرون کرد");
+        assert_eq!(DebridCode::Limit.title(Service::TorBox), "حساب TorBox شما پر است");
+        assert_eq!(DebridCode::PlanNoApps.title(Service::TorBox), "طرح TorBox شما از برنامه‌ها به کار نمی‌رود");
+        assert_eq!(DebridCode::TooLarge.title(Service::TorBox), "برای طرح TorBox شما زیادی بزرگ است");
+        assert_eq!(DebridCode::NetworkRefused.title(Service::AllDebrid), "AllDebrid این شبکه را اجازه نمی‌دهد");
     }
 
     #[test]

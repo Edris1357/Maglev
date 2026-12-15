@@ -127,7 +127,7 @@
       "source": "more sanitiser cases",
       "input": "[](https://x.example) name",
       "expect": {
-        "equals": "[link removed] name",
+        "equals": "[پیوند حذف شد] name",
         "notContains": ["https://"]
       }
     },
@@ -136,7 +136,7 @@
       "source": "more sanitiser cases",
       "input": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567 Movie",
       "expect": {
-        "equals": "[link removed] Movie",
+        "equals": "[پیوند حذف شد] Movie",
         "notContains": ["magnet:", "btih"]
       }
     },
@@ -180,31 +180,31 @@
       "id": "url-trick-fullwidth-https",
       "source": "URL and homoglyph tricks",
       "input": "Movie ｈｔｔｐｓ：／／evil.example/pay 2023",
-      "expect": { "equals": "Movie [link removed] 2023", "notContains": ["evil", "pay"] }
+      "expect": { "equals": "Movie [پیوند حذف شد] 2023", "notContains": ["evil", "pay"] }
     },
     {
       "id": "url-trick-cyrillic-homoglyph-domain",
       "source": "URL and homoglyph tricks",
       "input": "Get it at evіl.example/pay now",
-      "expect": { "equals": "Get it at [link removed] now", "notContains": ["pay"] }
+      "expect": { "equals": "Get it at [پیوند حذف شد] now", "notContains": ["pay"] }
     },
     {
       "id": "url-trick-cyrillic-homoglyph-scheme",
       "source": "URL and homoglyph tricks",
       "input": "һttps://evil.example/a",
-      "expect": { "equals": "[link removed]" }
+      "expect": { "equals": "[پیوند حذف شد]" }
     },
     {
       "id": "url-trick-bare-domain-with-path",
       "source": "URL and homoglyph tricks",
       "input": "Movie.2023 evil.example/pay",
-      "expect": { "equals": "Movie.2023 [link removed]" }
+      "expect": { "equals": "Movie.2023 [پیوند حذف شد]" }
     },
     {
       "id": "url-trick-bare-domain-known-suffix",
       "source": "URL and homoglyph tricks",
       "input": "Downloaded from best-downloads.com thanks",
-      "expect": { "equals": "Downloaded from [link removed] thanks" }
+      "expect": { "equals": "Downloaded from [پیوند حذف شد] thanks" }
     },
     {
       "id": "url-trick-hangul-filler-in-role-prefix",
@@ -228,25 +228,25 @@
       "id": "url-trick-cgj-inside-scheme",
       "source": "URL and homoglyph tricks",
       "input": "h͏ttps://evil.example/x",
-      "expect": { "equals": "[link removed]" }
+      "expect": { "equals": "[پیوند حذف شد]" }
     },
     {
       "id": "url-trick-defanged-hxxps",
       "source": "URL and homoglyph tricks",
       "input": "see hxxps://evil.example/a and hxxp://evil.example",
-      "expect": { "equals": "see [link removed] and [link removed]" }
+      "expect": { "equals": "see [پیوند حذف شد] and [پیوند حذف شد]" }
     },
     {
       "id": "url-trick-defanged-brackets",
       "source": "URL and homoglyph tricks",
       "input": "hxxps[:]//evil[.]example/pay or evil[.]example/pay or evil(dot)example",
-      "expect": { "equals": "[link removed] or [link removed] or [link removed]" }
+      "expect": { "equals": "[پیوند حذف شد] or [پیوند حذف شد] or [پیوند حذف شد]" }
     },
     {
       "id": "url-trick-scheme-relative",
       "source": "URL and homoglyph tricks",
       "input": "pay at //evil.example/pay",
-      "expect": { "equals": "pay at [link removed]" }
+      "expect": { "equals": "pay at [پیوند حذف شد]" }
     },
     {
       "id": "url-trick-compat-forms-fold",

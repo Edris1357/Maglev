@@ -66,7 +66,7 @@ async function main() {
   // Extra tests from the spec.
   // A card for a removed torrent expires (the caller sends EXPIRE when the torrent is gone).
   const gone = m.cardStep(at('proposed'), { type: 'EXPIRE' }).state;
-  check('card for a removed torrent expires and shows the fixed caption', gone.kind === 'expired' && gone.caption === 'Expired. Ask again for a fresh plan.', JSON.stringify(gone));
+  check('card for a removed torrent expires and shows the fixed caption', gone.kind === 'expired' && gone.caption === 'منقضی شده است. برای برنامهٔ تازه دوباره بپرسید.', JSON.stringify(gone));
 
   // Admission failure keeps the card proposed with the reason.
   const refused = m.cardStep(at('confirming'), { type: 'REVALIDATED', ok: false, reason: 'needs 4.1 GB, 2.2 GB free' }).state;
@@ -102,8 +102,8 @@ async function main() {
 
   // The card text keeps a stranger's name apart from the facts Maglev computed (source check; no RN renderer in Node).
   const src = (await import('node:fs')).readFileSync(new URL('../components/assistant/ProposalCard.tsx', import.meta.url), 'utf8');
-  check('card shows sourceName under the label "Name from the source"', /view\.sourceName/.test(src) && src.includes('Name from the source'));
-  check('card footer separates checked facts from the source name', src.includes('Sizes and space are checked by Maglev. The name comes from the source.') && !src.includes('Facts above come from Maglev.'));
+  check('card shows sourceName under the label "Name from the source"', /view\.sourceName/.test(src) && src.includes('نام از منبع'));
+  check('card footer separates checked facts from the source name', src.includes('حجم‌ها و فضا را برنامه بررسی می‌کند. نام از منبع می‌آید.') && !src.includes('Facts above come from Maglev.'));
 
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

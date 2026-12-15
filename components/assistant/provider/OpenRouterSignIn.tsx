@@ -8,7 +8,7 @@ import { Button } from '../../ui';
 import { Field } from './Field';
 
 /** OpenRouter's own page talks about a terminal; this is not one. */
-const TERMINAL_NOTE = "OpenRouter's page may say to paste the code into a terminal. Paste it here in Maglev instead.";
+const TERMINAL_NOTE = 'صفحهٔ OpenRouter ممکن است بگوید کد را در یک ترمینال بچسبانید. به‌جای آن، کد را همین‌جا در برنامه بچسبانید.';
 
 /** Sign in with OpenRouter: the primary way to get a key (noKey, editing, invalid). */
 export function OpenRouterSignInButton({ onPress, primary = true }: { onPress: () => void; primary?: boolean }) {
@@ -16,8 +16,8 @@ export function OpenRouterSignInButton({ onPress, primary = true }: { onPress: (
   const s = useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={s.wrap}>
-      <Button label="Sign in with OpenRouter" onPress={onPress} variant={primary ? 'primary' : 'secondary'} fullWidth testID="assistant-sign-in" />
-      <Text style={s.caption}>One key for many models. You sign in on openrouter.ai, then paste the code it shows you.</Text>
+      <Button label="ورود با OpenRouter" onPress={onPress} variant={primary ? 'primary' : 'secondary'} fullWidth testID="assistant-sign-in" />
+      <Text style={s.caption}>یک کلید برای مدل‌های بسیار. در openrouter.ai وارد می‌شوید، بعد کدی را که نشانتان می‌دهد می‌چسبانید.</Text>
       <Text style={s.caption}>{TERMINAL_NOTE}</Text>
     </View>
   );
@@ -68,14 +68,14 @@ export function OpenRouterCodeEntry({
   };
   return (
     <View style={s.wrap}>
-      <Text style={s.title}>{exchanging ? 'Getting your key' : 'Finish on OpenRouter'}</Text>
+      <Text style={s.title}>{exchanging ? 'در حال گرفتن کلید شما' : 'در OpenRouter تمام کنید'}</Text>
       {exchanging ? (
-        <Text style={s.caption}>Hang on a moment.</Text>
+        <Text style={s.caption}>یک لحظه صبر کنید.</Text>
       ) : (
         <>
-          <Text style={s.caption}>Sign in and tap Allow. OpenRouter shows a code. Copy it, come back, and tap Paste code. The code works for 10 minutes.</Text>
+          <Text style={s.caption}>وارد شوید و «اجازه بده» را بزنید. OpenRouter یک کد نشان می‌دهد. آن را کپی کنید، برگردید و «چسباندن کد» را بزنید. این کد ۱۰ دقیقه کار می‌کند.</Text>
           <Text style={s.caption}>{TERMINAL_NOTE}</Text>
-          <Field label="Code from OpenRouter" value={code} onChangeText={setCode} placeholder="Paste the code" onSubmitEditing={() => onSubmit(code)} testID="assistant-code" />
+          <Field label="کد از OpenRouter" value={code} onChangeText={setCode} placeholder="کد را بچسبانید" onSubmitEditing={() => onSubmit(code)} testID="assistant-code" />
           {error ? (
             <Text style={s.error} accessibilityLiveRegion="polite">
               {error}
@@ -84,9 +84,9 @@ export function OpenRouterCodeEntry({
         </>
       )}
       <View style={s.actions}>
-        {exchanging ? null : <Button label="Paste code" variant="secondary" onPress={paste} testID="assistant-code-paste" />}
-        {exchanging ? null : <Button label="Continue" onPress={() => onSubmit(code)} disabled={!code.trim()} testID="assistant-code-continue" />}
-        <Button label="Cancel" variant="ghost" onPress={onCancel} testID="assistant-sign-in-cancel" />
+        {exchanging ? null : <Button label="چسباندن کد" variant="secondary" onPress={paste} testID="assistant-code-paste" />}
+        {exchanging ? null : <Button label="ادامه" onPress={() => onSubmit(code)} disabled={!code.trim()} testID="assistant-code-continue" />}
+        <Button label="لغو" variant="ghost" onPress={onCancel} testID="assistant-sign-in-cancel" />
       </View>
     </View>
   );

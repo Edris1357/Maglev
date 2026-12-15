@@ -8,14 +8,14 @@ import { PressableScale, SegmentedControl, Sheet } from '../ui';
 import { DensityPreview, type PreviewKind } from './DensityPreview';
 
 const KINDS = [
-  { value: 'link', label: 'Link' },
-  { value: 'torrent', label: 'Torrent' },
+  { value: 'link', label: 'لینک' },
+  { value: 'torrent', label: 'تورنت' },
 ] as const;
 
 // The two names, their icons and their one line each.
 const OPTIONS: { value: TelemetryDensity; name: string; text: string; spoken: string; icon: PixelIconName }[] = [
-  { value: 'COMPACT', name: 'Compact', text: 'Speed and time left', spoken: 'Compact, speed and time left', icon: 'card-text' },
-  { value: 'VERBOSE', name: 'Detailed', text: 'Adds amounts, connections and timing', spoken: 'Detailed, adds amounts, connections and timing', icon: 'grid-3x2' },
+  { value: 'COMPACT', name: 'فشرده', text: 'سرعت و زمان باقی‌مانده', spoken: 'فشرده، سرعت و زمان باقی‌مانده', icon: 'card-text' },
+  { value: 'VERBOSE', name: 'پرجزئیات', text: 'حجم‌ها، اتصال‌ها و زمان‌بندی را هم نشان می‌دهد', spoken: 'پرجزئیات، حجم‌ها، اتصال‌ها و زمان‌بندی را هم نشان می‌دهد', icon: 'grid-3x2' },
 ];
 
 export interface DensitySheetProps {
@@ -38,19 +38,19 @@ export function DensitySheet({ visible, onClose, value, onChange }: DensitySheet
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Download page"
-      subtitle="How much you see when you tap a download in Transfers. The buttons and files are the same in both."
+      title="صفحهٔ دانلود"
+      subtitle="وقتی در انتقال‌ها روی یک دانلود می‌زنید چقدر می‌بینید. دکمه‌ها و فایل‌ها در هر دو یکی‌اند."
       testID="density-sheet"
       scroll={false}
     >
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
         <View style={s.previewRow}>
-          <Text style={s.previewLabel}>Preview</Text>
+          <Text style={s.previewLabel}>پیش‌نمایش</Text>
           <View style={s.kindSwitch}>
-            <SegmentedControl<PreviewKind> options={KINDS} value={kind} onChange={setKind} accessibilityLabel="Preview" />
+            <SegmentedControl<PreviewKind> options={KINDS} value={kind} onChange={setKind} accessibilityLabel="پیش‌نمایش" />
           </View>
         </View>
-        <View style={s.cards} accessibilityRole="radiogroup" accessibilityLabel="Download page">
+        <View style={s.cards} accessibilityRole="radiogroup" accessibilityLabel="صفحهٔ دانلود">
           {OPTIONS.map((o) => {
             const selected = value === o.value;
             return (
@@ -60,7 +60,7 @@ export function DensitySheet({ visible, onClose, value, onChange }: DensitySheet
                 haptic={selected ? false : 'select'}
                 onPress={() => !selected && onChange(o.value)}
                 accessibilityRole="radio"
-                accessibilityLabel={selected ? `${o.spoken}, selected` : o.spoken}
+                accessibilityLabel={selected ? `${o.spoken}، انتخاب‌شده` : o.spoken}
                 accessibilityState={{ selected, checked: selected }}
                 style={[s.card, { borderColor: selected ? colors.accent : colors.border }]}
                 containerStyle={s.cardOuter}
@@ -85,7 +85,7 @@ export function DensitySheet({ visible, onClose, value, onChange }: DensitySheet
           accessibilityElementsHidden={kind === 'link'}
           importantForAccessibility={kind === 'link' ? 'no-hide-descendants' : 'auto'}
         >
-          Detailed torrents also show upload and ratio.
+          تورنت‌های پرجزئیات بارگذاری و نسبت را هم نشان می‌دهند.
         </Text>
       </ScrollView>
     </Sheet>
@@ -103,7 +103,7 @@ const makeStyles = (c: ThemeColors) =>
     card: { borderRadius: radius.lg, padding: spacing.sm, borderWidth: 1, backgroundColor: c.surface, gap: spacing.sm },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 24 },
     name: { ...type.bodyStrong, flex: 1, fontSize: type.size.xl, color: c.text },
-    desc: { ...type.body, fontSize: type.size.md, lineHeight: 18, color: c.textMuted },
+    desc: { ...type.body, fontSize: type.size.md, lineHeight: 22, color: c.textMuted },
     note: { ...type.body, fontSize: type.size.md, color: c.textMuted },
     noteHidden: { opacity: 0 },
   });

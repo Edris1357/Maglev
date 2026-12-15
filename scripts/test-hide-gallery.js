@@ -52,13 +52,13 @@ async function main() {
 
   console.log('UI');
   const ui = read('app/settings/storage.tsx');
-  check('row title', /Hide from gallery/.test(ui));
-  check('subtitle', /Photos and video apps won't list Maglev's downloads\. Your files stay in the folder\./.test(ui));
-  check('caption says only new files change', /new files/i.test(ui));
+  check('row title', /پنهان از گالری/.test(ui));
+  check('subtitle', /برنامه‌های عکس و ویدیو دانلودهای برنامه را فهرست نمی‌کنند\. فایل‌هایتان در پوشه می‌مانند\./.test(ui));
+  check('caption says only new files change', /فقط فایل‌های تازه را نشان می‌دهد/.test(ui));
   check('toggle writes settings.storage.hideFromGallery', /hideFromGallery: v/.test(ui));
   {
     const dl = read('app/settings/downloads.tsx');
-    check('clipboard setting under Adding downloads (Downloads page since 0.25)', /SectionHeader title="Adding downloads"/.test(dl) && /<ClipboardSetting \/>/.test(dl));
+    check('clipboard setting under Adding downloads (Downloads page since 0.25)', /SectionHeader title="افزودن دانلود"/.test(dl) && /<ClipboardSetting \/>/.test(dl));
   }
 
   if (failed) {

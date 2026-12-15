@@ -60,7 +60,7 @@ export function Banner({ tone = 'info', title, body, actionLabel, onAction, onDi
           </View>
         ) : null}
       </View>
-      {onDismiss ? <IconButton icon="close" size={16} onPress={onDismiss} accessibilityLabel="Dismiss" /> : null}
+      {onDismiss ? <IconButton icon="close" size={16} onPress={onDismiss} accessibilityLabel="بستن" /> : null}
     </View>
   );
   // The neutral tone is already a solid card.

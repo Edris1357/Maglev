@@ -41,7 +41,7 @@ fn read_str(env: &mut JNIEnv, s: &JString) -> Option<String> {
 }
 
 fn bad_argument() -> String {
-    EngineError::internal("The app sent the engine something it couldn't read").to_json()
+    EngineError::internal("برنامه چیزی برای موتور فرستاد که خوانده نشد").to_json()
 }
 
 fn reply(env: &mut JNIEnv, out: &str) -> jstring {
@@ -178,7 +178,7 @@ pub extern "system" fn Java_com_maglev_engine_NativeCore_nativeSetDebridToken(
                 }
                 ok_empty()
             }
-            None => EngineError::new(crate::error::ErrorCode::InvalidArgument, "Unknown debrid service").to_json(),
+            None => EngineError::new(crate::error::ErrorCode::InvalidArgument, "سرویس Debrid ناشناخته است").to_json(),
         }
     });
     reply(&mut env, &out)

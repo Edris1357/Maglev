@@ -36,41 +36,41 @@ export type TrackerUrlCheck = { ok: true; url: string } | { ok: false; reason: s
 export function validateTrackerUrl(raw: string): TrackerUrlCheck {
   const t = raw.trim();
   const bad = (reason: string): TrackerUrlCheck => ({ ok: false, reason });
-  if (!t) return bad('it is empty');
-  if (t.length > MAX_URL_LEN) return bad('it is too long');
-  if (/[\s\u0000-\u001f\u007f]/.test(t)) return bad('it has spaces in it');
+  if (!t) return bad('خالی است');
+  if (t.length > MAX_URL_LEN) return bad('خیلی طولانی است');
+  if (/[\s\u0000-\u001f\u007f]/.test(t)) return bad('در آن فاصله هست');
   const p = splitUrl(t);
-  if (!p) return bad('it must start with http://, https:// or udp://');
+  if (!p) return bad('باید با http:// یا https:// یا udp:// شروع شود');
   if (p.scheme !== 'http' && p.scheme !== 'https' && p.scheme !== 'udp') {
-    return bad('only http://, https:// and udp:// trackers work');
+    return bad('فقط ردیاب‌های http:// و https:// و udp:// کار می‌کنند');
   }
   const a = p.authority;
-  if (!a) return bad('it has no host name');
-  if (a.includes('@')) return bad('it must not contain a user name or password');
+  if (!a) return bad('نام میزبان ندارد');
+  if (a.includes('@')) return bad('نباید نام کاربری یا گذرواژه داشته باشد');
   let host: string;
   let port: string | null;
   if (a.startsWith('[')) {
     const close = a.indexOf(']');
-    if (close < 0) return bad('its IPv6 address is not closed with ]');
+    if (close < 0) return bad('نشانی IPv6 آن با ] بسته نشده است');
     host = a.slice(1, close);
-    if (!/^[0-9a-f:.]*$/.test(host)) return bad('its IPv6 address is not valid');
+    if (!/^[0-9a-f:.]*$/.test(host)) return bad('نشانی IPv6 آن معتبر نیست');
     const after = a.slice(close + 1);
     if (after === '') port = null;
     else if (after.startsWith(':')) port = after.slice(1);
-    else return bad('its port is not valid');
+    else return bad('درگاه آن معتبر نیست');
   } else {
     const colon = a.lastIndexOf(':');
     host = colon < 0 ? a : a.slice(0, colon);
     port = colon < 0 ? null : a.slice(colon + 1);
-    if (!host) return bad('it has no host name');
-    if (!/^[a-z0-9._-]+$/.test(host)) return bad('its host name is not valid');
+    if (!host) return bad('نام میزبان ندارد');
+    if (!/^[a-z0-9._-]+$/.test(host)) return bad('نام میزبان آن معتبر نیست');
   }
-  if (!host) return bad('it has no host name');
+  if (!host) return bad('نام میزبان ندارد');
   if (port !== null) {
     const n = /^\d+$/.test(port) ? Number(port) : NaN;
-    if (!(n > 0 && n <= 65535)) return bad('its port is not valid');
+    if (!(n > 0 && n <= 65535)) return bad('درگاه آن معتبر نیست');
   } else if (p.scheme === 'udp') {
-    return bad('a udp:// tracker needs a port');
+    return bad('ردیاب udp:// به درگاه نیاز دارد');
   }
   return { ok: true, url: trackerKey(t) };
 }
@@ -86,11 +86,11 @@ export function checkTrackerLines(lines: readonly string[]): TrackerListCheck {
     const line = raw.trim();
     if (!line) continue;
     count += 1;
-    if (count > MAX_TRACKERS_PER_CALL) return { ok: false, message: `Add up to ${MAX_TRACKERS_PER_CALL} trackers at a time` };
+    if (count > MAX_TRACKERS_PER_CALL) return { ok: false, message: `هر بار حداکثر ${MAX_TRACKERS_PER_CALL} ردیاب بیفزایید` };
     const r = validateTrackerUrl(line);
     if (!r.ok) {
       const shown = Array.from(line).slice(0, 60).join('');
-      return { ok: false, message: `"${shown}" isn't a tracker address: ${r.reason}` };
+      return { ok: false, message: `«${shown}» نشانی ردیاب نیست: ${r.reason}` };
     }
     const key = trackerKey(r.url);
     if (!seen.has(key)) {
@@ -98,7 +98,7 @@ export function checkTrackerLines(lines: readonly string[]): TrackerListCheck {
       urls.push(r.url);
     }
   }
-  if (urls.length === 0) return { ok: false, message: 'Enter at least one tracker address' };
+  if (urls.length === 0) return { ok: false, message: 'دست‌کم یک نشانی ردیاب وارد کنید' };
   return { ok: true, urls };
 }
 

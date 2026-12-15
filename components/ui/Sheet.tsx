@@ -279,7 +279,7 @@ export function Sheet({ visible, onClose, title, subtitle, subtitleBreakAnywhere
               style={StyleSheet.absoluteFill}
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel="بستن"
             />
           </Animated.View>
           <Animated.View

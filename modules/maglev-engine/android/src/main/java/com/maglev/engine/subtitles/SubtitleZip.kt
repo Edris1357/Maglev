@@ -28,7 +28,7 @@ object SubtitleZip {
      * Anything over a limit, or not a zip, throws ARCHIVE_UNSAFE.
      */
     fun unzip(zip: ByteArray): List<Entry> {
-        if (zip.isEmpty()) throw unsafe("The archive is empty")
+        if (zip.isEmpty()) throw unsafe("آرشیو خالی است")
         val allowedTotal = MAX_RATIO * zip.size.toLong()
         var total = 0L
         var count = 0
@@ -39,7 +39,7 @@ object SubtitleZip {
                 while (true) {
                     val entry = zin.nextEntry ?: break
                     count++
-                    if (count > MAX_ENTRIES) throw unsafe("The archive has too many files")
+                    if (count > MAX_ENTRIES) throw unsafe("آرشیو فایل‌های زیادی دارد")
                     val base = entry.name.substringAfterLast('/').substringAfterLast('\\')
                     val keep = !entry.isDirectory && base.isNotEmpty() && isSubtitleName(base)
                     val sink = if (keep) ByteArrayOutputStream() else null
@@ -49,7 +49,7 @@ object SubtitleZip {
                         if (n < 0) break
                         size += n
                         total += n
-                        if (total > allowedTotal) throw unsafe("The archive expands too much")
+                        if (total > allowedTotal) throw unsafe("آرشیو بیش از حد باز می‌شود")
                         if (keep && size > MAX_ENTRY_BYTES) throw unsafe("A file in the archive is too big")
                         sink?.write(buf, 0, n)
                     }
@@ -59,9 +59,9 @@ object SubtitleZip {
         } catch (e: SubtitleException) {
             throw e
         } catch (e: ZipException) {
-            throw unsafe("This is not a readable zip")
+            throw unsafe("این یک zip خوانا نیست")
         } catch (e: IOException) {
-            throw unsafe("This is not a readable zip")
+            throw unsafe("این یک zip خوانا نیست")
         }
         return out
     }

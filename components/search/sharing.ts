@@ -8,8 +8,8 @@ export function isLowShare(seeders: number | undefined): boolean {
 /** Short badge for a row, or null when the result is healthy or the source gives no counts. */
 export function sharingBadge(seeders: number | undefined): string | null {
   if (seeders === undefined) return null;
-  if (seeders === 0) return '0 seeders';
-  if (seeders === 1) return 'Low seeders: 1';
+  if (seeders === 0) return '۰ اشتراک‌گذار';
+  if (seeders === 1) return 'اشتراک‌گذار کم: ۱';
   return null;
 }
 
@@ -18,16 +18,16 @@ export function sharingBadge(seeders: number | undefined): string | null {
  * a torrent downloads only from the people sharing it.
  */
 export function sharingHint(seeders: number | undefined): string | null {
-  if (seeders === 0) return 'Torrents download from seeders, the people sharing them. This one has none right now.';
-  if (seeders === 1) return 'Torrents download from seeders, the people sharing them. With one seeder, the speed depends on that person.';
+  if (seeders === 0) return 'تورنت‌ها از اشتراک‌گذاران، یعنی کسانی که آن‌ها را به اشتراک می‌گذارند، دانلود می‌شوند. این یکی اکنون هیچ‌کدام را ندارد.';
+  if (seeders === 1) return 'تورنت‌ها از اشتراک‌گذاران، یعنی کسانی که آن‌ها را به اشتراک می‌گذارند، دانلود می‌شوند. با یک اشتراک‌گذار، سرعت به آن شخص بستگی دارد.';
   return null;
 }
 
 /** "12 sharing, 3 downloading" for the preview and screen readers. */
 export function sharingWords(seeders: number | undefined, leechers: number | undefined): string {
-  if (seeders === undefined && leechers === undefined) return 'Sharing count unknown';
-  const sharing = seeders === undefined ? 'Sharing count unknown' : seeders === 0 ? '0 sharing' : `${seeders.toLocaleString('en-US')} sharing`;
-  return leechers === undefined ? sharing : `${sharing}, ${leechers.toLocaleString('en-US')} downloading`;
+  if (seeders === undefined && leechers === undefined) return 'شمار اشتراک‌گذاران نامعلوم';
+  const sharing = seeders === undefined ? 'شمار اشتراک‌گذاران نامعلوم' : seeders === 0 ? '۰ در حال اشتراک' : `${seeders.toLocaleString('fa-IR')} در حال اشتراک`;
+  return leechers === undefined ? sharing : `${sharing}، ${leechers.toLocaleString('fa-IR')} در حال دانلود`;
 }
 
 export interface ResultFilter {

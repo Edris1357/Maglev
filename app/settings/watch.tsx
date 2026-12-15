@@ -77,14 +77,14 @@ export default function WatchSettings() {
                 <Toggle
                   value={w.mobileData}
                   onValueChange={(mobileData) => updateWatchInStore(w.id, { mobileData })}
-                  accessibilityLabel={`${watchCopy.mobileData} for ${w.query}`}
+                  accessibilityLabel={`${watchCopy.mobileData} برای ${w.query}`}
                 />
               }
             />
           </Card>
           <ChipGroup
             label={watchCopy.every}
-            options={INTERVALS.map((h) => ({ value: h, label: `${h} h` }))}
+            options={INTERVALS.map((h) => ({ value: h, label: `${h} ساعت` }))}
             value={w.intervalHours}
             onChange={(intervalHours: IntervalHours) => updateWatchInStore(w.id, { intervalHours })}
           />
@@ -120,7 +120,7 @@ export default function WatchSettings() {
                 closeDelete();
               }}
             />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={closeDelete} />
+            <Button label="لغو" variant="secondary" fullWidth onPress={closeDelete} />
           </>
         }
       >

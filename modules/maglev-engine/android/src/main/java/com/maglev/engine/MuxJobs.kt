@@ -123,9 +123,9 @@ internal object MuxRunner {
         job: MuxJob,
         mux: (File, File, File) -> Unit,
         finish: (id: String, ok: Boolean, message: String) -> Boolean,
-        extract: (File, File) -> Unit = { _, _ -> throw StreamMuxer.MuxException("Audio extraction isn't configured") },
-        convert: (File, File, AudioConvert) -> Unit = { _, _, _ -> throw StreamMuxer.MuxException("Audio conversion isn't configured") },
-        remux: (File, File) -> Unit = { _, _ -> throw StreamMuxer.MuxException("The MP4 rewrap isn't configured") },
+        extract: (File, File) -> Unit = { _, _ -> throw StreamMuxer.MuxException("استخراج صدا تنظیم نشده است") },
+        convert: (File, File, AudioConvert) -> Unit = { _, _, _ -> throw StreamMuxer.MuxException("تبدیل صدا تنظیم نشده است") },
+        remux: (File, File) -> Unit = { _, _ -> throw StreamMuxer.MuxException("بازبسته‌بندی MP4 تنظیم نشده است") },
     ): MuxOutcome {
         val out = job.output
         var ok = false

@@ -5,8 +5,8 @@ appId: com.maglev
 - runFlow:
     file: wait-for-app.yaml
     env:
-      TEXT: "Get started|Transfers"
+      TEXT: "شروع کنید|دانلودها"
 - runFlow:
     when:
-      visible: "Get started"
+      visible: "شروع کنید"
     file: onboarding-steps.yaml

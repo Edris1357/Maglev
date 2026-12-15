@@ -46,7 +46,7 @@ use super::redirect::{send_following, CookiePicker};
 use super::stream::fetch::{host_lower, pick_cookie};
 use super::stream::{PartsSpec, StreamError, StreamKind, StreamRec, StreamSpec, PART_CHUNK};
 use crate::boost;
-use crate::error::{EngineError, ErrorCode};
+use crate::error::{EngineError, ErrorCode, fa_digits};
 use crate::meta::write_atomic;
 use crate::timing::{gained, Timing};
 use crate::types::StatsTag;
@@ -60,21 +60,21 @@ const STORE_FILE: &str = "maglev-downloads.json";
 const SIDECAR_FLUSH: Duration = Duration::from_secs(2);
 const REPORT_EVERY: Duration = Duration::from_millis(250);
 const USER_AGENT_DEFAULT: &str = "Maglev";
-const WHOLE_FILE_NOTICE: &str = "Server sent the whole file again; starting over.";
-const NO_RESUME_NOTICE: &str = "This server can't resume. Starting over.";
+const WHOLE_FILE_NOTICE: &str = "سرور همهٔ فایل را دوباره فرستاد؛ از اول شروع می‌شود.";
+const NO_RESUME_NOTICE: &str = "این سرور ادامه نمی‌دهد. از اول شروع می‌شود.";
 /// Governance tag Kotlin sends while the phone has no validated network. It pauses URL downloads only.
 const OFFLINE_TAG: &str = "offline";
 /// The text `attempt.error` carries out of the redirect policy; `is_local_redirect` looks for it.
 const LOCAL_REDIRECT_MSG: &str = "redirect to a device on the local network";
-const BLOCKED_MSG: &str = "Blocked by your Wi-Fi-only or VPN setting.";
-const AUTH_AGAIN_COPY: &str = "Sign in again: paste the link again.";
-const REFUSED_COPY: &str = "The site refused this link. Open its page again, then retry.";
+const BLOCKED_MSG: &str = "تنظیم فقط Wi-Fi یا VPN شما جلویش را گرفت.";
+const AUTH_AGAIN_COPY: &str = "دوباره وارد شوید: لینک را دوباره بچسبانید.";
+const REFUSED_COPY: &str = "سایت این پیوند را رد کرد. صفحه‌اش را دوباره باز کنید، بعد دوباره تلاش کنید.";
 const REFUSED_PROBE_COPY: &str =
-    "The site refused this link. Open the page in Maglev's browser and start the download from there, or paste a fresh link.";
-const EXPIRED_COPY: &str = "This link has expired. Paste a new one.";
-const STALLED_COPY: &str = "The server stopped sending data. Try again later.";
-const LOCAL_REDIRECT_COPY: &str = "A redirect tried to send Maglev to a device on your network, so it stopped.";
-const LAN_ADDRESS_COPY: &str = "This address points to a device on your network.";
+    "سایت این پیوند را رد کرد. صفحه را در مرورگر برنامه باز کنید و دانلود را از آنجا شروع کنید، یا پیوند تازه‌ای بچسبانید.";
+const EXPIRED_COPY: &str = "این لینک منقضی شده است. لینک تازه‌ای بچسبانید.";
+const STALLED_COPY: &str = "سرور فرستادن داده را متوقف کرد. بعداً دوباره تلاش کنید.";
+const LOCAL_REDIRECT_COPY: &str = "تغییرمسیری خواست دانلودر ادریس را به دستگاهی روی شبکهٔ شما بفرستد، پس ایستاد.";
+const LAN_ADDRESS_COPY: &str = "این نشانی به دستگاهی روی شبکهٔ شما اشاره می‌کند.";
 
 /// HLS and DASH downloads: probe, transfer, join and refresh live in this child module.
 mod stream_run;
@@ -137,10 +137,10 @@ fn parse_options(json: &str) -> Result<DownloadOptions, EngineError> {
         return Ok(DownloadOptions::default());
     }
     let mut o: DownloadOptions = serde_json::from_str(t)
-        .map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "Those download options aren't valid"))?;
+        .map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "آن گزینه‌های دانلود معتبر نیستند"))?;
     if let Some(s) = o.segments {
         if !(1..=segments::MAX_PARTS).contains(&s) {
-            return Err(EngineError::new(ErrorCode::InvalidArgument, "Use 1 to 32 connections"));
+            return Err(EngineError::new(ErrorCode::InvalidArgument, "از ۱ تا ۳۲ اتصال استفاده کنید"));
         }
     }
     // A stream count outside the range is not an error: the setting only ever offers 3 to 12, so anything else is a
@@ -149,21 +149,21 @@ fn parse_options(json: &str) -> Result<DownloadOptions, EngineError> {
     if o.expected_hash.is_some() {
         return Err(EngineError::new(
             ErrorCode::Unsupported,
-            "Checking a checksum isn't available yet",
+            "بررسی جمع کنترلی هنوز در دسترس نیست",
         ));
     }
     match o.audio_format.as_deref() {
         None | Some("m4a") => {}
         Some("mp3") => {
             if !crate::mp3::kbps_allowed(o.mp3_bitrate.unwrap_or(0)) {
-                return Err(EngineError::new(ErrorCode::InvalidArgument, "Those download options aren't valid"));
+                return Err(EngineError::new(ErrorCode::InvalidArgument, "آن گزینه‌های دانلود معتبر نیستند"));
             }
             // The conversion reads the one downloaded file, exactly like extracting audio does.
             o.extract_audio = true;
         }
         // Opus has no bit rate to choose: the packets are kept as they are.
         Some("opus") => o.extract_audio = true,
-        Some(_) => return Err(EngineError::new(ErrorCode::InvalidArgument, "Those download options aren't valid")),
+        Some(_) => return Err(EngineError::new(ErrorCode::InvalidArgument, "آن گزینه‌های دانلود معتبر نیستند")),
     }
     Ok(o)
 }
@@ -299,10 +299,10 @@ fn parse_http_url(raw: &str) -> Result<(reqwest::Url, Option<(String, String)>),
     if effects.contains(&Effect::RejectInvalidSource) {
         return Err(EngineError::new(
             ErrorCode::InvalidSource,
-            "That isn't a link. Use a link that starts with http or https.",
+            "این لینک نیست. لینکی به کار ببرید که با http یا https شروع شود.",
         ));
     }
-    let u = parsed.map_err(|_| EngineError::new(ErrorCode::InvalidSource, "That link doesn't look right."))?;
+    let u = parsed.map_err(|_| EngineError::new(ErrorCode::InvalidSource, "آن لینک درست به نظر نمی‌رسد."))?;
     Ok(split_credentials(u))
 }
 
@@ -446,21 +446,21 @@ pub fn state_name(s: State) -> &'static str {
 fn error_message(e: DlError, status: Option<u16>) -> String {
     match e {
         DlError::HttpStatus => match status {
-            Some(404) | Some(410) => "The file isn't there anymore (404).".to_string(),
-            Some(s) => format!("The server returned an error ({s})."),
-            None => "The server returned an error.".to_string(),
+            Some(404) | Some(410) => "فایل دیگر آنجا نیست (۴۰۴).".to_string(),
+            Some(s) => format!("سرور خطا برگرداند ({}).", fa_digits(s)),
+            None => "سرور خطا برگرداند.".to_string(),
         },
-        DlError::Network => "Couldn't reach the server. Check your connection, then retry.".to_string(),
+        DlError::Network => "به سرور نرسیدیم. اتصالتان را بررسی کنید، بعد دوباره تلاش کنید.".to_string(),
         DlError::FileChanged => FILE_CHANGED_MSG.to_string(),
-        DlError::ChangedWhileDownloading => "The file changed on the server while downloading.".to_string(),
-        DlError::NotAFile => "This link opens a web page, not a file.".to_string(),
-        DlError::ChecksumMismatch => "File doesn't match the checksum.".to_string(),
-        DlError::Permission => "Maglev can't write to that folder.".to_string(),
+        DlError::ChangedWhileDownloading => "فایل هنگام دانلود روی سرور عوض شد.".to_string(),
+        DlError::NotAFile => "این لینک صفحهٔ وب باز می‌کند، نه فایل.".to_string(),
+        DlError::ChecksumMismatch => "فایل با جمع کنترلی جور نیست.".to_string(),
+        DlError::Permission => "دانلودر ادریس در آن پوشه نمی‌نویسد.".to_string(),
         DlError::LocalRedirect => LOCAL_REDIRECT_COPY.to_string(),
         DlError::LanAddress => LAN_ADDRESS_COPY.to_string(),
-        DlError::StorageUnavailable => "The folder isn't available. Is the SD card in?".to_string(),
+        DlError::StorageUnavailable => "پوشه در دسترس نیست. کارت SD داخل است؟".to_string(),
         DlError::FileTooLarge => {
-            "This file is bigger than the card's format allows (4 GB). Use phone storage.".to_string()
+            "این فایل از حدی که قالب کارت اجازه می‌دهد بزرگ‌تر است (۴ گیگابایت). از حافظهٔ گوشی استفاده کنید.".to_string()
         }
         DlError::Stalled => STALLED_COPY.to_string(),
         DlError::StreamProtected => crate::error::STREAM_PROTECTED_MSG.to_string(),
@@ -692,12 +692,12 @@ fn refusal(e: &(dyn std::error::Error + 'static), typed_host: &str) -> Option<Re
 async fn resolve_ips(host: &str) -> Result<Vec<String>, EngineError> {
     let found = tokio::net::lookup_host((host, 0u16))
         .await
-        .map_err(|_| EngineError::new(ErrorCode::Network, "Couldn't find that address. Check your connection."))?;
+        .map_err(|_| EngineError::new(ErrorCode::Network, "آن نشانی پیدا نشد. اتصالتان را بررسی کنید."))?;
     let mut ips: Vec<String> = found.map(|a| a.ip().to_string()).collect();
     ips.sort();
     ips.dedup();
     if ips.is_empty() {
-        return Err(EngineError::new(ErrorCode::Network, "Couldn't find that address. Check your connection."));
+        return Err(EngineError::new(ErrorCode::Network, "آن نشانی پیدا نشد. اتصالتان را بررسی کنید."));
     }
     Ok(ips)
 }
@@ -734,9 +734,9 @@ fn chunk_span(url: &str) -> Option<u64> {
     Some(PART_CHUNK)
 }
 
-const FILE_CHANGED_MSG: &str = "That link points to a different file";
-const CANT_CONTINUE_MSG: &str = "That link can't continue from where this download stopped";
-const CHANGED_MEANWHILE_MSG: &str = "The download changed while the link was checked";
+const FILE_CHANGED_MSG: &str = "آن لینک به فایل دیگری اشاره می‌کند";
+const CANT_CONTINUE_MSG: &str = "آن لینک از جایی که این دانلود ایستاد ادامه نمی‌دهد";
+const CHANGED_MEANWHILE_MSG: &str = "دانلود هنگام بررسی لینک عوض شد";
 
 /// What a checked new link puts on a download: the link, the secrets that go with it (memory only), and the page.
 struct NewLinkBind<'a> {
@@ -1528,16 +1528,16 @@ impl LinkHeaders {
 }
 
 /// What Add a link says when the server answers 429 or 503: it is busy, and a second try may work.
-const BUSY_PROBE_COPY: &str = "The server is busy right now. Try again in a moment.";
+const BUSY_PROBE_COPY: &str = "سرور الان مشغول است. کمی بعد دوباره تلاش کنید.";
 
 fn probe_error(f: ProbeFail) -> EngineError {
     match f {
         ProbeFail::Net => EngineError::new(
             ErrorCode::Network,
-            "Couldn't reach that link. Check your connection and the address.",
+            "به آن لینک نرسیدیم. اتصال و نشانی را بررسی کنید.",
         ),
         ProbeFail::Auth(s) => {
-            let mut e = EngineError::new(ErrorCode::AuthRequired, "This link needs a sign in, or it has expired.");
+            let mut e = EngineError::new(ErrorCode::AuthRequired, "این لینک ورود می‌خواهد، یا منقضی شده است.");
             e.http_status = Some(s);
             e
         }
@@ -1549,18 +1549,18 @@ fn probe_error(f: ProbeFail) -> EngineError {
         ProbeFail::Status(s, _) => EngineError::http_status(
             s,
             if s == 404 || s == 410 {
-                "The file isn't there (404).".to_string()
+                "فایل آنجا نیست (۴۰۴).".to_string()
             } else if s == 429 || s == 503 {
                 BUSY_PROBE_COPY.to_string()
             } else {
-                format!("The server returned an error ({s}).")
+                format!("سرور خطا برگرداند ({}).", fa_digits(s))
             },
         ),
-        ProbeFail::Html => EngineError::new(ErrorCode::NotAFile, "This link opens a web page, not a file."),
-        ProbeFail::Playlist => EngineError::new(ErrorCode::IsStream, "This link is a video stream, not a file."),
+        ProbeFail::Html => EngineError::new(ErrorCode::NotAFile, "این لینک صفحهٔ وب باز می‌کند، نه فایل."),
+        ProbeFail::Playlist => EngineError::new(ErrorCode::IsStream, "این لینک پخش ویدیویی است، نه فایل."),
         ProbeFail::LocalRedirect => EngineError::new(ErrorCode::LocalRedirect, LOCAL_REDIRECT_COPY),
         ProbeFail::LanAddress => EngineError::new(ErrorCode::LanAddress, LAN_ADDRESS_COPY),
-        ProbeFail::Enospc => EngineError::new(ErrorCode::DiskFull, "Not enough free storage space"),
+        ProbeFail::Enospc => EngineError::new(ErrorCode::DiskFull, "فضای ذخیره‌سازی آزاد کافی نیست"),
         ProbeFail::Stream(e) => EngineError::new(e.code(), e.message()),
     }
 }

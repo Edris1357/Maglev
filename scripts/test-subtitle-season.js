@@ -26,15 +26,15 @@ function check(name, cond) {
   const cand = (o = {}) => ({ p: 'os', id: 'a1', rel: 'The.Mentalist.S02E01.720p.HDTV.x264-CTU', l: 'en', t: 'The Mentalist', s: 2, e: 1, ...o });
 
   console.log('[plural rules]');
-  check('1 video / 2 videos', copy.multiTitle(1) === 'Subtitles for 1 video' && copy.multiTitle(2) === 'Subtitles for 2 videos');
-  check('1 episode / 23 episodes', copy.multiTitle(1, true) === 'Subtitles for 1 episode' && copy.multiTitle(23, true) === 'Subtitles for 23 episodes');
-  check('0 takes the plural', copy.multiTitle(0) === 'Subtitles for 0 videos');
-  check('1 subtitle / 3 subtitles', copy.groupFoundLine(1) === '1 subtitle' && copy.groupFoundLine(3) === '3 subtitles');
-  check('"1 needs you" / "2 need you" in the summary and the pack line', copy.statusSummary({ saved: 0, needsYou: 1, waiting: 0 }) === '1 needs you' && copy.rowPackLine({ saved: 0, total: 5, needYou: 1 }) === '0 of 5 saved · 1 needs you' && copy.statusSummary({ saved: 21, needsYou: 2, waiting: 0 }) === '21 saved · 2 need you');
-  check('non-video footnote follows the count', copy.nonVideoMany(2) === '2 other adds are not videos, so they get no subtitles.' && copy.nonVideoMany(1) === '1 other add is not a video, so it gets no subtitles.');
-  check('sources off: 1 source / 2 sources', copy.offSourcesTail(1) === '1 source off' && copy.offSourcesTail(2) === '2 sources off');
-  check('bulk copy: button, progress, result', copy.useBestMatchFor(18) === 'Use the best match for 18' && copy.bulkProgress(3, 18) === 'Saving 3 of 18…' && copy.USE_BEST_MATCH === 'Use best match');
-  check('bulk result: second part left out at 0, "1 still needs you" at 1', copy.bulkResult(18, 0) === 'Saved 18.' && copy.bulkResult(18, 5) === 'Saved 18. 5 still need you.' && copy.bulkResult(22, 1) === 'Saved 22. 1 still needs you.');
+  check('1 video / 2 videos', copy.multiTitle(1) === 'زیرنویس برای ۱ ویدیو' && copy.multiTitle(2) === 'زیرنویس برای ۲ ویدیو');
+  check('1 episode / 23 episodes', copy.multiTitle(1, true) === 'زیرنویس برای ۱ قسمت' && copy.multiTitle(23, true) === 'زیرنویس برای ۲۳ قسمت');
+  check('0 takes the plural', copy.multiTitle(0) === 'زیرنویس برای ۰ ویدیو');
+  check('1 subtitle / 3 subtitles', copy.groupFoundLine(1) === '۱ زیرنویس' && copy.groupFoundLine(3) === '۳ زیرنویس');
+  check('"1 needs you" / "2 need you" in the summary and the pack line', copy.statusSummary({ saved: 0, needsYou: 1, waiting: 0 }) === '۱ مورد به شما نیاز دارد' && copy.rowPackLine({ saved: 0, total: 5, needYou: 1 }) === '۰ از ۵ ذخیره شد · ۱ مورد به شما نیاز دارد' && copy.statusSummary({ saved: 21, needsYou: 2, waiting: 0 }) === '۲۱ ذخیره شد · ۲ مورد به شما نیاز دارد');
+  check('non-video footnote follows the count', copy.nonVideoMany(2) === '۲ مورد دیگر ویدیو نیستند، پس زیرنویس نمی‌گیرند.' && copy.nonVideoMany(1) === '۱ مورد دیگر ویدیو نیستند، پس زیرنویس نمی‌گیرند.');
+  check('sources off: 1 source / 2 sources', copy.offSourcesTail(1) === '۱ منبع خاموش است' && copy.offSourcesTail(2) === '۲ منبع خاموش است');
+  check('bulk copy: button, progress, result', copy.useBestMatchFor(18) === 'استفاده از بهترین تطابق برای ۱۸ مورد' && copy.bulkProgress(3, 18) === 'در حال ذخیرهٔ ۳ از ۱۸…' && copy.USE_BEST_MATCH === 'استفاده از بهترین تطابق');
+  check('bulk result: second part left out at 0, "1 still needs you" at 1', copy.bulkResult(18, 0) === '۱۸ مورد ذخیره شد.' && copy.bulkResult(18, 5) === '۱۸ مورد ذخیره شد. ۵ مورد هنوز به شما نیاز دارد.' && copy.bulkResult(22, 1) === '۲۲ مورد ذخیره شد. ۱ مورد هنوز به شما نیاز دارد.');
 
   console.log('[a pack gives one row per file]');
   const files = {
@@ -51,15 +51,15 @@ function check(name, cond) {
   check('rows that need you first, then the rest in episode order', rows.map((r) => r.main).join('|') === 'S02E01 · Redemption|S02E04|extras behind the scenes|S02E02|S02E03 · Red Tide');
   check('an unreadable name shows the file name without its extension', rows.some((r) => r.main === 'extras behind the scenes'));
   check('the title is dropped when the name has none, and release tags are not a title', S.episodeLabel('The.Mentalist.S02E02.720p.HDTV.x264-CTU.mkv') === 'S02E02' && S.episodeLabel('Show.S01E05-GRP.mkv') === 'S01E05' && S.episodeLabel('Show S01E05 Pilot.mkv') === 'S01E05 · Pilot');
-  check('second line: size, then the result in words', rows[0].detail === '1.0 GB · Close match · pick');
-  check('saved names its language', rows.find((r) => r.phase === 'saved').detail.endsWith('Saved · English'));
-  check('result words: none, getting, waiting, failed', S.episodeWord('none', null) === 'None found · edit name' && S.episodeWord('searching', null) === 'Getting…' && S.episodeWord('queued', null) === 'Waiting for the file' && S.episodeWord('failed', null) === "Sources didn't answer");
-  check('saved with no known language says "Saved"', S.episodeWord('saved', null) === 'Saved');
-  check('a row without a known size shows only the words', rows.find((r) => r.phase === 'queued').detail === 'Waiting for the file');
+  check('second line: size, then the result in words', rows[0].detail === '۱٫۰ گیگابایت · تطابق نزدیک · انتخاب کنید');
+  check('saved names its language', rows.find((r) => r.phase === 'saved').detail.endsWith('ذخیره شد · انگلیسی'));
+  check('result words: none, getting, waiting, failed', S.episodeWord('none', null) === 'چیزی پیدا نشد · نام را ویرایش کنید' && S.episodeWord('searching', null) === 'در حال گرفتن…' && S.episodeWord('queued', null) === 'منتظر فایل است' && S.episodeWord('failed', null) === "منبع‌ها جواب ندادند");
+  check('saved with no known language says "Saved"', S.episodeWord('saved', null) === 'ذخیره شد');
+  check('a row without a known size shows only the words', rows.find((r) => r.phase === 'queued').detail === 'منتظر فایل است');
   // A searching episode opens its sheet, which takes it over from the automatic search; a queued one may have no file yet.
   check('a tap opens results for needs-pick, saved and searching, the name field for none, nothing while queued', S.episodeStart('needs-pick') === 'results' && S.episodeStart('saved') === 'results' && S.episodeStart('searching') === 'results' && S.episodeStart('none') === 'edit-name' && S.episodeStart('queued') === null);
   check('phase counts feed the summary', JSON.stringify(S.phaseCounts(rows.map((r) => r.phase))) === JSON.stringify({ saved: 1, needsYou: 1, waiting: 1 }));
-  check('23 files: 21 saved and 2 need you', copy.statusSummary(S.phaseCounts([...Array(21).fill('saved'), 'needs-pick', 'needs-pick'])) === '21 saved · 2 need you');
+  check('23 files: 21 saved and 2 need you', copy.statusSummary(S.phaseCounts([...Array(21).fill('saved'), 'needs-pick', 'needs-pick'])) === '۲۱ ذخیره شد · ۲ مورد به شما نیاز دارد');
 
   console.log('[qualification]');
   check('the right show, season, episode and language qualifies', S.qualifies(cand(), ctx));
@@ -101,17 +101,17 @@ function check(name, cond) {
   check('k >= 1: "Use best match"; k = 0: "See all"', S.pageRowAction(1) === 'use-best' && S.pageRowAction(5) === 'use-best' && S.pageRowAction(0) === 'see-all');
   const base = { fileListKnown: true, started: true, canOpenSheet: false, phase: 'needs-pick', pack: { total: 23, saved: 0, needYou: 23 } };
   let m = M.rowModel({ ...base, bestK: 4 });
-  check('a pack with a qualifying run: button "Use best match"', m.button.label === 'Use best match' && m.button.action === 'use-best');
-  check('"See all" stays one tap away', m.extra && m.extra.label === 'See all' && m.extra.action === 'see-all');
-  check('the line stays "{s} of {n} saved · {p} need you"', m.line === '0 of 23 saved · 23 need you');
+  check('a pack with a qualifying run: button "Use best match"', m.button.label === 'استفاده از بهترین تطابق' && m.button.action === 'use-best');
+  check('"See all" stays one tap away', m.extra && m.extra.label === 'دیدن همه' && m.extra.action === 'see-all');
+  check('the line stays "{s} of {n} saved · {p} need you"', m.line === '۰ از ۲۳ ذخیره شد · ۲۳ مورد به شما نیاز دارد');
   m = M.rowModel({ ...base, bestK: 0 });
-  check('a pack with none qualifying keeps "See all"', m.button.label === 'See all' && m.button.action === 'see-all' && !m.extra);
+  check('a pack with none qualifying keeps "See all"', m.button.label === 'دیدن همه' && m.button.action === 'see-all' && !m.extra);
   m = M.rowModel({ ...base });
   check('no bestK given: "See all"', m.button.action === 'see-all');
   m = M.rowModel({ ...base, bestK: 4, bulk: { done: 2, total: 4 } });
-  check('while it runs the button reads "Saving 3 of 4…" and does nothing', m.button.label === 'Saving 3 of 4…' && m.button.action === 'busy');
+  check('while it runs the button reads "Saving 3 of 4…" and does nothing', m.button.label === 'در حال ذخیرهٔ ۳ از ۴…' && m.button.action === 'busy');
   m = M.rowModel({ ...base, bestK: 4, bulk: { done: 4, total: 4 } });
-  check('progress never passes k', m.button.label === 'Saving 4 of 4…');
+  check('progress never passes k', m.button.label === 'در حال ذخیرهٔ ۴ از ۴…');
 
   console.log('[stored candidates]');
   const rk = (language, group, id, releaseName) => ({ group, candidate: { providerId: 'os', id, language, releaseName: releaseName ?? `The.Mentalist.S02E01.${id}.720p-X`, matchedBy: 'title', hearingImpaired: true, format: 'srt', downloads: 99 } });

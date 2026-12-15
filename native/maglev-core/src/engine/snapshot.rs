@@ -86,7 +86,7 @@ impl MaglevEngine {
         let error = if moving.is_some() { None } else { error };
         Snapshot {
             id: id.to_string(),
-            name: h.name().unwrap_or_else(|| "Unnamed torrent".to_string()),
+            name: h.name().unwrap_or_else(|| "تورنت بی‌نام".to_string()),
             state,
             paused_by: m.paused_by.clone(),
             // The finished edge never fires while files are missing.
@@ -228,7 +228,7 @@ impl MaglevEngine {
             name: p
                 .name
                 .clone()
-                .unwrap_or_else(|| "Getting torrent info".to_string()),
+                .unwrap_or_else(|| "در حال گرفتن اطلاعات تورنت".to_string()),
             state,
             paused_by,
             finished: false,
@@ -487,7 +487,7 @@ impl MaglevEngine {
                 cache.insert(key, (fetched, 0, now));
                 peers.push(PeerDetail {
                     addr: web_seed_host(&w.url),
-                    client: "Web seed".to_string(),
+                    client: "منبع وب".to_string(),
                     down_bps,
                     up_bps: 0,
                     progress: 0.0,
@@ -548,7 +548,7 @@ impl MaglevEngine {
         if padding || !included {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "This file is skipped. Include it to play it.",
+                "این فایل رد شده است. برای پخش شاملش کنید.",
             ));
         }
         Ok(serde_json::json!({ "url": self.stream.url(&id, idx as u32), "mime": mime }))

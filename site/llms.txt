@@ -1,6 +1,6 @@
 # Maglev
 
-> Maglev is a free, open source Android app that downloads almost any link. Paste, share or select a link from YouTube, X (Twitter), Instagram, Reddit, Vimeo or TikTok, a web file, a magnet link or a .torrent file, and Maglev downloads it with a quality picker (including Audio only) for videos, multi-part HTTP acceleration, pause, resume and auto-retry. It also has a Browser tab with an ad blocker built on Brave's blocking engine and uBlock Origin's filter lists that saves HLS and DASH streams, search across 40+ torrent sources, optional debrid services (TorBox, AllDebrid, Real-Debrid and Offcloud, each needing its own paid plan; Maglev itself is free), RSS feeds, watches, subtitles from 22 sources including OpenSubtitles, and an optional assistant. No ads, no tracking, no account. Android 7 and later. Version 1.5.
+> Maglev is a free, open source Android app that downloads almost any link. Paste, share or select a link from YouTube, X (Twitter), Instagram, Reddit, Vimeo or TikTok, a web file, a magnet link or a .torrent file, and Maglev downloads it with a quality picker (including Audio only) for videos, multi-part HTTP acceleration, pause, resume and auto-retry. It also has a Browser tab with an ad blocker built on Brave's blocking engine and uBlock Origin's filter lists that saves HLS and DASH streams, search across 40+ torrent sources, optional debrid services (TorBox, AllDebrid, Real-Debrid and Offcloud, each needing its own paid plan; Maglev itself is free), RSS feeds, watches, subtitles from 22 sources including OpenSubtitles, and an optional assistant. No ads, no tracking, no account. Android 7 and later. Version 1.5.3.
 
 Made by Harsh Dayal (https://harshdayal.dev, GitHub: https://github.com/Kaos599). License: GPL-3.0.
 
@@ -52,12 +52,12 @@ Made by Harsh Dayal (https://harshdayal.dev, GitHub: https://github.com/Kaos599)
 - [Instagram Reels downloader for Android](https://harshdayal.dev/maglev/instagram-reels-downloader)
 - [X (Twitter) video downloader for Android](https://harshdayal.dev/maglev/twitter-video-downloader)
 - [Support Maglev](https://harshdayal.dev/maglev/sponsor)
-- [Download (latest release)](https://github.com/Kaos599/Maglev/releases/latest)
-- [Source code](https://github.com/Kaos599/Maglev)
-- [Report a bug](https://github.com/Kaos599/Maglev/issues)
-- [Get updates with Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Kaos599/Maglev)
+- [Download (latest release)](https://github.com/Edris1357/Maglev/releases/latest)
+- [Source code](https://github.com/Edris1357/Maglev)
+- [Report a bug](https://github.com/Edris1357/Maglev/issues)
+- [Get updates with Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Edris1357/Maglev)
 - [Brand: logo, icon and colours](https://harshdayal.dev/maglev/brand), also as [brand.json](https://harshdayal.dev/maglev/brand.json) (app icon: https://harshdayal.dev/maglev/assets/icon-512.png)
-- [License](https://github.com/Kaos599/Maglev/blob/main/LICENSE)
+- [License](https://github.com/Edris1357/Maglev/blob/main/LICENSE)
 
 ## Comparison (checked 2026-12-02; anything not listed on an app's own pages counts as No)
 

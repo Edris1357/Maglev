@@ -3,7 +3,7 @@
  * the preselected quality and audio track, and the selection sent to startDownload.
  */
 import type { StreamAudioTrack, StreamKind, StreamProbe, StreamSelection, StreamVariant } from '../../modules/maglev-engine/src/MaglevEngine.types';
-import { sizeLabel } from '../../constants/format.ts';
+import { sizeLabel, toFaDigits } from '../../constants/format.ts';
 import type { StreamQuality } from '../../utils/prefs/browser.ts';
 
 /** The tallest variant; without heights, the one with the most bandwidth. Null when there are none. */
@@ -43,14 +43,14 @@ export function isAudioOnly(v: StreamVariant): boolean {
 
 /** "1080p", "Audio only", or Low / Medium / High quality by bandwidth when the stream gives no height. */
 export function qualityName(v: StreamVariant, all: readonly StreamVariant[]): string {
-  if (v.height != null) return `${v.height}p`;
-  if (isAudioOnly(v)) return 'Audio only';
+  if (v.height != null) return `${toFaDigits(v.height)}p`;
+  if (isAudioOnly(v)) return 'فقط صدا';
   const blind = all.filter((x) => x.height == null && !isAudioOnly(x)).sort((a, b) => a.bandwidth - b.bandwidth);
-  if (blind.length <= 1) return 'Medium quality';
+  if (blind.length <= 1) return 'کیفیت متوسط';
   const i = blind.findIndex((x) => x.id === v.id);
-  if (i <= 0) return 'Low quality';
-  if (i === blind.length - 1) return 'High quality';
-  return 'Medium quality';
+  if (i <= 0) return 'کیفیت پایین';
+  if (i === blind.length - 1) return 'کیفیت بالا';
+  return 'کیفیت متوسط';
 }
 
 /** "1080p · ~1.2 GB" (a stream's size is always an estimate). The size is left out when it is unknown. */
@@ -61,7 +61,7 @@ export function qualityLabel(v: StreamVariant, all: readonly StreamVariant[]): s
 
 /** The track name, else its language, else "Track N" (N counts from 1). */
 export function audioLabel(t: StreamAudioTrack, index: number): string {
-  return t.name?.trim() || t.lang?.trim() || `Track ${index + 1}`;
+  return t.name?.trim() || t.lang?.trim() || `آهنگ ${toFaDigits(index + 1)}`;
 }
 
 /** True when the sheet should ask for an audio language. */

@@ -14,6 +14,7 @@
  * - run() never throws. Failures become `{ok:false,error:{code,message}}` content.
  */
 import { formatBytes, formatSpeed } from '../../constants/format.ts';
+import { faDigits } from '../faDigits.ts';
 import type {
   Detail, DetailFile, DownloadSnapshot, EngineResult, FilePriorityEntry, FreeSpace, MaglevEngineApi, Metadata,
   MetadataFile, PlaybackSupport, Snapshot,
@@ -454,9 +455,9 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     leftAfter < 0 ? `short by ${formatBytes(-leftAfter)}` : formatBytes(leftAfter);
 
   const savesTo = (s: Space): string =>
-    s.mode === 'staging' ? 'Saves to your chosen folder'
-      : /(^|[\\/])Download[\\/]Maglev[\\/]?$/.test(s.path) ? 'Saves to Download/Maglev'
-        : 'Saves to your download folder';
+    s.mode === 'staging' ? 'در پوشهٔ برگزیده‌تان ذخیره می‌شود'
+      : /(^|[\\/])Download[\\/]Maglev[\\/]?$/.test(s.path) ? 'در Download/Maglev ذخیره می‌شود'
+        : 'در پوشهٔ دانلودتان ذخیره می‌شود';
 
   function finishedList(s: Space): FinishedDownload[] {
     const out: FinishedDownload[] = [];
@@ -541,7 +542,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     if (s.level === 'green') return GREEN_TEXT;
     const order = { red: 2, amber: 1, green: 0 } as const;
     const worst = s.findings.slice().sort((a, b) => order[b.level] - order[a.level])[0];
-    return worst ? describeFinding(worst) : 'Something about this file list looks off.';
+    return worst ? describeFinding(worst) : 'چیزی در این فهرست فایل‌ها ناجور به نظر می‌رسد.';
   }
 
   function cardFor(stored: Stored, space: Space): ResultCardView {
@@ -562,11 +563,11 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
       handle,
       title,
       chips: chipsFor(parsed),
-      sizeText: r.sizeBytes !== undefined && r.sizeBytes > 0 ? formatBytes(r.sizeBytes) : 'Size unknown',
-      sharingText: r.seeders === undefined ? 'Sharing unknown' : `${r.seeders} sharing`,
+      sizeText: r.sizeBytes !== undefined && r.sizeBytes > 0 ? formatBytes(r.sizeBytes) : 'حجم نامعلوم',
+      sharingText: r.seeders === undefined ? 'شمار اشتراک‌گذاران نامعلوم' : `${faDigits(r.seeders)} اشتراک‌گذار`,
       sourcesText: r.sources.map((id) => clean(prefs.providers.get(id)?.name ?? id, 40)).join(', '),
       fit: fitOf(adm, space.known),
-      fitText: adm && space.known ? (adm.result === 'DoesntFit' ? `Needs ${formatBytes(-adm.leftAfter)} more space` : `${formatBytes(adm.leftAfter)} left after`) : '',
+      fitText: adm && space.known ? (adm.result === 'DoesntFit' ? `به ${formatBytes(-adm.leftAfter)} فضای بیشتر نیاز دارد` : `${formatBytes(adm.leftAfter)} پس از آن می‌ماند`) : '',
       reasons: (ranked?.reasons ?? []).slice(0, 3).map((x) => clean(x, MAX_REASON_CHARS)),
       tier: ranked?.tier ?? 'ok',
     };
@@ -575,7 +576,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     const risky = riskySources(r, prefs.providers, prefs.warnUnsafe);
     if (risky) {
       const why = r.sources.map((id) => prefs.providers.get(id)?.unsafeReason).find((x): x is string => !!x);
-      view.riskyWarning = `${risky.map((n) => clean(n, 40)).join(' and ')} ${risky.length > 1 ? 'are' : 'is'} flagged for fake or harmful uploads.${why ? ` ${clean(why, 160)}` : ''}`;
+      view.riskyWarning = `${risky.map((n) => clean(n, 40)).join(' و ')} برای بارگذاری‌های جعلی یا زیان‌بار نشانه‌گذاری شده‌اند.${why ? ` ${clean(why, 160)}` : ''}`;
     }
     if (stored.safety) view.safety = { level: stored.safety.level, text: safetyText(stored.safety) };
     const details = detailsFor(stored);
@@ -616,7 +617,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
       fileCount: files.length,
       totalText: formatBytes(total),
       files: rows,
-      moreText: more > 0 ? `and ${more} more ${more === 1 ? 'file' : 'files'}` : '',
+      moreText: more > 0 ? `و ${faDigits(more)} فایل دیگر` : '',
       kinds,
     };
   }
@@ -639,13 +640,13 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
         }
         if (latest !== undefined && u.sources.length > 0) {
           const answered = u.sources.filter((s) => s.state !== 'searching').length;
-          ctx.progress(progressText, 'running', `${names(latest)} ${isDown(u.sources.find((s) => s.providerId === latest)?.state ?? '') ? "didn't answer" : 'answered'} \u00b7 ${answered} of ${u.sources.length} sources`);
+          ctx.progress(progressText, 'running', `${names(latest)} ${isDown(u.sources.find((s) => s.providerId === latest)?.state ?? '') ? 'جواب نداد' : 'جواب داد'} \u00b7 ${faDigits(answered)} از ${faDigits(u.sources.length)} منبع`);
         }
       }
       for (const s of u.sources) {
         if (isDown(s.state) && !failedSeen.has(s.providerId)) {
           failedSeen.add(s.providerId);
-          ctx.progress(`${names(s.providerId)} didn't answer`, 'failed');
+          ctx.progress(`${names(s.providerId)} جواب نداد`, 'failed');
         }
       }
     };
@@ -813,7 +814,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
 
     const prefs = deps.searchPrefs();
     const names = (id: string): string => clean(prefs.providers.get(id)?.name ?? id, 40);
-    const progressText = `Searching: ${queryText}`;
+    const progressText = `جست‌وجو: ${queryText}`;
     ctx.progress(progressText, 'running');
     const onUpdate = watchSources(ctx, names, progressText);
 
@@ -923,10 +924,10 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
       notes,
       ...tail,
     };
-    const SORT_TEXT: Record<string, string> = { newest: ', newest first', seeders: ', most sharing first', size: ', biggest first', name: ', by name' };
+    const SORT_TEXT: Record<string, string> = { newest: '، تازه‌ترین اول', seeders: '، بیشترین اشتراک‌گذار اول', size: '، بزرگ‌ترین اول', name: '، بر اساس نام' };
     const detail = update.results.length === 0
-      ? 'No results'
-      : `${plural(update.results.length, 'result')} from ${plural(Math.max(answeredCount(update), 1), 'source')}${SORT_TEXT[sort] ?? ''}`;
+      ? 'نتیجه‌ای نیست'
+      : `${faDigits(update.results.length)} نتیجه از ${faDigits(Math.max(answeredCount(update), 1))} منبع${SORT_TEXT[sort] ?? ''}`;
     return succeed(data, { results: cardViews, detail });
   }
 
@@ -944,6 +945,8 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
 
   const KIND_TEXT: Record<BrowseKind, string> = { movies: 'movies', tv: 'shows', anime: 'anime', books: 'books', games: 'games', music: 'music', apps: 'apps' };
   const PERIOD_TEXT: Record<BrowsePeriod, string> = { day: 'today', week: 'this week', month: 'this month', year: 'this year' };
+  const KIND_FA: Record<BrowseKind, string> = { movies: 'فیلم‌ها', tv: 'سریال‌ها', anime: 'انیمه‌ها', books: 'کتاب‌ها', games: 'بازی‌ها', music: 'موسیقی', apps: 'برنامه‌ها' };
+  const PERIOD_FA: Record<BrowsePeriod, string> = { day: 'امروز', week: 'این هفته', month: 'این ماه', year: 'امسال' };
 
   /**
    * browse_torrents: what is new or popular in one kind, no title. Same rows, cards and handles as a search, one
@@ -960,7 +963,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
 
     const prefs = deps.searchPrefs();
     const names = (id: string): string => clean(prefs.providers.get(id)?.name ?? id, 40);
-    const progressText = `Looking at ${order === 'new' ? 'new' : 'popular'} ${KIND_TEXT[kind]} ${PERIOD_TEXT[period]}`;
+    const progressText = `دیدن ${order === 'new' ? 'تازه‌های' : 'پرطرفدارهای'} ${KIND_FA[kind]} ${PERIOD_FA[period]}`;
     ctx.progress(progressText, 'running');
     const onUpdate = watchSources(ctx, names, progressText);
 
@@ -1031,8 +1034,8 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
 
     const data: Data = { kind, order, period, count: rowsData.length, results: rowsData, hidden, notes, ...tail };
     const detail = shown.length === 0
-      ? 'No titles'
-      : `${plural(shown.length, 'title')} from ${plural(Math.max(answeredCount(update), 1), 'source')}`;
+      ? 'عنوانی نیست'
+      : `${faDigits(shown.length)} عنوان از ${faDigits(Math.max(answeredCount(update), 1))} منبع`;
     return succeed(data, { results: cardViews, detail });
   }
 
@@ -1053,7 +1056,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     if (!stored) return fail('bad_args', 'That result is not in this chat. Search again.');
     const handle = registry.issue('result', stored.hash);
     const resolveFiles = args.resolve_files !== false;
-    const lookText = `Looking inside ${handle}`;
+    const lookText = `نگاه به درون ${handle}`;
     ctx.progress(lookText, 'running');
 
     if (stored.merged.directUrl && !stored.merged.magnet) return fail('source_error', 'This result is a plain file, not a torrent, so it can\'t be opened here. Add it from Search.');
@@ -1132,10 +1135,10 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
       });
     }
     ctx.progress(lookText, 'done');
-    ctx.progress('Checking space', 'running');
+    ctx.progress('بررسی فضا', 'running');
     const space = await readSpace();
     const support = await deps.playbackSupport().catch(() => null);
-    ctx.progress('Checking space', 'done');
+    ctx.progress('بررسی فضا', 'done');
 
     const files = stored.files;
     const total = stored.totalBytes ?? stored.merged.sizeBytes ?? 0;
@@ -1217,11 +1220,11 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     }
     // The card is returned too, so the chat can show the safety line now that the files were checked.
     const card = cardFor(stored, space);
-    let detail = 'Opened, but the files were not listed';
+    let detail = 'باز شد، ولی فایل‌ها فهرست نشدند';
     if (card.details && stored.safety) {
       const s = stored.safety;
-      const verdict = s.level === 'green' ? 'Nothing suspicious in the file list' : s.level === 'red' ? 'Serious warning sign in the file list' : 'Something in the file list looks off';
-      detail = `${plural(card.details.fileCount, 'file')}, ${card.details.totalText}. ${verdict}`;
+      const verdict = s.level === 'green' ? 'چیز مشکوکی در فهرست فایل‌ها نیست' : s.level === 'red' ? 'نشانهٔ هشدار جدی در فهرست فایل‌ها' : 'چیزی در فهرست فایل‌ها ناجور به نظر می‌رسد';
+      detail = `${faDigits(card.details.fileCount)} فایل، ${card.details.totalText}. ${verdict}`;
     }
     return succeed(data, { results: [card], detail });
   }
@@ -1342,7 +1345,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
       data.free_text = formatBytes(s.freeBytes);
       data.free_after_promised_text = formatBytes(Math.max(0, admitFor(s, 0).budget));
     }
-    return succeed(data, { detail: items.length === 0 ? 'No downloads' : plural(items.length, 'download') });
+    return succeed(data, { detail: items.length === 0 ? 'دانلودی نیست' : `${faDigits(items.length)} دانلود` });
   }
 
   /** One download: its details and files, plus the plain status and fix that explain_error gives. */
@@ -1359,7 +1362,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     }
     const s = await readSpace();
     if (s.known) data.free_text = formatBytes(s.freeBytes);
-    return succeed(data, { detail: typeof data.status_text === 'string' ? (data.status_text as string) : 'Looked at this download' });
+    return succeed(data, { detail: typeof data.status_text === 'string' ? (data.status_text as string) : 'به این دانلود نگاه شد' });
   }
 
   function askUser(args: Data): ToolRunOutput {
@@ -1372,12 +1375,12 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     const out = succeed({
       status: 'asked',
       note: 'The question is on screen with buttons. Stop here. Do not repeat it or answer it. Wait for the reply.',
-    }, { detail: 'Asked you to choose' });
+    }, { detail: 'از شما خواسته شد برگزینید' });
     return { ...out, question: { question, options } };
   }
 
   const SETTINGS_SECTION: Record<string, string> = {
-    storage: 'Storage', network: 'Network', assistant: 'Assistant', search_providers: 'Search sources', schedule: 'Schedule', speed: 'Speed and sharing', downloads: 'Adding and finishing', notifications: 'Notifications',
+    storage: 'حافظه', network: 'شبکه', assistant: 'دستیار', search_providers: 'منابع جستجو', schedule: 'زمان‌بندی', speed: 'سرعت و اشتراک‌گذاری', downloads: 'افزودن و پایان', notifications: 'اعلان‌ها',
   };
 
   function openScreen(args: Data): ToolRunOutput {
@@ -1385,7 +1388,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     switch (args.screen) {
       case 'transfers': {
         const f = args.filter as 'all' | 'downloading' | 'paused' | 'done' | 'errors' | undefined;
-        link = { label: 'Open Transfers', target: f ? { screen: 'transfers', filter: f } : { screen: 'transfers' } };
+        link = { label: 'بازکردن دانلودها', target: f ? { screen: 'transfers', filter: f } : { screen: 'transfers' } };
         break;
       }
       case 'transfer': {
@@ -1393,22 +1396,22 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
         if (!ref) return fail('bad_args', 'That download is not in this chat. Look at list_transfers.');
         // A download from a link has no page of its own; it opens in a sheet on Transfers, so the button opens Transfers.
         link = ref.kind === 'link'
-          ? { label: 'Open Transfers', target: { screen: 'transfers' } }
-          : { label: 'Open this download', target: { screen: 'transfer', id: ref.id } };
+          ? { label: 'بازکردن دانلودها', target: { screen: 'transfers' } }
+          : { label: 'بازکردن این دانلود', target: { screen: 'transfer', id: ref.id } };
         break;
       }
       case 'search': {
         const q = typeof args.query === 'string' ? clean(args.query, QUERY_MAX) : '';
-        link = { label: 'Open Search', target: q ? { screen: 'search', query: q } : { screen: 'search' } };
+        link = { label: 'بازکردن جستجو', target: q ? { screen: 'search', query: q } : { screen: 'search' } };
         break;
       }
       case 'add_download':
-        link = { label: 'Add a download', target: { screen: 'add_download' } };
+        link = { label: 'افزودن دانلود', target: { screen: 'add_download' } };
         break;
       case 'settings': {
         const section = args.section as keyof typeof SETTINGS_SECTION | undefined;
         link = {
-          label: section ? `Open Settings → ${SETTINGS_SECTION[section]}` : 'Open Settings',
+          label: section ? `بازکردن تنظیمات ← ${SETTINGS_SECTION[section]}` : 'بازکردن تنظیمات',
           target: section ? { screen: 'settings', section: section as 'storage' } : { screen: 'settings' },
         };
         break;
@@ -1583,22 +1586,22 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     const name = clean(stored.merged.name);
     const all = indices.length === files.length;
     const facts = [
-      all ? `${plural(files.length, 'file')} · ${formatBytes(selectedBytes)}` : `${indices.length} of ${plural(files.length, 'file')} · ${formatBytes(selectedBytes)}`,
-      `Needs ${formatBytes(o.need)} · ${formatBytes(Math.max(0, o.leftAfter))} left after`,
+      all ? `${faDigits(files.length)} فایل · ${formatBytes(selectedBytes)}` : `${faDigits(indices.length)} از ${faDigits(files.length)} فایل · ${formatBytes(selectedBytes)}`,
+      `نیاز دارد به ${formatBytes(o.need)} · ${formatBytes(Math.max(0, o.leftAfter))} پس از آن می‌ماند`,
     ];
-    if (o.result === 'Tight') facts.push('This leaves under 1 GB free. Your phone may slow down.');
-    if (space.stagingFactor === 2) facts.push('Your folder needs double space while downloading.');
-    if (args.sequential === true) facts.push('Downloads in order, so you can watch while it downloads.');
-    if (firsts.length > 0) facts.push(`${plural(firsts.length, 'file')} first`);
+    if (o.result === 'Tight') facts.push('این کار کمتر از ۱ گیگابایت آزاد می‌گذارد. گوشی شما ممکن است کند شود.');
+    if (space.stagingFactor === 2) facts.push('پوشهٔ شما هنگام دانلود به فضای دوبرابر نیاز دارد.');
+    if (args.sequential === true) facts.push('به ترتیب دانلود می‌شود تا هنگام دانلود بتوانید ببینید.');
+    if (firsts.length > 0) facts.push(`${faDigits(firsts.length)} فایل اول`);
     facts.push(savesTo(space));
     const prefs = deps.searchPrefs();
     return {
       action: { kind: 'add', hash: stored.hash, indices, firsts, sequential: args.sequential === true, selectedBytes, fileCount: files.length },
-      title: 'Add torrent?',
-      confirmLabel: `Add · ${formatBytes(selectedBytes)}`,
+      title: 'تورنت اضافه شود؟',
+      confirmLabel: `افزودن · ${formatBytes(selectedBytes)}`,
       facts,
       sourceName: name,
-      line: `Add ${name} · ${formatBytes(selectedBytes)}`,
+      line: `افزودن ${name} · ${formatBytes(selectedBytes)}`,
       danger: false,
       risky: riskySources(stored.merged, prefs.providers, prefs.warnUnsafe) !== null,
       target: handle,
@@ -1648,16 +1651,16 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
       }
     }
     const name = clean(d.snapshot.name);
-    const facts = [`Keeps ${plural(kept.length, 'file')} · ${formatBytes(kept.reduce((s, e) => s + (valid.get(e.index)?.length ?? 0), 0))}`];
-    if (skippedNow > 0) facts.push(`Stops downloading ${plural(skippedNow, 'file')} · ${formatBytes(skippedBytes)}. They are not deleted.`);
-    if (growBytes > 0) facts.push(`Adds ${formatBytes(growBytes)} still to download`);
+    const facts = [`${faDigits(kept.length)} فایل نگه داشته می‌شود · ${formatBytes(kept.reduce((s, e) => s + (valid.get(e.index)?.length ?? 0), 0))}`];
+    if (skippedNow > 0) facts.push(`دانلود ${faDigits(skippedNow)} فایل متوقف می‌شود · ${formatBytes(skippedBytes)}. حذف نمی‌شوند.`);
+    if (growBytes > 0) facts.push(`${formatBytes(growBytes)} هنوز برای دانلود می‌افزاید`);
     return {
       action: { kind: 'select', ref, entries, fileCount: d.files.length },
-      title: 'Change which files download?',
-      confirmLabel: 'Update files',
+      title: 'کدام فایل‌ها دانلود شوند عوض شود؟',
+      confirmLabel: 'به‌روز کردن فایل‌ها',
       facts,
       sourceName: name,
-      line: `Change files of ${name}`,
+      line: `تغییر فایل‌های ${name}`,
       danger: false,
       risky: false,
       target: refHandle(ref),
@@ -1711,19 +1714,19 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     const minResolution = typeof args.min_resolution === 'number' ? args.min_resolution : undefined;
     const maxSizeGb = typeof args.max_size_gb === 'number' ? args.max_size_gb : undefined;
     const used = deps.watch?.count() ?? 0;
-    const facts = ['Checks every 6 hours · Wi-Fi only'];
+    const facts = ['هر ۶ ساعت بررسی می‌کند · فقط Wi-Fi'];
     const limits: string[] = [];
-    if (minResolution !== undefined) limits.push(`${minResolution}p or better`);
-    if (maxSizeGb !== undefined) limits.push(`up to ${maxSizeGb} GB`);
+    if (minResolution !== undefined) limits.push(`${faDigits(minResolution)}p یا بهتر`);
+    if (maxSizeGb !== undefined) limits.push(`تا ${faDigits(maxSizeGb)} گیگابایت`);
     if (limits.length > 0) facts.push(limits.join(' · '));
-    facts.push(`${used} of ${WATCH_MAX} watches used`);
+    facts.push(`${faDigits(used)} از ${faDigits(WATCH_MAX)} دیده‌بان استفاده شده`);
     return {
       action: { kind: 'watch', query, category, minResolution, maxSizeGb },
-      title: 'Watch for this title?',
-      confirmLabel: 'Watch',
+      title: 'برای این عنوان دیده‌بان گذاشته شود؟',
+      confirmLabel: 'دیده‌بانی',
       facts,
       sourceName: query,
-      line: `Watch for ${query}`,
+      line: `دیده‌بانی برای ${query}`,
       danger: false,
       risky: false,
       target: undefined,
@@ -1758,6 +1761,29 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     }
   }
 
+  /** Persian plain meaning of a pause reason, for the card fact (pauseCopy stays model-facing). */
+  function pausePlainFa(tag: string): string {
+    switch (tag) {
+      case 'user': return 'خودتان متوقفش کردید.';
+      case 'wifi_only': return 'در انتظار Wi-Fi است.';
+      case 'battery': return 'باتری کم است.';
+      case 'charging_only': return 'در انتظار شارژر است.';
+      case 'schedule': return 'با زمان‌بندی شما متوقف شده است.';
+      case 'seed_limit': return 'اشتراک‌گذاری تا سقف شما تمام شد.';
+      case 'fgs_timeout': return 'اندروید سرویس پس‌زمینه را متوقف کرد.';
+      case 'network_unvalidated': return 'متصل است، ولی شبکه اینترنت ندارد. شاید صفحهٔ ورود جلویش را گرفته باشد.';
+      case 'vpn_required': return 'فقط VPN روشن است و هیچ VPNای متصل نیست.';
+      case 'storage_full': return 'حافظه پر است.';
+      case 'storage_unavailable': return 'کارت SD نیست.';
+      case 'files_missing':
+      case 'files_changed': return 'فایل‌ها بیرون از برنامه حذف یا عوض شده‌اند.';
+      case 'files_mismatch': return 'بعضی فایل‌های از پیش در پوشه با این دانلود جور نیستند.';
+      case 'files_foreign': return 'فایل‌های نصب پیشین برنامه در پوشه‌اش هستند.';
+      case 'no_peers': return 'هنوز کسی آن را به اشتراک نمی‌گذارد.';
+      default: return 'متوقف شده است.';
+    }
+  }
+
   async function buildPause(args: Data, space: Space): Promise<Built | { error: string }> {
     const ref = refFor(args.transfer_id);
     if (!ref) return { error: 'That download is not in this chat. Check list_transfers.' };
@@ -1767,15 +1793,15 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     const err = pauseStateError(row, pause);
     if (err) return { error: err };
     const name = clean(row.name);
-    const facts = [`${pct(row.done, row.total)}% done`];
-    if (!pause && row.pausedBy && row.pausedBy !== 'user') facts.push(`It was stopped by: ${pauseCopy(row.pausedBy).plain}`);
+    const facts = [`${faDigits(pct(row.done, row.total))}٪ انجام شده`];
+    if (!pause && row.pausedBy && row.pausedBy !== 'user') facts.push(`با این متوقف شده بود: ${pausePlainFa(row.pausedBy)}`);
     return {
       action: { kind: pause ? 'pause' : 'resume', ref },
-      title: pause ? 'Pause this download?' : 'Resume this download?',
-      confirmLabel: pause ? 'Pause' : 'Resume',
+      title: pause ? 'این دانلود متوقف شود؟' : 'این دانلود ادامه یابد؟',
+      confirmLabel: pause ? 'توقف' : 'ادامه',
       facts,
       sourceName: name,
-      line: `${pause ? 'Pause' : 'Resume'} ${name}`,
+      line: `${pause ? 'توقف' : 'ادامهٔ'} ${name}`,
       danger: false,
       risky: false,
       target: refHandle(ref),
@@ -1806,15 +1832,15 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     const n = indices.length;
     return {
       action: { kind: 'remove_files', ref, indices },
-      title: `Remove ${plural(n, 'file')}?`,
-      confirmLabel: `Remove ${plural(n, 'file')}`,
-      sourceName: `${names.join(', ')}${more > 0 ? ` and ${more} more` : ''}`,
+      title: `حذف ${faDigits(n)} فایل؟`,
+      confirmLabel: `حذف ${faDigits(n)} فایل`,
+      sourceName: `${names.join(', ')}${more > 0 ? ` و ${faDigits(more)} مورد دیگر` : ''}`,
       facts: [
         // Fixed confirm copy for removals.
-        `Deletes ${formatBytes(bytes)} from your phone and stops downloading ${n === 1 ? 'it' : 'them'}. Other files keep going.`,
-        'There is no undo.',
+        `حذف ${formatBytes(bytes)} از گوشی شما و توقف دانلود ${n === 1 ? 'آن' : 'آن‌ها'}. فایل‌های دیگر ادامه می‌دهند.`,
+        'بازگشتی نیست.',
       ],
-      line: `Remove ${plural(n, 'file')} from ${clean(d.snapshot.name, 60)}`,
+      line: `حذف ${faDigits(n)} فایل از ${clean(d.snapshot.name, 60)}`,
       danger: true,
       risky: false,
       target: refHandle(ref),
@@ -1836,19 +1862,19 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
         ? space.torrents.find((t) => t.id === ref.id)?.outputFolder
         : space.downloads.find((t) => t.id === ref.id)?.folder;
       const size = row.done > 0 ? row.done : row.total;
-      facts.push(size > 0 ? `This permanently deletes ${formatBytes(size)} from your device.` : 'This permanently deletes the downloaded files.');
+      facts.push(size > 0 ? `این کار ${formatBytes(size)} را برای همیشه از دستگاهتان حذف می‌کند.` : 'این کار فایل‌های دانلودشده را برای همیشه حذف می‌کند.');
       const folder = folderLabel(folderPath ?? '');
-      if (folder) facts.push(`Folder: ${clean(folder, 60)}`);
+      if (folder) facts.push(`پوشه: ${clean(folder, 60)}`);
     } else {
-      facts.push('The files stay on your phone.');
+      facts.push('فایل‌ها روی گوشی شما می‌مانند.');
     }
     return {
       action: { kind: 'delete', ref, deleteFiles },
-      title: 'Remove download?',
-      confirmLabel: deleteFiles ? 'Remove and delete files' : 'Remove download',
+      title: 'دانلود حذف شود؟',
+      confirmLabel: deleteFiles ? 'حذف و پاک‌کردن فایل‌ها' : 'حذف دانلود',
       facts,
       sourceName: name,
-      line: `${deleteFiles ? 'Remove and delete files of' : 'Remove'} ${name}`,
+      line: `${deleteFiles ? 'حذف و پاک‌کردن فایل‌های' : 'حذف'} ${name}`,
       danger: true,
       risky: false,
       target: refHandle(ref),
@@ -1875,7 +1901,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
       if ('error' in built) return built;
       cards.set(cardId, { cardId, tool, actions: [built.action], target: built.target, done: [null] });
       const view: ProposalCardView = {
-        cardId, tool, title: built.title, facts: built.facts, confirmLabel: built.confirmLabel, dismissLabel: 'Not now',
+        cardId, tool, title: built.title, facts: built.facts, confirmLabel: built.confirmLabel, dismissLabel: 'الان نه',
         danger: built.danger, risky: built.risky,
       };
       if (built.sourceName) view.sourceName = built.sourceName;
@@ -1909,12 +1935,12 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     if (startEpoch !== epoch) return { error: STALE_CARD };
     const n = built.length;
     const addTotal = built.reduce((s, b) => s + b.addBytes, 0);
-    const facts = [plural(n, 'step')];
-    if (addTotal > 0) facts.push(`Adds ${formatBytes(addTotal)} in total`);
+    const facts = [`${faDigits(n)} گام`];
+    if (addTotal > 0) facts.push(`در مجموع ${formatBytes(addTotal)} می‌افزاید`);
     const targets = built.map((b) => b.target).filter((t): t is string => t !== undefined);
     cards.set(cardId, { cardId, tool: 'propose_plan', actions: built.map((b) => b.action), target: targets[0], targets, done: built.map(() => null) });
     const view: ProposalCardView = {
-      cardId, tool: 'propose_plan', title: `Run these ${n} steps?`, facts, confirmLabel: `Run ${n} steps`, dismissLabel: 'Not now',
+      cardId, tool: 'propose_plan', title: `این ${faDigits(n)} گام اجرا شود؟`, facts, confirmLabel: `اجرای ${faDigits(n)} گام`, dismissLabel: 'الان نه',
       danger: false, risky: built.some((b) => b.risky), steps: built.map((b) => b.line),
     };
     const reason = reasonOf(args);
@@ -2032,11 +2058,11 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
           : null;
         // The same call the Add sheet makes (app/add-torrent.tsx doAdd). The folder is filled in natively.
         const res = await callEngine(() => eng.addTorrent(source, { onlyFiles, filePriorities, sequential: a.sequential, outputFolder: null }));
-        return res.ok ? { ok: true, summary: 'Added.' } : failed(res.code);
+        return res.ok ? { ok: true, summary: 'اضافه شد.' } : failed(res.code);
       }
       case 'select': {
         const res = await callEngine(() => eng.setFilePriorities(a.ref.id, a.entries));
-        return res.ok ? { ok: true, summary: 'Updated.' } : failed(res.code);
+        return res.ok ? { ok: true, summary: 'به‌روز شد.' } : failed(res.code);
       }
       case 'pause':
       case 'resume': {
@@ -2044,20 +2070,20 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
         const res = await callEngine(() => a.ref.kind === 'link'
           ? (pause ? eng.pauseDownload(a.ref.id) : eng.resumeDownload(a.ref.id))
           : (pause ? eng.pause(a.ref.id) : eng.resume(a.ref.id)));
-        return res.ok ? { ok: true, summary: pause ? 'Paused.' : 'Resumed.' } : failed(res.code);
+        return res.ok ? { ok: true, summary: pause ? 'متوقف شد.' : 'ادامه یافت.' } : failed(res.code);
       }
       case 'remove_files': {
         const res = await callEngine(() => eng.removeFiles(a.ref.id, a.indices));
-        return res.ok ? { ok: true, summary: `Freed ${formatBytes(res.freedBytes)}.` } : failed(res.code);
+        return res.ok ? { ok: true, summary: `${formatBytes(res.freedBytes)} آزاد شد.` } : failed(res.code);
       }
       case 'delete': {
         const res = await callEngine(() => a.ref.kind === 'link' ? eng.removeDownload(a.ref.id, a.deleteFiles) : eng.delete(a.ref.id, a.deleteFiles));
-        return res.ok ? { ok: true, summary: a.deleteFiles ? 'Removed and deleted the files.' : 'Removed.' } : failed(res.code);
+        return res.ok ? { ok: true, summary: a.deleteFiles ? 'حذف شد و فایل‌ها پاک شدند.' : 'حذف شد.' } : failed(res.code);
       }
       case 'watch': {
         const res = deps.watch?.add({ query: a.query, category: a.category, minResolution: a.minResolution, maxSizeGb: a.maxSizeGb });
         if (!res) return { ok: false, code: 'UNAVAILABLE', message: 'Watching is not available right now.' };
-        return res.ok ? { ok: true, summary: 'Watching.' } : { ok: false, code: 'WATCH', message: res.error };
+        return res.ok ? { ok: true, summary: 'دیده‌بانی می‌شود.' } : { ok: false, code: 'WATCH', message: res.error };
       }
     }
   }
@@ -2112,7 +2138,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
         }
         last = res.summary;
       }
-      return indices.length > 1 ? { ok: true, summary: `Done: ${plural(indices.length, 'step')}.` } : { ok: true, summary: last };
+      return indices.length > 1 ? { ok: true, summary: `انجام شد: ${faDigits(indices.length)} گام.` } : { ok: true, summary: last };
     } catch {
       return { ok: false, code: 'INTERNAL', message: plainEngineError('INTERNAL') };
     }

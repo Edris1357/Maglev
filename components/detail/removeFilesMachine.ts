@@ -44,7 +44,7 @@ export const REMOVE_FILES_INITIAL: RemoveFilesState = { kind: 'idle', indices: [
 
 const IDLE: RemoveFilesState = REMOVE_FILES_INITIAL;
 
-export const NOTHING_TO_REMOVE = "Nothing to remove. Those files aren't on your phone.";
+export const NOTHING_TO_REMOVE = "چیزی برای حذف نیست. آن فایل‌ها روی گوشی‌تان نیستند.";
 
 export interface RemovableFile {
   index: number;
@@ -87,13 +87,13 @@ export function buildRemoveRequest(
 export function removeErrorCopy(code: string, message: string): string {
   switch (code) {
     case 'INVALID_STATE':
-      return 'Wait until the move or check finishes.';
+      return 'منتظر بمانید جابه‌جایی یا بررسی تمام شود.';
     case 'IO_ERROR':
-      return "Couldn't delete the files. Check the folder still exists.";
+      return "فایل‌ها پاک نشدند. بررسی کنید پوشه هنوز هست.";
     case 'NOT_FOUND':
-      return 'This torrent is gone.';
+      return 'این تورنت رفته است.';
     default:
-      return message || "Couldn't remove those files.";
+      return message || "آن فایل‌ها حذف نشدند.";
   }
 }
 
@@ -134,7 +134,7 @@ export function removeFilesStep(state: RemoveFilesState, event: RemoveFilesEvent
           effects: [
             { type: 'closeSheet' },
             { type: 'clearSelection' },
-            { type: 'notice', text: `Freed ${formatBytes(event.freedBytes)}.`, tone: 'info' },
+            { type: 'notice', text: `${formatBytes(event.freedBytes)} آزاد شد.`, tone: 'info' },
             { type: 'haptic', style: 'success' },
           ],
         };

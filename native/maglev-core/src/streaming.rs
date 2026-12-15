@@ -340,7 +340,7 @@ async fn handle_connection(mut sock: TcpStream, session: Arc<Session>, auth: Arc
     let handle = match session.get(TorrentIdOrHash::Hash(hash)) {
         Some(h) => h,
         None => {
-            write_simple(&mut sock, "404 Not Found", "That torrent isn't in your list").await;
+            write_simple(&mut sock, "404 Not Found", "آن تورنت در فهرست شما نیست").await;
             return;
         }
     };
@@ -358,7 +358,7 @@ async fn handle_connection(mut sock: TcpStream, session: Arc<Session>, auth: Arc
     let mut stream = match handle.clone().stream(file).await {
         Ok(s) => s,
         Err(_) => {
-            write_simple(&mut sock, "404 Not Found", "That file can't be streamed right now").await;
+            write_simple(&mut sock, "404 Not Found", "آن فایل الان پخش نمی‌شود").await;
             return;
         }
     };

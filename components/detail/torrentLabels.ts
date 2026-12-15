@@ -5,6 +5,7 @@ import { fileKind } from '../../utils/fileKind';
 import { buildMagnet } from './magnet';
 import { resolvingLine } from './fileHealthMachine';
 import { reasonFor, type BlockContext } from '../../utils/blocks/reasons';
+import { faDigits } from '../../utils/faDigits.ts';
 
 export { buildMagnet };
 
@@ -16,26 +17,26 @@ export function stateLabel(
 ): string {
   switch (state) {
     case 'MOVING':
-      return extra?.moveProgress != null ? `Moving files… ${Math.round(extra.moveProgress * 100)}%` : 'Moving files…';
+      return extra?.moveProgress != null ? `در حال جابه‌جایی فایل‌ها… ${Math.round(extra.moveProgress * 100)}٪` : 'در حال جابه‌جایی فایل‌ها…';
     case 'INITIALIZING':
-      return extra?.resolving ? resolvingLine(extra.resolving.peersSeen, extra.resolving.secs) : 'Getting info';
+      return extra?.resolving ? resolvingLine(extra.resolving.peersSeen, extra.resolving.secs) : 'در حال گرفتن اطلاعات';
     case 'QUEUED':
       return reasonFor('queued', extra?.blocks)!.short;
     case 'DOWNLOADING':
       // Torrents never carry `offline`; the engine's block list says why one is stalled.
-      return extra?.blocks?.blocks?.some((b) => b.tag === 'offline') ? reasonFor('offline')!.short : 'Downloading';
+      return extra?.blocks?.blocks?.some((b) => b.tag === 'offline') ? reasonFor('offline')!.short : 'در حال دانلود';
     case 'SEEDING':
-      return 'Done · Seeding';
+      return 'تمام · در حال اشتراک‌گذاری';
     case 'CHECKING':
-      return 'Checking';
+      return 'در حال بررسی';
     case 'ERROR':
-      return 'Error';
+      return 'خطا';
     case 'COMPLETED':
-      return 'Done';
+      return 'تمام';
     case 'PAUSED': {
-      const short = reasonFor(pausedBy, extra?.blocks)?.short ?? 'Paused';
-      if (pausedBy === 'seed_metered') return `Done · ${short}`;
-      if (pausedBy === 'schedule' && extra?.resumesAt) return `${short} · resumes ${extra.resumesAt}`;
+      const short = reasonFor(pausedBy, extra?.blocks)?.short ?? 'متوقف‌شده';
+      if (pausedBy === 'seed_metered') return `تمام · ${short}`;
+      if (pausedBy === 'schedule' && extra?.resumesAt) return `${short} · ادامه در ${extra.resumesAt}`;
       return short;
     }
   }
@@ -67,15 +68,15 @@ export function fileExt(path: string): string {
   return m ? `.${m[1].toLowerCase()}` : 'other';
 }
 
-/** "HH:MM" in the device's 24-hour clock for an epoch-ms boundary. */
+/** «۱۴:۲۰» with Persian digits in the device's 24-hour clock for an epoch-ms boundary. Shown to the user. */
 export function clockTime(epochMs: number): string {
   const d = new Date(epochMs);
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return faDigits(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
 }
 
 export interface MoveFailure {
   text: string;
-  /** Offer "Pick a folder again" next to the message. */
+  /** Offer "انتخاب دوبارهٔ پوشه" next to the message. */
   pickAgain: boolean;
 }
 
@@ -83,15 +84,15 @@ export interface MoveFailure {
 export function moveFailure(code: string, message?: string): MoveFailure {
   switch (code) {
     case 'PERMISSION':
-      return { text: "Maglev can't write to that folder. Pick another one.", pickAgain: true };
+      return { text: "دانلودر ادریس نمی‌تواند در آن پوشه بنویسد. پوشهٔ دیگری انتخاب کنید.", pickAgain: true };
     case 'DISK_FULL':
-      return { text: 'Not enough free storage there. Free some space or pick another folder.', pickAgain: true };
+      return { text: 'آنجا حافظهٔ آزاد کافی نیست. فضا آزاد کنید یا پوشهٔ دیگری انتخاب کنید.', pickAgain: true };
     case 'NOT_FOUND':
-      return { text: 'This torrent is no longer in your list.', pickAgain: false };
+      return { text: 'این تورنت دیگر در فهرست شما نیست.', pickAgain: false };
     case 'UNSUPPORTED':
-      return { text: message || "Can't move this torrent right now. Try again in a moment.", pickAgain: true };
+      return { text: message || "در حال حاضر نمی‌توان این تورنت را جابه‌جا کرد. کمی بعد دوباره تلاش کنید.", pickAgain: true };
     default:
-      return { text: message || "Couldn't move the files. Try again.", pickAgain: false };
+      return { text: message || "فایل‌ها جابه‌جا نشدند. دوباره تلاش کنید.", pickAgain: false };
   }
 }
 
@@ -109,7 +110,7 @@ export interface StreamReadiness {
   percent: number;
 }
 
-/** "Ready to play" when finished, or when the head is large enough and the tail is present. */
+/** "آمادهٔ پخش" when finished, or when the head is large enough and the tail is present. */
 export function streamReadiness(file: {
   length: number;
   progressBytes: number;
@@ -122,10 +123,10 @@ export function streamReadiness(file: {
   return { ready: done || (file.streamReadyBytes >= need && file.tailReady), percent };
 }
 
-/** "Down 1 MB/s · Up 512 KB/s" for the limits that are set, or undefined when there are none. */
+/** "Down ۱ مگابایت/ثانیه · Up ۵۱۲ کیلوبایت/ثانیه" for the limits that are set, or undefined when there are none. */
 export function limitText(l: { downBps: number; upBps: number }): string | undefined {
   const parts: string[] = [];
-  if (l.downBps > 0) parts.push(`Down ${formatSpeed(l.downBps)}`);
-  if (l.upBps > 0) parts.push(`Up ${formatSpeed(l.upBps)}`);
+  if (l.downBps > 0) parts.push(`دانلود ${formatSpeed(l.downBps)}`);
+  if (l.upBps > 0) parts.push(`بارگذاری ${formatSpeed(l.upBps)}`);
   return parts.length ? parts.join(' · ') : undefined;
 }

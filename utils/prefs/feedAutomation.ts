@@ -1,3 +1,4 @@
+import { faDigits } from '../faDigits.ts';
 import { useSyncExternalStore } from 'react';
 import Storage from 'expo-sqlite/kv-store';
 import { maglevEngine } from 'maglev-engine';
@@ -122,7 +123,7 @@ export function newFeedRule(): FeedRule {
 
 /** Short value for the Settings list. */
 export function feedAutomationSummary(p: FeedAutomationPrefs): string {
-  if (!p.enabled) return 'Off';
+  if (!p.enabled) return 'خاموش';
   const n = p.rules.length;
-  return `Every ${p.intervalMins} min · ${n} ${n === 1 ? 'rule' : 'rules'}`;
+  return `هر ${faDigits(p.intervalMins)} دقیقه · ${faDigits(n)} قانون`;
 }

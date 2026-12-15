@@ -47,16 +47,16 @@ async function main() {
     downloaded: 250, downBps: 100, eta: 8, segmentsActive: 1, resumable: true, folder: '/d', addedAt: 1, error: null,
   };
   const d = (patch) => ({ ...base, ...patch });
-  check('storage full copy', copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_full' })).lead === 'Storage full');
-  check('link expired copy', copy.downloadStatus(d({ state: 'needs_link' })).lead === 'Link expired · Paste new link');
-  check('file changed copy', copy.downloadStatus(d({ state: 'error', error: { code: 'FILE_CHANGED', message: 'x' } })).lead === 'That link points to a different file · Start over');
-  check('not a file copy', copy.downloadStatus(d({ state: 'error', error: { code: 'NOT_A_FILE', message: 'x' } })).lead === 'This link opens a web page, not a file');
-  check('checksum copy', copy.downloadStatus(d({ state: 'error', error: { code: 'CHECKSUM_MISMATCH', message: 'x' } })).lead === "File doesn't match the checksum");
+  check('storage full copy', copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_full' })).lead === 'حافظه پر است');
+  check('link expired copy', copy.downloadStatus(d({ state: 'needs_link' })).lead === 'پیوند منقضی شد · پیوند تازه بچسبانید');
+  check('file changed copy', copy.downloadStatus(d({ state: 'error', error: { code: 'FILE_CHANGED', message: 'x' } })).lead === 'آن پیوند به فایل دیگری اشاره می‌کند · از اول شروع کنید');
+  check('not a file copy', copy.downloadStatus(d({ state: 'error', error: { code: 'NOT_A_FILE', message: 'x' } })).lead === 'این پیوند یک صفحهٔ وب باز می‌کند، نه فایل');
+  check('checksum copy', copy.downloadStatus(d({ state: 'error', error: { code: 'CHECKSUM_MISMATCH', message: 'x' } })).lead === "فایل با مجموع کنترلی یکی نیست");
   check('http status shows the engine message', copy.downloadStatus(d({ state: 'error', error: { code: 'HTTP_STATUS', message: 'The server returned an error (500).' } })).lead === 'The server returned an error (500).');
-  check('wifi pause copy', copy.downloadStatus(d({ state: 'paused', pausedBy: 'wifi_only' })).lead === 'Waiting for Wi-Fi');
-  check('done copy has the size', /^Done · /.test(copy.downloadStatus(d({ state: 'finished', downloaded: 1000 })).text) && copy.downloadStatus(d({ state: 'finished', downloaded: 1000 })).slot === 'size');
-  check('downloading shows speed on the right, time left and percent on the left', /\/s$/.test(copy.downloadStatus(d({}), '8s').value) && copy.downloadStatus(d({}), '8s').lead === '8s left' && copy.downloadStatus(d({}), '8s').pct === '25%');
-  check('no time left and no speed: Downloading, percent, amount on the right', (() => { const s = copy.downloadStatus(d({ downBps: 0, eta: -1 })); return s.lead === 'Downloading' && s.pct === '25%' && /^250(\.0)? B of 1000(\.0)? B$/.test(s.value) && s.slot === 'amount' && !/ of /.test(s.lead); })());
+  check('wifi pause copy', copy.downloadStatus(d({ state: 'paused', pausedBy: 'wifi_only' })).lead === 'منتظر Wi-Fi است');
+  check('done copy has the size', /^تمام شد · /.test(copy.downloadStatus(d({ state: 'finished', downloaded: 1000 })).text) && copy.downloadStatus(d({ state: 'finished', downloaded: 1000 })).slot === 'size');
+  check('downloading shows speed on the right, time left and percent on the left', /\/ثانیه$/.test(copy.downloadStatus(d({}), '۸ ثانیه').value) && copy.downloadStatus(d({}), '۸ ثانیه').lead === '۸ ثانیه مانده' && copy.downloadStatus(d({}), '۸ ثانیه').pct === '۲۵٪');
+  check('no time left and no speed: Downloading, percent, amount on the right', (() => { const s = copy.downloadStatus(d({ downBps: 0, eta: -1 })); return s.lead === 'در حال دانلود' && s.pct === '۲۵٪' && /^۲۵۰ بایت از ۱۰۰۰ بایت$/.test(s.value) && s.slot === 'amount' && !/ از /.test(s.lead); })());
   check('progress is a fraction', copy.downloadProgress(d({})) === 0.25 && copy.downloadProgress(d({ size: null })) === 0 && copy.downloadProgress(d({ state: 'finished' })) === 1);
 
   console.log('actions');
@@ -70,52 +70,52 @@ async function main() {
   check('needs link offers a new link', copy.downloadAction(d({ state: 'needs_link' }))?.kind === 'newLink');
   // A file a debrid job started never offers a pasted link: its job gets a fresh one from the service.
   const kid = (o) => d({ debridJobId: 'dj_1', ...o });
-  check('debrid child waiting for a link never says Paste new link', !/Paste new link/.test(copy.downloadStatus(kid({ state: 'needs_link' })).lead));
-  check('debrid child waiting says Getting a fresh link from TorBox', copy.downloadStatus(kid({ state: 'needs_link' }), undefined, {}, { debrid: { service: 'torbox' } }).lead === 'Getting a fresh link from TorBox');
+  check('debrid child waiting for a link never says Paste new link', !/پیوند تازه بچسبانید/.test(copy.downloadStatus(kid({ state: 'needs_link' })).lead));
+  check('debrid child waiting says Getting a fresh link from TorBox', copy.downloadStatus(kid({ state: 'needs_link' }), undefined, {}, { debrid: { service: 'torbox' } }).lead === 'در حال گرفتن پیوند تازه از TorBox');
   check('debrid child says the job\'s stop when the job stopped', copy.downloadStatus(kid({ state: 'needs_link' }), undefined, {}, { debrid: { service: 'torbox', stoppedTitle: 'TorBox signed you out' } }).lead === 'TorBox signed you out');
-  check('debrid child offers a fresh link, never newLink', eq(copy.downloadActions(kid({ state: 'needs_link' })).map((a) => a.kind), ['freshLink']) && copy.downloadAction(kid({ state: 'needs_link' })).label === 'Get a fresh link');
+  check('debrid child offers a fresh link, never newLink', eq(copy.downloadActions(kid({ state: 'needs_link' })).map((a) => a.kind), ['freshLink']) && copy.downloadAction(kid({ state: 'needs_link' })).label === 'گرفتن پیوند تازه');
   check('debrid child refused as a site asks for a fresh link too', eq(copy.downloadActions(kid({ state: 'error', error: { code: 'LINK_REFUSED', message: '' } })).map((a) => a.kind), ['freshLink']));
   check('debrid child never needsNewLink and has no caption', !copy.needsNewLink(kid({ state: 'needs_link' })) && copy.downloadCaption(kid({ state: 'needs_link', error: { code: 'AUTH_REQUIRED', message: '' } })) === null);
   check('a debrid child that is running keeps its ordinary actions', copy.downloadAction(kid({ state: 'downloading' }))?.kind === 'pause');
   check('file changed offers restart', copy.downloadAction(d({ state: 'error', error: { code: 'FILE_CHANGED', message: '' } }))?.kind === 'restart');
   check('other errors offer retry', copy.downloadAction(d({ state: 'error', error: { code: 'NETWORK', message: '' } }))?.kind === 'retry');
   check('finished offers only Open', copy.downloadAction(d({ state: 'finished' }))?.kind === 'open');
-  check('remove copy differs for a finished download', copy.removeCopy(d({ state: 'finished' })).keepLabel === 'Remove (keep file)' && copy.removeCopy(d({})).keepLabel.includes('partial'));
+  check('remove copy differs for a finished download', copy.removeCopy(d({ state: 'finished' })).keepLabel === 'حذف (فایل بماند)' && copy.removeCopy(d({})).keepLabel.includes('ناقص'));
 
   // ---- recovery copy and actions ----
   console.log('recovery');
   const err = (code, extra) => d({ state: 'error', error: { code, message: 'x', ...extra } });
   const kinds = (x) => copy.downloadActions(x).map((a) => a.kind).join(',');
-  check('auth needs sign-in label', copy.downloadStatus(d({ state: 'needs_link', error: { code: 'AUTH_REQUIRED', message: '' } })).lead === 'Needs sign-in · Paste new link');
+  check('auth needs sign-in label', copy.downloadStatus(d({ state: 'needs_link', error: { code: 'AUTH_REQUIRED', message: '' } })).lead === 'نیاز به ورود · پیوند تازه بچسبانید');
   check('not a file offers Remove, not Retry', kinds(err('NOT_A_FILE')) === 'remove');
   check('checksum offers Remove, not Retry', kinds(err('CHECKSUM_MISMATCH')) === 'remove');
-  check('permission offers Pick folder again then Retry', kinds(err('PERMISSION')) === 'pickFolder,retry' && copy.downloadStatus(err('PERMISSION')).lead === "Maglev can't write to that folder.");
+  check('permission offers Pick folder again then Retry', kinds(err('PERMISSION')) === 'pickFolder,retry' && copy.downloadStatus(err('PERMISSION')).lead === "برنامه نمی‌تواند در آن پوشه بنویسد.");
   check('network offers Retry', kinds(err('NETWORK')) === 'retry');
   check('5xx offers Retry, 404 offers Remove', kinds(err('HTTP_STATUS', { httpStatus: 503 })) === 'retry' && kinds(err('HTTP_STATUS', { httpStatus: 404 })) === 'remove' && kinds(err('HTTP_STATUS', { httpStatus: 429 })) === 'retry');
-  check('unknown code is a generic retry', kinds(err('WHATEVER')) === 'retry' && copy.downloadStatus(d({ state: 'error', error: null })).lead === 'Something went wrong');
-  check('offline pause', copy.downloadStatus(d({ state: 'paused', pausedBy: 'offline' })).lead === 'No internet connection' && copy.downloadAction(d({ state: 'paused', pausedBy: 'offline' })) === null);
-  check('folder gone pause offers Pick folder again', copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).lead === 'Folder not available' && copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).tone === 'danger' && /SD card/.test(copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).text) && kinds(d({ state: 'paused', pausedBy: 'storage_unavailable' })) === 'pickFolder');
-  check('folder gone error', copy.downloadStatus(err('STORAGE_UNAVAILABLE')).lead === 'Folder not available' && /SD card/.test(copy.downloadStatus(err('STORAGE_UNAVAILABLE')).text) && kinds(err('STORAGE_UNAVAILABLE')) === 'pickFolder');
-  check('too big for the card', copy.downloadStatus(err('FILE_TOO_LARGE')).lead === "This file is bigger than the card's format allows (4 GB). Use phone storage." && kinds(err('FILE_TOO_LARGE')) === 'pickFolder');
-  check('local redirect is blocked, Remove only', copy.downloadStatus(err('LOCAL_REDIRECT')).lead === 'A redirect tried to send Maglev to a device on your network, so it stopped.' && kinds(err('LOCAL_REDIRECT')) === 'remove');
-  check('policy block opens settings', copy.downloadStatus(err('BLOCKED')).lead === 'Blocked by your Wi-Fi-only or VPN setting.' && kinds(err('BLOCKED')) === 'openNetworkSettings,retry');
+  check('unknown code is a generic retry', kinds(err('WHATEVER')) === 'retry' && copy.downloadStatus(d({ state: 'error', error: null })).lead === 'مشکلی پیش آمد');
+  check('offline pause', copy.downloadStatus(d({ state: 'paused', pausedBy: 'offline' })).lead === 'اتصال اینترنت نیست' && copy.downloadAction(d({ state: 'paused', pausedBy: 'offline' })) === null);
+  check('folder gone pause offers Pick folder again', copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).lead === 'پوشه در دسترس نیست' && copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).tone === 'danger' && /کارت حافظه/.test(copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).text) && kinds(d({ state: 'paused', pausedBy: 'storage_unavailable' })) === 'pickFolder');
+  check('folder gone error', copy.downloadStatus(err('STORAGE_UNAVAILABLE')).lead === 'پوشه در دسترس نیست' && /کارت حافظه/.test(copy.downloadStatus(err('STORAGE_UNAVAILABLE')).text) && kinds(err('STORAGE_UNAVAILABLE')) === 'pickFolder');
+  check('too big for the card', copy.downloadStatus(err('FILE_TOO_LARGE')).lead === "این فایل از حدی که قالب کارت اجازه می‌دهد بزرگ‌تر است (۴ GB). از حافظهٔ گوشی استفاده کنید." && kinds(err('FILE_TOO_LARGE')) === 'pickFolder');
+  check('local redirect is blocked, Remove only', copy.downloadStatus(err('LOCAL_REDIRECT')).lead === 'یک تغییر مسیر خواست برنامه را به دستگاهی در شبکهٔ شما بفرستد، پس متوقف شد.' && kinds(err('LOCAL_REDIRECT')) === 'remove');
+  check('policy block opens settings', copy.downloadStatus(err('BLOCKED')).lead === 'با تنظیم «فقط Wi-Fi» یا VPN شما مسدود شده است.' && kinds(err('BLOCKED')) === 'openNetworkSettings,retry');
   check('wifi pause offers mobile data and the setting', kinds(d({ state: 'paused', pausedBy: 'wifi_only' })) === 'resumeAnyway,openNetworkSettings' && copy.downloadActions(d({ state: 'paused', pausedBy: 'wifi_only' }))[1].route === '/settings/network');
-  check('battery pause offers Resume anyway', copy.downloadAction(d({ state: 'paused', pausedBy: 'battery' }))?.label === 'Resume anyway');
+  check('battery pause offers Resume anyway', copy.downloadAction(d({ state: 'paused', pausedBy: 'battery' }))?.label === 'با این حال ادامه بده');
   check('settings actions have routes', copy.actionRoute('pickFolder') === '/settings/storage' && copy.actionRoute('openNetworkSettings') === '/settings/network' && copy.actionRoute('retry') === null);
   const pv = (code, status) => copy.probeErrorView(code, 'm', status);
   check('probe: page and sign-in say Paste another link', pv('NOT_A_FILE').primary === 'pasteAnother' && pv('AUTH_REQUIRED').primary === 'pasteAnother');
-  check('probe: page copy is exact', pv('NOT_A_FILE').body === 'This is a web page, not a file. On the page, long-press the download button, tap Copy link address, then paste it here.');
-  check('probe: sign-in copy is exact', pv('AUTH_REQUIRED').body === 'This site wants you to sign in. Sign in on the site in your browser, copy the download link again, and paste it here.');
+  check('probe: page copy is exact', pv('NOT_A_FILE').body === 'این یک صفحهٔ وب است، نه فایل. در صفحه، دکمهٔ دانلود را طولانی فشار دهید، «کپی نشانی پیوند» را بزنید، بعد اینجا بچسبانید.');
+  check('probe: sign-in copy is exact', pv('AUTH_REQUIRED').body === 'این سایت می‌خواهد وارد شوید. در مرورگرتان وارد سایت شوید، پیوند دانلود را دوباره کپی کنید و اینجا بچسبانید.');
   check('probe: network and 5xx keep Try again, 404 does not', pv('NETWORK').primary === 'retry' && pv('HTTP_STATUS', 502).primary === 'retry' && pv('HTTP_STATUS', 404).primary === 'pasteAnother');
 
-  check('probe: blocked offers settings and Add anyway, not Try again', pv('BLOCKED').primary === 'blocked' && /Open settings/.test(pv('BLOCKED').body) && /add it anyway and it starts when downloads are allowed/.test(pv('BLOCKED').body) && pv('blocked').primary === 'blocked');
+  check('probe: blocked offers settings and Add anyway, not Try again', pv('BLOCKED').primary === 'blocked' && /تنظیمات را باز کنید/.test(pv('BLOCKED').body) && /با این حال اضافه‌اش کنید تا وقتی دانلودها مجاز شدند شروع شود/.test(pv('BLOCKED').body) && pv('blocked').primary === 'blocked');
   check('probe: other codes are not blocked', pv('BLOCKED_X').primary === 'retry');
   check('paused tags: storage_unavailable is a folder problem, storage_full is a full disk', copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).lead !== copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_full' })).lead && kinds(d({ state: 'paused', pausedBy: 'storage_unavailable' })) === 'pickFolder' && kinds(d({ state: 'paused', pausedBy: 'storage_full' })) === 'freeSpace' && !copy.isGovernancePause('storage_unavailable') && !copy.isGovernancePause('storage_full'));
 
-  check('LAN_ADDRESS copy and actions', copy.downloadStatus(err('LAN_ADDRESS')).lead === 'This address points to a device on your network.' && kinds(err('LAN_ADDRESS')) === 'allowDevice,remove' && copy.downloadAction(err('LAN_ADDRESS')).label === 'Allow this device' && /Only do this for devices you trust/.test(copy.downloadCaption(err('LAN_ADDRESS'))));
+  check('LAN_ADDRESS copy and actions', copy.downloadStatus(err('LAN_ADDRESS')).lead === 'این نشانی به دستگاهی در شبکهٔ شما اشاره می‌کند.' && kinds(err('LAN_ADDRESS')) === 'allowDevice,remove' && copy.downloadAction(err('LAN_ADDRESS')).label === 'اجازه دادن به این دستگاه' && /فقط برای دستگاه‌هایی که به آن‌ها اعتماد دارید/.test(copy.downloadCaption(err('LAN_ADDRESS'))));
   check('LAN_ADDRESS matches exactly', kinds(err('LAN_ADDRESS_X')) === 'retry' && kinds(err('LOCAL_REDIRECT')) === 'remove');
-  check('probe: LAN_ADDRESS offers Allow this device', pv('LAN_ADDRESS').primary === 'allowDevice' && /allow this device/.test(pv('LAN_ADDRESS').body));
-  check('allow device failures are plain', /find that device/.test(copy.allowDeviceFailureText('NETWORK')) && /anymore/.test(copy.allowDeviceFailureText('INVALID_STATE')) && copy.allowDeviceFailureText('NOT_FOUND', 'Gone') === 'Gone');
+  check('probe: LAN_ADDRESS offers Allow this device', pv('LAN_ADDRESS').primary === 'allowDevice' && /این دستگاه را اجازه دهید/.test(pv('LAN_ADDRESS').body));
+  check('allow device failures are plain', /آن دستگاه پیدا نشد/.test(copy.allowDeviceFailureText('NETWORK')) && /دیگر به آن نیاز ندارد/.test(copy.allowDeviceFailureText('INVALID_STATE')) && copy.allowDeviceFailureText('NOT_FOUND', 'Gone') === 'Gone');
 
   // ---- torrents, pasted text and the share marker ----
   console.log('routing');
@@ -248,22 +248,22 @@ async function main() {
   // ---- unknown size, stall, open, sign-in ----
   console.log('unknown size, stall, open');
   const unk = d({ size: null, downloaded: 120 * 1024 * 1024, downBps: 1000, eta: -1 });
-  check('unknown size is indeterminate with bytes so far', copy.isIndeterminate(unk) && copy.downloadStatus(unk).lead === 'Downloading' && !copy.downloadStatus(unk).pct && /\/s$/.test(copy.downloadStatus(unk).value), JSON.stringify(copy.downloadStatus(unk)));
-  check('unknown size without speed shows the downloaded bytes on the right', (() => { const s = copy.downloadStatus({ ...unk, downBps: 0 }); return /^120(\.0)? MB$/.test(s.value) && s.slot === 'amount'; })());
+  check('unknown size is indeterminate with bytes so far', copy.isIndeterminate(unk) && copy.downloadStatus(unk).lead === 'در حال دانلود' && !copy.downloadStatus(unk).pct && /\/ثانیه$/.test(copy.downloadStatus(unk).value), JSON.stringify(copy.downloadStatus(unk)));
+  check('unknown size without speed shows the downloaded bytes on the right', (() => { const s = copy.downloadStatus({ ...unk, downBps: 0 }); return /^۱۲۰ مگابایت$/.test(s.value) && s.slot === 'amount'; })());
   check('known size is not indeterminate', !copy.isIndeterminate(d({})));
-  check('unknown size label has bytes, not a percent', /so far$/.test(copy.downloadProgressLabel(unk)) && copy.downloadProgressLabel(d({})) === '25 percent');
+  check('unknown size label has bytes, not a percent', /تا اینجا$/.test(copy.downloadProgressLabel(unk)) && copy.downloadProgressLabel(d({})) === '۲۵ درصد');
   check('finished with no size is not unknown', !copy.isSizeUnknown(d({ state: 'finished', size: null })));
-  check('stalled shows Waiting for the server', copy.downloadStatus(d({ stalled: true })).lead === 'Waiting for the server' && copy.downloadCaption(d({ stalled: true })) === 'Waiting for the server');
+  check('stalled shows Waiting for the server', copy.downloadStatus(d({ stalled: true })).lead === 'منتظر سرور است' && copy.downloadCaption(d({ stalled: true })) === 'منتظر سرور است');
   check('not stalled has no caption', copy.downloadCaption(d({ stalled: false })) === null && copy.downloadCaption(d({})) === null);
-  check('stalled error reads plainly and retries', copy.downloadStatus(err('STALLED')).lead === 'The server stopped sending data.' && kinds(err('STALLED')) === 'retry');
-  check('finished offers Open', kinds(d({ state: 'finished' })) === 'open' && copy.downloadAction(d({ state: 'finished' })).label === 'Open');
-  check('NO_APP text', copy.openFailureText('NO_APP', 'x') === 'No app on this phone can open this file.');
-  check('other open errors keep their message', copy.openFailureText('INTERNAL', 'Boom') === 'Boom' && copy.openFailureText(undefined) === "Couldn't open that file.");
-  check('AUTH_REQUIRED error asks for the link again', copy.downloadStatus(err('AUTH_REQUIRED')).lead === 'This link needs you to sign in again. Paste the link again.' && kinds(err('AUTH_REQUIRED')) === 'newLink' && copy.needsNewLink(err('AUTH_REQUIRED')));
+  check('stalled error reads plainly and retries', copy.downloadStatus(err('STALLED')).lead === 'سرور فرستادن داده را متوقف کرد.' && kinds(err('STALLED')) === 'retry');
+  check('finished offers Open', kinds(d({ state: 'finished' })) === 'open' && copy.downloadAction(d({ state: 'finished' })).label === 'باز کردن');
+  check('NO_APP text', copy.openFailureText('NO_APP', 'x') === 'هیچ برنامه‌ای در این گوشی نمی‌تواند این فایل را باز کند.');
+  check('other open errors keep their message', copy.openFailureText('INTERNAL', 'Boom') === 'Boom' && copy.openFailureText(undefined) === "آن فایل باز نشد.");
+  check('AUTH_REQUIRED error asks for the link again', copy.downloadStatus(err('AUTH_REQUIRED')).lead === 'این پیوند نیاز دارد دوباره وارد شوید. پیوند را دوباره بچسبانید.' && kinds(err('AUTH_REQUIRED')) === 'newLink' && copy.needsNewLink(err('AUTH_REQUIRED')));
   check('codes match exactly', kinds(err('STALLED_X')) === 'retry' && copy.downloadStatus(err('STALLED_X')).lead === 'x');
 
   const held = d({ state: 'paused', pausedBy: 'user', existing: { kind: 'finished', own: true, checked: true, size: 10, height: null, durationSecs: null, tracks: [] } });
-  check('a file already there says so and offers Choose, never Resume', copy.downloadStatus(held).text.startsWith('Already here · choose') && kinds(held) === 'chooseExisting' && copy.downloadAction(held).label === 'Choose');
+  check('a file already there says so and offers Choose, never Resume', copy.downloadStatus(held).text.startsWith('از قبل اینجاست · انتخاب کنید') && kinds(held) === 'chooseExisting' && copy.downloadAction(held).label === 'انتخاب');
   check('without a file already there a user pause still offers Resume', kinds(d({ state: 'paused', pausedBy: 'user' })) === 'resume');
 
   if (failed) {

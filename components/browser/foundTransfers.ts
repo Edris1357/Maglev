@@ -75,5 +75,5 @@ export function activeSummary(downloads: readonly Pick<DownloadSnapshot, 'state'
 }
 
 export function activeLabel(s: ActiveSummary): string {
-  return s.percent == null ? foundTray.downloading(s.count) : `${foundTray.downloading(s.count)} · ${s.percent}%`;
+  return s.percent == null ? foundTray.downloading(s.count) : `${foundTray.downloading(s.count)} · ${s.percent.toLocaleString('fa-IR')}٪`;
 }

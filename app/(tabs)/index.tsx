@@ -367,7 +367,7 @@ export default function TransfersScreen() {
           const main = res.ok ? pickMainFile(res.files).main : null;
           if (!main) return toDetail();
           return maglevEngine.openFile(id, main.index).then((opened) => {
-            if (!opened.ok) showNotice({ message: opened.debugMessage || 'No app can open this file.' });
+            if (!opened.ok) showNotice({ message: opened.debugMessage || 'هیچ برنامه‌ای نمی‌تواند این فایل را باز کند.' });
           });
         })
         .catch(toDetail);
@@ -612,15 +612,15 @@ export default function TransfersScreen() {
         }
         actions={
           <>
-            <IconButton icon="sort" accessibilityLabel="Sort transfers" onPress={() => setSortOpen(true)} />
+            <IconButton icon="sort" accessibilityLabel="مرتب‌سازی دانلودها" onPress={() => setSortOpen(true)} />
             <IconButton
               icon="search"
-              accessibilityLabel={searchOpen ? 'Close filter' : 'Filter transfers by name'}
+              accessibilityLabel={searchOpen ? 'بستن فیلتر' : 'پالایش دانلودها بر اساس نام'}
               selected={searchOpen}
               color={searchOpen ? colors.accentText : undefined}
               onPress={toggleSearch}
             />
-            <IconButton icon="more" accessibilityLabel="More options" pressableRef={moreRef} onPress={() => setMoreOpen(true)} />
+            <IconButton icon="more" accessibilityLabel="گزینه‌های بیشتر" pressableRef={moreRef} onPress={() => setMoreOpen(true)} />
           </>
         }
       />
@@ -630,15 +630,15 @@ export default function TransfersScreen() {
           <TextField
             leadingIcon="search"
             clearable
-            clearLabel="Clear filter text"
+            clearLabel="پاک‌کردن متن فیلتر"
             size="lg"
             mono
-            placeholder="Filter by name"
+            placeholder="پالایش بر اساس نام"
             value={query}
             onChangeText={setQuery}
             autoFocus
             returnKeyType="search"
-            accessibilityLabel="Filter transfers by name"
+            accessibilityLabel="پالایش دانلودها بر اساس نام"
           />
         </View>
       ) : null}
@@ -657,7 +657,7 @@ export default function TransfersScreen() {
 
       {!nothingHere ? <BoostStrip oneConnection={downloads.some((d) => d.state === 'downloading' && d.boostOff === true)} /> : null}
 
-      {/* Off by default (Settings → Appearance → Speed totals); Pause all / Resume all also live in the notification. */}
+      {/* Off by default (Settings → Appearance → Speed totals); توقف همه / ادامهٔ همه also live in the notification. */}
       {settings.appearance.showSpeedTotals && !nothingHere ? (
         <SpeedTelemetryHeader
           downloadBytes={telemetry.totalDownloadSpeedBytes}
@@ -686,7 +686,7 @@ export default function TransfersScreen() {
           <FilterPills value={filter} counts={counts} onChange={setFilter} />
           {filter === 'done' && finishedCount > 0 && !selectionMode ? (
             <View style={styles.clearRow}>
-              <Button label="Clear finished" icon="trash" variant="secondary" fullWidth onPress={() => setClearOpen(true)} />
+              <Button label="پاک‌کردن تمام‌شده‌ها" icon="trash" variant="secondary" fullWidth onPress={() => setClearOpen(true)} />
             </View>
           ) : null}
           {visible.length === 0 && shownDownloads.length === 0 && shownDebrid.length === 0 ? (
@@ -698,7 +698,7 @@ export default function TransfersScreen() {
                 primary={
                   filtering
                     ? {
-                        label: 'Clear filters',
+                        label: 'پاک‌کردن فیلترها',
                         onPress: () => {
                           setFilter('all');
                           setQuery('');
@@ -776,7 +776,7 @@ export default function TransfersScreen() {
           void debrid.clearFinished(debridRows.filter((r) => finished.debrid.includes(r.job.id)));
         }}
       />
-      <Sheet visible={moreOpen} onClose={() => setMoreOpen(false)} title="More" returnFocusRef={moreRef}>
+      <Sheet visible={moreOpen} onClose={() => setMoreOpen(false)} title="بیشتر" returnFocusRef={moreRef}>
         <StopMaglevRow
           onPress={() => {
             setMoreOpen(false);

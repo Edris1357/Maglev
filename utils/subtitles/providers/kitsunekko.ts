@@ -30,7 +30,7 @@ export interface KkFile {
 
 /** The folders of a language index. Each row is a `dirlist.php?dir=...` link with the series name in bold. */
 export function parseIndex(body: string): KkDirectory[] {
-  if (!/id="flisttable"/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/id="flisttable"/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: KkDirectory[] = [];
   // Over 2,000 folders on one page: parsed link by link, see `matchTags`.
   const re = /<a\b[^>]*href=["']([^"']*dirlist\.php\?dir=[^"']+)["'][^>]*>\s*<strong>([\s\S]*?)<\/strong>/i;
@@ -65,7 +65,7 @@ export function parseSiteDate(s: string | undefined): number | undefined {
  * which Maglev can't open, so those rows never become candidates.
  */
 export function parseDirectory(body: string): KkFile[] {
-  if (!/id="flisttable"/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/id="flisttable"/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: KkFile[] = [];
   for (const row of body.split(/<tr[\s>]/i).slice(1)) {
     const link = /<a\b[^>]*href=["']([^"']+)["'][^>]*>\s*<strong>([\s\S]*?)<\/strong>/i.exec(row);
@@ -182,12 +182,12 @@ export function fileUrl(base: string, path: string): string {
  * format read from the content. RAR and 7z are refused, and so is a page of HTML where a file should be.
  */
 export function toPayload(bytes: Uint8Array, hint?: { language?: string; format?: SubFormat }): SubtitlePayload {
-  if (bytes.length === 0) throw new ProviderError('parse', 'Empty subtitle');
+  if (bytes.length === 0) throw new ProviderError('parse', 'زیرنویس خالی است');
   const kind = archiveKind(bytes);
   if (kind === 'zip') return { kind: 'zip', bytes };
-  if (kind) throw new ProviderError('parse', "This subtitle's file type isn't supported");
+  if (kind) throw new ProviderError('parse', "نوع فایل این زیرنویس پشتیبانی نمی‌شود");
   const head = String.fromCharCode(...bytes.subarray(0, 64)).trimStart().toLowerCase();
-  if (head.startsWith('<!doctype') || head.startsWith('<html')) throw new ProviderError('parse', 'Unexpected response');
+  if (head.startsWith('<!doctype') || head.startsWith('<html')) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const decoded = decodeSubtitleText(bytes, hint?.language);
   return { kind: 'text', bytes, format: decoded.ok ? detectFormat(decoded.text) : (hint?.format ?? 'srt') };
 }
@@ -196,7 +196,7 @@ async function fetchBytes(url: string, signal: AbortSignal): Promise<Uint8Array>
   try {
     return (await httpBytes(url, { signal })).bytes;
   } catch (e) {
-    if (e instanceof ProviderError && e.status === 404) throw new ProviderError('http', 'The file is gone', 404);
+    if (e instanceof ProviderError && e.status === 404) throw new ProviderError('http', 'فایل دیگر نیست', 404);
     throw e;
   }
 }

@@ -1,3 +1,4 @@
+import { faDigits } from './faDigits.ts';
 import Storage from 'expo-sqlite/kv-store';
 import { countNewFromStored, setFeedsNewCount } from './feedsBadge';
 
@@ -142,7 +143,7 @@ export function infoHashFromMagnet(magnet: string): string | null {
 export function relativeTime(ts: number | null, now: number = Date.now()): string {
   if (ts === null) return '';
   const s = Math.max(0, Math.round((now - ts) / 1000));
-  if (s < 60) return 'just now';
+  if (s < 60) return 'همین حالا';
   const m = Math.floor(s / 60);
   if (m < 60) return `${m} min ago`;
   const h = Math.floor(m / 60);
@@ -216,7 +217,7 @@ export interface ParsedFeed {
 
 /** Lightweight RSS 2.0 / Atom parser. Throws when the text is not a feed. */
 export function parseFeed(xml: string): ParsedFeed {
-  if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('This address is not an RSS or Atom feed.');
+  if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('این نشانی خوراک RSS یا Atom نیست.');
   const blocks = xml.split(/<item[\s>]|<entry[\s>]/i).slice(1);
   const head = xml.split(/<item[\s>]|<entry[\s>]/i)[0];
   const feedTitle = tagText(head, 'title') ?? '';
@@ -253,12 +254,12 @@ export async function fetchFeed(url: string): Promise<ParsedFeed> {
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) throw new Error(`The feed server answered ${res.status}.`);
+    if (!res.ok) throw new Error(`سرور خوراک پاسخ ${faDigits(res.status)} داد.`);
     return parseFeed(await res.text());
   } catch (e) {
-    if (controller.signal.aborted) throw new Error('The feed took too long to respond.');
+    if (controller.signal.aborted) throw new Error('خوراک خیلی دیر جواب داد.');
     if (e instanceof Error && /answered|not an RSS/.test(e.message)) throw e;
-    throw new Error('Could not reach the feed. Check your connection.');
+    throw new Error('به خوراک دسترسی نشد. اتصالتان را بررسی کنید.');
   } finally {
     clearTimeout(timer);
   }

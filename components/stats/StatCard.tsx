@@ -73,7 +73,7 @@ export function StatCard({ title, onPress, value, pre, sub, picture, box = 'half
       </View>
       {onPress ? (
         <View style={s.chev} pointerEvents="none">
-          <PixelIcon name="chevron-right" size={16} color={colors.textMuted} />
+          <View style={{ transform: [{ scaleX: -1 }] }}><PixelIcon name="chevron-right" size={16} color={colors.textMuted} /></View>
         </View>
       ) : null}
       <View style={s.body}>
@@ -112,7 +112,7 @@ export function StatCard({ title, onPress, value, pre, sub, picture, box = 'half
       style={[s.card, full ? s.stretchFull : s.stretch]}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityHint="Opens details"
+      accessibilityHint="جزئیات را باز می‌کند"
     >
       {body}
     </PressableScale>
@@ -137,9 +137,9 @@ export const makeStyles = (c: ThemeColors) =>
     stretch: { flexGrow: 1, minHeight: 122 },
     // A full card is as tall as its content: the value block never drops away from the title.
     stretchFull: { flexGrow: 1 },
-    titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 16, paddingRight: spacing.xxl },
+    titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 16, paddingEnd: spacing.xxl },
     title: { ...type.bodyStrong, fontSize: type.size.sm, lineHeight: 16, color: c.textMuted, flexShrink: 1 },
-    chev: { position: 'absolute', top: 14, right: 14 },
+    chev: { position: 'absolute', top: 14, end: 14 },
     body: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: spacing.md, marginTop: 'auto' },
     left: { flexShrink: 1, minWidth: 0, gap: spacing.xs },
     box: { alignItems: 'flex-end', justifyContent: 'flex-end' },

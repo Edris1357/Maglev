@@ -51,23 +51,23 @@ export function RuleEditorSheet({ visible, rule, isNew, feeds, itemsByFeed, onCl
   const canSave = !noInclude && !badInclude && !badExclude;
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={isNew ? 'New rule' : 'Edit rule'} scroll={false}>
+    <Sheet visible={visible} onClose={onClose} title={isNew ? 'قاعدهٔ تازه' : 'ویرایش قاعده'} scroll={false}>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.field}>
           <TextField
             onSurface
-            label="Name"
+            label="نام"
             value={draft.name}
             onChangeText={(name) => set({ name })}
-            placeholder="For example, My show in 1080p"
+            placeholder="برای نمونه، برنامهٔ من با کیفیت ۱۰۸۰"
             size="lg"
-            accessibilityLabel="Rule name"
+            accessibilityLabel="نام قاعده"
           />
         </View>
 
-        <Text style={styles.label}>Feeds to watch</Text>
+        <Text style={styles.label}>خوراک‌های زیر نظر</Text>
         <View style={styles.wrap}>
-          <Chip label="All feeds" selected={allFeeds} onPress={() => set({ feedIds: [] })} />
+          <Chip label="همهٔ خوراک‌ها" selected={allFeeds} onPress={() => set({ feedIds: [] })} />
           {feeds.map((f) => (
             <Chip key={f.id} label={f.name} selected={draft.feedIds.includes(f.id)} onPress={() => toggleFeed(f.id)} />
           ))}
@@ -76,84 +76,84 @@ export function RuleEditorSheet({ visible, rule, isNew, feeds, itemsByFeed, onCl
         <View style={styles.field}>
           <TextField
             onSurface
-            label="Title must include"
+            label="عنوان باید داشته باشد"
             value={draft.include}
             onChangeText={(include) => set({ include })}
             placeholder="show name 1080p"
             mono
             size="lg"
-            help="Every word must appear. Advanced: use /pattern/ for a pattern."
-            error={badInclude ? 'That pattern is not valid, so it matches nothing.' : noInclude && draft.include !== '' ? 'Enter at least one word.' : undefined}
-            accessibilityLabel="Words the title must include"
+            help="همهٔ واژه‌ها باید بیایند. پیشرفته: برای الگو از /pattern/ استفاده کنید."
+            error={badInclude ? 'آن الگو معتبر نیست، پس با چیزی همخوان نمی‌شود.' : noInclude && draft.include !== '' ? 'دست‌کم یک واژه وارد کنید.' : undefined}
+            accessibilityLabel="واژه‌هایی که عنوان باید داشته باشد"
           />
         </View>
 
         <View style={styles.field}>
           <TextField
             onSurface
-            label="Skip titles with"
+            label="رد کردن عنوان‌های دارای"
             value={draft.exclude}
             onChangeText={(exclude) => set({ exclude })}
             placeholder="cam hdts"
             mono
             size="lg"
-            help="Any one word is enough to skip."
-            error={badExclude ? 'That pattern is not valid, so it skips nothing.' : undefined}
-            accessibilityLabel="Words that skip a title"
+            help="یک واژه برای رد کردن کافی است."
+            error={badExclude ? 'آن الگو معتبر نیست، پس چیزی را رد نمی‌کند.' : undefined}
+            accessibilityLabel="واژه‌هایی که عنوان را رد می‌کنند"
           />
         </View>
 
         <View style={styles.toggles}>
           <ListRow
-            title="Skip episodes I already have"
-            subtitle="Get each episode once, even when other qualities appear."
+            title="رد کردن قسمت‌هایی که دارم"
+            subtitle="هر قسمت را یک بار بگیر، حتی وقتی کیفیت‌های دیگر بیایند."
             accessory={
               <Toggle
                 value={draft.episodes === 'new_only'}
                 onValueChange={(on) => set({ episodes: on ? 'new_only' : 'all' })}
-                accessibilityLabel="Skip episodes I already have"
+                accessibilityLabel="رد کردن قسمت‌هایی که دارم"
               />
             }
           />
           <ListRow
-            title="Start paused"
-            subtitle="Added torrents wait until you resume them."
-            accessory={<Toggle value={draft.startPaused} onValueChange={(startPaused) => set({ startPaused })} accessibilityLabel="Start paused" />}
+            title="آغاز در حالت مکث"
+            subtitle="تورنت‌های افزوده‌شده تا ادامه‌شان دهید صبر می‌کنند."
+            accessory={<Toggle value={draft.startPaused} onValueChange={(startPaused) => set({ startPaused })} accessibilityLabel="آغاز در حالت مکث" />}
           />
           <ListRow
-            title="Rule is on"
-            accessory={<Toggle value={draft.enabled} onValueChange={(enabled) => set({ enabled })} accessibilityLabel="Rule is on" />}
+            title="قاعده روشن است"
+            accessory={<Toggle value={draft.enabled} onValueChange={(enabled) => set({ enabled })} accessibilityLabel="قاعده روشن است" />}
           />
         </View>
 
-        <Text style={styles.label}>Preview</Text>
+        <Text style={styles.label}>پیش‌نمایش</Text>
         {watched.length === 0 ? (
-          <Text style={styles.hint}>Add a feed in the Feeds tab to see what this rule would catch.</Text>
+          <Text style={styles.hint}>در زبانهٔ خوراک‌ها خوراکی بیفزایید تا ببینید این قاعده چه می‌گیرد.</Text>
         ) : !loaded ? (
-          <Text style={styles.hint}>Loading feeds</Text>
+          <Text style={styles.hint}>در حال بارگذاری خوراک‌ها</Text>
         ) : noInclude ? (
-          <Text style={styles.hint}>Add at least one word to see matches.</Text>
+          <Text style={styles.hint}>برای دیدن همخوان‌ها دست‌کم یک واژه بیفزایید.</Text>
         ) : matches.length === 0 ? (
-          <Text style={styles.hint}>Nothing in your feeds right now matches.</Text>
+          <Text style={styles.hint}>اکنون چیزی در خوراک‌هایتان همخوان نیست.</Text>
         ) : (
           <View style={styles.preview} accessibilityLiveRegion="polite">
-            <Text style={styles.previewCount}>{`${matches.length} ${matches.length === 1 ? 'item matches' : 'items match'} right now`}</Text>
+            <Text style={styles.previewCount}>{`${matches.length.toLocaleString('fa-IR')} مورد اکنون همخوان است`}</Text>
             {matches.slice(0, PREVIEW_MAX).map((m) => (
               <Text key={`${m.feedId}:${m.id}`} style={styles.previewItem} numberOfLines={2}>
                 {m.title}
               </Text>
             ))}
-            {matches.length > PREVIEW_MAX ? <Text style={styles.hint}>{`and ${matches.length - PREVIEW_MAX} more`}</Text> : null}
+            {matches.length > PREVIEW_MAX ? <Text style={styles.hint}>{`و ${(matches.length - PREVIEW_MAX).toLocaleString('fa-IR')} مورد بیشتر`}</Text> : null}
           </View>
         )}
-        <Text style={styles.hint}>New items are added when feeds are checked. Items already in the feed now are not downloaded.</Text>
+        <Text style={styles.hint}>موردهای تازه هنگام بررسی خوراک‌ها افزوده می‌شوند. موردهایی که اکنون در خوراک‌اند دانلود نمی‌شوند.</Text>
 
         <View style={styles.actions}>
-          {onDelete && !isNew ? <Button label="Delete" variant="danger" onPress={onDelete} /> : null}
+          {onDelete && !isNew ? <Button label="حذف" variant="danger" onPress={onDelete} /> : null}
           <View style={styles.spacer} />
-          <Button label="Cancel" variant="ghost" onPress={onClose} />
+          <Button label="لغو" variant="ghost" onPress={onClose} />
           <Button
-            label="Save"
+            label="ذخیره"
             disabled={!canSave}
             onPress={() => onSave({ ...draft, name: draft.name.trim() || draft.include.trim().slice(0, 40) })}
           />

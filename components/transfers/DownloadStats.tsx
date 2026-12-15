@@ -6,13 +6,13 @@ import { spacing, type, type ThemeColors } from '../../constants/theme';
 import { networkCopy } from '../../constants/copy';
 import { useSettings } from '../../context/SettingsContext';
 import { PixelIcon } from '../PixelIcon';
-import { formatBytes, formatEta, formatSpeed } from '../../constants/format';
+import { formatBytes, formatEta, formatSpeed, toFaDigits } from '../../constants/format';
 import { StatGrid } from '../detail/StatGrid';
 import { TimingRow } from '../detail/TimingRow';
 
 /**
  * What the download page shows about a link download's numbers. Its own component so a later
- * Compact mode can swap it. A 2x2 grid (Speed, Time left, Downloaded, Connections), then the timing row in every state.
+ * Compact mode can swap it. A 2x2 grid (Speed, زمان باقی‌مانده, Downloaded, Connections), then the timing row in every state.
  * Nothing is invented: a value the engine does not know, or that has no meaning right now, reads "—".
  */
 export type DownloadStatsInput = Pick<
@@ -41,17 +41,17 @@ export function DownloadStats({ download: d }: { download: DownloadStatsInput })
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const running = d.state === 'downloading';
   const mobile = d.segmentsMobile ?? 0;
-  const connections = running ? String(d.segmentsActive) : '—';
+  const connections = running ? toFaDigits(d.segmentsActive) : '—';
   return (
     <View style={styles.wrap}>
       <StatGrid
         columns={2}
         stats={[
-          { label: 'Speed', value: running ? formatSpeed(d.downBps) : '—', tint: colors.download },
-          // Finished: "Done" here; the average speed is already on the timing row below, so Speed stays "—".
-          { label: 'Time left', value: d.state === 'finished' ? 'Done' : running && d.eta >= 0 ? formatEta(d.eta) : '—' },
-          { label: 'Downloaded', value: d.size ? `${formatBytes(d.downloaded)} of ${formatBytes(d.size)}` : formatBytes(d.downloaded) },
-          { label: 'Connections', value: connections, note: running && mobile > 0 ? networkCopy.boost.connectionsOnMobile(mobile) : undefined },
+          { label: 'سرعت', value: running ? formatSpeed(d.downBps) : '—', tint: colors.download },
+          // Finished: "تمام" here; the average speed is already on the timing row below, so Speed stays "—".
+          { label: 'زمان باقی‌مانده', value: d.state === 'finished' ? 'تمام' : running && d.eta >= 0 ? formatEta(d.eta) : '—' },
+          { label: 'دانلودشده', value: d.size ? `${formatBytes(d.downloaded)} از ${formatBytes(d.size)}` : formatBytes(d.downloaded) },
+          { label: 'اتصال‌ها', value: connections, note: running && mobile > 0 ? networkCopy.boost.connectionsOnMobile(mobile) : undefined },
         ]}
       />
       <OneConnectionNote boostOff={d.boostOff} />

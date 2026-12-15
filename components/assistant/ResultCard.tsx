@@ -17,8 +17,8 @@ export interface ResultCardProps {
   onChip: (key: TokenKey) => void;
 }
 
-const LABELS = { 'best-fit': 'Best fit', smaller: 'Smaller', 'best-quality': 'Best quality' } as const;
-const FIT_TEXT = { fits: 'Fits', tight: 'Tight', too_big: 'Too big' } as const;
+const LABELS = { 'best-fit': 'بهترین جور', smaller: 'کوچک‌تر', 'best-quality': 'بهترین کیفیت' } as const;
+const FIT_TEXT = { fits: 'جا می‌شود', tight: 'تنگ است', too_big: 'خیلی بزرگ است' } as const;
 
 /** One shortlisted result. Every value is app-computed. */
 export const ResultCard = memo(function ResultCard({ view, canChoose, onChooseFiles, onAskAbout, onChip }: ResultCardProps) {
@@ -46,7 +46,7 @@ export const ResultCard = memo(function ResultCard({ view, canChoose, onChooseFi
                 onPress={() => onChip(chip.key)}
                 hitSlop={{ top: 12, bottom: 12, left: 6, right: 6 }}
                 accessibilityRole="button"
-                accessibilityLabel={`${chip.label}, what is this?`}
+                accessibilityLabel={`${chip.label}، این چیست؟`}
               >
                 <Text style={styles.chipText}>{chip.label}</Text>
               </Pressable>
@@ -101,8 +101,8 @@ export const ResultCard = memo(function ResultCard({ view, canChoose, onChooseFi
 
       <View style={styles.actions}>
         {/* R1-8: a red result can't be added, from a card or from here. */}
-        <Button label="Choose files" variant="secondary" disabled={!canChoose || !!view.expired || view.safety?.level === 'red'} onPress={onChooseFiles} />
-        <Button label="Ask about this" variant="ghost" disabled={!!view.expired} onPress={onAskAbout} />
+        <Button label="انتخاب فایل‌ها" variant="secondary" disabled={!canChoose || !!view.expired || view.safety?.level === 'red'} onPress={onChooseFiles} />
+        <Button label="دربارهٔ این بپرس" variant="ghost" disabled={!!view.expired} onPress={onAskAbout} />
       </View>
     </View>
   );
@@ -122,7 +122,7 @@ const makeStyles = (c: ThemeColors) =>
     head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
     badge: { alignSelf: 'flex-start', paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.sm, backgroundColor: c.firstBg, borderWidth: 1, borderColor: c.firstBorder },
     badgeText: { ...type.bodyStrong, fontSize: type.size.sm, color: c.firstFg },
-    title: { ...type.bodyStrong, flex: 1, fontSize: type.size.lg, lineHeight: 20, color: c.text },
+    title: { ...type.bodyStrong, flex: 1, fontSize: type.size.lg, lineHeight: 25, color: c.text },
     chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
     chipItem: { flexDirection: 'row', alignItems: 'center' },
     chipText: { ...type.mono, fontSize: type.size.md, color: c.accentText, textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: c.accentText },
@@ -133,9 +133,9 @@ const makeStyles = (c: ThemeColors) =>
     pillText: { ...type.bodyStrong, fontSize: type.size.sm },
     fitText: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
     reasons: { gap: 2 },
-    reason: { ...type.body, fontSize: type.size.md, lineHeight: 18, color: c.textMuted },
+    reason: { ...type.body, fontSize: type.size.md, lineHeight: 22, color: c.textMuted },
     warnRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-    warnText: { ...type.body, flex: 1, fontSize: type.size.md, lineHeight: 18, color: c.warning },
+    warnText: { ...type.body, flex: 1, fontSize: type.size.md, lineHeight: 22, color: c.warning },
     safety: { marginTop: spacing.xs },
     actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
   });

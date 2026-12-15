@@ -1,4 +1,4 @@
-// Magnet link for a torrent. Pure: no React.
+// لینک مگنت for a torrent. Pure: no React.
 
 /** Torrent info-hash is the engine id. `dn=` is the name and every current tracker goes in as `tr=`. */
 export function buildMagnet(infoHash: string, name: string, trackers: readonly string[] = []): string {

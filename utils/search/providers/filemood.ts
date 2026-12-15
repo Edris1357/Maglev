@@ -13,7 +13,7 @@ const cellOf = (row: string, cls: string) => new RegExp(`<td class="${cls}"[^>]*
  * dash-separated part of the detail link ("name-<hash>.html"), so no detail fetch is needed.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   for (const row of body.split(/<tr[\s>]/i).slice(1)) {
@@ -48,7 +48,7 @@ export const filemood: SearchProvider = {
   mirrors: ['https://filemood.com'],
   categories: ['other'],
   nsfw: false,
-  unsafeReason: 'A search over the public DHT. Nobody checks what gets listed, so fake and harmful files turn up. Check the name and size before opening anything.',
+  unsafeReason: 'جست‌وجو در DHT عمومی است. کسی فهرست را بررسی نمی‌کند، پس فایل‌های جعلی و زیان‌بار پیدا می‌شوند. پیش از باز کردن هر چیز نام و حجم را بررسی کنید.',
   enabledByDefault: false,
   method: 'html',
   canPage: false,

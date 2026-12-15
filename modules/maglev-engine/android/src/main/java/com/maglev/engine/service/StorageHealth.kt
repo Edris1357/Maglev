@@ -19,7 +19,7 @@ data class HealthTorrent(
             val err = t["error"] as? Map<*, *>
             return HealthTorrent(
                 id = id,
-                name = (t["name"] as? String)?.takeIf { it.isNotBlank() } ?: "Torrent",
+                name = (t["name"] as? String)?.takeIf { it.isNotBlank() } ?: "تورنت",
                 state = t["state"] as? String,
                 health = t["health"] as? String,
                 pausedBy = t["paused_by"] as? String,
@@ -87,10 +87,10 @@ object StorageHealth {
     fun countPaused(torrents: List<HealthTorrent>, tag: String): Int =
         torrents.count { it.health == tag && it.pausedBy != "user" }
 
-    private fun plural(n: Int) = if (n == 1) "1 download paused" else "$n downloads paused"
+    private fun plural(n: Int) = if (n == 1) "۱ دانلود متوقف شد" else "${PersianText.digits(n)} دانلود متوقف شد"
 
-    fun fullTitle(n: Int) = "Storage full · ${plural(n)}"
-    fun removedTitle(n: Int) = "SD card removed · ${plural(n)}"
+    fun fullTitle(n: Int) = "حافظه پر است · ${plural(n)}"
+    fun removedTitle(n: Int) = "کارت حافظه برداشته شد · ${plural(n)}"
 }
 
 /** Background notice for a torrent that fails while the app is closed. */
@@ -101,12 +101,12 @@ object ErrorNotice {
 
     /** Plain-English message for an error code. */
     fun message(code: String?): String = when (code) {
-        "DISK_FULL" -> "Storage full."
-        "PERMISSION" -> "Maglev can't write to this folder."
-        "FILES_MISSING" -> "Some files are missing."
-        "NETWORK" -> "Can't reach anyone right now."
-        else -> "Something went wrong."
+        "DISK_FULL" -> "حافظه پر است."
+        "PERMISSION" -> "برنامه نمی‌تواند در این پوشه بنویسد."
+        "FILES_MISSING" -> "بعضی فایل‌ها نیستند."
+        "NETWORK" -> "فعلاً به هیچ‌کس دسترسی نیست."
+        else -> "مشکلی پیش آمد."
     }
 
-    fun title(name: String, code: String?): String = "$name stopped: ${message(code)}"
+    fun title(name: String, code: String?): String = "$name متوقف شد: ${message(code)}"
 }

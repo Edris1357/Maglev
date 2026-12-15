@@ -4,24 +4,24 @@
 export const videoSitesCopy = {
   /** "yt-dlp 2026.11.23 · checked 2 h ago". */
   readerLine: (version: string | null, checked: string | null) =>
-    `yt-dlp ${version ?? 'built in'} · ${checked ? `checked ${checked}` : 'not checked yet'}`,
+    `yt-dlp ${version ?? 'داخلی'} · ${checked ? `بررسی‌شده ${checked}` : 'هنوز بررسی نشده'}`,
   /** Under the reader line while the copy that came with the app still runs. */
-  builtIn: 'Still the version that came with the app, which sites refuse. It updates on Wi-Fi, or tap Check now.',
+  builtIn: 'هنوز همان نسخه‌ای است که همراه برنامه آمده و سایت‌ها آن را رد می‌کنند. روی Wi-Fi به‌روز می‌شود، یا «همین حالا بررسی کن» را بزنید.',
   results: {
-    blocked: 'Your network settings block this download right now.',
-    rolledBack: "The newest version didn't run on this phone, so Maglev kept the one that works. It tries again when a newer one is out.",
-    failed: (why: string | null) => (why ? `The last check didn't finish: ${why}` : "The last check didn't finish. Maglev tries again later."),
+    blocked: 'تنظیمات شبکهٔ شما فعلاً این دانلود را مسدود کرده است.',
+    rolledBack: 'تازه‌ترین نسخه روی این گوشی اجرا نشد، پس برنامه همان نسخهٔ کارآمد را نگه داشت. وقتی نسخهٔ تازه‌تری بیاید دوباره تلاش می‌کند.',
+    failed: (why: string | null) => (why ? `آخرین بررسی تمام نشد: ${why}` : 'آخرین بررسی تمام نشد. برنامه بعداً دوباره تلاش می‌کند.'),
   },
   notices: {
-    updated: (version: string | null) => `Updated yt-dlp to ${version ?? 'the newest version'}`,
-    current: (version: string | null) => `yt-dlp is up to date${version ? ` (${version})` : ''}`,
-    rolledBack: "The newest yt-dlp didn't run on this phone, so Maglev kept the one that works.",
-    blocked: 'Your network settings block this download right now.',
-    failed: "Couldn't update yt-dlp. Check your connection.",
+    updated: (version: string | null) => `yt-dlp به ${version ?? 'تازه‌ترین نسخه'} به‌روز شد`,
+    current: (version: string | null) => `yt-dlp به‌روز است${version ? ` (${version})` : ''}`,
+    rolledBack: 'تازه‌ترین yt-dlp روی این گوشی اجرا نشد، پس برنامه همان نسخهٔ کارآمد را نگه داشت.',
+    blocked: 'تنظیمات شبکهٔ شما فعلاً این دانلود را مسدود کرده است.',
+    failed: 'به‌روز کردن yt-dlp ممکن نشد. اتصال خود را بررسی کنید.',
   },
   /** The add screen, after a read failed on the copy that came with the app. */
   add: {
-    updateNow: 'Update now',
-    updateFailed: "Couldn't update video support. Check your connection and try again.",
+    updateNow: 'همین حالا به‌روز کن',
+    updateFailed: 'به‌روز کردن پشتیبانی ویدیو ممکن نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.',
   },
 } as const;

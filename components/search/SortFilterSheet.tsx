@@ -9,14 +9,14 @@ import { SIZE_STOPS, hasSizeFilter, sizeLabel, stopLabel, stopsFor, toFilter, ty
 
 export type SortKey = 'best' | 'seeders' | 'newest' | 'size' | 'name';
 
-export const SORT_LABEL: Record<SortKey, string> = { best: 'Best match', seeders: 'Most shared', newest: 'Newest', size: 'Largest', name: 'Name' };
+export const SORT_LABEL: Record<SortKey, string> = { best: 'بهترین همخوانی', seeders: 'بیشترین اشتراک', newest: 'تازه‌ترین', size: 'بزرگ‌ترین', name: 'نام' };
 export const SORT_ORDER: SortKey[] = ['best', 'seeders', 'newest', 'size', 'name'];
 const SORT_CAPTION: Record<SortKey, string> = {
-  best: 'Names with all your words first, then the most shared.',
-  seeders: 'Most people sharing first. Usually the fastest.',
-  newest: 'Most recently added first.',
-  size: 'Biggest files first.',
-  name: 'A to Z.',
+  best: 'نخست نام‌های دارای همهٔ واژه‌هایتان، سپس بیشترین اشتراک.',
+  seeders: 'نخست بیشترین اشتراک‌گذار. معمولاً سریع‌ترین است.',
+  newest: 'نخست تازه‌ترین افزوده‌شده.',
+  size: 'نخست بزرگ‌ترین فایل‌ها.',
+  name: 'الف تا ی.',
 };
 
 export interface SortFilterSheetProps {
@@ -69,10 +69,10 @@ export function SortFilterSheet({
 
   return (
     <>
-      <Sheet visible={visible} onClose={onClose} title="Sort and filter" returnFocusRef={returnFocusRef} scroll={false}>
+      <Sheet visible={visible} onClose={onClose} title="مرتب‌سازی و پالایه" returnFocusRef={returnFocusRef} scroll={false}>
         <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <SectionHeader title="Sort by" />
-          <View accessibilityRole="radiogroup" accessibilityLabel="Sort by">
+          <SectionHeader title="مرتب‌سازی بر پایهٔ" />
+          <View accessibilityRole="radiogroup" accessibilityLabel="مرتب‌سازی بر پایهٔ">
             {SORT_ORDER.map((s) => (
               <ListRow
                 key={s}
@@ -86,10 +86,10 @@ export function SortFilterSheet({
 
           {sources.length > 1 ? (
             <View style={styles.section}>
-              <SectionHeader title="Source" />
-              <Text style={styles.caption}>Show results from one source.</Text>
-              <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Source">
-                <Chip role="radio" label="All" selected={sourceFilter === null} onPress={() => onSourceChange(null)} />
+              <SectionHeader title="منبع" />
+              <Text style={styles.caption}>نمایش نتیجه‌های یک منبع.</Text>
+              <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="منبع">
+                <Chip role="radio" label="همه" selected={sourceFilter === null} onPress={() => onSourceChange(null)} />
                 {sources.map((s) => (
                   <Chip key={s.id} role="radio" label={s.name} count={s.count} selected={sourceFilter === s.id} onPress={() => onSourceChange(s.id)} />
                 ))}
@@ -98,7 +98,7 @@ export function SortFilterSheet({
           ) : null}
 
           <View style={styles.section}>
-            <SectionHeader title="Size" />
+            <SectionHeader title="اندازه" />
             <Text style={styles.readout} accessibilityLiveRegion="polite">{sizeLabel(sizeFilter)}</Text>
             <View style={styles.slider}>
               <RangeSlider
@@ -106,31 +106,31 @@ export function SortFilterSheet({
                 low={thumbs.low}
                 high={thumbs.high}
                 onChange={(low, high) => onSizeFilterChange(toFilter(low, high))}
-                labelLow="Smallest size"
-                labelHigh="Largest size"
+                labelLow="کوچک‌ترین اندازه"
+                labelHigh="بزرگ‌ترین اندازه"
                 valueText={stopLabel}
               />
             </View>
             <View style={styles.customRow}>
               <Button label={customSizeCopy.button} variant="ghost" buttonRef={customBtnRef} onPress={() => setCustomOpen(true)} />
             </View>
-            <Text style={styles.caption}>Files of unknown size always show.</Text>
+            <Text style={styles.caption}>فایل‌های با اندازهٔ نامعلوم همیشه نشان داده می‌شوند.</Text>
           </View>
 
           <View style={styles.section}>
             <ListRow
-              title="Hide torrents no one is sharing"
-              subtitle="They rarely finish."
-              accessory={<Toggle value={hideNoShare} onValueChange={onHideNoShareChange} accessibilityLabel="Hide torrents no one is sharing" />}
+              title="پنهان‌کردن تورنت‌هایی که کسی اشتراک نمی‌گذارد"
+              subtitle="به‌ندرت تمام می‌شوند."
+              accessory={<Toggle value={hideNoShare} onValueChange={onHideNoShareChange} accessibilityLabel="پنهان‌کردن تورنت‌هایی که کسی اشتراک نمی‌گذارد" />}
             />
           </View>
         </ScrollView>
 
         <View style={styles.footer}>
-          <Text style={styles.count} accessibilityLiveRegion="polite">{`Showing ${shownCount} of ${totalCount} results`}</Text>
+          <Text style={styles.count} accessibilityLiveRegion="polite">{`نمایش ${shownCount.toLocaleString('fa-IR')} از ${totalCount.toLocaleString('fa-IR')} نتیجه`}</Text>
           <View style={styles.actions}>
-            {dirty ? <Button label="Reset" variant="ghost" onPress={onReset} /> : null}
-            <Button label="Done" variant="primary" onPress={onClose} />
+            {dirty ? <Button label="بازنشانی" variant="ghost" onPress={onReset} /> : null}
+            <Button label="تمام" variant="primary" onPress={onClose} />
           </View>
         </View>
       </Sheet>

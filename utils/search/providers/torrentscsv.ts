@@ -12,7 +12,7 @@ const cursorKey = (q: string, base: string) => `${base}|${q}`;
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
   const rows = json?.torrents;
-  if (!Array.isArray(rows)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(rows)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const r of rows) {
     const hash = normalizeInfoHash(r?.infohash);

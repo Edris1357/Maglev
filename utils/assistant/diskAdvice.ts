@@ -20,6 +20,7 @@
  * - R11 looks at candidates[0] only: the caller passes candidates best first.
  * - Output is sorted by rule number. Ties keep candidate order.
  */
+import { faDigits } from '../faDigits.ts';
 import { formatBytes } from '../../constants/format.ts';
 import { ADMISSION_RESERVE_BYTES, admit } from '../admission.ts';
 import type { AdmissionResult } from '../admission.ts';
@@ -206,13 +207,13 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
     push(0, {
       rule: 'U1',
       text: freeUnknown
-        ? "I don't know how much space is free, so I can't check the fit."
-        : "I don't know what your other downloads still need, so I can't check the fit.",
+        ? "نمی‌دانم چقدر فضا آزاد است، پس نمی‌توانم جا شدن را بررسی کنم."
+        : "نمی‌دانم دانلودهای دیگرتان هنوز چقدر نیاز دارند، پس نمی‌توانم جا شدن را بررسی کنم.",
     });
   }
   for (const v of views) {
     if (v.size === undefined) {
-      push(0, { rule: 'U2', text: `The size of ${v.title} is unknown, so I can't check it against your space.` });
+      push(0, { rule: 'U2', text: `حجم ${v.title} نامعلوم است، پس نمی‌توانم آن را با فضای شما بسنجم.` });
     }
   }
 
@@ -224,7 +225,7 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
       // R1: state the verdict. Never offer "add anyway".
       push(1, {
         rule: 'R1',
-        text: `${v.title} needs ${f(outcome.need)}, but only ${f(Math.max(0, outcome.budget))} is free for it after other downloads and ${f(ADMISSION_RESERVE_BYTES)} kept for the system. It doesn't fit.`,
+        text: `${v.title} به ${f(outcome.need)} نیاز دارد، ولی پس از دانلودهای دیگر و ${f(ADMISSION_RESERVE_BYTES)} نگه‌داشته‌شده برای سیستم، فقط ${f(Math.max(0, outcome.budget))} برایش آزاد است. جا نمی‌شود.`,
       });
 
       // R2: a pack where some episodes fit now.
@@ -232,8 +233,8 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
         const k = largestFittingCount(v, v.episodes - 1, space, staging);
         if (k >= 1 && v.perEpisode !== undefined) {
           const text = k === 1
-            ? `This 1 episode fits (${f(v.perEpisode)}). The rest can come later.`
-            : `These ${k} episodes fit (${f(k * v.perEpisode)}). The rest can come later.`;
+            ? `این ۱ قسمت جا می‌شود (${f(v.perEpisode)}). بقیه بعداً می‌توانند بیایند.`
+            : `این ${faDigits(k)} قسمت جا می‌شوند (${f(k * v.perEpisode)}). بقیه بعداً می‌توانند بیایند.`;
           push(2, { rule: 'R2', text, action: { kind: 'select_episodes', candidateId: v.id, count: k, sequential: false } });
         }
       }
@@ -249,7 +250,7 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
           const label = alt.encoder === 'x265' ? 'x265' : 'AV1';
           push(3, {
             rule: 'R3',
-            text: `The ${label} copy of ${v.title} is ${f(alt.size)} (${pctSmaller(v.size, alt.size)}% smaller) and it fits.`,
+            text: `نسخهٔ ${label} از ${v.title} ${f(alt.size)} است (${faDigits(pctSmaller(v.size, alt.size))}٪ کوچک‌تر) و جا می‌شود.`,
             action: { kind: 'choose_candidate', candidateId: alt.id },
           });
         }
@@ -264,7 +265,7 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
           if (alt && alt.size !== undefined) {
             push(4, {
               rule: 'R4',
-              text: `The ${lower}p copy of ${v.title} is ${f(alt.size)} (${pctSmaller(v.size, alt.size)}% smaller) and it fits.`,
+              text: `نسخهٔ ${faDigits(lower)}p از ${v.title} ${f(alt.size)} است (${faDigits(pctSmaller(v.size, alt.size))}٪ کوچک‌تر) و جا می‌شود.`,
               action: { kind: 'choose_candidate', candidateId: alt.id },
             });
           }
@@ -286,12 +287,12 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
           coversShortfall: outcome.result === 'DoesntFit' && validSize(x.sizeBytes) !== undefined && x.sizeBytes! >= shortfall,
         }));
         const describe = (x: (typeof items)[number]) =>
-          `${x.name} (${x.sizeBytes !== undefined ? f(x.sizeBytes) : 'size unknown'}, ${x.ageDays !== undefined ? `${x.ageDays} days old` : 'age unknown'})`;
+          `${x.name} (${x.sizeBytes !== undefined ? f(x.sizeBytes) : 'حجم نامعلوم'}، ${x.ageDays !== undefined ? `${faDigits(x.ageDays)} روزه` : 'سن نامعلوم'})`;
         const top = items.slice(0, 3).map(describe).join('; ');
-        const more = items.length > 3 ? `, and ${items.length - 3} more` : '';
+        const more = items.length > 3 ? ` و ${faDigits(items.length - 3)} مورد دیگر` : '';
         const lead = outcome.result === 'DoesntFit'
-          ? `To fit, free up ${f(shortfall)}. Finished downloads you could remove: `
-          : 'You could remove a finished download to leave more room. Finished downloads: ';
+          ? `برای جا شدن، ${f(shortfall)} آزاد کنید. دانلودهای تمام‌شده‌ای که می‌توانید حذف کنید: `
+          : 'می‌توانید یک دانلود تمام‌شده را حذف کنید تا جای بیشتری بماند. دانلودهای تمام‌شده: ';
         push(5, { rule: 'R5', text: `${lead}${top}${more}.`, action: { kind: 'ask_which_to_remove', items } });
       }
     }
@@ -301,8 +302,8 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
       push(6, {
         rule: 'R6',
         text: input.storage?.onSdCard
-          ? 'Your folder is on an SD card. Use Move to change where downloads are stored.'
-          : 'Another storage location has more room. Use Move to change where downloads are stored.',
+          ? 'پوشهٔ شما روی کارت SD است. برای عوض کردن محل ذخیرهٔ دانلودها از «انتقال» استفاده کنید.'
+          : 'محل ذخیرهٔ دیگری جای بیشتری دارد. برای عوض کردن محل ذخیرهٔ دانلودها از «انتقال» استفاده کنید.',
         action: { kind: 'move_storage' },
       });
     }
@@ -314,7 +315,7 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
         .sort((a, b) => b.size! - a.size!)[0];
       push(7, {
         rule: 'R7',
-        text: `This leaves under 1 GB free (${f(outcome.leftAfter)} left). Your phone may slow down.`,
+        text: `این کار کمتر از ۱ گیگابایت آزاد می‌گذارد (${f(outcome.leftAfter)} می‌ماند). گوشی شما ممکن است کند شود.`,
         action: smaller ? { kind: 'choose_candidate', candidateId: smaller.id } : undefined,
       });
     }
@@ -329,7 +330,7 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
       if (RANK[doubled.result] > RANK[plain.result]) {
         push(8, {
           rule: 'R8',
-          text: `Your folder needs double space while downloading because it copies files in when done. Using the default folder (Download/Maglev) halves that. ${v.title} needs ${f(doubled.need)} here and ${f(plain.need)} in the default folder.`,
+          text: `پوشهٔ شما هنگام دانلود به فضای دوبرابر نیاز دارد، چون در پایان فایل‌ها را به درون کپی می‌کند. استفاده از پوشهٔ پیش‌فرض (Download/Maglev) آن را نصف می‌کند. ${v.title} اینجا به ${f(doubled.need)} و در پوشهٔ پیش‌فرض به ${f(plain.need)} نیاز دارد.`,
           action: { kind: 'change_folder', to: 'default' },
         });
         break;
@@ -341,8 +342,8 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
   if (space !== undefined && space.pendingNeed > 0 && views.some((v) => v.size !== undefined && admitAt(v.size).result !== 'Fits')) {
     const n = input.unfinishedCount;
     const who = n === undefined
-      ? 'Your other downloads still need'
-      : n === 1 ? 'Your other download still needs' : `Your other ${n} downloads still need`;
+      ? 'دانلودهای دیگرتان هنوز نیاز دارند به'
+      : n === 1 ? 'دانلود دیگرتان هنوز نیاز دارد به' : `${faDigits(n)} دانلود دیگرتان هنوز نیاز دارند به`;
     push(9, { rule: 'R9', text: `${who} ${f(space.pendingNeed)}.` });
   }
 
@@ -356,7 +357,7 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
       if (k >= 1) {
         push(10, {
           rule: 'R10',
-          text: `You asked for ${input.wantedSeasons} seasons. Start with the first ${k} ${plural(k, 'episode', 'episodes')}, which ${plural(k, 'fits', 'fit')} now (${f(k * pack.perEpisode)}).`,
+          text: `${faDigits(input.wantedSeasons)} فصل خواستید. با ${faDigits(k)} قسمت اول شروع کنید که الان جا می‌شوند (${f(k * pack.perEpisode)}).`,
           action: {
             kind: 'select_episodes',
             candidateId: pack.id,
@@ -375,7 +376,7 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
     if (alt && alt.size !== undefined) {
       push(11, {
         rule: 'R11',
-        text: `On a phone screen 1080p looks much like 4K, and it is far smaller: ${alt.title} 1080p is ${f(alt.size)}, against ${f(best.size)} for 4K.`,
+        text: `روی صفحهٔ گوشی 1080p خیلی شبیه 4K دیده می‌شود و خیلی کوچک‌تر است: نسخهٔ 1080p از ${alt.title} ${f(alt.size)} است، در برابر ${f(best.size)} برای 4K.`,
         action: { kind: 'choose_candidate', candidateId: alt.id },
       });
     }
@@ -389,8 +390,8 @@ export function diskAdvice(candidates: readonly DiskCandidate[], input: DiskAdvi
       push(12, {
         rule: 'R12',
         text: alt && alt.size !== undefined
-          ? `The only audio on this copy is lossless. A phone can't use that extra audio, and it adds gigabytes. A copy with AAC or Dolby Digital Plus is ${f(alt.size)}.`
-          : "The only audio on this copy is lossless. A phone can't use that extra audio, and it adds gigabytes. Look for a copy with AAC or Dolby Digital Plus.",
+          ? `تنها صدای این نسخه بدون افت کیفیت است. گوشی نمی‌تواند از آن صدای اضافه استفاده کند و گیگابایت‌ها می‌افزاید. نسخه‌ای با AAC یا Dolby Digital Plus ${f(alt.size)} است.`
+          : 'تنها صدای این نسخه بدون افت کیفیت است. گوشی نمی‌تواند از آن صدای اضافه استفاده کند و گیگابایت‌ها می‌افزاید. دنبال نسخه‌ای با AAC یا Dolby Digital Plus بگردید.' ,
         action: alt ? { kind: 'choose_candidate', candidateId: alt.id } : undefined,
       });
     }

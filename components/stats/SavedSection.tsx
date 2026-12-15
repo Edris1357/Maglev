@@ -50,7 +50,7 @@ export function SavedSection({ cards }: SectionProps) {
           <Text style={s.cap}>{`${fmtCount(total)} ${unit(total)}`}</Text>
         </View>
         {list.map((m) => (
-          <Meter key={m.key} label={QUALITY_NAMES[m.key] ?? m.key} pct={m.pct} top={m.count === top} valueText={`${m.pct}%`} />
+          <Meter key={m.key} label={QUALITY_NAMES[m.key] ?? m.key} pct={m.pct} top={m.count === top} valueText={`${m.pct}٪`} />
         ))}
       </View>
     );

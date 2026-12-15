@@ -18,7 +18,7 @@ interface DoneActionsProps {
 
 type Result = { ok: boolean; debugMessage?: string };
 
-/** Open, Share and Open folder at the top of a finished torrent. Several videos (a season pack) ask which one. */
+/** Open, Share and بازکردن پوشه at the top of a finished torrent. Several videos (a season pack) ask which one. */
 export function DoneActions({ id, files, onNotice }: DoneActionsProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -37,8 +37,8 @@ export function DoneActions({ id, files, onNotice }: DoneActionsProps) {
       onNotice({ tone: 'danger', text: fallback });
     }
   };
-  const open = (index: number) => report(maglevEngine.openFile(id, index), 'No app can open this file.');
-  const share = (index: number) => report(maglevEngine.shareFile(id, index), 'Sharing failed.');
+  const open = (index: number) => report(maglevEngine.openFile(id, index), 'هیچ برنامه‌ای نمی‌تواند این فایل را باز کند.');
+  const share = (index: number) => report(maglevEngine.shareFile(id, index), 'اشتراک‌گذاری ناموفق بود.');
   const folder = () => report(maglevEngine.openFolder(id), OPEN_FOLDER_FAILED_TEXT);
 
   const onOpen = () => (askFirst ? setChooser('open') : target && void open(target.index));
@@ -53,17 +53,17 @@ export function DoneActions({ id, files, onNotice }: DoneActionsProps) {
 
   return (
     <View style={styles.wrap}>
-      <Button label="Open" icon={isVideo ? 'play' : 'file'} size="lg" fullWidth onPress={onOpen} />
+      <Button label="باز کردن" icon={isVideo ? 'play' : 'file'} size="lg" fullWidth onPress={onOpen} />
       <View style={styles.row}>
         <View style={styles.half}>
-          <Button label="Share" icon="share" variant="secondary" fullWidth onPress={onShare} />
+          <Button label="اشتراک‌گذاری" icon="share" variant="secondary" fullWidth onPress={onShare} />
         </View>
         <View style={styles.half}>
-          <Button label="Open folder" icon="folder" variant="secondary" fullWidth onPress={() => void folder()} />
+          <Button label="بازکردن پوشه" icon="folder" variant="secondary" fullWidth onPress={() => void folder()} />
         </View>
       </View>
-      <Sheet visible={chooser !== null} onClose={() => setChooser(null)} title={chooser === 'share' ? 'Share which file?' : 'Open which file?'}>
-        <Text style={styles.hint}>This torrent has several videos.</Text>
+      <Sheet visible={chooser !== null} onClose={() => setChooser(null)} title={chooser === 'share' ? 'کدام فایل به اشتراک گذاشته شود؟' : 'کدام فایل باز شود؟'}>
+        <Text style={styles.hint}>این تورنت چند ویدیو دارد.</Text>
         {pick.videos.map((f) => (
           <ListRow key={f.index} title={fileName(f.path)} subtitle={formatBytes(f.length)} icon="file-video" onPress={() => choose(f.index)} />
         ))}
@@ -80,7 +80,7 @@ const makeStyles = (c: ThemeColors) =>
     hint: { ...type.body, fontSize: type.size.md, color: c.textMuted, paddingVertical: spacing.sm },
   });
 
-/** Open folder works in every state, so it lives outside the finished-only actions. */
+/** بازکردن پوشه works in every state, so it lives outside the finished-only actions. */
 export function OpenFolderButton({ id, onNotice }: { id: string; onNotice: DoneActionsProps['onNotice'] }) {
   const onPress = async () => {
     try {
@@ -90,5 +90,5 @@ export function OpenFolderButton({ id, onNotice }: { id: string; onNotice: DoneA
       onNotice({ tone: 'danger', text: OPEN_FOLDER_FAILED_TEXT });
     }
   };
-  return <Button label="Open folder" icon="folder" variant="secondary" fullWidth onPress={() => void onPress()} />;
+  return <Button label="بازکردن پوشه" icon="folder" variant="secondary" fullWidth onPress={() => void onPress()} />;
 }

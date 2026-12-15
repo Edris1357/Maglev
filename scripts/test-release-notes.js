@@ -2,7 +2,7 @@
 /** Release notes: sections are optional and ordered, the current version has notes, and the release uses them. */
 const fs = require('fs');
 const path = require('path');
-const { parse, build, thanks, SECTIONS } = require('./release-notes.js');
+const { parse, build, thanks, SECTIONS, SECTION_ALIASES } = require('./release-notes.js');
 
 const root = path.resolve(__dirname, '..');
 let pass = 0, fail = 0;
@@ -17,6 +17,14 @@ t('empty section fails', parse("## What's new\n\n## What's fixed\n- x\n").errors
 t('wrong order fails', parse("## What's fixed\n- x\n## What's new\n- y\n").errors.length > 0);
 t('duplicate section fails', parse("## What's new\n- x\n## What's new\n- y\n").errors.length > 0);
 t('text outside a list fails', parse("## What's new\nSome prose.\n").errors.length > 0);
+t('persian headings are the same three sections', Object.values(SECTION_ALIASES).join('|') === SECTIONS.join('|'));
+t('a persian changed-only file is valid and keeps its heading', (() => {
+  const r = parse('## چه چیزی تغییر کرده است\n- کل برنامه فارسی شد.\n');
+  return r.errors.length === 0 && r.sections[0].title === 'چه چیزی تغییر کرده است';
+})());
+t('persian sections in order are valid', parse('## چه چیزی تازه است\n- x\n## چه چیزی درست شده است\n- y\n').errors.length === 0);
+t('persian wrong order fails', parse('## چه چیزی درست شده است\n- x\n## چه چیزی تازه است\n- y\n').errors.length > 0);
+t('same section in both languages fails', parse("## What's changed\n- x\n## چه چیزی تغییر کرده است\n- y\n").errors.length > 0);
 
 const version = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).expo.version;
 t(`notes exist and parse for app.json version ${version}`, (() => {
@@ -33,7 +41,8 @@ t('release text has install steps', body.includes('## Which APK?') && body.inclu
 t('no old torrent-client tagline', !/minimal[^\n]{0,20}torrent client/i.test(body));
 t('only sections the file has', (() => {
   const notes = parse(fs.readFileSync(path.join(root, 'release-notes', `${version}.md`), 'utf8')).sections.map((s) => s.title);
-  return SECTIONS.every((s) => body.includes(`## ${s}`) === notes.includes(s));
+  return notes.every((title) => body.includes(`## ${title}`)) &&
+    SECTIONS.every((s) => body.includes(`## ${s}`) === notes.includes(s));
 })());
 
 // GitHub-only Thanks: from <version>.thanks.md, in the release text, never in the app's bundled notes.

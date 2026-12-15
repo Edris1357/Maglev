@@ -16,6 +16,7 @@ import { useAssistantPrefs } from '../../utils/prefs/assistantApp';
 import { useBrowserPrefs } from '../../utils/prefs/browser';
 import { Card, formatLimit, friendlyPath } from '../../components/settings/SettingsParts';
 import { spacing } from '../../constants/theme';
+import { toFaDigits } from '../../constants/format';
 import { audioCopy, banners, watchCopy } from '../../constants/copy';
 import { useWatches } from '../../utils/watch/store';
 import { useUpdatePrefs } from '../../utils/prefs/update';
@@ -32,16 +33,16 @@ import { StopMaglevDialog, StopMaglevRow } from '../../components/settings/StopM
 import { SettingsSearchField, SettingsSearchResults } from '../../components/settings/SettingsSearch';
 
 const ACCENT_LABEL = {
-  lime: 'Teal',
-  cyan: 'Cyan',
-  pink: 'Fuchsia',
-  orange: 'Orange',
-  violet: 'Violet',
-  blue: 'Indigo',
-  amber: 'Gold',
-  mint: 'Mint',
+  lime: 'فیروزه‌ای',
+  cyan: 'آبی آسمانی',
+  pink: 'سرخابی',
+  orange: 'نارنجی',
+  violet: 'بنفش',
+  blue: 'نیلی',
+  amber: 'طلایی',
+  mint: 'نعنایی',
 } as const;
-const MODE_LABEL = { oled: 'OLED', dim: 'Dim', light: 'Light', system: 'System' } as const;
+const MODE_LABEL = { oled: 'OLED', dim: 'کم‌نور', light: 'روشن', system: 'سیستم' } as const;
 
 interface RowSpec {
   icon: PixelIconName;
@@ -62,7 +63,7 @@ function StatsRow() {
   const keep = useStatsPrefs().keepStats;
   const router = useRouter();
   const onPress = useCallback(() => router.push('/stats' as never), [router]);
-  return <ListRow icon="grid" title="Stats" value={keep ? 'Your downloads, by day' : 'Off'} onPress={onPress} />;
+  return <ListRow icon="grid" title="آمار" value={keep ? 'دانلودهایتان، به تفکیک روز' : 'خاموش'} onPress={onPress} />;
 }
 
 /** Debrid row: what Kotlin saved about the accounts, read again each time Settings comes into view. It makes no call to a service. */
@@ -82,7 +83,7 @@ function StorageRow() {
   const { settings } = useSettings();
   const { storageStatus, defaultStoragePath } = useEngine();
   const folder = settings.downloadFolder?.displayName ?? friendlyPath(storageStatus?.path || defaultStoragePath);
-  return <SettingsRow icon="folder" title="Storage" value={folder} route="storage" />;
+  return <SettingsRow icon="folder" title="حافظه" value={folder} route="storage" />;
 }
 
 /** Warning banners. Reads engine state itself, so engine ticks re-render only this block. */
@@ -101,7 +102,7 @@ function NeedsAttention() {
           tone="warning"
           title={banners.settings.notificationsOff.title}
           body={banners.settings.notificationsOff.body}
-          actionLabel="Open settings"
+          actionLabel="بازکردن تنظیمات"
           onAction={() => void Linking.openSettings()}
         />,
       );
@@ -112,7 +113,7 @@ function NeedsAttention() {
           key="battery"
           tone="warning"
           title={banners.settings.batteryRestricted.title}
-          actionLabel="Allow background"
+          actionLabel="اجازهٔ پس‌زمینه"
           onAction={() => void maglevEngine.openBatterySettings().then(refreshPermissions)}
         />,
       );
@@ -124,7 +125,7 @@ function NeedsAttention() {
           tone="warning"
           title={banners.settings.legacyStorageDenied.title}
           body={banners.settings.legacyStorageDenied.body}
-          actionLabel="Grant access"
+          actionLabel="دادن دسترسی"
           onAction={() => void maglevEngine.requestLegacyStorage().then(refreshPermissions)}
         />,
       );
@@ -136,7 +137,7 @@ function NeedsAttention() {
           tone="danger"
           title={banners.storage.folderAccessLost.title}
           body={banners.storage.folderAccessLost.body}
-          actionLabel="Pick again"
+          actionLabel="انتخاب دوباره"
           onAction={() => router.push('/settings/storage')}
         />,
       );
@@ -147,7 +148,7 @@ function NeedsAttention() {
           tone="warning"
           title={banners.storage.appStorageFallback.title}
           body={banners.storage.appStorageFallback.body}
-          actionLabel="Fix"
+          actionLabel="رفع‌کردن"
           onAction={() => router.push('/settings/storage')}
         />,
       );
@@ -158,7 +159,7 @@ function NeedsAttention() {
   if (attention.length === 0) return null;
   return (
     <View style={styles.section}>
-      <SectionHeader title="Needs attention" />
+      <SectionHeader title="نیازمند توجه" />
       {attention}
     </View>
   );
@@ -212,57 +213,57 @@ export default function SettingsIndex() {
   // Strings only, so the memoised rows below see equal props until a value really changes.
   const limits =
     b.downloadLimitBytesPerSec <= 0 && b.uploadLimitBytesPerSec <= 0
-      ? 'Unlimited'
+      ? 'نامحدود'
       : `↓ ${formatLimit(b.downloadLimitBytesPerSec)} · ↑ ${formatLimit(b.uploadLimitBytesPerSec)}`;
   const power =
     p.batteryCutoffThreshold > 0
-      ? `Pause below ${p.batteryCutoffThreshold}%`
+      ? `توقف زیر ${p.batteryCutoffThreshold}٪`
       : p.downloadOnlyWhileCharging
-        ? 'Charging only'
-        : 'Off';
-  const queue = `${b.maxActiveDownloads} at a time`;
+        ? 'فقط هنگام شارژ'
+        : 'خاموش';
+  const queue = `${b.maxActiveDownloads} هم‌زمان`;
   const interfaceValue = `${MODE_LABEL[a.mode]} · ${ACCENT_LABEL[a.accent]}`;
-  const network = n.wifiOnly ? 'Wi-Fi only' : 'Any network';
+  const network = n.wifiOnly ? 'فقط وای‌فای' : 'هر شبکه‌ای';
   const scheduling = scheduleSummary(schedule);
-  const providers = `${searchPrefs.enabled.length} on`;
+  const providers = `${toFaDigits(searchPrefs.enabled.length)} روشن`;
   const auto = feedAutomationSummary(feedAuto);
 
-  const downloadsValue = linkPrefs.downloadParts === 1 ? '1 part' : `${linkPrefs.downloadParts} parts`;
-  const alerts = permissionStatus?.notifications === 'granted' ? 'On' : 'Off';
+  const downloadsValue = `${toFaDigits(linkPrefs.downloadParts)} بخش`;
+  const alerts = permissionStatus?.notifications === 'granted' ? 'روشن' : 'خاموش';
 
   const generalRows: RowSpec[] = [
-    { icon: 'interface', title: 'Appearance', value: interfaceValue, route: 'interface' },
-    { icon: 'assistant', title: 'Assistant', value: assistant.enabled ? 'Experimental · On' : 'Experimental · Off', route: 'assistant' },
-    { icon: 'browser', title: 'Browser', value: browserPrefs.adBlock ? 'Ad blocking on' : 'Ad blocking off', route: 'browser' },
-    { icon: 'bell', title: 'Notifications', value: alerts, route: 'notifications' },
-    { icon: 'upload', title: 'Backup and restore', value: 'Settings and downloads', route: 'backup' },
+    { icon: 'interface', title: 'ظاهر', value: interfaceValue, route: 'interface' },
+    { icon: 'assistant', title: 'دستیار', value: assistant.enabled ? 'آزمایشی · روشن' : 'آزمایشی · خاموش', route: 'assistant' },
+    { icon: 'browser', title: 'مرورگر', value: browserPrefs.adBlock ? 'مسدودکردن تبلیغ روشن' : 'مسدودکردن تبلیغ خاموش', route: 'browser' },
+    { icon: 'bell', title: 'اعلان‌ها', value: alerts, route: 'notifications' },
+    { icon: 'upload', title: 'پشتیبان‌گیری و بازیابی', value: 'تنظیمات و دانلودها', route: 'backup' },
   ];
   const findRows: RowSpec[] = [
-    { icon: 'search', title: 'Search sources', value: providers, route: 'search-providers' },
-    { icon: 'feeds', title: 'Auto-download', value: auto, route: 'feeds' },
-    { icon: 'subtitles', title: 'Subtitles', value: subtitles.enabled ? 'On' : 'Off', route: 'subtitles' },
+    { icon: 'search', title: 'منابع جستجو', value: providers, route: 'search-providers' },
+    { icon: 'feeds', title: 'دانلود خودکار', value: auto, route: 'feeds' },
+    { icon: 'subtitles', title: 'زیرنویس‌ها', value: subtitles.enabled ? 'روشن' : 'خاموش', route: 'subtitles' },
   ];
-  const downloadsRow: RowSpec = { icon: 'arrow-down', title: 'Adding and finishing', value: downloadsValue, route: 'downloads' };
-  const speedRow: RowSpec = { icon: 'bandwidth', title: 'Speed and sharing', value: `${limits} · ${queue}`, route: 'speed' };
+  const downloadsRow: RowSpec = { icon: 'arrow-down', title: 'افزودن و پایان', value: downloadsValue, route: 'downloads' };
+  const speedRow: RowSpec = { icon: 'bandwidth', title: 'سرعت و اشتراک‌گذاری', value: `${limits} · ${queue}`, route: 'speed' };
   const videoSitesRow: RowSpec = {
     icon: 'file-video',
-    title: 'Video sites',
+    title: 'سایت‌های ویدیو',
     value:
       browserPrefs.videoType === 'audio'
-        ? `Audio · ${audioCopy.qualities[browserPrefs.audioQuality]} · ${audioCopy.formats[browserPrefs.audioFormat]}`
-        : `Video · ${browserPrefs.streamQuality === 'ask' ? 'Ask for quality' : `${browserPrefs.streamQuality}p`}`,
+        ? `صدا · ${audioCopy.qualities[browserPrefs.audioQuality]} · ${audioCopy.formats[browserPrefs.audioFormat]}`
+        : `ویدیو · ${browserPrefs.streamQuality === 'ask' ? 'پرسیدن کیفیت' : `${browserPrefs.streamQuality}p`}`,
     route: 'video-sites',
   };
-  const scheduleRow: RowSpec = { icon: 'schedule', title: 'Scheduling', value: scheduling, route: 'scheduling' };
+  const scheduleRow: RowSpec = { icon: 'schedule', title: 'زمان‌بندی', value: scheduling, route: 'scheduling' };
   const watchRow: RowSpec = { icon: 'alarm', title: watchCopy.rowTitle, value: watchCopy.rowValue(watches.length), route: 'watch' };
   const networkRows: RowSpec[] = [
-    { icon: 'network', title: 'Network', value: network, route: 'network' },
-    { icon: 'power', title: 'Power', value: power, route: 'power' },
+    { icon: 'network', title: 'شبکه', value: network, route: 'network' },
+    { icon: 'power', title: 'برق و باتری', value: power, route: 'power' },
   ];
   const tipsRow: RowSpec = { icon: 'card-text', title: tipsCopy.title, value: tipsCopy.rowValue, route: 'tips' };
   const appRows: RowSpec[] = [
-    { icon: 'about', title: 'About', value: APP_VERSION, route: 'about' },
-    { icon: 'download', title: 'Updates', value: updatePrefs.updateAutoCheck ? 'Checks daily' : 'Manual', route: 'updates' },
+    { icon: 'about', title: 'درباره', value: APP_VERSION, route: 'about' },
+    { icon: 'download', title: 'به‌روزرسانی‌ها', value: updatePrefs.updateAutoCheck ? 'بررسی روزانه' : 'دستی', route: 'updates' },
   ];
 
   // "More below": a fade over the bottom edge until the end is near, and a pill that stays until the end has been reached once (or it is tapped).
@@ -297,7 +298,7 @@ export default function SettingsIndex() {
   }, [dismissHint]);
 
   return (
-    <Screen title="SETTINGS" contentStyle={styles.body}>
+    <Screen title="تنظیمات" contentStyle={styles.body}>
       <ScrollView
         ref={scrollRef}
         style={styles.body}
@@ -322,7 +323,7 @@ export default function SettingsIndex() {
           <>
             <NeedsAttention />
             <View style={styles.section}>
-              <SectionHeader title="App" />
+              <SectionHeader title="برنامه" />
               <Card>
                 {appRows.map((r) => (
                   <SettingsRow key={r.route} {...r} />
@@ -332,7 +333,7 @@ export default function SettingsIndex() {
               </Card>
             </View>
             <View style={styles.section}>
-              <SectionHeader title="General" />
+              <SectionHeader title="عمومی" />
               <Card>
                 {generalRows.map((r) => (
                   <SettingsRow key={r.route} {...r} />
@@ -340,7 +341,7 @@ export default function SettingsIndex() {
               </Card>
             </View>
             <View style={styles.section}>
-              <SectionHeader title="Finding things" />
+              <SectionHeader title="پیداکردن چیزها" />
               <Card>
                 {findRows.map((r) => (
                   <SettingsRow key={r.route} {...r} />
@@ -348,7 +349,7 @@ export default function SettingsIndex() {
               </Card>
             </View>
             <View style={styles.section}>
-              <SectionHeader title="Transfers" />
+              <SectionHeader title="دانلودها" />
               <Card>
                 <SettingsRow {...downloadsRow} />
                 <SettingsRow {...videoSitesRow} />
@@ -360,7 +361,7 @@ export default function SettingsIndex() {
               </Card>
             </View>
             <View style={styles.section}>
-              <SectionHeader title="Network and power" />
+              <SectionHeader title="شبکه و توان" />
               <Card>
                 {networkRows.map((r) => (
                   <SettingsRow key={r.route} {...r} />

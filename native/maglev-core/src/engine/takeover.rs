@@ -39,7 +39,7 @@ struct Plan {
 
 impl MaglevEngine {
     fn takeover_plan(&self, pending: &PendingAdd) -> Result<Plan, EngineError> {
-        let bad = || EngineError::internal("This torrent's info couldn't be read. Remove it and add it again.");
+        let bad = || EngineError::internal("اطلاعات این تورنت خوانده نشد. حذفش کنید و دوباره اضافه‌اش کنید.");
         let bytes = std::fs::read(&pending.source).map_err(|_| bad())?;
         let layout = Layout::from_torrent(&bytes).ok_or_else(bad)?;
         let (_, _, files) = torrent_files(&bytes, pending)?;
@@ -93,7 +93,7 @@ impl MaglevEngine {
                 run.cancel.store(true, Ordering::SeqCst);
                 Ok(())
             }
-            None => Err(EngineError::new(ErrorCode::InvalidState, "Nothing here is being checked.")),
+            None => Err(EngineError::new(ErrorCode::InvalidState, "اینجا چیزی در حال بررسی نیست.")),
         }
     }
 
@@ -111,7 +111,7 @@ impl MaglevEngine {
             let meta = self.meta.lock();
             let m = meta.get(&id).ok_or_else(EngineError::not_found)?;
             if m.health.as_deref() != Some(HEALTH_FILES_FOREIGN) {
-                return Err(EngineError::new(ErrorCode::InvalidState, "Nothing here is waiting for a choice."));
+                return Err(EngineError::new(ErrorCode::InvalidState, "اینجا چیزی در انتظار انتخاب نیست."));
             }
             m.pending.clone().ok_or_else(EngineError::not_found)?
         };
@@ -119,7 +119,7 @@ impl MaglevEngine {
         {
             let mut runs = self.takeovers.lock();
             if runs.contains_key(&id) {
-                return Err(EngineError::new(ErrorCode::InvalidState, "These files are already being checked."));
+                return Err(EngineError::new(ErrorCode::InvalidState, "این فایل‌ها از قبل در حال بررسی‌اند."));
             }
             runs.insert(id.clone(), run.clone());
         }
@@ -155,7 +155,7 @@ impl MaglevEngine {
         let plan = self.takeover_plan(pending)?;
         let jpath = journal_path(&self.session_dir, id);
         let mut journal = Journal::load(&jpath);
-        let save = |j: &Journal| j.save(&jpath).map_err(|_| EngineError::internal("Maglev couldn't save its place. Try again."));
+        let save = |j: &Journal| j.save(&jpath).map_err(|_| EngineError::internal("دانلودر ادریس جایش را ذخیره نکرد. دوباره تلاش کنید."));
         if !plan.dir.is_dir() {
             return Ok(TakeoverEnd::Failed(TakeoverFailed::new("removed", 0)));
         }
@@ -230,7 +230,7 @@ impl MaglevEngine {
         // would delete what the other still needs.
         let paths: Vec<String> = foreign.iter().map(|i| plan.dir.join(&plan.layout.files[*i].rel).to_string_lossy().into_owned()).collect();
         let Some(_claim) = claim(paths) else {
-            return Err(EngineError::new(ErrorCode::InvalidState, "These files are already being checked."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "این فایل‌ها از قبل در حال بررسی‌اند."));
         };
         self.meta.lock().update(id, |m| {
             m.takeover = foreign.iter().map(|i| *i as u32).collect();
@@ -257,7 +257,7 @@ impl MaglevEngine {
                 let real = plan.dir.join(&plan.layout.files[i].rel);
                 let temp = temp_path(&real, &tag);
                 let Source::Fd(fd) = &sources[i] else { continue };
-                let stamp = Stamp::of(fd).map_err(|_| EngineError::internal("Couldn't read one of the files."))?;
+                let stamp = Stamp::of(fd).map_err(|_| EngineError::internal("یکی از فایل‌ها خوانده نشد."))?;
                 let free = crate::http_dl::driver::free_space(&plan.dir).unwrap_or(u64::MAX);
                 if free < stamp.size.saturating_add(SPACE_MARGIN) {
                     drop_copies(&mut journal);
@@ -423,7 +423,7 @@ impl MaglevEngine {
             m.queued = true;
         });
         let Some(next) = next else {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This torrent already has a folder."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "این تورنت از قبل پوشه دارد."));
         };
         self.save_meta();
         self.spawn_pending(id.to_string(), next);

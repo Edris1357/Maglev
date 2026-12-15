@@ -29,7 +29,7 @@ import java.nio.ByteBuffer
 internal object OpusRoute {
     /** Plain words for the person. */
     const val FAILED = "Couldn't make the Opus file. Try again."
-    private const val NO_OPUS = "This sound isn't Opus, so it can't be saved as an Opus file"
+    private const val NO_OPUS = "این صدا Opus نیست، پس به‌صورت فایل Opus ذخیره نمی‌شود"
 
     private const val STORAGE_FULL = Mp3Converter.STORAGE_FULL
     private const val TAG = "OpusRoute"
@@ -86,7 +86,7 @@ internal object OpusRoute {
         isCancelled: () -> Boolean,
         onProgress: (Int) -> Unit,
     ): Report {
-        if (output.exists()) throw StreamMuxer.MuxException("The output file already exists")
+        if (output.exists()) throw StreamMuxer.MuxException("فایل خروجی از قبل هست")
         val folder = output.parentFile ?: throw StreamMuxer.MuxException(FAILED)
         val tmp = File(folder, output.name + ".mux.tmp")
         // The packets are copied, so the file is about as big as its source, plus the cover.

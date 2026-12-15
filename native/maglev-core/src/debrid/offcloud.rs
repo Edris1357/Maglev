@@ -79,7 +79,7 @@ pub fn magnet_for_torrent(hash: &str, bytes: &[u8]) -> Result<String, DebridErro
     let Some(t) = read_torrent(bytes) else { return Ok(magnet) };
     if t.private {
         let mut e = DebridError::new(S, DebridCode::InvalidSource, None, None);
-        e.message = "Offcloud can't fetch torrents from private trackers. Download it directly instead.".to_string();
+        e.message = "Offcloud تورنت‌های ردیاب‌های خصوصی را نمی‌آورد. به‌جای آن مستقیم دانلودش کنید.".to_string();
         return Err(e);
     }
     if let Some(n) = t.name.filter(|n| !n.is_empty()) {
@@ -593,6 +593,6 @@ mod tests {
     fn a_private_torrent_is_refused_in_plain_words() {
         let e = magnet_for_torrent(HASH, &torrent(true)).unwrap_err();
         assert_eq!(e.code, DebridCode::InvalidSource);
-        assert_eq!(e.message, "Offcloud can't fetch torrents from private trackers. Download it directly instead.");
+        assert_eq!(e.message, "Offcloud تورنت‌های ردیاب‌های خصوصی را نمی‌آورد. به‌جای آن مستقیم دانلودش کنید.");
     }
 }

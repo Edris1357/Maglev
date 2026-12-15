@@ -46,7 +46,7 @@ object FileActions {
     }
 
     fun open(context: Context, outputFolder: String, relPath: String, altSafPath: String? = null, treeExact: Boolean = false, treeUri: String? = null): OpenResult {
-        val uri = resolveUri(context, outputFolder, relPath, altSafPath, treeExact, treeUri) ?: return OpenResult.Failed("File not found")
+        val uri = resolveUri(context, outputFolder, relPath, altSafPath, treeExact, treeUri) ?: return OpenResult.Failed("فایل پیدا نشد")
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, SafStorageManager.mimeFor(relPath))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -56,7 +56,7 @@ object FileActions {
         } catch (_: ActivityNotFoundException) {
             OpenResult.NoApp
         } catch (e: SecurityException) {
-            OpenResult.Failed(e.message ?: "Access denied")
+            OpenResult.Failed(e.message ?: "دسترسی رد شد")
         }
     }
 
@@ -71,7 +71,7 @@ object FileActions {
         } catch (_: ActivityNotFoundException) {
             OpenResult.NoApp
         } catch (e: SecurityException) {
-            OpenResult.Failed(e.message ?: "Access denied")
+            OpenResult.Failed(e.message ?: "دسترسی رد شد")
         }
     }
 
@@ -79,18 +79,18 @@ object FileActions {
     fun openFile(context: Context, outputFolder: String, relPath: String, altSafPath: String? = null, treeExact: Boolean = false, treeUri: String? = null): String? =
         when (val r = open(context, outputFolder, relPath, altSafPath, treeExact, treeUri)) {
             OpenResult.Opened -> null
-            OpenResult.NoApp -> "No app can open this file"
+            OpenResult.NoApp -> "هیچ برنامه‌ای نمی‌تواند این فایل را باز کند"
             is OpenResult.Failed -> r.message
         }
 
     fun shareFile(context: Context, outputFolder: String, relPath: String, altSafPath: String? = null, treeExact: Boolean = false, treeUri: String? = null): String? {
-        val uri = resolveUri(context, outputFolder, relPath, altSafPath, treeExact, treeUri) ?: return "File not found"
+        val uri = resolveUri(context, outputFolder, relPath, altSafPath, treeExact, treeUri) ?: return "فایل پیدا نشد"
         val send = Intent(Intent.ACTION_SEND)
             .setType(SafStorageManager.mimeFor(relPath))
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return start(context, chooser, "Sharing is not available")
+        return start(context, chooser, "اشتراک‌گذاری در دسترس نیست")
     }
 
     /** Shares a document by its URI (the copy Maglev made in the user's folder). Null on success, else a plain message. */
@@ -100,7 +100,7 @@ object FileActions {
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return start(context, chooser, "Sharing is not available")
+        return start(context, chooser, "اشتراک‌گذاری در دسترس نیست")
     }
 
     /** Shares a file at a POSIX path the FileProvider covers. Returns null on success or a plain-English error. */
@@ -108,14 +108,14 @@ object FileActions {
         val uri = try {
             FileProvider.getUriForFile(context, authority(context), file)
         } catch (_: IllegalArgumentException) {
-            return "Sharing is not available for this folder"
+            return "اشتراک‌گذاری برای این پوشه در دسترس نیست"
         }
         val send = Intent(Intent.ACTION_SEND)
             .setType(mime)
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return start(context, chooser, "Sharing is not available")
+        return start(context, chooser, "اشتراک‌گذاری در دسترس نیست")
     }
 
     /**
@@ -132,7 +132,7 @@ object FileActions {
             // Not ACTION_OPEN_DOCUMENT_TREE: that is a "grant access to this folder" picker, not a file browser.
         }
         val fallback = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return if (start(context, fallback, "") == null) null else "No file manager could open this folder"
+        return if (start(context, fallback, "") == null) null else "هیچ مدیر فایلی نتوانست این پوشه را باز کند"
     }
 
     private fun folderDocumentUri(context: Context, outputFolder: String): Uri? {
@@ -156,7 +156,7 @@ object FileActions {
         } catch (_: ActivityNotFoundException) {
             notFound
         } catch (e: SecurityException) {
-            e.message ?: "Access denied"
+            e.message ?: "دسترسی رد شد"
         }
     }
 }

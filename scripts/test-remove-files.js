@@ -70,7 +70,7 @@ async function main() {
   expectStep('removing + RESULT_OK shows the freed notice', removing, { type: 'RESULT_OK', freedBytes: 1.2 * 1024 ** 3 }, 'done', [
     { type: 'closeSheet' },
     { type: 'clearSelection' },
-    { type: 'notice', text: 'Freed 1.2 GB.', tone: 'info' },
+    { type: 'notice', text: '۱٫۲ گیگابایت آزاد شد.', tone: 'info' },
     { type: 'haptic', style: 'success' },
   ]);
   expectStep('removing + RESULT_ERR shows the failed state', removing, { type: 'RESULT_ERR', code: 'INVALID_STATE', message: 'busy' }, 'failed', [
@@ -79,7 +79,7 @@ async function main() {
   check(
     'removing + RESULT_ERR INVALID_STATE stores the mapped copy',
     m.removeFilesStep(removing, { type: 'RESULT_ERR', code: 'INVALID_STATE', message: 'busy' }).state.error ===
-      'Wait until the move or check finishes.',
+      'منتظر بمانید جابه‌جایی یا بررسی تمام شود.',
   );
 
   expectStep('failed + CONFIRM calls removeFiles again', failedState, { type: 'CONFIRM' }, 'removing', [
@@ -89,8 +89,8 @@ async function main() {
 
   expectStep('done + NOTICE_SHOWN returns to idle', done, { type: 'NOTICE_SHOWN' }, 'idle', []);
 
-  check('IO_ERROR copy', m.removeErrorCopy('IO_ERROR', 'x') === "Couldn't delete the files. Check the folder still exists.");
-  check('NOT_FOUND copy', m.removeErrorCopy('NOT_FOUND', 'x') === 'This torrent is gone.');
+  check('IO_ERROR copy', m.removeErrorCopy('IO_ERROR', 'x') === 'فایل‌ها پاک نشدند. بررسی کنید پوشه هنوز هست.');
+  check('NOT_FOUND copy', m.removeErrorCopy('NOT_FOUND', 'x') === 'این تورنت رفته است.');
   check('other codes show the native message', m.removeErrorCopy('UNSUPPORTED', 'Native text') === 'Native text');
 
   console.log(`\n${passed} passed, ${failed} failed`);

@@ -112,12 +112,12 @@ async function main() {
   const t = (included, downloaded, finished = false) => ({ includedBytes: included, downloadedBytes: downloaded, finished });
   const short = lowSpaceWarning(1.1 * GB, [t(3.1 * GB, 0)], []);
   check('lowSpace: need over free shows the banner', !!short);
-  check('lowSpace: title', short && short.title === 'Not enough space for your downloads');
-  check('lowSpace: body names how much more and how much is free', short && short.body === 'Unfinished downloads need 2.0 GB more than the 1.1 GB free.', short && short.body);
+  check('lowSpace: title', short && short.title === 'برای دانلودهایتان فضای کافی نیست');
+  check('lowSpace: body names how much more and how much is free', short && short.body === 'دانلودهای ناتمام ۲٫۰ گیگابایت بیش از ۱٫۱ گیگابایت آزاد نیاز دارند.', short && short.body);
   check('lowSpace: exactly the reserve left is fine', lowSpaceWarning(1 * GB + ADMISSION_RESERVE_BYTES, [t(1 * GB, 0)], []) === null);
   const under = lowSpaceWarning(1 * GB + ADMISSION_RESERVE_BYTES - 1, [t(1 * GB, 0)], []);
   check('lowSpace: one byte under the reserve shows the banner', !!under);
-  check('lowSpace: under the reserve but not over free says so', under && /need 1\.0 GB of the 1\.2 GB free\. That leaves less than 200 MB for your phone\./.test(under.body), under && under.body);
+  check('lowSpace: under the reserve but not over free says so', under && /دانلودهای ناتمام ۱٫۰ گیگابایت از ۱٫۲ گیگابایت آزاد را نیاز دارند\. این کمتر از ۲۰۰ مگابایت برای گوشی‌تان می‌گذارد\./.test(under.body), under && under.body);
   check('lowSpace: unknown free space shows nothing', lowSpaceWarning(null, [t(5 * GB, 0)], []) === null && lowSpaceWarning(undefined, [t(5 * GB, 0)], []) === null && lowSpaceWarning(NaN, [t(5 * GB, 0)], []) === null);
   check('lowSpace: no unfinished downloads shows nothing', lowSpaceWarning(10 * MB, [], []) === null && lowSpaceWarning(10 * MB, [t(5 * GB, 0, true)], []) === null);
   check('lowSpace: fully downloaded rows need nothing', lowSpaceWarning(10 * MB, [t(5 * GB, 5 * GB)], []) === null);

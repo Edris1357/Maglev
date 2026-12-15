@@ -269,7 +269,7 @@ export const type = {
   size: { xs: 11, sm: 12, md: 13, base: 14, lg: 15, xl: 17, xxl: 22, display: 32 },
   /** The Edris Downloader wordmark only. Inter Bold in every style. */
   get brand() { return { fontFamily: fontFamily.brand }; },
-  /** Screen and sheet titles: Inter Bold (Clean), Silkscreen (Retro), Space Mono Bold (Mono). */
+  /** Screen and sheet titles: Vazirmatn Bold in every style (Persian); mono/brand keep the Latin faces. */
   get heading() { return { fontFamily: fontFamily.heading }; },
   get mono() { return { fontFamily: fontFamily.mono, fontVariant: ['tabular-nums' as const] }; },
   get monoBold() { return { fontFamily: fontFamily.monoBold, fontVariant: ['tabular-nums' as const] }; },

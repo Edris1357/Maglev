@@ -8,11 +8,11 @@ import { Sheet } from '../ui';
 const KB = 1024;
 const CUSTOM = -1;
 const PRESETS = [
-  { value: 0, label: 'No limit' },
-  { value: 512 * KB, label: '512 KB/s' },
-  { value: BYTES_PER_MB, label: '1 MB/s' },
-  { value: 5 * BYTES_PER_MB, label: '5 MB/s' },
-  { value: CUSTOM, label: 'Custom' },
+  { value: 0, label: 'بدون حد' },
+  { value: 512 * KB, label: '۵۱۲ کیلوبایت/ثانیه' },
+  { value: BYTES_PER_MB, label: '۱ مگابایت/ثانیه' },
+  { value: 5 * BYTES_PER_MB, label: '۵ مگابایت/ثانیه' },
+  { value: CUSTOM, label: 'سفارشی' },
 ] as const;
 
 type Dir = 'down' | 'up';
@@ -41,7 +41,7 @@ function groupValue(bps: number, customPicked: boolean): number {
   return PRESETS.some((p) => p.value === bps) ? bps : CUSTOM;
 }
 
-/** Per-torrent download and upload limits. The overall limit still applies. */
+/** Per-torrent download and upload limits. حد کلی هنوز اعمال می‌شود. */
 export function SpeedLimitSheet({ visible, onClose, limits, onChange, mode = 'both' }: Props) {
   const [custom, setCustom] = useState<Dir | null>(null);
   const [customPicked, setCustomPicked] = useState<Record<Dir, boolean>>({ down: false, up: false });
@@ -65,15 +65,15 @@ export function SpeedLimitSheet({ visible, onClose, limits, onChange, mode = 'bo
   const caption = (dir: Dir) => {
     const own = bps(dir);
     if (own <= 0) return undefined;
-    const base = `${mode === 'download' ? 'This download' : 'This torrent'}: ${formatLimit(own)}.`;
-    return globalOf(dir) > 0 ? `${base} The overall limit still applies.` : base;
+    const base = `${mode === 'download' ? 'این دانلود' : 'این تورنت'}: ${formatLimit(own)}.`;
+    return globalOf(dir) > 0 ? `${base} حد کلی هنوز اعمال می‌شود.` : base;
   };
 
   return (
     <>
-      <Sheet visible={visible && custom === null} onClose={onClose} title="Speed limit" subtitle={mode === 'download' ? 'Only for this download' : 'Only for this torrent'}>
+      <Sheet visible={visible && custom === null} onClose={onClose} title="محدودیت سرعت" subtitle={mode === 'download' ? 'فقط برای این دانلود' : 'فقط برای این تورنت'}>
         <ChipGroup
-          label="Download"
+          label="دانلود"
           caption={caption('down')}
           options={PRESETS}
           value={groupValue(limits.downBps, customPicked.down)}
@@ -81,7 +81,7 @@ export function SpeedLimitSheet({ visible, onClose, limits, onChange, mode = 'bo
         />
         {mode !== 'download' ? (
         <ChipGroup
-          label="Upload"
+          label="بارگذاری"
           caption={caption('up')}
           options={PRESETS}
           value={groupValue(limits.upBps, customPicked.up)}
@@ -89,20 +89,20 @@ export function SpeedLimitSheet({ visible, onClose, limits, onChange, mode = 'bo
         />
         ) : null}
         {(mode === 'download' ? globalDown > 0 : globalDown > 0 || globalUp > 0) ? (
-          <Caption>The overall limit in Settings still applies. The lower of the two wins.</Caption>
+          <Caption>حد کلی در تنظیمات هنوز اعمال می‌شود. پایین‌ترِ این دو برنده است.</Caption>
         ) : null}
       </Sheet>
       <InputSheet
         visible={visible && custom !== null}
-        title={custom === 'up' ? 'Custom upload limit' : 'Custom download limit'}
-        subtitle="Enter a speed from 0.1 to 1000 MB/s."
+        title={custom === 'up' ? 'حد سفارشی بارگذاری' : 'حد سفارشی دانلود'}
+        subtitle="سرعتی از ۰٫۱ تا ۱۰۰۰ مگابایت/ثانیه وارد کنید."
         initial={custom && bps(custom) > 0 ? String(Math.round((bps(custom) / BYTES_PER_MB) * 10) / 10) : ''}
-        unit="MB/s"
+        unit="مگابایت/ثانیه"
         numeric
         decimal
         validate={(raw) => {
           const n = Number(raw);
-          return raw !== '' && Number.isFinite(n) && n >= 0.1 && n <= 1000 ? null : 'Enter a number from 0.1 to 1000.';
+          return raw !== '' && Number.isFinite(n) && n >= 0.1 && n <= 1000 ? null : 'عددی از ۰٫۱ تا ۱۰۰۰ وارد کنید.';
         }}
         onClose={() => setCustom(null)}
         onSubmit={(raw) => {

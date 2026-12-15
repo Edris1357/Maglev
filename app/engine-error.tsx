@@ -15,14 +15,14 @@ export default function EngineErrorScreen() {
   const { engineStatus, retryEngine } = useMaglevEngine();
   const failure = engineFailureAction(engineStatus.kind === 'unavailable' ? engineStatus.code : undefined);
   const message = engineStatus.kind === 'starting'
-    ? 'The downloader took too long to start.'
-    : engineStatus.message || "The downloader didn't say why.";
+    ? 'راه‌اندازی دانلودر بیش از حد طول کشید.'
+    : engineStatus.message || "دانلودر دلیلش را نگفت.";
 
   const copyDetails = useCallback(async () => {
     const details = [
       empty.engineError.title,
       message,
-      `Platform: ${Platform.OS} ${String(Platform.Version)}`,
+      `سکو: ${Platform.OS} ${String(Platform.Version)}`,
     ].join('\n');
     try {
       await Clipboard.setStringAsync(details);
@@ -55,7 +55,7 @@ export default function EngineErrorScreen() {
           secondary={
             failure.action === 'pickFolder'
               ? { label: START_ENGINE_LABEL, onPress: () => void retryEngine() }
-              : { label: 'Copy details', onPress: copyDetails }
+              : { label: 'کپی جزئیات', onPress: copyDetails }
           }
         />
       </View>

@@ -12,12 +12,12 @@ export interface ErrorActions {
   secondary?: ErrorAction;
 }
 
-const DISK_FULL: ErrorActions = { message: 'Storage full.', primary: 'freeSpace', secondary: 'move' };
-const PERMISSION: ErrorActions = { message: "Maglev can't write to this folder.", primary: 'pickFolder' };
-const FILES_MISSING: ErrorActions = { message: 'Some files are missing.', primary: 'filesMissing' };
-const STORAGE_UNAVAILABLE: ErrorActions = { message: "The SD card isn't there.", primary: 'none', secondary: 'move' };
-const NETWORK: ErrorActions = { message: "Can't reach anyone right now.", primary: 'retry' };
-const INTERNAL: ErrorActions = { message: 'Something went wrong.', primary: 'retry', secondary: 'recheck' };
+const DISK_FULL: ErrorActions = { message: 'حافظه پر است.', primary: 'freeSpace', secondary: 'move' };
+const PERMISSION: ErrorActions = { message: "دانلودر ادریس نمی‌تواند در این پوشه بنویسد.", primary: 'pickFolder' };
+const FILES_MISSING: ErrorActions = { message: 'برخی فایل‌ها گمشده‌اند.', primary: 'filesMissing' };
+const STORAGE_UNAVAILABLE: ErrorActions = { message: "کارت SD آنجا نیست.", primary: 'none', secondary: 'move' };
+const NETWORK: ErrorActions = { message: "در حال حاضر به کسی نمی‌رسد.", primary: 'retry' };
+const INTERNAL: ErrorActions = { message: 'مشکلی پیش آمد.', primary: 'retry', secondary: 'recheck' };
 
 /**
  * Maps an engine error code (plus the torrent's pausedBy reason) to a banner message and buttons.

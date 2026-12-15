@@ -56,7 +56,7 @@ export function nameLanguages(name: string): string[] {
 
 /** The result list of search.html: one block per film or series. */
 export function parseSearch(body: string, pageUrl: string): MediaRow[] {
-  if (!/<html|<body|<li/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<li/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const rows: MediaRow[] = [];
   const re = /<li\b[^>]*class=['"]([^'"]*\b(?:serie|film)\b[^'"]*)['"][^>]*>([\s\S]*?)<\/li>/gi;
   let m: RegExpExecArray | null;

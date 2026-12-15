@@ -74,18 +74,18 @@ export function TorznabSheet({
   );
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Connect an indexer" subtitle="Jackett or Prowlarr, on your network or hosted.">
-      {field('Name', name, setName, { returnKeyType: 'next' }, 'My Jackett')}
-      {field('Address', url, setUrl, { keyboardType: 'url', returnKeyType: 'next', error: url.length > 0 && !validUrl(cleanUrl) ? 'The address must start with http:// or https://' : undefined }, 'http://192.168.1.20:9117/api/v2.0/indexers/all/results/torznab')}
-      {field('API key', apiKey, setApiKey, { secureTextEntry: true, returnKeyType: 'done', onSubmitEditing: submit }, 'Paste from your server')}
+    <Sheet visible={visible} onClose={onClose} title="اتصال نمایه‌ساز" subtitle="Jackett یا Prowlarr، در شبکهٔ شما یا میزبانی‌شده.">
+      {field('نام', name, setName, { returnKeyType: 'next' }, 'Jackett من')}
+      {field('نشانی', url, setUrl, { keyboardType: 'url', returnKeyType: 'next', error: url.length > 0 && !validUrl(cleanUrl) ? 'نشانی باید با http:// یا https:// آغاز شود' : undefined }, 'http://192.168.1.20:9117/api/v2.0/indexers/all/results/torznab')}
+      {field('کلید API', apiKey, setApiKey, { secureTextEntry: true, returnKeyType: 'done', onSubmitEditing: submit }, 'از سرورتان بچسبانید')}
       {error ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}
       <View style={styles.actions}>
-        <Button label="Cancel" variant="ghost" onPress={onClose} />
-        <Button label="Add" onPress={submit} disabled={!ready} loading={busy} />
+        <Button label="لغو" variant="ghost" onPress={onClose} />
+        <Button label="افزودن" onPress={submit} disabled={!ready} loading={busy} />
       </View>
     </Sheet>
   );

@@ -96,7 +96,7 @@ object SubtitleFiles {
             if (!tmp.renameTo(target)) {
                 // The old file can't be replaced (another app or an earlier install owns it).
                 if (existed) throw SubtitleException("REPLACE_DENIED", "That file belongs to another app")
-                throw IOException("Could not move the subtitle into place")
+                throw IOException("زیرنویس سر جایش منتقل نشد")
             }
         } catch (e: Exception) {
             try { tmp.delete() } catch (_: Exception) {}

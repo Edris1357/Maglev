@@ -29,9 +29,9 @@ internal object Mp3Converter {
 
     /** Plain words for the person. Class names and codec names stay in the log. */
     private const val FAILED = "Couldn't make the MP3. Try again."
-    const val STORAGE_FULL = "Not enough space. Free up some storage, then try again."
-    private const val NO_SOUND = "This video has no sound track"
-    private const val UNSUPPORTED = "This sound format can't be turned into an MP3"
+    const val STORAGE_FULL = "فضای کافی نیست. کمی فضا خالی کنید، بعد دوباره تلاش کنید."
+    private const val NO_SOUND = "این ویدیو ترک صدا ندارد"
+    private const val UNSUPPORTED = "این قالب صدا به MP3 تبدیل نمی‌شود"
 
     /** Shorts per call into the encoder: 32 KB of sound, a few tenths of a second. Even, so stereo frames never split. */
     private const val CHUNK_SHORTS = 16384

@@ -13,15 +13,15 @@ export function SettingsSearchField({ query, onChangeQuery }: { query: string; o
     <TextField
       leadingIcon="search"
       clearable
-      clearLabel="Clear search"
+      clearLabel="پاک کردن جست‌وجو"
       size="lg"
       value={query}
       onChangeText={onChangeQuery}
-      placeholder="Search settings"
+      placeholder="جست‌وجوی تنظیمات"
       autoCapitalize="none"
       autoCorrect={false}
       returnKeyType="search"
-      accessibilityLabel="Search settings"
+      accessibilityLabel="جست‌وجوی تنظیمات"
     />
   );
 }
@@ -32,7 +32,7 @@ export function SettingsSearchResults({ query }: { query: string }) {
   const s = useMemo(() => makeStyles(colors), [colors]);
   const results = useMemo(() => searchSettings(query), [query]);
   if (results.length === 0) {
-    return <Text style={s.empty}>{`No settings match "${query.trim()}".`}</Text>;
+    return <Text style={s.empty}>{`هیچ تنظیمی با «${query.trim()}» جور نیست.`}</Text>;
   }
   return (
     <Card>

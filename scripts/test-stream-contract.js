@@ -63,10 +63,10 @@ check('JNI names match between jni.rs, NativeCore.kt and the module', () => {
 });
 
 const CODES = [
-  ['STREAM_PROTECTED', 'STREAM_PROTECTED_MSG', "This stream is protected. Maglev can't save it."],
-  ['STREAM_LIVE', 'STREAM_LIVE_MSG', 'This is a live stream. Maglev can only save videos that have an end.'],
-  ['STREAM_UNSUPPORTED', 'STREAM_UNSUPPORTED_MSG', "Maglev can't save this kind of stream yet."],
-  ['MUX_FAILED', 'MUX_FAILED_MSG', "Couldn't join the video and audio. Try again."],
+  ['STREAM_PROTECTED', 'STREAM_PROTECTED_MSG', "این پخش محافظت‌شده است. دانلودر ادریس نمی‌تواند ذخیره‌اش کند."],
+  ['STREAM_LIVE', 'STREAM_LIVE_MSG', 'این پخش زنده است. دانلودر ادریس فقط ویدیوهایی را ذخیره می‌کند که پایان دارند.'],
+  ['STREAM_UNSUPPORTED', 'STREAM_UNSUPPORTED_MSG', "دانلودر ادریس هنوز این گونه پخش را ذخیره نمی‌کند."],
+  ['MUX_FAILED', 'MUX_FAILED_MSG', "ویدیو و صدا به هم وصل نشدند. دوباره تلاش کنید."],
 ];
 
 check('error codes and messages in error.rs are the expected ones', () => {

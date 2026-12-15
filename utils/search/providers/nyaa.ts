@@ -26,7 +26,7 @@ function nyaaCategory(id: string | undefined): Category | undefined {
 
 /** Shared RSS parser for Nyaa and Sukebei (same feed format). */
 export function parseNyaaRss(providerId: string, body: string, ctx: ParseContext, forceCategory?: Category): SearchResult[] {
-  if (!/<rss[\s>]/i.test(body) && !/<channel[\s>]/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<rss[\s>]/i.test(body) && !/<channel[\s>]/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const item of extractBlocks(body, 'item')) {
     const name = tagText(item, 'title');

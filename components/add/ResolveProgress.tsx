@@ -5,6 +5,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, spacing, type } from '../../constants/theme';
 import { Button, ProgressBar } from '../ui';
 import { PixelIcon } from '../PixelIcon';
+import { toFaDigits } from '../../constants/format';
 
 /** The secondary action appears after this long. */
 const START_NOW_AFTER_MS = 5000;
@@ -23,7 +24,7 @@ interface Props {
 
 function clock(ms: number): string {
   const s = Math.floor(ms / 1000);
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  return toFaDigits(`${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`);
 }
 
 /** Resolving block of the Add screen. Polls what the engine can see, never guesses. */
@@ -59,13 +60,13 @@ export function ResolveProgress({ infoHash, starting, onStartNow, onCancel, sort
 
   let line: string | null = null;
   if (infoHash && activity !== undefined) {
-    line = activity && activity.dht ? `Looking for people sharing it${activity.peersFound > 0 ? ` · trying ${activity.peersFound.toLocaleString('en-US')} ${activity.peersFound === 1 ? 'address' : 'addresses'}` : ''}` : 'Asking trackers…';
+    line = activity && activity.dht ? `در حال جستجوی اشتراک‌گذاران${activity.peersFound > 0 ? ` · امتحان ${toFaDigits(activity.peersFound)} نشانی` : ''}` : 'در حال پرسش از ردیاب‌ها…';
   }
   const showStartNow = !!infoHash && elapsed >= START_NOW_AFTER_MS;
 
   return (
     <View style={styles.centered} accessibilityLiveRegion="polite">
-      <Text style={styles.heading}>Getting torrent info…</Text>
+      <Text style={styles.heading}>در حال گرفتن اطلاعات تورنت…</Text>
       <View style={styles.loadingBar}>
         <ProgressBar indeterminate decorative />
       </View>
@@ -77,14 +78,14 @@ export function ResolveProgress({ infoHash, starting, onStartNow, onCancel, sort
       ) : null}
       <View style={styles.row}>
         <PixelIcon name="clock" size={16} color={colors.textMuted} />
-        <Text style={styles.timer} accessibilityLabel={`${Math.floor(elapsed / 1000)} seconds`}>{clock(elapsed)}</Text>
+        <Text style={styles.timer} accessibilityLabel={`${toFaDigits(Math.floor(elapsed / 1000))} ثانیه`}>{clock(elapsed)}</Text>
       </View>
-      <Text style={styles.body}>This can take up to a minute for magnet links.</Text>
+      <Text style={styles.body}>برای لینک‌های مگنت ممکن است تا یک دقیقه طول بکشد.</Text>
       {sortNote ? <Text style={styles.body}>{sortNote}</Text> : null}
       {showStartNow ? (
-        <Button label="Start now, choose files later" variant="secondary" loading={starting} onPress={onStartNow} />
+        <Button label="شروع فوری، انتخاب فایل‌ها بعداً" variant="secondary" loading={starting} onPress={onStartNow} />
       ) : null}
-      <Button label="Cancel" variant="ghost" disabled={starting} onPress={onCancel} />
+      <Button label="لغو" variant="ghost" disabled={starting} onPress={onCancel} />
     </View>
   );
 }

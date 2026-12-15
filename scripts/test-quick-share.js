@@ -114,10 +114,10 @@ async function main() {
   const copy = read('constants/copy.ts');
   const m = /\/\/ region quick share[\s\S]*?\/\/ endregion quick share/.exec(copy);
   check('copy block is marked', !!m);
-  check('copy has the card strings', m && /No link in what you shared/.test(m[0]) && /This is a web page, not a file/.test(m[0]) && /Added to Maglev/.test(m[0]));
+  check('copy has the card strings', m && /در آنچه به اشتراک گذاشتید لینکی نیست/.test(m[0]) && /این صفحهٔ وب است، نه فایل/.test(m[0]) && /به دانلودر ادریس اضافه شد/.test(m[0]));
   const text = read(ENGINE_KT + 'share/QuickShareText.kt');
   const plain = m ? m[0].slice(m[0].indexOf('gettingDetails')) : '';
-  const strings = [...plain.matchAll(/'([^'\n]{6,})'|"([^"\n]{6,})"/g)].map((x) => x[1] || x[2]).filter((s) => /^[A-Z]/.test(s));
+  const strings = [...plain.matchAll(/'([^'\n]{6,})'|"([^"\n]{6,})"/g)].map((x) => x[1] || x[2]).filter((s) => /[\u0600-\u06FF]/.test(s));
   const missing = strings.filter((s) => !text.includes(s));
   check('every plain copy string is mirrored in Kotlin', strings.length > 8 && missing.length === 0, missing.join(' | '));
 
@@ -282,7 +282,7 @@ async function main() {
   check('add path starts the engine and the service', /EngineHost\.ensureStarted\(\)/.test(add) && /BackgroundStart\.start\(/.test(add));
   check('EngineHost exposes ensureStarted', /fun ensureStarted\(/.test(read(ENGINE_KT + 'EngineHost.kt')));
   check('routes: browser url and free space', /edrisdownloader:\/\/browser\?url=/.test(act) && /edrisdownloader:\/\/free-space/.test(act));
-  check('Toast text', /Added to Maglev/.test(text));
+  check('Toast text', /به دانلودر ادریس اضافه شد/.test(text));
   check('no Compose in the share code', !/androidx\.compose/.test(act + read(ENGINE_KT + 'share/QuickShareCard.kt')));
   // Issue #162: Soul Browser's hand-off reached the card with "No link in what you shared" while the same link pasted worked.
   check('#162 text extras are read as CharSequence (styled text kept the link from getStringExtra)',
@@ -291,7 +291,7 @@ async function main() {
     ['EXTRA_STREAM', 'EXTRA_TEXT', 'clipData', 'EXTRA_SUBJECT', 'EXTRA_ORIGINATING_URI', 'LINK_EXTRAS'].every((k) => act.includes(k)));
   check('#162 the first candidate with a link wins (a shared file no longer hides the URL text)', /ShareClassify\.classifyFirst\(/.test(act));
   check('#162 the No-link card offers Copy details with the hand-off shape, never values',
-    /CardAction\.COPY_DETAILS, QuickShareText\.COPY_DETAILS/.test(act) && /describeHandOff\(/.test(act) && /COPY_DETAILS = "Copy details"/.test(text));
+    /CardAction\.COPY_DETAILS, QuickShareText\.COPY_DETAILS/.test(act) && /describeHandOff\(/.test(act) && /COPY_DETAILS = "کپی جزئیات"/.test(text));
   // Download right away: one video starts at once with a bar; anything needing a choice still gets the card.
   {
     const gate = /if \(!fromBrowser && !VideoHosts\.isYouTubePlaylist\(link\) && QuickSharePrefs\.shareDownloads\(applicationContext\)\) \{\s*shareDirect\(link\)/;
@@ -352,7 +352,7 @@ async function main() {
     /isPlaylistLink get\(\) = VideoHosts\.isPlaylist\(url\)/.test(flow) && /if \(VideoHosts\.isPlaylist\(url\)\) \{ playlist\(c, id\)/.test(jobs));
   const qtext = read(ENGINE_KT + 'share/QuickShareText.kt');
   check('video card: Snapchat errors have their own title and body and end on Close',
-    /"SITE_SNAPCHAT_DOWN" -> "Try Snapchat again later"/.test(qtext) && /"SITE_SNAPCHAT_STORY" -> "Snapchat stories and profiles can't be saved\."/.test(qtext)
+    /"SITE_SNAPCHAT_DOWN" -> "بعداً دوباره Snapchat را امتحان کنید"/.test(qtext) && /"SITE_SNAPCHAT_STORY" -> "دانلودر ادریس نمی‌تواند این را از Snapchat ذخیره کند"/.test(qtext) && /"SITE_SNAPCHAT_STORY" -> "استوری‌ها و نمایه‌های Snapchat ذخیره نمی‌شوند\."/.test(qtext)
       && /"SITE_SNAPCHAT_DOWN", "SITE_SNAPCHAT_STORY"[^\n]*-> ErrorStep\.CLOSE to null/.test(qtext));
   check('a job joins the live read its holder already has instead of starting a second one',
     /readsByHolder\[holder\]\?\.let \{ !it\.finished && !it\.killing \} == true/.test(sites));

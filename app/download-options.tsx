@@ -64,7 +64,7 @@ const dotExt = (ext: string) => (ext ? `.${ext}` : '');
 
 /**
  * Download options: every choice for one video link (picture quality, sound language and quality, subtitles, file
- * name, folder). Opened by the Quick card's More options (`?url=&holder=`, which takes over the card's running read) or
+ * name, folder). Opened by the Quick card's گزینه‌های بیشتر (`?url=&holder=`, which takes over the card's running read) or
  * from a link. The read is killed when the screen is left, and it never waits more than 3 minutes. Choices apply to
  * this download only.
  */
@@ -88,7 +88,7 @@ export default function DownloadOptionsScreen() {
   const since = typeof params.since === 'string' && /^\d{1,15}$/.test(params.since) ? Number(params.since) : null;
   // A second link opened while this screen is on top may only change the params: the key starts the screen over, so
   // one video's answer is never used for another link.
-  // Add a link hands a post with photos over with `from=add-link`. The app's own links never carry `from` from outside
+  // افزودن لینک hands a post with photos over with `from=add-link`. The app's own links never carry `from` from outside
   // (the native intent strips it), so it vouches for the link like the Quick card does: the read starts without a second tap.
   // `account=on` is the account choice that read already succeeded with, and `private=1` keeps the host out of Stats.
   const handoff = params.from === 'add-link';
@@ -453,7 +453,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   const nameProblem = baseNameProblem(baseName);
   // Save subtitles is on but no language is picked: nothing would be saved, so Download waits and says why.
   const needsLanguage = activeMode === 'video' && subsOn && (info?.subtitles.length ?? 0) > 0 && subLangs.length === 0;
-  const nameError = nameProblem === 'empty' ? 'Enter a file name.' : nameProblem === 'slash' ? "A file name can't contain a slash." : null;
+  const nameError = nameProblem === 'empty' ? 'نام فایل را وارد کنید.' : nameProblem === 'slash' ? "نام فایل نمی‌تواند اسلش داشته باشد." : null;
 
   /**
    * Photo's and All's Download. One photo is a plain file; anything more goes to the playlist queue, one item per entry,
@@ -568,7 +568,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
             durationSec: durationSec ?? undefined,
             ...(privateOpen ? { noSite: true } : {}),
           }),
-          name: `${sanitizeFileName(baseName.trim()) || 'Video'}.${outExt}`,
+          name: `${sanitizeFileName(baseName.trim()) || 'ویدیو'}.${outExt}`,
           ...(folderPath ? { folder: folderPath } : {}),
         };
         // A site that only streams: the row is a playlist, saved by the stream path. Its MP3 options go along, since the
@@ -643,7 +643,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
           <View style={styles.loadingBar}>
             <ProgressBar indeterminate decorative />
           </View>
-          <Button label="Cancel" variant="ghost" onPress={close} />
+          <Button label="لغو" variant="ghost" onPress={close} />
         </View>
       </Screen>
     );
@@ -679,10 +679,10 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
             canRetry
               ? { label: C.tryAgain, onPress: () => void startRead(true, null) }
               : toBrowser
-                ? { label: "Open in Maglev's browser", onPress: () => openBrowser(router, { url }, 'replace') }
+                ? { label: "بازکردن در مرورگر دانلودر ادریس", onPress: () => openBrowser(router, { url }, 'replace') }
                 : { label: C.close, onPress: close }
           }
-          secondary={canRetry && toBrowser ? { label: "Open in Maglev's browser", onPress: () => openBrowser(router, { url }, 'replace') } : undefined}
+          secondary={canRetry && toBrowser ? { label: "بازکردن در مرورگر دانلودر ادریس", onPress: () => openBrowser(router, { url }, 'replace') } : undefined}
         />
       </Screen>
     );
@@ -726,7 +726,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
         </Text>
         {savePreview.note ? <Text style={styles.meta}>{savePreview.note}</Text> : null}
       </View>
-      <Button label="Change" variant="secondary" disabled={adding} onPress={() => void changeFolder()} />
+      <Button label="تغییر" variant="secondary" disabled={adding} onPress={() => void changeFolder()} />
     </View>
   );
   const addErrorBlock = addError ? (
@@ -778,7 +778,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
       ? photoCopy.youllGetOne(photos[0].width, photos[0].height)
       : all ? photoCopy.youllGetItems(photoPicks.length, videoPicks.length) : photoCopy.youllGetSome(photoPicks.length);
     const counted = [
-      `${photos.length} ${photos.length === 1 ? 'photo' : 'photos'}`,
+      `${photos.length} عکس`,
       videoItems.length > 0 ? `${videoItems.length} ${videoItems.length === 1 ? 'video' : 'videos'}` : null,
     ];
     const meta = [siteName, single ? null : counted.filter(Boolean).join(', ')].filter(Boolean).join(' · ');
@@ -850,7 +850,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
           )}
 
           <TextField
-            label="File name"
+            label="نام فایل"
             value={baseName}
             onChangeText={(t) => {
               setNameTouched(true);
@@ -863,7 +863,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
             // Only the extension: the numbered names are explained under the field, and a longer suffix got cut off beside a wrapped name.
             trailing={<Text style={styles.ext}>{dotExt(firstExt)}</Text>}
             error={nameError ?? undefined}
-            accessibilityLabel="File name"
+            accessibilityLabel="نام فایل"
           />
           {single ? null : <Text style={styles.meta}>{all ? photoCopy.itemNamesHint : photoCopy.namesHint(firstExt)}</Text>}
           {all ? <Text style={styles.meta}>{photoCopy.allOneByOne(allQueueQuality(videoPrefs.streamQuality))}</Text> : null}
@@ -905,7 +905,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   const mobileNote = mobileDataLine(onMeteredNetwork, settings.network.wifiOnly, shownPicked.estBytes, shownPicked.sizeExact);
   // Best quality is shown as the file it turns out to be ("Opus audio", "M4A audio", "Original audio (FLAC)").
   const shownFormat: AudioFormatPref = audioSource ? resolvedFormat(audioSource, audioFormat) : audioFormat;
-  const audioRate = mp3Mode ? (mp3Rate === 'variable' ? 'Variable' : `${mp3Rate} kbps`) : rung?.lossless ? 'Lossless' : rung?.kbps ? `${rung.kbps} kbps` : null;
+  const audioRate = mp3Mode ? (mp3Rate === 'variable' ? 'متغیر' : `${mp3Rate} kbps`) : rung?.lossless ? 'بدون افت کیفیت' : rung?.kbps ? `${rung.kbps} kbps` : null;
   const summary = youllGet({
     mode: activeMode,
     picked: shownPicked,
@@ -1021,7 +1021,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
         ) : null}
 
         <TextField
-          label="File name"
+          label="نام فایل"
           value={baseName}
           onChangeText={(t) => {
             setNameTouched(true);
@@ -1033,7 +1033,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
           minLines={1}
           trailing={<Text style={styles.ext}>{dotExt(outExtShown)}</Text>}
           error={nameError ?? undefined}
-          accessibilityLabel="File name"
+          accessibilityLabel="نام فایل"
         />
         {destBlock(savePreview)}
 
@@ -1126,7 +1126,7 @@ const makeStyles = (c: ThemeColors) =>
     subText: { flex: 1 },
     subName: { ...type.body, fontSize: type.size.md, color: c.text },
     photoList: { borderWidth: 1, borderColor: c.border, borderRadius: radius.md, backgroundColor: c.surface, overflow: 'hidden' },
-    photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 64, paddingLeft: spacing.md, paddingRight: spacing.xs },
+    photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 64, paddingStart: spacing.md, paddingEnd: spacing.xs },
     photoRowLine: { borderTopWidth: 1, borderTopColor: c.border },
     photoThumb: { width: 48, height: 48, borderRadius: radius.sm, backgroundColor: c.bg },
   });

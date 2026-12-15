@@ -15,28 +15,28 @@ import { assistantPrefs, useAssistantPrefs } from '../../utils/prefs/assistantAp
 const NOTICE: { icon: PixelIconName; title: string; body: string }[] = [
   {
     icon: 'external',
-    title: 'What gets sent',
-    body: 'Your messages, and the torrent names, sizes and search results the Assistant looks at, go to the AI provider you choose. Your files never leave the phone.',
+    title: 'چه چیزی فرستاده می‌شود',
+    body: 'پیام‌های شما و نام‌ها، حجم‌ها و نتایج جست‌وجوی تورنت‌هایی که دستیار نگاه می‌کند، به ارائه‌دهندهٔ هوش مصنوعی‌ای که انتخاب می‌کنید می‌روند. فایل‌های شما هرگز از گوشی بیرون نمی‌روند.',
   },
   {
     icon: 'shield',
-    title: 'Your key stays here',
-    body: "Your API key is kept in this phone's secure storage and only sent to that provider.",
+    title: 'کلید شما همین‌جا می‌ماند',
+    body: 'کلید API شما در فضای ذخیره‌سازی امن همین گوشی نگه داشته می‌شود و فقط برای همان ارائه‌دهنده فرستاده می‌شود.',
   },
   {
     icon: 'warning',
-    title: 'It can be wrong',
-    body: 'Check the name, size and source on every card before you confirm.',
+    title: 'ممکن است اشتباه کند',
+    body: 'پیش از تأیید، نام، حجم و منبع روی هر کارت را بررسی کنید.',
   },
   {
     icon: 'check',
-    title: 'Nothing happens without your tap',
-    body: 'It only suggests. Adding, removing and changing anything needs you to press Confirm.',
+    title: 'بدون ضربهٔ شما هیچ اتفاقی نمی‌افتد',
+    body: 'فقط پیشنهاد می‌دهد. افزودن، حذف و تغییر هر چیزی نیاز دارد که «تأیید» را بزنید.',
   },
   {
     icon: 'bandwidth',
-    title: 'Your provider may charge',
-    body: 'Each message uses tokens on your provider account. Maglev shows the count, not the cost.',
+    title: 'ارائه‌دهندهٔ شما ممکن است هزینه بگیرد',
+    body: 'هر پیام روی حساب ارائه‌دهندهٔ شما توکن مصرف می‌کند. برنامه تعداد را نشان می‌دهد، نه هزینه را.',
   },
 ];
 
@@ -55,9 +55,9 @@ export default function AssistantTab() {
 
   if (!prefs.warningAcceptedAt) {
     return (
-      <Screen title="ASSISTANT">
+      <Screen title="دستیار">
         <ScrollView contentContainerStyle={styles.notice}>
-          <Text style={styles.lead}>Before you start</Text>
+          <Text style={styles.lead}>پیش از شروع</Text>
           {NOTICE.map((n) => (
             <View key={n.title} style={styles.point}>
               <PixelIcon name={n.icon} size={20} color={colors.accentText} />
@@ -67,10 +67,10 @@ export default function AssistantTab() {
               </View>
             </View>
           ))}
-          <Text style={styles.legal}>Only download what you have the right to.</Text>
+          <Text style={styles.legal}>فقط چیزی را دانلود کنید که حقش را دارید.</Text>
           <View style={styles.actions}>
-            <Button label="I understand" fullWidth onPress={() => assistantPrefs.update({ warningAcceptedAt: Date.now() })} />
-            <Button label="Not now" variant="ghost" fullWidth onPress={() => router.navigate('/')} />
+            <Button label="متوجه شدم" fullWidth onPress={() => assistantPrefs.update({ warningAcceptedAt: Date.now() })} />
+            <Button label="الان نه" variant="ghost" fullWidth onPress={() => router.navigate('/')} />
           </View>
         </ScrollView>
       </Screen>
@@ -87,7 +87,7 @@ const makeStyles = (c: ThemeColors) =>
     point: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
     pointText: { flex: 1, gap: spacing.xs },
     pointTitle: { ...type.bodyStrong, fontSize: type.size.lg, color: c.text },
-    pointBody: { ...type.body, fontSize: type.size.md, color: c.textMuted, lineHeight: 19 },
+    pointBody: { ...type.body, fontSize: type.size.md, color: c.textMuted, lineHeight: 23 },
     legal: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
     actions: { gap: spacing.sm, marginTop: spacing.sm },
   });

@@ -11,7 +11,7 @@ export interface FloatingActionButtonProps {
   buttonRef?: React.Ref<any>;
 }
 
-export function FloatingActionButton({ onPress, accessibilityLabel = 'Add a link or torrent', buttonRef }: FloatingActionButtonProps) {
+export function FloatingActionButton({ onPress, accessibilityLabel = 'افزودن لینک یا تورنت', buttonRef }: FloatingActionButtonProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
@@ -25,7 +25,7 @@ export function FloatingActionButton({ onPress, accessibilityLabel = 'Add a link
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    anchor: { position: 'absolute', right: spacing.lg, bottom: spacing.lg },
+    anchor: { position: 'absolute', end: spacing.lg, bottom: spacing.lg },
     fab: {
       width: 56,
       height: 56,

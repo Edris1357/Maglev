@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, Platform, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { AccentName, AppearanceMode } from 'maglev-engine';
 import { useSettings } from '../../context/SettingsContext';
@@ -20,32 +20,32 @@ import type { PixelIconName } from '../../components/PixelIcon';
 
 const MODES = [
   { value: 'oled', label: 'OLED' },
-  { value: 'dim', label: 'Dim' },
-  { value: 'light', label: 'Light' },
-  { value: 'system', label: 'System' },
+  { value: 'dim', label: 'کم‌نور' },
+  { value: 'light', label: 'روشن' },
+  { value: 'system', label: 'سیستم' },
 ] as const;
 // The row's second line and its spoken label, one pair per layout.
 const DENSITY_ROW: Record<TelemetryDensity, { line: string; spoken: string }> = {
-  COMPACT: { line: 'Compact: speed and time left', spoken: 'Download page, Compact, speed and time left' },
-  VERBOSE: { line: 'Detailed: adds amounts, connections and timing', spoken: 'Download page, Detailed, adds amounts, connections and timing' },
+  COMPACT: { line: 'فشرده: سرعت و زمان باقی‌مانده', spoken: 'صفحهٔ دانلود، فشرده، سرعت و زمان باقی‌مانده' },
+  VERBOSE: { line: 'پرجزئیات: حجم‌ها، اتصال‌ها و زمان‌بندی را هم نشان می‌دهد', spoken: 'صفحهٔ دانلود، پرجزئیات، حجم‌ها، اتصال‌ها و زمان‌بندی را هم نشان می‌دهد' },
 };
 const ACCENTS: { name: AccentName; label: string }[] = [
-  { name: 'lime', label: 'Lime' },
-  { name: 'cyan', label: 'Cyan' },
-  { name: 'pink', label: 'Pink' },
-  { name: 'orange', label: 'Orange' },
-  { name: 'violet', label: 'Violet' },
-  { name: 'blue', label: 'Blue' },
-  { name: 'amber', label: 'Amber' },
-  { name: 'mint', label: 'Mint' },
+  { name: 'lime', label: 'لیموئی' },
+  { name: 'cyan', label: 'فیروزه‌ای' },
+  { name: 'pink', label: 'صورتی' },
+  { name: 'orange', label: 'نارنجی' },
+  { name: 'violet', label: 'بنفش' },
+  { name: 'blue', label: 'آبی' },
+  { name: 'amber', label: 'کهربایی' },
+  { name: 'mint', label: 'نعنایی' },
 ];
 
 // UI only: the cards read it directly and it never reaches the engine.
 const TRANSFER_LINE_CHOICES: readonly { value: NameLines; label: string }[] = [
-  { value: 1, label: '1' },
-  { value: 2, label: '2' },
-  { value: 3, label: '3' },
-  { value: 0, label: 'Full name' },
+  { value: 1, label: '۱' },
+  { value: 2, label: '۲' },
+  { value: 3, label: '۳' },
+  { value: 0, label: 'نام کامل' },
 ];
 
 const FONT_ICONS: Record<FontStyle, PixelIconName> = { clean: 'interface', retro: 'grid', mono: 'file' };
@@ -61,22 +61,22 @@ export default function InterfaceSettings() {
   const set = (patch: Partial<typeof a>) => updateSettings((prev) => ({ appearance: { ...prev.appearance, ...patch } }));
 
   return (
-    <SettingsPage title="Appearance">
+    <SettingsPage title="ظاهر">
       <Stack.Screen options={{ headerShown: false }} />
       <Card>
         <View style={s.block}>
-          <Text style={s.label}>Mode</Text>
+          <Text style={s.label}>حالت</Text>
           <SegmentedControl<AppearanceMode>
             options={MODES}
             value={a.mode}
             onChange={(mode) => set({ mode })}
-            accessibilityLabel="Mode"
+            accessibilityLabel="حالت"
           />
-          <Caption>System follows your phone's dark or light setting.</Caption>
+          <Caption>حالت سیستم از تنظیم تیره یا روشن گوشی شما پیروی می‌کند.</Caption>
         </View>
         <View style={s.block}>
-          <Text style={s.label}>Accent</Text>
-          <View style={s.swatches} accessibilityRole="radiogroup" accessibilityLabel="Accent">
+          <Text style={s.label}>رنگ برجسته</Text>
+          <View style={s.swatches} accessibilityRole="radiogroup" accessibilityLabel="رنگ برجسته">
             {ACCENTS.map(({ name, label }) => {
               const selected = a.accent === name;
               const fill = dark ? accents[name].bright : accents[name].deep;
@@ -128,60 +128,60 @@ export default function InterfaceSettings() {
         </View>
         {/* The "Transfers" heading, then the Download page row (the old Transfer details control is gone). */}
         <Text style={s.sectionLabel} accessibilityRole="header">
-          Transfers
+          انتقال‌ها
         </Text>
         <ListRow
-          title="Download page"
+          title="صفحهٔ دانلود"
           subtitle={DENSITY_ROW[a.telemetryDensity].line}
           accessory={
             <View style={s.thumbWrap}>
               <DensityThumb density={a.telemetryDensity} />
-              <PixelIcon name="chevron-right" size={16} color={colors.textFaint} />
+              <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}><PixelIcon name="chevron-right" size={16} color={colors.textFaint} /></View>
             </View>
           }
           onPress={() => setDensityOpen(true)}
           accessibilityLabel={DENSITY_ROW[a.telemetryDensity].spoken}
-          accessibilityHint="Opens the choice with previews"
+          accessibilityHint="گزینه‌ها را با پیش‌نمایش باز می‌کند"
           testID="download-page-row"
         />
         <ChipGroup
-          label="Transfer name lines"
-          caption="How many lines a long name can use on each card in Transfers. Full name shows all of it."
+          label="خط‌های نام انتقال"
+          caption="نام بلند روی هر کارت در انتقال‌ها چند خط می‌تواند بگیرد. «نام کامل» همه‌اش را نشان می‌دهد."
           options={TRANSFER_LINE_CHOICES}
           value={transferNameLines}
           onChange={setTransferNameLines}
           minChipWidth={touch.min}
         />
         <ListRow
-          title="Speed totals"
-          subtitle="Shows total download and upload speed above your transfers, with Pause all."
+          title="مجموع سرعت‌ها"
+          subtitle="مجموع سرعت دانلود و بارگذاری را بالای انتقال‌هایتان نشان می‌دهد، همراه با «توقف همه»."
           accessory={
             <Toggle
               value={a.showSpeedTotals}
               onValueChange={(showSpeedTotals) => set({ showSpeedTotals })}
-              accessibilityLabel="Speed totals"
+              accessibilityLabel="مجموع سرعت‌ها"
             />
           }
         />
         <ListRow
-          title="Swipe to pause or remove"
-          subtitle="Swipe a download right to pause or resume it, or left to remove it from the list. Files are kept."
+          title="کشیدن برای توقف یا حذف"
+          subtitle="دانلود را به راست بکشید تا متوقف یا ادامه‌دار شود، یا به چپ تا از فهرست حذف شود. فایل‌ها نگه داشته می‌شوند."
           accessory={
             <Toggle
               value={a.swipeActions}
               onValueChange={(swipeActions) => set({ swipeActions })}
-              accessibilityLabel="Swipe to pause or remove"
+              accessibilityLabel="کشیدن برای توقف یا حذف"
             />
           }
         />
         <ListRow
-          title="Show file type icons in Transfers"
-          subtitle="Show an icon for the kind of file on each download."
+          title="نمایش آیکن نوع فایل در انتقال‌ها"
+          subtitle="روی هر دانلود آیکن نوع فایل را نشان بده."
           accessory={
             <Toggle
               value={a.showFileIcons}
               onValueChange={(showFileIcons) => set({ showFileIcons })}
-              accessibilityLabel="Show file type icons in Transfers"
+              accessibilityLabel="نمایش آیکن نوع فایل در انتقال‌ها"
             />
           }
         />

@@ -36,36 +36,36 @@ export type TurnKind = 'idle' | 'requesting' | 'streaming' | 'runningTools' | 'a
 
 /** Fixed copy. */
 export const COPY = {
-  notEnabled: 'Turn on the Assistant in Settings first.',
-  noWarning: 'Read the Assistant notice in Settings first.',
-  noKey: 'Add an API key in Settings → Assistant.',
+  notEnabled: 'نخست دستیار را در تنظیمات روشن کنید.',
+  noWarning: 'نخست اطلاعیهٔ دستیار را در تنظیمات بخوانید.',
+  noKey: 'در تنظیمات ← دستیار یک کلید API بیفزایید.',
   // `{provider}` is filled with the provider's name by the chat controller when it shows the error.
-  checkKey: "{provider} didn't accept your key. Sign in again in Settings → Assistant.",
-  noCredits: 'Your {provider} account is out of credit. Add credit on their site, or pick a free model in Settings.',
-  rateLimited: 'Rate limited. Try again in a minute.',
-  rateLimitedLong: "You've hit this model's limit for now. Try again later, or pick another model.",
-  dailyLimit: "You've used today's free requests on OpenRouter (50 a day). They reset tomorrow, or adding $10 of credit there raises the limit to 1000 a day.",
-  noTools: "This model can't use Maglev's tools. Pick another model in Settings → Assistant.",
-  modelGone: "That model isn't available any more. Pick another in Settings → Assistant.",
-  tooMuch: 'That was too much for this model. Clear the chat or ask a shorter question.',
-  toolBroken: 'The model sent a broken request. Try again.',
-  portal: "Couldn't reach the AI service. If you're on public Wi-Fi, open your browser to sign in to it.",
-  noAnswer: "The model didn't answer. Try again.",
-  stoppedAway: 'Stopped when you left Maglev.',
-  stopped: "I hit my limit for one question. Here's what I found. Ask me to keep going.",
-  answerTooLong: 'The answer was too long. Ask a narrower question.',
-  oneDelete: 'Only one delete per question. Ask again after this one.',
-  tooManyProposals: 'That is enough proposals for one question. Ask again after these.',
-  tooManyDetails: 'I already looked at two results. Ask again to see more.',
-  outOfSteps: 'No steps left for this question.',
+  checkKey: "{provider} کلید شما را قبول نکرد. در تنظیمات ← دستیار دوباره وارد شوید.",
+  noCredits: 'اعتبار حساب {provider} شما تمام شده است. در سایتشان اعتبار بیفزایید یا در تنظیمات مدل رایگانی برگزینید.',
+  rateLimited: 'محدودیت نرخ. یک دقیقهٔ دیگر دوباره تلاش کنید.',
+  rateLimitedLong: "فعلاً به سقف این مدل رسیده‌اید. بعداً دوباره تلاش کنید یا مدل دیگری برگزینید.",
+  dailyLimit: "درخواست‌های رایگان امروز OpenRouter را مصرف کرده‌اید (روزی ۵۰ تا). فردا از نو شروع می‌شوند، یا افزودن ۱۰ دلار اعتبار سقف را به روزی ۱۰۰۰ می‌رساند.",
+  noTools: "این مدل نمی‌تواند از ابزارهای برنامه استفاده کند. در تنظیمات ← دستیار مدل دیگری برگزینید.",
+  modelGone: "آن مدل دیگر در دسترس نیست. در تنظیمات ← دستیار مدل دیگری برگزینید.",
+  tooMuch: 'این برای این مدل خیلی زیاد بود. گفتگو را پاک کنید یا پرسش کوتاه‌تری بپرسید.',
+  toolBroken: 'مدل درخواست خرابی فرستاد. دوباره تلاش کنید.',
+  portal: "به سرویس هوش مصنوعی نرسیدیم. اگر روی Wi-Fi عمومی هستید، مرورگر را باز کنید تا وارد آن شوید.",
+  noAnswer: "مدل جواب نداد. دوباره تلاش کنید.",
+  stoppedAway: 'با بیرون رفتن شما از برنامه متوقف شد.',
+  stopped: "به سقف یک پرسش رسیدم. این چیزی است که پیدا کردم. بخواهید ادامه دهم.",
+  answerTooLong: 'پاسخ خیلی طولانی بود. پرسش محدودتری بپرسید.',
+  oneDelete: 'در هر پرسش فقط یک حذف. بعد از این دوباره بپرسید.',
+  tooManyProposals: 'برای یک پرسش همین‌قدر پیشنهاد کافی است. بعد از این‌ها دوباره بپرسید.',
+  tooManyDetails: 'به دو نتیجه نگاه کردم. برای دیدن بیشتر دوباره بپرسید.',
+  outOfSteps: 'برای این پرسش گامی نمانده است.',
   cancelled: 'cancelled',
-  toolTimeout: 'That took too long.',
-  tooLong: 'That message is too long. Try a shorter one.',
-  network: "Couldn't reach the provider. Check your connection.",
-  providerDown: 'The provider is having trouble. Try again later.',
-  rejected: 'The AI service refused this message. Try again, or pick another model in Settings.',
+  toolTimeout: 'خیلی طول کشید.',
+  tooLong: 'آن پیام خیلی طولانی است. کوتاه‌ترش کنید.',
+  network: "به ارائه‌دهنده نرسیدیم. اتصال را بررسی کنید.",
+  providerDown: 'ارائه‌دهنده مشکل دارد. بعداً دوباره تلاش کنید.',
+  rejected: 'سرویس هوش مصنوعی این پیام را رد کرد. دوباره تلاش کنید یا در تنظیمات مدل دیگری برگزینید.',
   providerStopped: PROVIDER_STOPPED,
-  toolMissing: 'The tool did not return a result.',
+  toolMissing: 'ابزار نتیجه‌ای برنگرداند.',
 } as const;
 
 export interface TurnConfig {
@@ -500,7 +500,7 @@ function toolCallsDone(s: TurnState, calls: AssistantToolCall[], truncated: bool
       entry.content = withNote(JSON.stringify({ status: 'proposed', card_id: cardId }), entry.note);
       return;
     }
-    entry.content = toolError('There is no tool with that name.');
+    entry.content = toolError('ابزاری با آن نام نیست.');
   });
 
   const assistant: ChatMessage = { role: 'assistant', content: s.streamText || null, tool_calls: toolCalls };

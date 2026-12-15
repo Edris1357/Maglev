@@ -22,7 +22,7 @@ export type CardEvent =
   | { type: 'REVALIDATED'; ok: boolean; reason?: string }
   | { type: 'EXEC_OK'; summary: string }
   | { type: 'EXEC_ERR'; code: string; message: string }
-  /** `caption` replaces the default expired caption ("A newer card replaced this one."). */
+  /** `caption` replaces the default expired caption ("کارت تازه‌تری جای این را گرفت."). */
   | { type: 'EXPIRE'; caption?: string }
   | { type: 'RETRY' };
 
@@ -37,10 +37,10 @@ export interface CardStep {
 }
 
 /** Caption of a card a newer card for the same target replaced. */
-export const CARD_REPLACED_CAPTION = 'A newer card replaced this one.';
+export const CARD_REPLACED_CAPTION = 'کارت تازه‌تری جای این را گرفت.';
 
 /** Fixed copy for an expired card. */
-export const CARD_EXPIRED_CAPTION = 'Expired. Ask again for a fresh plan.';
+export const CARD_EXPIRED_CAPTION = 'منقضی شده است. برای برنامهٔ تازه دوباره بپرسید.';
 
 /** One step of the card machine. Returns the next state and the effects to run. */
 export function cardStep(state: CardState, event: CardEvent): CardStep {

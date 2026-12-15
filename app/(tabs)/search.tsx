@@ -60,7 +60,8 @@ const PREFETCH_SETTLED_MS = 300;
 
 const keyOfResult = (r: MergedResult) => r.infoHash;
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const faNum = (n: number) => n.toLocaleString('fa-IR');
+const plural = (n: number, one: string, many: string) => `${faNum(n)} ${n === 1 ? one : many}`;
 const announce = (text: string) => AccessibilityInfo.announceForAccessibility(text);
 /** Moves screen reader focus to a view after a beat, once the view it replaces has gone. */
 function focusView(node: unknown, delay = 100) {
@@ -223,7 +224,7 @@ export default function SearchScreen() {
     const debounce = setTimeout(() => {
       if (spoken.current.start !== mine) {
         spoken.current.start = mine;
-        announce(`Searching ${plural(eligible.length, 'source', 'sources')}`);
+        announce(`در حال جستجو در ${plural(eligible.length, 'منبع', 'منبع')}`);
       }
       const current = getSearchPrefs();
       loadExtraProviders(current.torznab).then((extraProviders) =>
@@ -336,7 +337,7 @@ export default function SearchScreen() {
   previewRef.current = preview;
   const getShareLink = useCallback(async (signal: AbortSignal): Promise<string> => {
     const r = previewRef.current;
-    if (!r) throw new Error('No result');
+    if (!r) throw new Error('نتیجه‌ای نیست');
     if (r.magnet) return r.magnet;
     if (r.directUrl) return r.directUrl;
     const hit = resolvedMagnets.current.get(r.infoHash);
@@ -359,7 +360,7 @@ export default function SearchScreen() {
       }
       if (r.directUrl && !r.magnet) {
         // A plain file over http (a mirror override): the link flow only takes https, and it is not a torrent.
-        show({ tone: 'danger', title: "This link isn't secure, so Maglev won't download it" });
+        show({ tone: 'danger', title: 'این پیوند امن نیست، پس Edris Downloader آن را دانلود نمی‌کند' });
         return;
       }
       const busyKey = r.infoHash;
@@ -401,7 +402,7 @@ export default function SearchScreen() {
                 router.push({ pathname: '/add-torrent', params: { source: ready.magnet } });
                 return;
               }
-              if (decision === 'addWithNotice') tightNotice = `Leaves ${formatBytes(out.leftAfter)} free`;
+              if (decision === 'addWithNotice') tightNotice = `${formatBytes(out.leftAfter)} فضای خالی می‌ماند`;
             }
           } catch {
             // Free space unknown: add as before.
@@ -482,8 +483,8 @@ export default function SearchScreen() {
       setFollowing(null);
       show({
         tone: 'success',
-        title: status === 'already' ? `Already following ${target.title}` : `Following ${target.title}`,
-        actionLabel: 'Open Feeds',
+        title: status === 'already' ? `از پیش ${target.title} را دنبال می‌کنید` : `${target.title} دنبال شد`,
+        actionLabel: 'باز کردن خوراک‌ها',
         onAction: () => router.push('/feeds' as never),
       });
     },
@@ -591,11 +592,11 @@ export default function SearchScreen() {
   }, [challenged]);
   const needsCheckOn = prefs.needsCheck.filter((id) => prefs.enabled.includes(id)).length > 0;
 
-  const fixLine = `${plural(challenged.length, 'source needs', 'sources need')} a quick check. They'll add more results.`;
-  const fixTitleText = challenged.length === 1 ? '1 source needs a quick check' : `${challenged.length} sources need a quick check`;
+  const fixLine = `${plural(challenged.length, 'منبع', 'منبع')} به بررسی سریع نیاز دارد. نتیجه‌های بیشتری می‌افزایند.`;
+  const fixTitleText = challenged.length === 1 ? '۱ منبع به بررسی سریع نیاز دارد' : `${faNum(challenged.length)} منبع به بررسی سریع نیاز دارد`;
   const dismissFix = useCallback(() => {
     updatePrefs({ fixHintDismissedAt: Date.now() });
-    announce('Hidden for a day');
+    announce('برای یک روز پنهان شد');
     focusView(inputRef.current);
   }, [updatePrefs]);
   // Said once per search, the first time the line shows.
@@ -618,10 +619,10 @@ export default function SearchScreen() {
           </View>
           <View style={styles.fixText} accessible accessibilityLabel={fixLine}>
             <Text style={styles.fixTitle}>{fixTitleText}</Text>
-            <Text style={styles.fixBody}>They'll add more results.</Text>
+            <Text style={styles.fixBody}>نتیجه‌های بیشتری می‌افزایند.</Text>
           </View>
-          <Button label="Fix" variant="ghost" buttonRef={fixBtnRef} onPress={startFix} accessibilityLabel="Fix sources that need a quick check" />
-          <IconButton icon="close" size={16} onPress={dismissFix} accessibilityLabel="Dismiss" />
+          <Button label="درست کن" variant="ghost" buttonRef={fixBtnRef} onPress={startFix} accessibilityLabel="درست‌کردن منابعی که به بررسی سریع نیاز دارند" />
+          <IconButton icon="close" size={16} onPress={dismissFix} accessibilityLabel="بستن" />
         </View>
       </Reveal>
     ),
@@ -671,11 +672,11 @@ export default function SearchScreen() {
     if (searching || trimmed.length < MIN_QUERY || failed || (!update && !stopped)) return;
     if (spoken.current.end === reqId.current) return;
     spoken.current.end = reqId.current;
-    announce(shown.length === 0 ? 'No results' : plural(shown.length, 'result', 'results'));
+    announce(shown.length === 0 ? 'نتیجه‌ای نیست' : plural(shown.length, 'نتیجه', 'نتیجه'));
   }, [searching, trimmed, failed, update, stopped, shown.length]);
   const showRecents = focused && idle && recents.length > 0;
   useEffect(() => {
-    if (showRecents) announce(`Recent searches, ${recents.length}`);
+    if (showRecents) announce(`جستجوهای اخیر، ${faNum(recents.length)}`);
     // Said when the list opens, not on each change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showRecents]);
@@ -684,7 +685,7 @@ export default function SearchScreen() {
       const at = recents.indexOf(text);
       const next = removeRecentSearch(text);
       setRecents(next);
-      announce(`Removed ${text}`);
+      announce(`${text} حذف شد`);
       const nextText = next[at] ?? next[at - 1];
       focusView(nextText !== undefined ? recentRows.current.get(nextText) : inputRef.current);
     },
@@ -692,7 +693,7 @@ export default function SearchScreen() {
   );
   const clearRecents = useCallback(() => {
     setRecents(clearRecentSearches());
-    announce('Recent searches cleared');
+    announce('جستجوهای اخیر پاک شدند');
     focusView(inputRef.current);
   }, []);
   const hasResults = (update?.results.length ?? 0) > 0;
@@ -707,7 +708,7 @@ export default function SearchScreen() {
           icon="search"
           title={(enabledCount === 0 ? empty.search.noneOn : empty.search.noSource).title}
           body={(enabledCount === 0 ? empty.search.noneOn : empty.search.noSource).body}
-          primary={{ label: 'Change sources', onPress: openProviders }}
+          primary={{ label: 'تغییر منابع', onPress: openProviders }}
         />
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.idle}>
@@ -718,7 +719,7 @@ export default function SearchScreen() {
           />
           <View style={styles.disclaimerRow}>
             <PixelIcon name="shield" size={16} color={colors.textMuted} />
-            <Text style={styles.disclaimer}>Maglev doesn't host or index anything. You're responsible for what you download.</Text>
+            <Text style={styles.disclaimer}>Edris Downloader چیزی را میزبانی یا نمایه نمی‌کند. مسئول آنچه دانلود می‌کنید خودتان هستید.</Text>
           </View>
         </ScrollView>
       );
@@ -729,7 +730,7 @@ export default function SearchScreen() {
         error
         title={empty.search.unavailable.title}
         body={empty.search.unavailable.body}
-        primary={{ label: 'Retry', icon: 'retry', onPress: () => setRetryTick((n) => n + 1) }}
+        primary={{ label: 'دوباره امتحان کن', icon: 'retry', onPress: () => setRetryTick((n) => n + 1) }}
       />
     );
   } else if (eligible.length === 0) {
@@ -738,7 +739,7 @@ export default function SearchScreen() {
         icon="search"
         title={(enabledCount === 0 ? empty.search.noneOn : empty.search.noSource).title}
         body={(enabledCount === 0 ? empty.search.noneOn : empty.search.noSource).body}
-        primary={{ label: 'Change sources', onPress: openProviders }}
+        primary={{ label: 'تغییر منابع', onPress: openProviders }}
       />
     );
   } else {
@@ -749,7 +750,7 @@ export default function SearchScreen() {
           error
           title={empty.search.noAnswer.title}
           body={empty.search.noAnswer.body}
-          primary={{ label: 'Retry', icon: 'retry', onPress: () => setRetryTick((n) => n + 1) }}
+          primary={{ label: 'دوباره امتحان کن', icon: 'retry', onPress: () => setRetryTick((n) => n + 1) }}
         />
       ) : (
         // Sources that are off could have answered. Changing them restarts the search through `searchKey`.
@@ -795,8 +796,8 @@ export default function SearchScreen() {
           {searching ? (
             <>
               <View style={styles.summaryRow}>
-                <Text style={styles.summary}>{`Searching… ${answered} of ${total || eligible.length} sources`}</Text>
-                <Button label="Stop" variant="ghost" onPress={stop} accessibilityLabel="Stop searching" />
+                <Text style={styles.summary}>{`در حال جستجو… ${faNum(answered)} از ${faNum(total || eligible.length)} منبع`}</Text>
+                <Button label="توقف" variant="ghost" onPress={stop} accessibilityLabel="توقف جستجو" />
               </View>
               <View style={styles.track} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <View style={[styles.trackFill, { width: `${Math.min(100, Math.round((answered / Math.max(1, total || eligible.length)) * 100))}%` }]} />
@@ -805,7 +806,7 @@ export default function SearchScreen() {
           ) : (
             <View style={styles.summaryRow}>
               <View style={styles.summaryText}>
-                <Text style={styles.count} numberOfLines={1}>{`${stopped ? 'Stopped · ' : ''}${shown.length} ${shown.length === 1 ? 'result' : 'results'}`}</Text>
+                <Text style={styles.count} numberOfLines={1}>{`${stopped ? 'متوقف شد · ' : ''}${faNum(shown.length)} نتیجه`}</Text>
                 {srcLine ? (
                   <View style={styles.noteRow}>
                     <PressableScale
@@ -814,12 +815,12 @@ export default function SearchScreen() {
                       style={styles.noteBtn}
                       hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
                       accessibilityRole="button"
-                      accessibilityLabel={`${resultsSummary(shown.length, tally, stopped)}. Show which sources did not respond`}
+                      accessibilityLabel={`${resultsSummary(shown.length, tally, stopped)}. نمایش منابعی که پاسخ ندادند`}
                     >
                       <Text style={[styles.note, srcLine.bad && styles.noteBad]} numberOfLines={1}>
                         {srcLine.text}
                       </Text>
-                      <PixelIcon name="chevron-right" size={16} color={srcLine.bad ? colors.danger : colors.textMuted} />
+                      <View style={{ transform: [{ scaleX: -1 }] }}><PixelIcon name="chevron-right" size={16} color={srcLine.bad ? colors.danger : colors.textMuted} /></View>
                     </PressableScale>
                   </View>
                 ) : null}
@@ -839,7 +840,7 @@ export default function SearchScreen() {
                     variant="ghost"
                     buttonRef={sortBtnRef}
                     onPress={() => setSortOpen(true)}
-                    accessibilityLabel={`Sort: ${SORT_LABEL[prefs.sort]}`}
+                    accessibilityLabel={`مرتب‌سازی: ${SORT_LABEL[prefs.sort]}`}
                   />
                 ) : null}
               </View>
@@ -858,7 +859,7 @@ export default function SearchScreen() {
 
   return (
     <Screen
-      title="Search"
+      title="جستجو"
       actions={
         <>
           {/* Labelled, not icon-only: people could not tell the globe opened the browser. Hidden when the Browser tab is on. */}
@@ -867,17 +868,17 @@ export default function SearchScreen() {
               onPress={() => openBrowser(router)}
               style={styles.browserBtn}
               accessibilityRole="button"
-              accessibilityLabel="Open the browser"
+              accessibilityLabel="باز کردن مرورگر"
             >
               <PixelIcon name="network" size={16} color={colors.text} />
-              <Text style={styles.browserText}>Browser</Text>
+              <Text style={styles.browserText}>مرورگر</Text>
             </PressableScale>
           ) : null}
           <IconButton
             icon="filter"
             dot={needsCheckOn}
             onPress={openProviders}
-            accessibilityLabel={`Sources, ${prefs.enabled.length} on${needsCheckOn ? ', some need a quick check' : ''}`}
+            accessibilityLabel={`منابع، ${faNum(prefs.enabled.length)} روشن${needsCheckOn ? '، برخی به بررسی سریع نیاز دارند' : ''}`}
           />
         </>
       }
@@ -886,7 +887,7 @@ export default function SearchScreen() {
         <TextField
           leadingIcon="search"
           clearable
-          clearLabel="Clear search"
+          clearLabel="پاک‌کردن جستجو"
           size="lg"
           value={query}
           onChangeText={setQuery}
@@ -894,11 +895,11 @@ export default function SearchScreen() {
             remember(query);
             setRetryTick((n) => n + 1);
           }}
-          placeholder="Name, show, file…"
+          placeholder="نام، برنامه، فایل…"
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
-          accessibilityLabel="Search torrents"
+          accessibilityLabel="جستجوی تورنت‌ها"
           ref={inputRef}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
@@ -906,12 +907,12 @@ export default function SearchScreen() {
         <Reveal visible={showRecents}>
           {/* A scroll view with handled taps: a tap on a row registers before the field loses focus. */}
           <ScrollView keyboardShouldPersistTaps="handled" scrollEnabled={false} style={styles.recentsWrap}>
-            <View style={styles.recentsCard} accessibilityLabel="Recent searches">
+            <View style={styles.recentsCard} accessibilityLabel="جستجوهای اخیر">
               <View style={styles.recentsHead}>
                 <Text style={styles.sectionLabel} accessibilityRole="header">
-                  Recent
+                  اخیر
                 </Text>
-                <Button label="Clear" variant="ghost" onPress={clearRecents} accessibilityLabel="Clear recent searches" />
+                <Button label="پاک کن" variant="ghost" onPress={clearRecents} accessibilityLabel="پاک‌کردن جستجوهای اخیر" />
               </View>
               {recents.map((r) => (
                 <View key={r} style={styles.recentRow}>
@@ -928,21 +929,21 @@ export default function SearchScreen() {
                       inputRef.current?.blur();
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel={`Search ${r}`}
+                    accessibilityLabel={`جستجوی ${r}`}
                   >
                     <PixelIcon name="clock" size={16} color={colors.textMuted} />
                     <Text style={styles.recentText} numberOfLines={1}>
                       {r}
                     </Text>
                   </PressableScale>
-                  <IconButton icon="close" size={16} onPress={() => removeRecent(r)} accessibilityLabel={`Remove ${r} from recent searches`} />
+                  <IconButton icon="close" size={16} onPress={() => removeRecent(r)} accessibilityLabel={`حذف ${r} از جستجوهای اخیر`} />
                 </View>
               ))}
             </View>
           </ScrollView>
         </Reveal>
       </View>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Category">
+      <View accessibilityRole="radiogroup" accessibilityLabel="دسته">
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.catScroll} contentContainerStyle={styles.chips}>
         {categories.map((c) => (
           <Chip key={c} role="radio" label={CATEGORY_LABEL[c]} selected={c === category} onPress={() => updatePrefs({ lastCategory: c })} />
@@ -1033,10 +1034,10 @@ export default function SearchScreen() {
         }}
       />
       {tray.node}
-      <Sheet visible={!!confirm} onClose={() => setConfirm(null)} title="Add from a risky source?" subtitle={confirm?.reason}>
+      <Sheet visible={!!confirm} onClose={() => setConfirm(null)} title="از منبعی پرخطر افزوده شود؟" subtitle={confirm?.reason}>
         <View style={styles.confirmActions}>
           <Button
-            label="Add anyway"
+            label="به هر حال بیفزا"
             fullWidth
             onPress={() => {
               const r = confirm?.result;
@@ -1044,7 +1045,7 @@ export default function SearchScreen() {
               if (r) void handleAdd(r);
             }}
           />
-          <Button label="Cancel" variant="secondary" fullWidth onPress={() => setConfirm(null)} />
+          <Button label="لغو" variant="secondary" fullWidth onPress={() => setConfirm(null)} />
         </View>
       </Sheet>
     </Screen>
@@ -1061,8 +1062,8 @@ const makeStyles = (c: ThemeColors) =>
     idle: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xxxl, gap: spacing.xxl },
     recentsWrap: { flexGrow: 0, marginTop: spacing.sm },
     recentsCard: { borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, paddingBottom: spacing.xs },
-    recentsHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: spacing.lg, paddingRight: spacing.xs },
-    recentRow: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, paddingRight: spacing.xs },
+    recentsHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingStart: spacing.lg, paddingEnd: spacing.xs },
+    recentRow: { flexDirection: 'row', alignItems: 'center', paddingStart: spacing.lg, paddingEnd: spacing.xs },
     recentMain: { flex: 1, minHeight: touch.min },
     recentMainInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: touch.min },
     recentText: { ...type.body, flex: 1, fontSize: type.size.base, color: c.text },
@@ -1070,12 +1071,12 @@ const makeStyles = (c: ThemeColors) =>
     sectionLabel: { ...type.bodyStrong, fontSize: type.size.sm, color: c.textMuted },
     wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     disclaimerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: c.border },
-    disclaimer: { ...type.body, flex: 1, fontSize: type.size.xs, lineHeight: 16, color: c.textMuted, textAlign: 'left' },
+    disclaimer: { ...type.body, flex: 1, fontSize: type.size.xs, lineHeight: 16, color: c.textMuted, textAlign: 'right' },
     browserBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: touch.min, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.surface },
     browserText: { ...type.bodyStrong, fontSize: type.size.md, color: c.text },
     track: { height: 2, backgroundColor: c.border },
     trackFill: { height: 2, backgroundColor: c.accent },
-    fix: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 64, paddingVertical: spacing.sm, paddingLeft: spacing.md, paddingRight: spacing.xs, marginBottom: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface },
+    fix: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 64, paddingVertical: spacing.sm, paddingStart: spacing.md, paddingEnd: spacing.xs, marginBottom: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface },
     fixMark: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: c.accent },
     fixMarkText: { ...type.monoBold, fontSize: type.size.base, color: c.accentText },
     fixText: { flex: 1, gap: 2 },

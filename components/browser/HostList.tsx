@@ -52,7 +52,7 @@ export function HostList({ hosts, empty, removeLabel, onRemove, action, subtitle
       <TextField
         leadingIcon="search"
         clearable
-        clearLabel="Clear search"
+        clearLabel="پاک‌کردن جستجو"
         size="lg"
         value={query}
         onChangeText={setQuery}
@@ -90,7 +90,7 @@ export function HostList({ hosts, empty, removeLabel, onRemove, action, subtitle
                     onPress={() => onOpen(h)}
                   >
                     {body}
-                    <PixelIcon name="chevron-right" size={20} color={colors.textMuted} />
+                    <View style={{ transform: [{ scaleX: -1 }] }}><PixelIcon name="chevron-right" size={20} color={colors.textMuted} /></View>
                   </Pressable>
                 ) : (
                   <View style={s.main}>{body}</View>
@@ -117,9 +117,9 @@ export function HostList({ hosts, empty, removeLabel, onRemove, action, subtitle
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingLeft: spacing.lg, paddingRight: spacing.xs, minHeight: 56 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingStart: spacing.lg, paddingEnd: spacing.xs, minHeight: 56 },
     main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.sm },
     text: { flex: 1, justifyContent: 'center' },
-    host: { ...type.mono, fontSize: type.size.sm, color: c.text },
+    host: { ...type.mono, fontSize: type.size.sm, color: c.text, textAlign: 'left', writingDirection: 'ltr' },
     sub: { ...type.body, fontSize: type.size.xs, color: c.textMuted, marginTop: 2 },
   });

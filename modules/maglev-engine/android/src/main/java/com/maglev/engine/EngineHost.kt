@@ -345,13 +345,13 @@ object EngineHost {
     /** Runs a native call and decodes the envelope. Never throws. */
     fun call(block: () -> String): Map<String, Any?> {
         if (!NativeCore.loaded) {
-            return Json.failure("ENGINE_UNAVAILABLE", NativeCore.loadError ?: "Engine library is not loaded")
+            return Json.failure("ENGINE_UNAVAILABLE", NativeCore.loadError ?: "کتابخانهٔ موتور بارگذاری نشده است")
         }
         return try {
             Json.parseObject(block())
         } catch (t: Throwable) {
             Log.w(TAG, "native call failed", t)
-            Json.failure("INTERNAL", t.message ?: "Engine call failed")
+            Json.failure("INTERNAL", t.message ?: "تماس با موتور ناموفق بود")
         }
     }
 
@@ -391,9 +391,9 @@ object EngineHost {
 
     /** Starts the native session. [configJson] of "" makes Rust load its last persisted config. */
     private fun startEngine(configJson: String): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         if (!NativeCore.loaded) {
-            return Json.failure("ENGINE_UNAVAILABLE", NativeCore.loadError ?: "Engine library is not loaded")
+            return Json.failure("ENGINE_UNAVAILABLE", NativeCore.loadError ?: "کتابخانهٔ موتور بارگذاری نشده است")
         }
         // Sign-in housekeeping first: before any bridge call or queue can use the account files, and before any WebView exists.
         signInStart(c)
@@ -605,7 +605,7 @@ object EngineHost {
      */
     fun restartEngine(): Map<String, Any?> {
         if (!restarting.compareAndSet(false, true)) {
-            return Json.failure("INVALID_STATE", "The downloader is already restarting")
+            return Json.failure("INVALID_STATE", "دانلودکننده در حال راه‌اندازی دوباره است")
         }
         try {
             return synchronized(lifecycleLock) { cycleSessionLocked() }
@@ -1746,11 +1746,11 @@ object EngineHost {
         val c = ctx ?: return source to null
         if (isLocalUri(source)) {
             val path = com.maglev.engine.share.QuickShareAdd.localize(c, source)
-            return if (path != null) path to null else source to Json.failure("INVALID_SOURCE", "could not read the local .torrent")
+            return if (path != null) path to null else source to Json.failure("INVALID_SOURCE", "فایل تورنت محلی خوانده نشد")
         }
         if (!TorrentFetcher.isWeb(source)) return source to null
         // The core sends its own traffic through the user's proxy; this copy has to as well, or the link's server sees the phone.
-        val config = savedConfig() ?: return source to Json.failure("NETWORK", "The proxy settings could not be read.")
+        val config = savedConfig() ?: return source to Json.failure("NETWORK", "تنظیمات پروکسی خوانده نشد.")
         val (socks, badProxy) = TorrentFetcher.socksFrom(config["proxy_url"] as? String)
         if (badProxy != null) return source to badProxy
         val (path, failure) = TorrentFetcher.fetch(c, source, socks)
@@ -1997,7 +1997,7 @@ object EngineHost {
                         ?: if (recorded != null) continue else rel
                     if (!SafStorageManager.deleteFromTree(c, tree, target)) {
                         Log.w(TAG, "could not delete the copy of $target from the chosen folder")
-                        lastCopyError = "Couldn't delete a file from your chosen folder"
+                        lastCopyError = "نشد فایلی را از پوشهٔ انتخابی شما حذف کرد"
                     }
                 }
                 emitStorageStatus()
@@ -2015,9 +2015,9 @@ object EngineHost {
      * In staging mode, `targetFreeBytes` is the SAF target volume when the tree resolves to a readable path, else null.
      */
     fun freeSpace(): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val t = StorageManager.activeTarget(c)
-        val own = statOf(File(t.path)) ?: return Json.failure("INTERNAL", "Could not read free space")
+        val own = statOf(File(t.path)) ?: return Json.failure("INTERNAL", "فضای خالی خوانده نشد")
         val m = linkedMapOf<String, Any?>(
             "ok" to true,
             "path" to t.path,
@@ -2109,14 +2109,14 @@ object EngineHost {
 
     /** Stop boost, from the notification or the app. */
     fun boostStop(): Map<String, Any?> {
-        val b = boost ?: return Json.failure("ENGINE_UNAVAILABLE", "Boost is not running")
+        val b = boost ?: return Json.failure("ENGINE_UNAVAILABLE", "حالت تقویت سرعت در حال اجرا نیست")
         b.stop()
         pollNow()
         return linkedMapOf("ok" to true)
     }
 
     fun resetBoostCount(): Map<String, Any?> {
-        val b = boost ?: return Json.failure("ENGINE_UNAVAILABLE", "Boost is not running")
+        val b = boost ?: return Json.failure("ENGINE_UNAVAILABLE", "حالت تقویت سرعت در حال اجرا نیست")
         return b.resetCount()
     }
 
@@ -2345,18 +2345,18 @@ object EngineHost {
     }
 
     private const val TREE_STAGING_ONLY =
-        "Maglev can't keep active torrents in this folder. Pick a folder inside Download, or use the default."
+        "برنامه نمی‌تواند تورنت‌های فعال را در این پوشه نگه دارد. پوشه‌ای داخل Download انتخاب کنید، یا از پیش‌فرض استفاده کنید."
 
     /**
      * Resolves [target] (`{kind:"default"}` or `{kind:"tree", uri}`) to a directory Maglev can write directly,
      * checks free space for a cross-volume move, then asks Rust to move. Never changes the default download folder.
      */
     fun moveStorage(id: String, target: Map<String, Any?>): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val dest: String = when (target["kind"]) {
             "default" -> StorageManager.resolveDefaultDownloadDir(c).first.absolutePath
             "tree" -> {
-                val raw = target["uri"] as? String ?: return Json.failure("UNSUPPORTED", "Pick a folder to move to.")
+                val raw = target["uri"] as? String ?: return Json.failure("UNSUPPORTED", "پوشه‌ای برای انتقال انتخاب کنید.")
                 val uri = android.net.Uri.parse(raw)
                 // Keeps access to the folder across restarts. Does not touch the stored default folder.
                 SafStorageManager.takePersistablePermission(c, uri)
@@ -2366,7 +2366,7 @@ object EngineHost {
                 }
                 path
             }
-            else -> return Json.failure("UNSUPPORTED", "Pick a folder to move to.")
+            else -> return Json.failure("UNSUPPORTED", "پوشه‌ای برای انتقال انتخاب کنید.")
         }
         val detail = call { NativeCore.nativeGetDetail(id) }
         if (!isOk(detail)) return detail
@@ -2377,7 +2377,7 @@ object EngineHost {
             val needed = Json.long(snap?.get("progress_bytes")) + NO_SPACE_MARGIN
             val free = statOf(File(dest))?.first
             if (free != null && free < needed) {
-                return Json.failure("DISK_FULL", "Not enough free space in that folder to move this torrent.")
+                return Json.failure("DISK_FULL", "در آن پوشه فضای خالی کافی برای انتقال این تورنت نیست.")
             }
         }
         val res = call { NativeCore.nativeMoveStorage(id, dest) }
@@ -2397,21 +2397,21 @@ object EngineHost {
         true
     }
 
-    /** "Play with" chooser for a stream URL. */
+    /** "پخش با" chooser for a stream URL. */
     fun openStream(url: String, mime: String, title: String): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val view = Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(url), mime)
             .putExtra(Intent.EXTRA_TITLE, title)
-        val noPlayer = Json.failure("UNSUPPORTED", "No video player found. Install VLC or another player.")
+        val noPlayer = Json.failure("UNSUPPORTED", "پخش‌کنندهٔ ویدیویی پیدا نشد. VLC یا پخش‌کنندهٔ دیگری نصب کنید.")
         return try {
             // Needs the <queries> entry in the module manifest to see other apps on API 30+.
             if (c.packageManager.queryIntentActivities(view, 0).isEmpty()) return noPlayer
-            c.startActivity(Intent.createChooser(view, "Play with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            c.startActivity(Intent.createChooser(view, "پخش با").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             linkedMapOf("ok" to true)
         } catch (e: android.content.ActivityNotFoundException) {
             noPlayer
         } catch (e: Exception) {
-            Json.failure("INTERNAL", e.message ?: "Could not open the player")
+            Json.failure("INTERNAL", e.message ?: "پخش‌کننده باز نشد")
         }
     }
 
@@ -2442,7 +2442,7 @@ object EngineHost {
      * In SAF staging mode Rust writes into an app folder first, and the file is then copied into the tree.
      */
     fun exportTorrent(id: String): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val detail = call { NativeCore.nativeGetDetail(id) }
         if (!isOk(detail)) return detail
         @Suppress("UNCHECKED_CAST")
@@ -2468,12 +2468,12 @@ object EngineHost {
             if (err != null) {
                 Log.w(TAG, "export copy into the chosen folder failed: $err")
                 return if (err == SafStorageManager.FOLDER_GONE) {
-                    Json.failure("PERMISSION", "Maglev can't write to your download folder. Pick the folder again in Settings.")
+                    Json.failure("PERMISSION", "برنامه نمی‌تواند در پوشهٔ دانلود شما بنویسد. پوشه را در تنظیمات دوباره انتخاب کنید.")
                 } else {
                     Json.failure("COPY_FAILED", err)
                 }
             }
-            folder = StorageManager.customName(c) ?: "your download folder"
+            folder = StorageManager.customName(c) ?: "پوشهٔ دانلود شما"
         } else {
             folder = friendlyFolder(dir.absolutePath)
             try {
@@ -2495,10 +2495,10 @@ object EngineHost {
 
     /** JS shareExportedTorrent: the share sheet for a file [exportTorrent] returned. */
     fun shareExportedTorrent(path: String): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val file = File(path)
         if (!path.endsWith(".torrent", ignoreCase = true) || !file.isFile) {
-            return Json.failure("NOT_FOUND", "The saved file isn't there any more. Save it again.")
+            return Json.failure("NOT_FOUND", "فایل ذخیره‌شده دیگر آنجا نیست. دوباره ذخیره‌اش کنید.")
         }
         val err = FileActions.shareLocalFile(c, file, "application/x-bittorrent")
         return if (err == null) linkedMapOf("ok" to true) else Json.failure("UNSUPPORTED", err)
@@ -2506,24 +2506,24 @@ object EngineHost {
 
     /** JS exportDebugLog: the text file lives in cache/debug and is shared by [shareDebugLog]. */
     fun exportDebugLog(): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         return try {
             // The engine may not be up; the file is still useful without the settings part.
             val cfg = try { NativeCore.nativeGetEffectiveConfig() } catch (_: Throwable) { "" }
             DebugLog.export(c, cfg)
         } catch (e: Exception) {
             Log.w(TAG, "debug log failed: ${e.javaClass.simpleName}")
-            Json.failure("INTERNAL", "Couldn't make the debug log.")
+            Json.failure("INTERNAL", "گزارش اشکال‌زدایی ساخته نشد.")
         }
     }
 
     /** JS shareDebugLog: only a uri from [exportDebugLog] (our FileProvider, cache/debug) is accepted. */
     fun shareDebugLog(uri: String): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val parsed = Uri.parse(uri)
         val ours = parsed.scheme == "content" && parsed.authority == FileActions.authority(c) &&
             parsed.pathSegments.firstOrNull() == "debug_log"
-        if (!ours) return Json.failure("NOT_FOUND", "The saved file isn't there any more.")
+        if (!ours) return Json.failure("NOT_FOUND", "فایل ذخیره‌شده دیگر آنجا نیست.")
         val err = FileActions.shareUri(c, parsed, "maglev-log.txt")
         return if (err == null) linkedMapOf("ok" to true) else Json.failure("UNSUPPORTED", err)
     }
@@ -2565,10 +2565,10 @@ object EngineHost {
      * and page show it as a check, with Cancel.
      */
     fun takeOverFiles(id: String, treeUri: String?): Map<String, Any?> {
-        val c = ctx ?: return Json.failure("NOT_READY", "Maglev isn't ready yet.")
+        val c = ctx ?: return Json.failure("NOT_READY", "برنامه هنوز آماده نیست.")
         val detail = call { NativeCore.nativeGetDetail(id) }
         val folder = (detail["snapshot"] as? Map<*, *>)?.get("output_folder") as? String
-            ?: return Json.failure("NOT_FOUND", "This torrent is gone.")
+            ?: return Json.failure("NOT_FOUND", "این تورنت دیگر نیست.")
         val picked = treeUri?.let { android.net.Uri.parse(it) }
         val tree = when {
             picked != null && com.maglev.engine.storage.Takeover.covers(picked, folder) -> picked
@@ -2601,7 +2601,7 @@ object EngineHost {
      * rule as [takeOverFiles]; the copy is one file, so it runs here and the answer says how it went.
      */
     fun takeOverDownload(id: String, folder: String, treeUri: String?): Map<String, Any?> {
-        val c = ctx ?: return Json.failure("NOT_READY", "Maglev isn't ready yet.")
+        val c = ctx ?: return Json.failure("NOT_READY", "برنامه هنوز آماده نیست.")
         val picked = treeUri?.let { android.net.Uri.parse(it) }
         val tree = when {
             picked != null && com.maglev.engine.storage.Takeover.covers(picked, folder) -> picked
@@ -2636,7 +2636,7 @@ object EngineHost {
         // Replace for another app's files a take-over left: the engine can't delete them by path, so they go through
         // the folder the person allowed first.
         if (action == "replace_mismatch") {
-            val c = ctx ?: return Json.failure("NOT_READY", "Maglev isn't ready yet.")
+            val c = ctx ?: return Json.failure("NOT_READY", "برنامه هنوز آماده نیست.")
             val detail = call { NativeCore.nativeGetDetail(id) }
             val snap = detail["snapshot"] as? Map<*, *>
             val folder = snap?.get("output_folder") as? String
@@ -2648,17 +2648,17 @@ object EngineHost {
                 if (folder != null && index in wanted) java.io.File(folder, rel).path else null
             }
             if (!com.maglev.engine.storage.Takeover.deleteForeign(c, paths)) {
-                return Json.failure("PERMISSION", "No access to this folder")
+                return Json.failure("PERMISSION", "به این پوشه دسترسی نیست")
             }
         }
         // "Pick folder" hands over a SAF tree URI; Rust needs the POSIX path behind it, as Move does.
         var target = dir
         if (dir.startsWith("content://")) {
-            val c = ctx ?: return Json.failure("NOT_READY", "Maglev isn't ready yet.")
+            val c = ctx ?: return Json.failure("NOT_READY", "برنامه هنوز آماده نیست.")
             val uri = android.net.Uri.parse(dir)
             SafStorageManager.takePersistablePermission(c, uri)
             target = SafStorageManager.treeToPosixPath(uri)
-                ?: return Json.failure("FILES_MISSING", "Maglev can't read that folder directly. Pick a folder on this phone.")
+                ?: return Json.failure("FILES_MISSING", "برنامه نمی‌تواند آن پوشه را مستقیم بخواند. پوشه‌ای در همین گوشی انتخاب کنید.")
         }
         resolvesInFlight.incrementAndGet()
         val res = try {
@@ -2674,7 +2674,7 @@ object EngineHost {
 
     /** JS setSchedule: persist, re-arm the alarm and apply the new state now. */
     fun setSchedule(cfg: Map<String, Any?>): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         ScheduleManager.setConfig(c, cfg)
         ScheduleManager.resetResumeThrottle()
         scheduleIdleSince = 0L
@@ -2704,20 +2704,20 @@ object EngineHost {
     }
 
     fun setFeedAutomation(cfg: Map<String, Any?>): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         FeedStore.setConfig(c, cfg)
         FeedScheduler.apply(c)
         return FeedStore.status(c)
     }
 
     fun feedStatus(): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         return FeedStore.status(c)
     }
 
     fun runFeedCheckNow(): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
-        return if (FeedScheduler.runNow(c)) linkedMapOf("ok" to true) else Json.failure("INTERNAL", "Could not start the feed check")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
+        return if (FeedScheduler.runNow(c)) linkedMapOf("ok" to true) else Json.failure("INTERNAL", "بررسی خوراک شروع نشد")
     }
 
     /**
@@ -3029,15 +3029,15 @@ object EngineHost {
      * markers go, so the new file is copied into the custom folder again; Rust then starts from 0 under the same name.
      */
     private fun downloadAgain(id: String, d: Map<String, Any?>): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         when (lookAtDownload(c, id, d)) {
             DownloadFileCheck.Seen.PRESENT -> {
                 if (missingDownloads.remove(id)) forceEmit = true
                 pollNow()
-                return Json.failure("INVALID_STATE", "The file is still there")
+                return Json.failure("INVALID_STATE", "فایل هنوز آنجاست")
             }
             DownloadFileCheck.Seen.UNKNOWN ->
-                return Json.failure("STORAGE_UNAVAILABLE", "Maglev can't reach that folder right now")
+                return Json.failure("STORAGE_UNAVAILABLE", "برنامه فعلاً به آن پوشه دسترسی ندارد")
             DownloadFileCheck.Seen.ABSENT -> {}
         }
         val key = DL_PREFIX + id
@@ -3361,7 +3361,7 @@ object EngineHost {
         for (f in Json.list(detail["files"])) {
             val rel = f["path"] as? String ?: continue
             if (f["included"] == false) continue
-            if (Json.long(f["progress_bytes"]) < Json.long(f["length"])) { error = "Not all files are complete yet"; break }
+            if (Json.long(f["progress_bytes"]) < Json.long(f["length"])) { error = "هنوز همهٔ فایل‌ها کامل نشده‌اند"; break }
             val destRel = if (prefix.isNotEmpty()) "$prefix/$rel" else rel
             // A file of the user's in the way gets a free name; the path written is recorded for every later reader.
             val r = SafStorageManager.copyTorrentFileIntoTree(c, tree, destRel, File(folder, rel), earlier[rel]) {
@@ -3474,7 +3474,7 @@ object EngineHost {
             try { StorageManager.freeStagedDownload(c, folder, name, copiedRel) } catch (t: Throwable) { Log.w(TAG, "staged cleanup failed", t) }
         } else {
             val firstFailure = copyFailedAt.put(key, SystemClock.elapsedRealtime()) == null
-            lastCopyError = error ?: "Copy failed"
+            lastCopyError = error ?: "کپی ناموفق بود"
             forceEmit = true
             if (firstFailure) announceCopyFailed(c, DownloadNoticeModel.keyOfDownload(key.removePrefix(DL_PREFIX)), key.removePrefix(DL_PREFIX), name)
         }
@@ -3505,8 +3505,8 @@ object EngineHost {
     }
 
     private fun fileAction(id: String, fileIndex: Int, act: (Context, String, String, String?, Boolean, String?) -> String?): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
-        val loc = fileLocation(id, fileIndex) ?: return Json.failure("NOT_FOUND", "File not found")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
+        val loc = fileLocation(id, fileIndex) ?: return Json.failure("NOT_FOUND", "فایل پیدا نشد")
         // With a record the tree path is exactly where the copy saved it; without one, the older name guesses apply.
         val recorded = StorageManager.copiedFiles(c, id)
         val sortedRel = if (recorded != null) recorded[loc.second]
@@ -3525,15 +3525,15 @@ object EngineHost {
      * Errors: NOT_FOUND (unknown id, or the file is gone), INVALID_STATE (not finished), NO_APP.
      */
     fun openDownload(id: String): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val res = call { NativeCore.nativeListTorrents() }
         if (!isOk(res)) return res
         val d = Json.list(res["downloads"]).firstOrNull { it["id"] == id }
-            ?: return Json.failure("NOT_FOUND", "That download isn't in your list")
-        if (d["state"] != "finished") return Json.failure("INVALID_STATE", "This download isn't finished yet")
+            ?: return Json.failure("NOT_FOUND", "آن دانلود در فهرست شما نیست")
+        if (d["state"] != "finished") return Json.failure("INVALID_STATE", "این دانلود هنوز تمام نشده است")
         val folder = d["folder"] as? String
         val name = d["name"] as? String
-        if (folder == null || name.isNullOrEmpty()) return Json.failure("NOT_FOUND", "File not found")
+        if (folder == null || name.isNullOrEmpty()) return Json.failure("NOT_FOUND", "فایل پیدا نشد")
         // Once the file was copied into the user's folder (maybe under a free name) the staged one is gone: open the
         // document Maglev created, by its URI.
         val copyUri = StorageManager.copiedUri(c, DL_PREFIX + id)
@@ -3544,7 +3544,7 @@ object EngineHost {
         }
         return when (val r = result) {
             FileActions.OpenResult.Opened -> linkedMapOf("ok" to true)
-            FileActions.OpenResult.NoApp -> Json.failure("NO_APP", "No app on this phone can open this file")
+            FileActions.OpenResult.NoApp -> Json.failure("NO_APP", "هیچ برنامه‌ای در این گوشی نمی‌تواند این فایل را باز کند")
             is FileActions.OpenResult.Failed -> Json.failure("NOT_FOUND", r.message)
         }
     }
@@ -3556,15 +3556,15 @@ object EngineHost {
      * Errors: NOT_FOUND (unknown id, or the file is gone), INVALID_STATE (not finished).
      */
     fun shareDownload(id: String): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val res = call { NativeCore.nativeListTorrents() }
         if (!isOk(res)) return res
         val d = Json.list(res["downloads"]).firstOrNull { it["id"] == id }
-            ?: return Json.failure("NOT_FOUND", "That download isn't in your list")
-        if (d["state"] != "finished") return Json.failure("INVALID_STATE", "This download isn't finished yet")
+            ?: return Json.failure("NOT_FOUND", "آن دانلود در فهرست شما نیست")
+        if (d["state"] != "finished") return Json.failure("INVALID_STATE", "این دانلود هنوز تمام نشده است")
         val folder = d["folder"] as? String
         val name = d["name"] as? String
-        if (folder == null || name.isNullOrEmpty()) return Json.failure("NOT_FOUND", "File not found")
+        if (folder == null || name.isNullOrEmpty()) return Json.failure("NOT_FOUND", "فایل پیدا نشد")
         val copyUri = StorageManager.copiedUri(c, DL_PREFIX + id)
         val err = if (copyUri != null && !File(folder, name).exists()) {
             FileActions.shareUri(c, android.net.Uri.parse(copyUri), name)
@@ -3581,7 +3581,7 @@ object EngineHost {
      * https://developer.android.com/reference/android/net/NetworkCapabilities#NET_CAPABILITY_NOT_METERED
      */
     fun networkState(): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val cm = c.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
         val caps = try {
             cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
@@ -3596,37 +3596,37 @@ object EngineHost {
     }
 
     fun openFolder(id: String): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val d = call { NativeCore.nativeGetDetail(id) }
         if (!isOk(d)) return d
         @Suppress("UNCHECKED_CAST")
         val folder = (d["snapshot"] as? Map<String, Any?>)?.get("output_folder") as? String
-            ?: return Json.failure("NOT_FOUND", "Folder not found")
+            ?: return Json.failure("NOT_FOUND", "پوشه پیدا نشد")
         val err = FileActions.openFolder(c, folder)
         return if (err == null) linkedMapOf("ok" to true) else Json.failure("NOT_FOUND", err)
     }
 
     /** Opens the folder a "Pick a folder" answer left a torrent's old files in (`old_folder` in the snapshot). */
     fun openOldFolder(id: String): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val d = call { NativeCore.nativeGetDetail(id) }
         if (!isOk(d)) return d
         @Suppress("UNCHECKED_CAST")
         val folder = (d["snapshot"] as? Map<String, Any?>)?.get("old_folder") as? String
-            ?: return Json.failure("NOT_FOUND", "The old folder isn't there any more")
+            ?: return Json.failure("NOT_FOUND", "پوشهٔ قبلی دیگر آنجا نیست")
         val err = FileActions.openFolder(c, folder)
         return if (err == null) linkedMapOf("ok" to true) else Json.failure("NOT_FOUND", err)
     }
 
     /** Opens the folder of a link download in any state. Same result shape as [openFolder]. */
     fun openDownloadFolder(id: String): Map<String, Any?> {
-        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+        val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
         val res = call { NativeCore.nativeListTorrents() }
         if (!isOk(res)) return res
         val d = Json.list(res["downloads"]).firstOrNull { it["id"] == id }
-            ?: return Json.failure("NOT_FOUND", "That download isn't in your list")
+            ?: return Json.failure("NOT_FOUND", "آن دانلود در فهرست شما نیست")
         val folder = d["folder"] as? String
-        if (folder.isNullOrEmpty()) return Json.failure("NOT_FOUND", "Folder not found")
+        if (folder.isNullOrEmpty()) return Json.failure("NOT_FOUND", "پوشه پیدا نشد")
         val err = FileActions.openFolder(c, folder)
         return if (err == null) linkedMapOf("ok" to true) else Json.failure("NOT_FOUND", err)
     }

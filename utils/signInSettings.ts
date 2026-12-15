@@ -1,10 +1,11 @@
+import { faDigits } from './faDigits.ts';
 import { signInCopy } from '../constants/copy.ts';
 import type { SignInStatusWord } from '../modules/maglev-engine/src/MaglevEngine.types.ts';
 
 /** Shown when a Settings call to the engine fails and there is no code worth turning into words. */
-export const SIGN_IN_SETTINGS_FAILED = "That didn't work. Try again.";
+export const SIGN_IN_SETTINGS_FAILED = "نشد. دوباره تلاش کنید.";
 
-/** The caption of Video sites' "Sites that use your account" row: "None yet", "youtube.com" or "youtube.com and 2 more". */
+/** The caption of Video sites' "Sites that use your account" row: "هنوز هیچ‌کدام", "youtube.com" or "youtube.com and 2 more". */
 export function signInRowCaption(sites: readonly string[]): string {
   if (sites.length === 0) return signInCopy.settingsRowNone;
   if (sites.length === 1) return sites[0];
@@ -15,7 +16,7 @@ export function signInRowCaption(sites: readonly string[]): string {
 export function coveredList(sites: readonly string[]): string {
   if (sites.length <= 2) return sites.join(' and ');
   if (sites.length === 3) return `${sites[0]}, ${sites[1]} and ${sites[2]}`;
-  return `${sites.slice(0, 3).join(', ')} and ${sites.length - 3} more`;
+  return `${sites.slice(0, 3).join('، ')} و ${faDigits(sites.length - 3)} مورد دیگر`;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

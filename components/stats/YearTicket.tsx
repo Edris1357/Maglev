@@ -179,7 +179,7 @@ const makeTicketStyles = (c: ThemeColors) =>
     summary: { ...type.body, fontSize: type.size.sm, color: c.textMuted, marginBottom: spacing.xs },
     row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: 4, borderTopWidth: 1, borderTopColor: c.borderStrong },
     rowL: { ...type.mono, fontSize: type.size.xs, color: c.textMuted },
-    rowV: { ...type.mono, fontSize: type.size.xs, color: c.text, flexShrink: 1, textAlign: 'right' },
+    rowV: { ...type.mono, fontSize: type.size.xs, color: c.text, flexShrink: 1, textAlign: 'left' },
     perf: { width: 2, backgroundColor: c.borderStrong, opacity: 0.6 },
     stub: { width: 84, padding: spacing.sm, alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
     yr: { ...type.mono, fontSize: type.size.lg, color: c.text },

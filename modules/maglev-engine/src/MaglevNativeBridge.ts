@@ -125,7 +125,7 @@ function withDebugMessage<T>(res: T): T {
   return res;
 }
 
-const VIDEO_SITES_OFF = "Video sites aren't available in this build.";
+const VIDEO_SITES_OFF = "سایت‌های ویدیویی در این نسخه در دسترس نیستند.";
 
 const unavailable = (message: string, code: EngineErrorCode = 'ENGINE_UNAVAILABLE'): EngineResult<any> => ({
   ok: false,
@@ -371,7 +371,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
         const w = (res as { configWarning?: unknown }).configWarning;
         this.warning = typeof w === 'string' && w ? w : null;
         this.bind(null, true);
-        return this.markReady('Native engine running.', false);
+        return this.markReady('موتور نیتیو در حال اجراست.', false);
       }
       if (res.code !== 'ENGINE_UNAVAILABLE') {
         this.setState({ status: { kind: 'unavailable', message: res.debugMessage, code: res.code } });
@@ -379,7 +379,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
       }
       return this.fallbackOrFail(res.debugMessage, config);
     }
-    return this.fallbackOrFail("The downloader isn't installed in this build.", config);
+    return this.fallbackOrFail("دانلودر در این نسخه نصب نشده است.", config);
   }
 
   private async fallbackOrFail(reason: string, config: NativeConfig): Promise<EngineResult> {
@@ -388,7 +388,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
       console.warn(`[Maglev] ${reason} Falling back to the simulator engine.`);
       this.bind(sim, false);
       await sim.init(config);
-      return this.markReady('Simulator engine (no real transfers).', true);
+      return this.markReady('موتور شبیه‌ساز (بدون انتقال واقعی).', true);
     }
     this.impl = null;
     this.setState({ status: { kind: 'unavailable', message: reason } });
@@ -449,7 +449,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
     try {
       const fn = NativeModule?.[method];
       if (typeof fn !== 'function') {
-        return unavailable(`Native method "${method}" is missing.`) as T;
+        return unavailable(`روش نیتیو «${method}» نیست.`) as T;
       }
       const raw = await fn.apply(NativeModule, args);
       return withDebugMessage(camelizeKeys<T>(raw));
@@ -472,7 +472,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
       this.restartPromise = (async () => {
         const res = await this.callNative<EngineResult>('init', config);
         if (!res.ok) return res; // The caller shows the reason with a "Start the downloader" action; screens stay where they are.
-        this.setState({ status: { kind: 'ready', message: 'Native engine running.', simulated: false } });
+        this.setState({ status: { kind: 'ready', message: 'موتور نیتیو در حال اجراست.', simulated: false } });
         if (this.lastSettings) await this.pushGovernanceAndLimits(this.lastSettings, config);
         return res;
       })().finally(() => {
@@ -522,7 +522,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
       }
     }
     return (this.startPromise === null && this.status.kind === 'starting'
-      ? unavailable('The downloader is not running.', 'NOT_INITIALIZED')
+      ? unavailable('دانلودر در حال اجرا نیست.', 'NOT_INITIALIZED')
       : unavailable(this.status.message)) as T;
   }
 
@@ -739,7 +739,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
   ): Promise<EngineResult<{ url: string; userAgent: string }>> {
     if (NativeModule) return this.callNative('resolveFreshStreamLink', frameUrl, foundUrl, userAgent, options.cookie ?? null, options.referer ?? null, timeoutMs);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Maglev can't read that page here.", 'NOT_FOUND') as EngineResult<{ url: string; userAgent: string }>);
+    if (!sim) return Promise.resolve(unavailable("برنامه اینجا نمی‌تواند آن صفحه را بخواند.", 'NOT_FOUND') as EngineResult<{ url: string; userAgent: string }>);
     return sim.resolveFreshStreamLink(frameUrl, foundUrl, userAgent, options, timeoutMs);
   }
   public addDownload(url: string, options: DownloadOptions = {}): Promise<EngineResult<{ id: string }>> {
@@ -775,43 +775,43 @@ export class MaglevEngineBridge implements MaglevEngineApi {
   public videoQueueStart(queue: VideoQueueRequest): Promise<EngineResult<{ id: string }>> {
     if (NativeModule) return this.callNative('videoQueueStart', queue);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Video sites aren't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ id: string }>);
+    if (!sim) return Promise.resolve(unavailable("سایت‌های ویدیویی در این نسخه در دسترس نیستند.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ id: string }>);
     return sim.videoQueueStart(queue);
   }
   public linkQueueStart(req: LinkQueueRequest): Promise<EngineResult<{ id: string }>> {
     if (NativeModule) return this.callNative('linkQueueStart', req);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Adding links isn't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ id: string }>);
+    if (!sim) return Promise.resolve(unavailable("افزودن پیوند در این نسخه در دسترس نیست.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ id: string }>);
     return sim.linkQueueStart(req);
   }
   public linkQueueUndo(id: string): Promise<EngineResult<{}>> {
     if (NativeModule) return this.callNative('linkQueueUndo', id);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Adding links isn't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{}>);
+    if (!sim) return Promise.resolve(unavailable("افزودن پیوند در این نسخه در دسترس نیست.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{}>);
     return sim.linkQueueUndo(id);
   }
   public linkQueueGet(id: string): Promise<EngineResult<{ queue: VideoQueue }>> {
     if (NativeModule) return this.callNative('linkQueueGet', id);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Adding links isn't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ queue: VideoQueue }>);
+    if (!sim) return Promise.resolve(unavailable("افزودن پیوند در این نسخه در دسترس نیست.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ queue: VideoQueue }>);
     return sim.linkQueueGet(id);
   }
   public linkShareTake(id: string): Promise<EngineResult<{ text: string }>> {
     if (NativeModule) return this.callNative('linkShareTake', id);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Adding links isn't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ text: string }>);
+    if (!sim) return Promise.resolve(unavailable("افزودن پیوند در این نسخه در دسترس نیست.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ text: string }>);
     return sim.linkShareTake(id);
   }
   public videoQueueStop(id: string): Promise<EngineResult<{}>> {
     if (NativeModule) return this.callNative('videoQueueStop', id);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Video sites aren't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{}>);
+    if (!sim) return Promise.resolve(unavailable("سایت‌های ویدیویی در این نسخه در دسترس نیستند.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{}>);
     return sim.videoQueueStop(id);
   }
   public videoQueueStartAll(id: string): Promise<EngineResult<{ started: number }>> {
     if (NativeModule) return this.callNative('videoQueueStartAll', id);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Video sites aren't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ started: number }>);
+    if (!sim) return Promise.resolve(unavailable("سایت‌های ویدیویی در این نسخه در دسترس نیستند.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ started: number }>);
     return sim.videoQueueStartAll(id);
   }
   // Sign-in for video sites. Like the other video-site calls they skip `route`; the simulator has no account to use.
@@ -863,19 +863,19 @@ export class MaglevEngineBridge implements MaglevEngineApi {
   public videoWorkList(): Promise<EngineResult<{ queues: VideoQueue[]; jobs: VideoJob[] }>> {
     if (NativeModule) return this.callNative('videoWorkList');
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Video sites aren't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ queues: VideoQueue[]; jobs: VideoJob[] }>);
+    if (!sim) return Promise.resolve(unavailable("سایت‌های ویدیویی در این نسخه در دسترس نیستند.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{ queues: VideoQueue[]; jobs: VideoJob[] }>);
     return sim.videoWorkList();
   }
   public videoWorkDismiss(id: string): Promise<EngineResult<{}>> {
     if (NativeModule) return this.callNative('videoWorkDismiss', id);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Video sites aren't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{}>);
+    if (!sim) return Promise.resolve(unavailable("سایت‌های ویدیویی در این نسخه در دسترس نیستند.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{}>);
     return sim.videoWorkDismiss(id);
   }
   public videoWorkCancel(id: string): Promise<EngineResult<{}>> {
     if (NativeModule) return this.callNative('videoWorkCancel', id);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("Video sites aren't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{}>);
+    if (!sim) return Promise.resolve(unavailable("سایت‌های ویدیویی در این نسخه در دسترس نیستند.", 'VIDEO_SITES_UNAVAILABLE') as EngineResult<{}>);
     return sim.videoWorkCancel(id);
   }
   public async videoSitesVersion(): Promise<string | null> {
@@ -913,7 +913,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
     if (!NativeModule || typeof NativeModule.videoSitesUpdate !== 'function') {
       const sim = simulatorIfAllowed();
       if (sim) return sim.videoSitesUpdate();
-      return unavailable("Video sites aren't available in this build.", 'VIDEO_SITES_UNAVAILABLE') as R;
+      return unavailable("سایت‌های ویدیویی در این نسخه در دسترس نیستند.", 'VIDEO_SITES_UNAVAILABLE') as R;
     }
     return this.callNative<R>('videoSitesUpdate');
   }
@@ -1110,7 +1110,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
   private updateCall<T>(method: string, ...args: unknown[]): Promise<T> {
     if (NativeModule) return this.callNative<T>(method, ...args);
     const sim = simulatorIfAllowed();
-    if (!sim) return Promise.resolve(unavailable("The downloader isn't installed in this build.") as T);
+    if (!sim) return Promise.resolve(unavailable("دانلودر در این نسخه نصب نشده است.") as T);
     return (sim as unknown as Record<string, (...a: unknown[]) => Promise<T>>)[method](...args);
   }
   // ---- subtitles -------------------------------------------
@@ -1119,7 +1119,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
   private async subtitleCall<T>(method: 'subtitleHash' | 'saveSubtitle' | 'unzipSubtitles', ...args: unknown[]): Promise<T> {
     if (NativeModule) {
       const fn = NativeModule[method];
-      if (typeof fn !== 'function') throw subtitleError('UNSUPPORTED', `Native method "${method}" is missing.`);
+      if (typeof fn !== 'function') throw subtitleError('UNSUPPORTED', `روش نیتیو «${method}» نیست.`);
       try {
         return (await fn.apply(NativeModule, args)) as T;
       } catch (e: any) {
@@ -1128,7 +1128,7 @@ export class MaglevEngineBridge implements MaglevEngineApi {
       }
     }
     const sim = simulatorIfAllowed();
-    if (!sim) throw subtitleError('UNSUPPORTED', "The downloader isn't installed in this build.");
+    if (!sim) throw subtitleError('UNSUPPORTED', "دانلودر در این نسخه نصب نشده است.");
     return (sim[method] as (...a: unknown[]) => Promise<T>).apply(sim, args);
   }
   public subtitleHash(pathOrUri: string): Promise<SubtitleHashResult> {

@@ -7,8 +7,8 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   else { root.MaglevDownload = api; if (typeof document !== 'undefined') api.init(); }
 })(typeof self !== 'undefined' ? self : this, function () {
-  var API = 'https://api.github.com/repos/Kaos599/Maglev/releases?per_page=6';
-  var ALL_RELEASES = 'https://github.com/Kaos599/Maglev/releases';
+  var API = 'https://api.github.com/repos/Edris1357/Maglev/releases?per_page=6';
+  var ALL_RELEASES = 'https://github.com/Edris1357/Maglev/releases';
   var CACHE_KEY = 'maglev-releases-v1';
   var TIMEOUT_MS = 5000;
   var BASE = ''; // folder this script was loaded from, for the QR image (set in the browser)

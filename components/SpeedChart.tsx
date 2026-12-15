@@ -41,15 +41,15 @@ function SpeedChartBase({ downBps, upBps, sampleId }: SpeedChartProps) {
     <View
       style={styles.card}
       accessible
-      accessibilityLabel={`Speed. Download ${formatSpeed(downBps)}, upload ${formatSpeed(upBps)}`}
+      accessibilityLabel={`سرعت. دانلود ${formatSpeed(downBps)}، بارگذاری ${formatSpeed(upBps)}`}
     >
       <View style={styles.header}>
-        <Text style={styles.title}>Speed</Text>
-        <Text style={styles.peak}>Peak {formatSpeed(peak === 1 ? 0 : peak)}</Text>
+        <Text style={styles.title}>سرعت</Text>
+        <Text style={styles.peak}>اوج {formatSpeed(peak === 1 ? 0 : peak)}</Text>
       </View>
       <View style={styles.plot}>
         {history.length === 0 ? (
-          <Text style={styles.empty}>Collecting…</Text>
+          <Text style={styles.empty}>در حال جمع‌آوری…</Text>
         ) : (
           history.map((s, i) => (
             <View key={i} style={styles.col}>
@@ -62,11 +62,11 @@ function SpeedChartBase({ downBps, upBps, sampleId }: SpeedChartProps) {
       <View style={styles.legend}>
         <View style={styles.legendItem}>
           <View style={[styles.swatch, { backgroundColor: colors.download }]} />
-          <Text style={[styles.legendText, { color: colors.download }]}>Down {formatSpeed(downBps)}</Text>
+          <Text style={[styles.legendText, { color: colors.download }]}>دانلود {formatSpeed(downBps)}</Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.swatch, { backgroundColor: colors.upload }]} />
-          <Text style={[styles.legendText, { color: colors.upload }]}>Up {formatSpeed(upBps)}</Text>
+          <Text style={[styles.legendText, { color: colors.upload }]}>بارگذاری {formatSpeed(upBps)}</Text>
         </View>
       </View>
     </View>
@@ -96,7 +96,7 @@ const makeStyles = (c: ThemeColors) =>
       borderRadius: radius.md,
       padding: spacing.xs,
     },
-    empty: { ...type.body, fontSize: type.size.sm, color: c.textMuted, alignSelf: 'center', marginLeft: spacing.sm },
+    empty: { ...type.body, fontSize: type.size.sm, color: c.textMuted, alignSelf: 'center', marginStart: spacing.sm },
     col: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'flex-end', gap: 1 },
     barDown: { flex: 1, backgroundColor: c.download, borderRadius: 1 },
     barUp: { flex: 1, backgroundColor: c.upload, borderRadius: 1 },

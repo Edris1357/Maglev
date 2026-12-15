@@ -46,12 +46,12 @@ async function main() {
   {
     const out = diskAdvice([cand('a', L1080, 12 * GB)], base({ freeBytes: undefined }));
     check('unknown free space gives U1 and nothing that needs admission', JSON.stringify(rulesOf(out)) === '["U1"]', JSON.stringify(rulesOf(out)));
-    check('U1 text says free space is unknown', /don't know how much space is free/.test(find(out, 'U1')?.text ?? ''));
+    check('U1 text says free space is unknown', /نمی‌دانم چقدر فضا آزاد است/.test(find(out, 'U1')?.text ?? ''));
   }
   {
     const out = diskAdvice([cand('a', L1080, 12 * GB)], base({ pendingNeed: undefined }));
     check('unknown pending need gives U1', has(out, 'U1') && !has(out, 'R1'));
-    check('U1 text says other downloads are unknown', /what your other downloads still need/.test(find(out, 'U1')?.text ?? ''));
+    check('U1 text says other downloads are unknown', /دانلودهای دیگرتان هنوز چقدر نیاز دارند/.test(find(out, 'U1')?.text ?? ''));
   }
   {
     const out = diskAdvice([cand('a', L1080, undefined)], base());
@@ -109,8 +109,8 @@ async function main() {
     const out = diskAdvice([cand('a', L1080, size)], base());
     const r1 = find(out, 'R1');
     check('R1 is emitted for DoesntFit', !!r1);
-    check('R1 states the need in formatBytes', r1 && r1.text.includes(`needs ${f(size)}`), r1?.text);
-    check('R1 states the budget in formatBytes', r1 && r1.text.includes(`only ${f(B10)} is free`), r1?.text);
+    check('R1 states the need in formatBytes', r1 && r1.text.includes(`به ${f(size)} نیاز دارد`), r1?.text);
+    check('R1 states the budget in formatBytes', r1 && r1.text.includes(`فقط ${f(B10)} برایش آزاد است`), r1?.text);
     check('R1 has no action (never "add anyway")', r1 && r1.action === undefined);
   }
 
@@ -122,7 +122,7 @@ async function main() {
     const r2 = find(out, 'R2');
     check('R2 picks the largest count that is Fits (boundary at budget - 1 GB)', r2 && r2.action?.count === 5, JSON.stringify(r2));
     check('R2 action selects episodes, not sequential', r2 && r2.action.kind === 'select_episodes' && r2.action.sequential === false);
-    check('R2 text says the episodes fit with formatBytes', r2 && r2.text.includes(`These 5 episodes fit (${f(5 * GB)})`), r2?.text);
+    check('R2 text says the episodes fit with formatBytes', r2 && r2.text.includes(`این ۵ قسمت جا می‌شوند (${f(5 * GB)})`), r2?.text);
   }
   {
     const out = diskAdvice([cand('p', PACK, 10 * GB, 10)], base({ freeBytes: 6 * GB }));
@@ -147,7 +147,7 @@ async function main() {
     const out = diskAdvice([cand('a', L1080, 12 * GB), cand('b', X265_1080, 6 * GB)], base());
     const r3 = find(out, 'R3');
     check('R3 prefers a same-title x265 copy that fits', r3 && r3.action?.candidateId === 'b', JSON.stringify(r3));
-    check('R3 text states the saving from real sizes (50%)', r3 && r3.text.includes('x265') && r3.text.includes('50% smaller'), r3?.text);
+    check('R3 text states the saving from real sizes (50%)', r3 && r3.text.includes('x265') && r3.text.includes('۵۰٪ کوچک‌تر'), r3?.text);
   }
   {
     const out = diskAdvice([cand('a', L1080, 12 * GB), cand('b', X265_1080, 12.5 * GB)], base());
@@ -180,7 +180,7 @@ async function main() {
     const out = diskAdvice([cand('a', L1080, 12 * GB), cand('b', L720, 4 * GB)], base());
     const r4 = find(out, 'R4');
     check('R4 steps down to a fitting 720p copy', r4 && r4.action?.candidateId === 'b', JSON.stringify(r4));
-    check('R4 text names 720p with real saving (67%)', r4 && r4.text.includes('720p') && r4.text.includes('67% smaller'), r4?.text);
+    check('R4 text names 720p with real saving (67%)', r4 && r4.text.includes('۷۲۰p') && r4.text.includes('۶۷٪ کوچک‌تر'), r4?.text);
   }
   {
     const out = diskAdvice([cand('a', L1080, 12 * GB), cand('b', L720, 9.5 * GB)], base());
@@ -206,7 +206,7 @@ async function main() {
     const out = diskAdvice([cand('a', L1080, size)], base({ finished }));
     const r5 = find(out, 'R5');
     const shortfall = size - B10;
-    check('R5 states the amount to free as -leftAfter', r5 && r5.text.includes(`free up ${f(shortfall)}`), r5?.text);
+    check('R5 states the amount to free as -leftAfter', r5 && r5.text.includes(`برای جا شدن، ${f(shortfall)} آزاد کنید`), r5?.text);
     check('R5 lists the biggest finished download first', r5?.action?.items[0]?.id === 'big', JSON.stringify(r5?.action));
     check('R5 marks the item that covers the shortfall', r5?.action?.items[0]?.coversShortfall === true && r5.action.items[1].coversShortfall === false);
     check('R5 action carries age in days', r5?.action?.items[0]?.ageDays === 5);
@@ -214,7 +214,7 @@ async function main() {
   {
     const out = diskAdvice([cand('a', L1080, 12 * GB)], base({ finished: [{ id: 'x', name: 'Mystery' }] }));
     const r5 = find(out, 'R5');
-    check('R5 says size and age are unknown when they are', r5 && r5.text.includes('size unknown') && r5.text.includes('age unknown'), r5?.text);
+    check('R5 says size and age are unknown when they are', r5 && r5.text.includes('حجم نامعلوم') && r5.text.includes('سن نامعلوم'), r5?.text);
   }
   {
     const out = diskAdvice([cand('a', L1080, 12 * GB)], base());
@@ -223,7 +223,7 @@ async function main() {
   {
     const out = diskAdvice([cand('a', L1080, B10 - GB / 2)], base({ finished: [{ id: 'x', name: 'Done', sizeBytes: GB, ageDays: 2 }] }));
     const r5 = find(out, 'R5');
-    check('R5 also applies to Tight, with a softer line', r5 && r5.text.startsWith('You could remove') && !r5.text.includes('free up'), r5?.text);
+    check('R5 also applies to Tight, with a softer line', r5 && r5.text.startsWith('می‌توانید یک دانلود تمام‌شده را حذف کنید') && !r5.text.includes('آزاد کنید'), r5?.text);
   }
   {
     const out = diskAdvice([cand('a', L1080, 5 * GB)], base({ finished: [{ id: 'x', name: 'Done', sizeBytes: GB, ageDays: 2 }] }));
@@ -234,7 +234,7 @@ async function main() {
   console.log('R6');
   {
     const out = diskAdvice([cand('a', L1080, 12 * GB)], base({ storage: { onSdCard: true } }));
-    check('R6 offers Move for an SD card folder', find(out, 'R6')?.action?.kind === 'move_storage' && /SD card/.test(find(out, 'R6').text));
+    check('R6 offers Move for an SD card folder', find(out, 'R6')?.action?.kind === 'move_storage' && /کارت SD/.test(find(out, 'R6').text));
   }
   {
     const out = diskAdvice([cand('a', L1080, 12 * GB)], base({ storage: { hasRoomElsewhere: true } }));
@@ -254,8 +254,8 @@ async function main() {
   {
     const out = diskAdvice([cand('a', L1080, B10 - GB / 2)], base());
     const r7 = find(out, 'R7');
-    check('R7 uses the add-sheet warning', r7 && r7.text.startsWith('This leaves under 1 GB free'), r7?.text);
-    check('R7 states leftAfter with formatBytes', r7 && r7.text.includes(`(${f(GB / 2)} left)`), r7?.text);
+    check('R7 uses the add-sheet warning', r7 && r7.text.startsWith('این کار کمتر از ۱ گیگابایت آزاد می‌گذارد'), r7?.text);
+    check('R7 states leftAfter with formatBytes', r7 && r7.text.includes(`(${f(GB / 2)} می‌ماند)`), r7?.text);
     check('R7 has no action without a smaller fitting option', r7 && r7.action === undefined);
   }
   {
@@ -273,7 +273,7 @@ async function main() {
     const out = diskAdvice([cand('a', L1080, 6 * GB)], base({ stagingFactor: 2 }));
     const r8 = find(out, 'R8');
     check('R8 fires when doubling the need makes the fit worse', !!r8);
-    check('R8 states both needs with formatBytes', r8 && r8.text.includes(`needs ${f(12 * GB)} here and ${f(6 * GB)} in the default folder`), r8?.text);
+    check('R8 states both needs with formatBytes', r8 && r8.text.includes(`اینجا به ${f(12 * GB)} و در پوشهٔ پیش‌فرض به ${f(6 * GB)} نیاز دارد`), r8?.text);
     check('R8 action is the folder change as advice', r8 && r8.action?.kind === 'change_folder' && r8.action.to === 'default');
   }
   {
@@ -290,11 +290,11 @@ async function main() {
   {
     const out = diskAdvice([cand('a', L1080, 5 * GB)], base({ pendingNeed: Math.round(4.2 * GB), unfinishedCount: 2 }));
     const r9 = find(out, 'R9');
-    check('R9 says the other downloads still need their space', r9 && r9.text === `Your other 2 downloads still need ${f(Math.round(4.2 * GB))}.`, r9?.text);
+    check('R9 says the other downloads still need their space', r9 && r9.text === `۲ دانلود دیگرتان هنوز نیاز دارند به ${f(Math.round(4.2 * GB))}.`, r9?.text);
   }
   {
     const out = diskAdvice([cand('a', L1080, 5 * GB)], base({ pendingNeed: Math.round(4.2 * GB), unfinishedCount: 1 }));
-    check('R9 uses the singular for one download', find(out, 'R9')?.text.startsWith('Your other download still needs'), find(out, 'R9')?.text);
+    check('R9 uses the singular for one download', find(out, 'R9')?.text.startsWith('دانلود دیگرتان هنوز نیاز دارد به'), find(out, 'R9')?.text);
   }
   {
     const out = diskAdvice([cand('a', L1080, 1 * GB)], base({ pendingNeed: Math.round(4.2 * GB), unfinishedCount: 2 }));
@@ -336,7 +336,7 @@ async function main() {
     const out = diskAdvice([cand('a', X265_2160, 14 * GB), cand('b', L1080, 6 * GB)], base());
     const r11 = find(out, 'R11');
     check('R11 offers 1080p on a phone when the best result is 4K', r11 && r11.action?.candidateId === 'b', JSON.stringify(r11));
-    check('R11 states both sizes with formatBytes', r11 && r11.text.includes(`${f(6 * GB)}, against ${f(14 * GB)} for 4K`), r11?.text);
+    check('R11 states both sizes with formatBytes', r11 && r11.text.includes(`${f(6 * GB)} است، در برابر ${f(14 * GB)} برای 4K`), r11?.text);
   }
   {
     const out = diskAdvice([cand('a', X265_2160, 14 * GB), cand('b', L1080, 6 * GB)], base({ profile: 'tv' }));
@@ -356,7 +356,7 @@ async function main() {
   {
     const out = diskAdvice([cand('a', LOSSLESS_1080, 4 * GB), cand('b', AAC_1080, 3 * GB)], base());
     const r12 = find(out, 'R12');
-    check('R12 says the lossless audio adds bytes a phone cannot use', r12 && r12.text.includes('lossless') && r12.text.includes("phone can't use"), r12?.text);
+    check('R12 says the lossless audio adds bytes a phone cannot use', r12 && r12.text.includes('بدون افت کیفیت') && r12.text.includes('گوشی نمی‌تواند از آن صدای اضافه استفاده کند'), r12?.text);
     check('R12 prefers a copy with AAC or Dolby Digital Plus', r12 && r12.action?.candidateId === 'b', JSON.stringify(r12));
   }
   {

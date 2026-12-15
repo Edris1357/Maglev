@@ -4,6 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, spacing, type } from '../constants/theme';
 import { IconButton } from './ui';
 import { EdrisMark } from './brand/EdrisMark';
+import { toFaDigits } from '../constants/format';
 
 export interface HeaderSelection {
   count: number;
@@ -28,13 +29,13 @@ export function HeaderBar({ actions, selection }: HeaderBarProps) {
   if (selection) {
     return (
       <View style={styles.bar}>
-        <IconButton icon="close" accessibilityLabel="Exit selection" onPress={selection.onClose} />
+        <IconButton icon="close" accessibilityLabel="خروج از انتخاب" onPress={selection.onClose} />
         <Text style={styles.selectedText} accessibilityLiveRegion="polite">
-          {`${selection.count} selected`}
+          {`${toFaDigits(selection.count)} انتخاب شده`}
         </Text>
         <IconButton
           icon="select"
-          accessibilityLabel={selection.allSelected ? 'All selected' : 'Select all'}
+          accessibilityLabel={selection.allSelected ? 'همه انتخاب شدند' : 'انتخاب همه'}
           selected={selection.allSelected}
           color={selection.allSelected ? colors.accentText : colors.text}
           onPress={selection.onSelectAll}
@@ -47,15 +48,20 @@ export function HeaderBar({ actions, selection }: HeaderBarProps) {
     <View style={styles.bar}>
       <View style={styles.brand}>
         <EdrisMark size={34} />
-        <Text
-          style={styles.brandTitle}
-          accessibilityRole="header"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
-        >
-          Edris Downloader
-        </Text>
+        <View style={styles.brandText}>
+          <Text
+            style={styles.brandTitle}
+            accessibilityRole="header"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
+            Edris Downloader
+          </Text>
+          <Text style={styles.brandSubtitle} numberOfLines={1}>
+            دانلودر ادریس
+          </Text>
+        </View>
       </View>
       <View style={styles.actions}>{actions}</View>
     </View>
@@ -74,8 +80,10 @@ const makeStyles = (c: ThemeColors) =>
       borderBottomColor: c.border,
     },
     // zIndex: the mark flies over the action buttons when tapped.
-    brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingLeft: spacing.sm, zIndex: 1 },
-    brandTitle: { ...type.brand, fontSize: type.size.xl, letterSpacing: 0.2, color: c.text, flexShrink: 1 },
+    brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingStart: spacing.sm, zIndex: 1 },
+    brandText: { flex: 1, flexShrink: 1, justifyContent: 'center' },
+    brandTitle: { ...type.brand, fontSize: type.size.xl, letterSpacing: 0.2, color: c.text, flexShrink: 1, textAlign: 'right' },
+    brandSubtitle: { ...type.body, fontSize: type.size.xs, color: c.textMuted, flexShrink: 1, textAlign: 'right' },
     actions: { flexDirection: 'row', alignItems: 'center' },
-    selectedText: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, flex: 1, marginLeft: spacing.xs },
+    selectedText: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, flex: 1, marginStart: spacing.xs },
   });

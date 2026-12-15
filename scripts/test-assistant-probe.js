@@ -40,7 +40,7 @@ async function main() {
   check('bearer key in the header', seen.init.headers.Authorization === 'Bearer sk-secret');
   check('no attribution headers to a non-OpenRouter provider', !('HTTP-Referer' in seen.init.headers) && !('X-Title' in seen.init.headers));
   await probeModel({ ...INPUT, preset: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1' }, spy);
-  check('OpenRouter probe sends attribution', seen.init.headers['HTTP-Referer'] === 'https://github.com/Kaos599/Maglev' && seen.init.headers['X-Title'] === 'Maglev' && seen.init.headers.Authorization === 'Bearer sk-secret');
+  check('OpenRouter probe sends attribution', seen.init.headers['HTTP-Referer'] === 'https://github.com/Edris1357/Maglev' && seen.init.headers['X-Title'] === 'Maglev' && seen.init.headers.Authorization === 'Bearer sk-secret');
   const body = JSON.parse(seen.init.body);
   check('model is sent', body.model === 'gpt-5-nano');
   check('non-streaming', body.stream === false);
@@ -100,9 +100,9 @@ async function main() {
   const m1 = reduceProvider(testing, ok);
   check('PROBE_OK event is accepted by the machine (ready + storeKey)', m1.state.kind === 'ready' && m1.effects[0].type === 'storeKey');
   const m2 = reduceProvider(testing, await run(res(401, {})));
-  check('401 event -> invalid with the bad-key copy', m2.state.kind === 'invalid' && /didn't accept this key/.test(m2.state.reason));
+  check('401 event -> invalid with the bad-key copy', m2.state.kind === 'invalid' && /این کلید را قبول نکرد/.test(m2.state.reason));
   const m3 = reduceProvider(testing, await run(res(200, { choices: [{ message: { content: 'x' } }] })));
-  check('no tool support -> invalid', m3.state.kind === 'invalid' && /can't work with Maglev's actions/.test(m3.state.reason));
+  check('no tool support -> invalid', m3.state.kind === 'invalid' && /با کارهای برنامه سازگار نیست/.test(m3.state.reason));
 
   // ---- PKCE ----
   console.log('pkce');

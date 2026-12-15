@@ -79,37 +79,37 @@ impl MaglevEngine {
             Some(HEALTH_FILES_MISSING) => {
                 return Err(EngineError::new(
                     ErrorCode::FilesMissing,
-                    "Some files are missing. Choose what to do with them first.",
+                    "بعضی فایل‌ها نیستند. اول مشخص کنید با آن‌ها چه شود.",
                 ))
             }
             Some(HEALTH_FILES_CHANGED) => {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "Files were changed after downloading. Recheck them first.",
+                    "فایل‌ها پس از دانلود عوض شدند. اول دوباره بررسی‌شان کنید.",
                 ))
             }
             Some(HEALTH_FILES_FOREIGN) => {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "Files from an earlier install are in this folder. Choose a folder first.",
+                    "فایل‌های نصب قبلی در این پوشه‌اند. اول پوشه‌ای انتخاب کنید.",
                 ))
             }
             Some(HEALTH_FILES_MISMATCH) => {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "Some files here are different. Choose what to do with them first.",
+                    "بعضی فایل‌های اینجا متفاوت‌اند. اول مشخص کنید با آن‌ها چه شود.",
                 ))
             }
             Some(HEALTH_STORAGE_UNAVAILABLE) => {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "The SD card isn't there.",
+                    "کارت SD سر جایش نیست.",
                 ))
             }
             Some(_) => {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "No one is sharing this yet. Tap Keep trying.",
+                    "هنوز کسی این را اشتراک نمی‌گذارد. «به تلاش ادامه بده» را بزنید.",
                 ))
             }
         }
@@ -219,7 +219,7 @@ impl MaglevEngine {
         if self.moves.lock().contains_key(id) {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "This torrent is moving. Wait for the move to finish.",
+                "این تورنت در حال جابه‌جایی است. صبر کنید جابه‌جایی تمام شود.",
             ));
         }
         Ok(())
@@ -252,7 +252,7 @@ impl MaglevEngine {
     ) -> Result<(), EngineError> {
         let bytes = h
             .with_metadata(|m| m.torrent_bytes.clone())
-            .map_err(|_| EngineError::internal("This torrent has no info to check yet"))?;
+            .map_err(|_| EngineError::internal("این تورنت هنوز اطلاعاتی برای بررسی ندارد"))?;
         let only_files = h.only_files();
         let picked = folder.is_some();
         let folder = folder.unwrap_or_else(|| h.output_folder().to_string_lossy().into_owned());
@@ -274,7 +274,7 @@ impl MaglevEngine {
             } else {
                 EngineError::new(
                     ErrorCode::Permission,
-                    "A file in this torrent's folder is bigger than the torrent's file of the same name. Maglev left it alone.",
+                    "فایلی در پوشهٔ این تورنت از فایل هم‌نام تورنت بزرگ‌تر است. دانلودر ادریس دستش نزد.",
                 )
             });
         }
@@ -348,7 +348,7 @@ impl MaglevEngine {
                         if raw.contains("could not delete files") {
                             EngineError::new(
                                 ErrorCode::Permission,
-                                "The torrent was removed, but some files couldn't be deleted",
+                                "تورنت حذف شد، ولی بعضی فایل‌ها پاک نشدند",
                             )
                         } else {
                             let (code, message) = classify_runtime_error(&raw);
@@ -378,15 +378,15 @@ impl MaglevEngine {
         self.reject_if_moving(&id)?;
         let h = self.find(hash).ok_or_else(EngineError::not_found)?;
         let indices: Vec<u32> = serde_json::from_str(indices_json)
-            .map_err(|_| EngineError::internal("The file selection couldn't be read"))?;
+            .map_err(|_| EngineError::internal("انتخاب فایل خوانده نشد"))?;
         let set: HashSet<usize> = indices.into_iter().map(|i| i as usize).collect();
         self.run(OP_TIMEOUT, async {
             self.session.update_only_files(&h, &set).await.map_err(|e| {
                 let raw = format!("{e:#}");
                 if raw.contains("invalid value") {
-                    EngineError::new(ErrorCode::NotFound, "One of those files isn't in the torrent")
+                    EngineError::new(ErrorCode::NotFound, "یکی از آن فایل‌ها در تورنت نیست")
                 } else {
-                    EngineError::internal("Couldn't change the file selection right now. Try again in a moment.")
+                    EngineError::internal("الان انتخاب فایل عوض نشد. کمی بعد دوباره تلاش کنید.")
                 }
             })
         })??;
@@ -465,11 +465,11 @@ impl MaglevEngine {
                         if raw.contains("invalid value") {
                             EngineError::new(
                                 ErrorCode::InvalidSource,
-                                "One of those files isn't in the torrent",
+                                "یکی از آن فایل‌ها در تورنت نیست",
                             )
                         } else {
                             EngineError::internal(
-                                "Couldn't change the file selection right now. Try again in a moment.",
+                                "الان انتخاب فایل عوض نشد. کمی بعد دوباره تلاش کنید.",
                             )
                         }
                     })
@@ -496,7 +496,7 @@ impl MaglevEngine {
         self.reject_if_moving(&id)?;
         let h = self.find(hash).ok_or_else(EngineError::not_found)?;
         let indices: Vec<u32> = serde_json::from_str(indices_json)
-            .map_err(|_| EngineError::new(ErrorCode::InvalidSource, "The file choices couldn't be read"))?;
+            .map_err(|_| EngineError::new(ErrorCode::InvalidSource, "انتخاب‌های فایل خوانده نشد"))?;
         let (valid, file_count): (Vec<usize>, usize) = h
             .with_metadata(|m| {
                 (
@@ -531,7 +531,7 @@ impl MaglevEngine {
         let busy = || {
             EngineError::new(
                 ErrorCode::Unsupported,
-                "Wait until the torrent has been checked, then remove files",
+                "صبر کنید تورنت بررسی شود، بعد فایل‌ها را حذف کنید",
             )
         };
         let freed = self.run(DELETE_TIMEOUT, async {
@@ -580,11 +580,11 @@ impl MaglevEngine {
                     return busy();
                 }
                 if raw.contains("invalid value") {
-                    return EngineError::new(ErrorCode::InvalidSource, "One of those files isn't in the torrent");
+                    return EngineError::new(ErrorCode::InvalidSource, "یکی از آن فایل‌ها در تورنت نیست");
                 }
                 let (code, message) = classify_runtime_error(&raw);
                 if code == ErrorCode::Internal {
-                    EngineError::new(code, "Couldn't delete those files. Try again in a moment.")
+                    EngineError::new(code, "آن فایل‌ها پاک نشدند. کمی بعد دوباره تلاش کنید.")
                 } else {
                     EngineError::new(code, message)
                 }

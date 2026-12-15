@@ -110,10 +110,10 @@ function useMachine<S, E, F>(
 const RESUME_INVITES_CHOICE_MS = 5000;
 
 const TABS = [
-  { value: 'files', label: 'Files' },
-  { value: 'peers', label: 'Peers' },
-  { value: 'trackers', label: 'Trackers' },
-  { value: 'pieces', label: 'Pieces' },
+  { value: 'files', label: 'فایل‌ها' },
+  { value: 'peers', label: 'همتاها' },
+  { value: 'trackers', label: 'ردیاب‌ها' },
+  { value: 'pieces', label: 'قطعه‌ها' },
 ] as const;
 
 interface Notice {
@@ -225,7 +225,7 @@ export default function TorrentDetailScreen() {
           break;
         case 'call':
           if (!id) {
-            send({ type: 'ERR', message: 'Torrent not found.' });
+            send({ type: 'ERR', message: 'تورنت پیدا نشد.' });
             break;
           }
           if (e.fn === 'addTrackers') {
@@ -233,9 +233,9 @@ export default function TorrentDetailScreen() {
               .addTrackers(id, e.urls)
               .then((res) => {
                 if (res.ok) send({ type: 'OK', addedCount: res.added });
-                else send({ type: 'ERR', message: res.debugMessage || "Couldn't add the trackers." });
+                else send({ type: 'ERR', message: res.debugMessage || "ردیاب‌ها اضافه نشدند." });
               })
-              .catch(() => send({ type: 'ERR', message: "Couldn't add the trackers. Try again." }));
+              .catch(() => send({ type: 'ERR', message: "ردیاب‌ها اضافه نشدند. دوباره تلاش کنید." }));
           } else {
             const url = e.url;
             maglevEngine
@@ -245,10 +245,10 @@ export default function TorrentDetailScreen() {
                   setHiddenTrackers((h) => [...h, url]);
                   send({ type: 'OK' });
                 } else {
-                  send({ type: 'ERR', message: res.debugMessage || "Couldn't remove the tracker." });
+                  send({ type: 'ERR', message: res.debugMessage || "ردیاب حذف نشد." });
                 }
               })
-              .catch(() => send({ type: 'ERR', message: "Couldn't remove the tracker." }));
+              .catch(() => send({ type: 'ERR', message: "ردیاب حذف نشد." }));
           }
           break;
         default:
@@ -655,7 +655,7 @@ export default function TorrentDetailScreen() {
     showNotice(res.ok ? { tone: 'info', text: notices.detail.checking } : { tone: 'danger', text: res.debugMessage });
   }, [id, showNotice]);
 
-  // Free up space opens the list of finished downloads, largest first.
+  // آزادکردن فضا opens the list of finished downloads, largest first.
   const handleFreeSpace = useCallback(async () => {
     router.push('/free-space');
   }, [router]);
@@ -839,23 +839,23 @@ export default function TorrentDetailScreen() {
       {snap.state === 'CHECKING' || snap.state === 'INITIALIZING' || snap.state === 'MOVING' || heldByFiles || snap.allSkipped ? null : (
         <IconButton
           icon={btnRunning ? 'pause' : btn?.state === 'ERROR' ? 'retry' : 'play'}
-          accessibilityLabel={btnRunning ? 'Pause' : btn?.state === 'ERROR' ? 'Retry' : 'Resume'}
+          accessibilityLabel={btnRunning ? 'توقف موقت' : btn?.state === 'ERROR' ? 'تلاش دوباره' : 'ادامه'}
           onPress={ruleResume ? handleResumeAnyway : handlePlayPause}
         />
       )}
-      <IconButton icon="more" accessibilityLabel="More options" onPress={() => setMoreOpen(true)} />
+      <IconButton icon="more" accessibilityLabel="گزینه‌های بیشتر" onPress={() => setMoreOpen(true)} />
     </>
   ) : null;
 
   if (!id || status === 'missing') {
     return (
-      <Screen title="Torrent" onBack={goBack}>
+      <Screen title="تورنت" onBack={goBack}>
         <EmptyBlock
           icon="warning"
           error
           title={empty.detail.notFound.title}
           body={empty.detail.notFound.body}
-          primary={{ label: 'Back to transfers', onPress: goBack }}
+          primary={{ label: 'برگشت به دانلودها', onPress: goBack }}
         />
       </Screen>
     );
@@ -863,12 +863,12 @@ export default function TorrentDetailScreen() {
 
   if (status === 'loading' && !detail) {
     return (
-      <Screen title="Torrent" onBack={goBack}>
+      <Screen title="تورنت" onBack={goBack}>
         <View style={styles.centered} accessibilityLiveRegion="polite">
           <View style={styles.loadingBar}>
-            <ProgressBar indeterminate accessibilityLabel="Loading torrent" />
+            <ProgressBar indeterminate accessibilityLabel="در حال بارگذاری تورنت" />
           </View>
-          <Text style={styles.muted}>Loading…</Text>
+          <Text style={styles.muted}>در حال بارگذاری…</Text>
         </View>
       </Screen>
     );
@@ -876,14 +876,14 @@ export default function TorrentDetailScreen() {
 
   if (status === 'error' && !detail) {
     return (
-      <Screen title="Torrent" onBack={goBack}>
+      <Screen title="تورنت" onBack={goBack}>
         <EmptyBlock
           icon="warning"
           error
           title={empty.detail.loadFailed.title}
           body={error ?? undefined}
-          primary={{ label: 'Retry', onPress: retry }}
-          secondary={{ label: 'Back', onPress: goBack }}
+          primary={{ label: 'تلاش دوباره', onPress: retry }}
+          secondary={{ label: 'برگشت', onPress: goBack }}
         />
       </Screen>
     );
@@ -908,12 +908,12 @@ export default function TorrentDetailScreen() {
   const errorButtons: { action: ErrorAction; label: string; variant: 'primary' | 'secondary' }[] = [];
   if (errorMap) {
     const labels: Record<ErrorAction, string> = {
-      freeSpace: 'Free up space',
-      move: 'Move',
-      pickFolder: 'Pick folder again',
-      filesMissing: 'Recheck',
-      retry: 'Retry',
-      recheck: 'Recheck',
+      freeSpace: 'آزادکردن فضا',
+      move: 'جابه‌جایی',
+      pickFolder: 'انتخاب دوبارهٔ پوشه',
+      filesMissing: 'بررسی دوباره',
+      retry: 'تلاش دوباره',
+      recheck: 'بررسی دوباره',
       none: '',
     };
     if (errorMap.primary !== 'none') errorButtons.push({ action: errorMap.primary, label: labels[errorMap.primary], variant: 'primary' });
@@ -997,7 +997,7 @@ export default function TorrentDetailScreen() {
   const tone =
     snap.state === 'ERROR' ? 'error' : snap.state === 'PAUSED' ? 'paused' : snap.state === 'SEEDING' || snap.state === 'COMPLETED' ? 'seed' : 'download';
 
-  // Every included file is complete, so Open / Share / Open folder show.
+  // Every included file is complete, so Open / Share / بازکردن پوشه show.
   const includedFiles = files.filter((f) => f.included && f.length > 0);
   const allDone = !moving && includedFiles.length > 0 && includedFiles.every((f) => f.progressBytes >= f.length);
   // Files deleted outside Maglev still read as complete until the banner's choice is made, and Open, Share and Open
@@ -1025,9 +1025,9 @@ export default function TorrentDetailScreen() {
 
   const header = (
     <View>
-      {/* The whole name, under back and the actions. While a magnet is still resolving it reads "Torrent", as the header did. */}
+      {/* The whole name, under back and the actions. While a magnet is still resolving it reads "تورنت", as the header did. */}
       <View style={styles.nameRow}>
-        <LongName name={snap.name || 'Torrent'} heading testID="detail-name" />
+        <LongName name={snap.name || 'تورنت'} heading testID="detail-name" />
       </View>
       {snap.sortFallback && snap.sortedInto ? (
         <View style={styles.block}>
@@ -1040,7 +1040,7 @@ export default function TorrentDetailScreen() {
       ) : null}
       {error ? (
         <View style={styles.block}>
-          <Banner tone="warning" title={banners.detail.updatesPaused.title} body={error} actionLabel="Retry" onAction={retry} />
+          <Banner tone="warning" title={banners.detail.updatesPaused.title} body={error} actionLabel="تلاش دوباره" onAction={retry} />
         </View>
       ) : null}
       {healthBanner ? (
@@ -1077,16 +1077,16 @@ export default function TorrentDetailScreen() {
       <ProgressCard
         badge={<StateBadge state={snap.state} label={snap.allSkipped ? ALL_SKIPPED_TEXT : undefined} pausedBy={snap.pausedBy} moveProgress={snap.moveProgress} resumesAt={resumesAt} resolving={resolving} blocks={blockCtx} />}
         percent={formatProgressPercent(frac)}
-        percentLabel={`${(frac * 100).toFixed(1)} percent`}
+        percentLabel={`${(frac * 100).toFixed(1)} درصد`}
         progress={frac}
         tone={tone}
         flow={boosting ? 'boost' : null}
-        barLabel={moving ? 'Move progress' : 'Download progress'}
+        barLabel={moving ? 'پیشرفت جابه‌جایی' : 'پیشرفت دانلود'}
       >
         {compact && snap.state === 'DOWNLOADING' ? <CompactLine down={snap.downBps} up={snap.upBps} etaSecs={snap.etaSecs > 0 ? snap.etaSecs : undefined} bolt={boosting} /> : null}
         {compact && snap.state === 'SEEDING' ? <CompactLine up={snap.upBps} /> : null}
         {limitSummary ? (
-          <View style={styles.limitRow} accessibilityLabel={`Speed limit: ${limitSummary}`}>
+          <View style={styles.limitRow} accessibilityLabel={`محدودیت سرعت: ${limitSummary}`}>
             <PixelIcon name="speed-limit" size={16} color={colors.textMuted} />
             <Text style={styles.limitText}>{limitSummary}</Text>
           </View>
@@ -1173,19 +1173,19 @@ export default function TorrentDetailScreen() {
 
       {snap.oldFolder ? (
         <View style={[styles.block, { gap: spacing.sm }]}>
-          <Text style={styles.muted}>{`The old files are still in ${friendlyPath(snap.oldFolder)}.`}</Text>
-          <Button label="Open folder" icon="folder" variant="secondary" onPress={() => void openOldFolder()} />
+          <Text style={styles.muted}>{`فایل‌های قدیمی هنوز در ${friendlyPath(snap.oldFolder)} هستند.`}</Text>
+          <Button label="بازکردن پوشه" icon="folder" variant="secondary" onPress={() => void openOldFolder()} />
         </View>
       ) : null}
 
       {snap.outputFolder ? (
         <View style={styles.block}>
           <ListRow
-            title="Saved to"
+            title="ذخیره‌شده در"
             value={friendlyPath(snap.outputFolder)}
             icon="folder"
             onPress={() => void openSavedFolder()}
-            accessibilityLabel={`Saved to ${friendlyPath(snap.outputFolder)}. Opens the folder.`}
+            accessibilityLabel={`ذخیره‌شده در ${friendlyPath(snap.outputFolder)}. پوشه را باز می‌کند.`}
           />
         </View>
       ) : null}
@@ -1202,10 +1202,10 @@ export default function TorrentDetailScreen() {
           style={styles.speedRow}
           accessibilityRole="button"
           accessibilityState={{ expanded: speedOpen }}
-          accessibilityLabel={`Speed: down ${formatSpeed(snap.downBps)}, up ${formatSpeed(snap.upBps)}`}
-          accessibilityHint={speedOpen ? 'Hides the chart' : 'Shows the chart'}
+          accessibilityLabel={`سرعت: دانلود ${formatSpeed(snap.downBps)}، بارگذاری ${formatSpeed(snap.upBps)}`}
+          accessibilityHint={speedOpen ? 'نمودار را پنهان می‌کند' : 'نمودار را نشان می‌دهد'}
         >
-          <Text style={styles.speedTitle}>Speed</Text>
+          <Text style={styles.speedTitle}>سرعت</Text>
           <Text style={styles.speedValue} numberOfLines={1}>
             <Text style={{ color: colors.download }}>{`↓ ${formatSpeed(snap.downBps)}`}</Text>
             {' · '}
@@ -1222,7 +1222,7 @@ export default function TorrentDetailScreen() {
       </View>
 
       <View style={styles.tabs}>
-        <SegmentedControl options={TABS} value={tab} onChange={setTab} accessibilityLabel="Detail section" />
+        <SegmentedControl options={TABS} value={tab} onChange={setTab} accessibilityLabel="بخش جزئیات" />
       </View>
       {tab === 'files' && files.length > 1 ? (
         <View style={styles.filterBlock}>
@@ -1261,7 +1261,7 @@ export default function TorrentDetailScreen() {
       {tab === 'trackers' ? (
         <View style={styles.block}>
           <Button
-            label="Add tracker"
+            label="افزودن ردیاب"
             icon="plus"
             variant="secondary"
             fullWidth
@@ -1359,14 +1359,14 @@ export default function TorrentDetailScreen() {
       {selection ? (
         <View style={[styles.selectBar, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
           <View style={styles.selectHead}>
-            <IconButton icon="close" accessibilityLabel="Stop selecting" onPress={() => setSelection(null)} />
+            <IconButton icon="close" accessibilityLabel="توقف انتخاب" onPress={() => setSelection(null)} />
             <Text style={styles.selectCount}>{selection.size} selected</Text>
             {(() => {
-              // With a filter, Select all and Select none act on the files that match, like on Add torrent.
+              // With a filter, انتخاب همه and انتخاب هیچ‌کدام act on the files that match, like on افزودن تورنت.
               const allShown = visibleSelectionFlags(selection, visibleFiles).allVisibleSelected;
               return (
                 <Button
-                  label={allShown ? 'Select none' : 'Select all'}
+                  label={allShown ? 'انتخاب هیچ‌کدام' : 'انتخاب همه'}
                   variant="ghost"
                   accessibilityLabel={
                     hasFileQuery
@@ -1384,20 +1384,20 @@ export default function TorrentDetailScreen() {
           {/* The choices sit in the bar itself: no "Set priority" step and no sheet. Remove asks first. */}
           <View style={styles.selectActions} accessibilityRole="toolbar">
             <View style={styles.selectAction}>
-              <Button label="First" icon="priority-first" variant="secondary" fullWidth
-                accessibilityLabel="Download these first" onPress={() => void applyPriority([...selection], 'first')} />
+              <Button label="اول" icon="priority-first" variant="secondary" fullWidth
+                accessibilityLabel="این‌ها را اول دانلود کن" onPress={() => void applyPriority([...selection], 'first')} />
             </View>
             <View style={styles.selectAction}>
-              <Button label="Normal" icon="download" variant="secondary" fullWidth
-                accessibilityLabel="Download these normally" onPress={() => void applyPriority([...selection], 'normal')} />
+              <Button label="عادی" icon="download" variant="secondary" fullWidth
+                accessibilityLabel="این‌ها را عادی دانلود کن" onPress={() => void applyPriority([...selection], 'normal')} />
             </View>
             <View style={styles.selectAction}>
-              <Button label="Skip" icon="checkbox-empty" variant="secondary" fullWidth
-                accessibilityLabel="Don't download these" onPress={() => void applyPriority([...selection], 'skip')} />
+              <Button label="ردکردن" icon="checkbox-empty" variant="secondary" fullWidth
+                accessibilityLabel="این‌ها را دانلود نکن" onPress={() => void applyPriority([...selection], 'skip')} />
             </View>
             <View style={styles.selectAction}>
-              <Button label="Remove" icon="trash" variant="danger" fullWidth
-                accessibilityLabel="Delete these files from your phone" onPress={() => askRemove([...selection])} />
+              <Button label="حذف" icon="trash" variant="danger" fullWidth
+                accessibilityLabel="این فایل‌ها را از گوشی‌تان پاک کنید" onPress={() => askRemove([...selection])} />
             </View>
           </View>
         </View>
@@ -1421,7 +1421,7 @@ export default function TorrentDetailScreen() {
             {(choice?.buttons ?? []).map((b) => (
               <Button key={b.id} label={b.label} variant={b.variant} fullWidth onPress={() => handleBannerButton(b.id)} />
             ))}
-            <Button label="Cancel" variant="ghost" fullWidth onPress={() => setChoiceOpen(false)} />
+            <Button label="لغو" variant="ghost" fullWidth onPress={() => setChoiceOpen(false)} />
           </>
         }
       >
@@ -1436,7 +1436,7 @@ export default function TorrentDetailScreen() {
           setPrioTarget(null);
           setPrioError(null);
         }}
-        title={prioTarget && prioTarget.length > 1 ? `${prioTarget.length} files` : 'File priority'}
+        title={prioTarget && prioTarget.length > 1 ? `${prioTarget.length} فایل` : 'اولویت فایل'}
         subtitle={
           prioTarget && prioTarget.length === 1
             ? files.find((f) => f.index === prioTarget[0])?.path.split('/').pop()
@@ -1613,7 +1613,7 @@ const makeStyles = (c: ThemeColors) =>
       borderRadius: radius.md,
     },
     speedTitle: { ...type.body, fontSize: type.size.base, color: c.text },
-    speedValue: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, flex: 1, textAlign: 'right' },
+    speedValue: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, flex: 1, textAlign: 'left' },
     flipY: { transform: [{ scaleY: -1 }] },
     speedChart: { marginTop: spacing.sm },
     hidden: { display: 'none' },

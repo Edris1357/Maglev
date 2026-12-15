@@ -12,7 +12,7 @@ export const ID = 'fitgirl';
  * and `resolveMagnet` reads the post when the user adds one. `infoHash` is a stand-in (`fitgirl:<post id>`).
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<article/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<article/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const art of body.split(/<article\b/i).slice(1)) {
     const open = /^([^>]*)>/.exec(art)?.[1] ?? '';
@@ -57,7 +57,7 @@ export const fitgirl: SearchProvider = {
   async resolveMagnet(result, signal) {
     if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
     const found = firstMagnet(await httpText(result.detailUrl, { signal, accept: 'text/html' }));
-    if (!found) throw new ProviderError('parse', 'No magnet link on the page');
+    if (!found) throw new ProviderError('parse', 'پیوند مگنتی در صفحه نیست');
     return found;
   },
 };

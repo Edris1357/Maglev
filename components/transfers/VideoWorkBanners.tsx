@@ -209,9 +209,9 @@ export function VideoWorkBanners() {
       case 'try_again':
         return { label: C.tryAgain, onPress: () => router.push({ pathname: '/add-download', params: { url: j.url } }) };
       case 'free_space':
-        return { label: 'Free up space', onPress: () => router.push('/free-space') };
+        return { label: 'آزادکردن فضا', onPress: () => router.push('/free-space') };
       case 'update':
-        return { label: 'Update', onPress: () => router.push('/settings/updates') };
+        return { label: 'به‌روزرسانی', onPress: () => router.push('/settings/updates') };
       case 'choose_videos':
         return { label: C.title, onPress: () => router.push({ pathname: '/choose-videos', params: { url: j.url } }) };
       case 'storage':

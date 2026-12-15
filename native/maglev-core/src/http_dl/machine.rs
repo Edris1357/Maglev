@@ -194,7 +194,7 @@ pub enum Event {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Notice {
     DiskFull,
-    /// "Server sent the whole file again; starting over."
+    /// "سرور همهٔ فایل را دوباره فرستاد؛ از اول شروع می‌شود."
     ServerSentWholeFile,
 }
 

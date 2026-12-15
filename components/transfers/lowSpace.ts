@@ -41,7 +41,7 @@ export function lowSpaceWarning(
   if (freeBytes - pendingNeed >= ADMISSION_RESERVE_BYTES) return null;
   const body =
     pendingNeed > freeBytes
-      ? `Unfinished downloads need ${formatBytes(pendingNeed - freeBytes)} more than the ${formatBytes(freeBytes)} free.`
-      : `Unfinished downloads need ${formatBytes(pendingNeed)} of the ${formatBytes(freeBytes)} free. That leaves less than ${formatBytes(ADMISSION_RESERVE_BYTES)} for your phone.`;
-  return { title: 'Not enough space for your downloads', body, freeBytes, pendingNeed };
+      ? `دانلودهای ناتمام ${formatBytes(pendingNeed - freeBytes)} بیش از ${formatBytes(freeBytes)} آزاد نیاز دارند.`
+      : `دانلودهای ناتمام ${formatBytes(pendingNeed)} از ${formatBytes(freeBytes)} آزاد را نیاز دارند. این کمتر از ${formatBytes(ADMISSION_RESERVE_BYTES)} برای گوشی‌تان می‌گذارد.`;
+  return { title: 'برای دانلودهایتان فضای کافی نیست', body, freeBytes, pendingNeed };
 }

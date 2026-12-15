@@ -12,7 +12,7 @@ export const ID = 'blueroms';
  * `infoHash` is a stand-in (`blueroms:<download id>`).
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const card of body.split(/<div class="card"/i).slice(1)) {
     const dl = /<div class="card-footer"[^>]*>\s*<a href="([^"]+)"/i.exec(card)?.[1];
@@ -54,7 +54,7 @@ export function parseMagnet(body: string): { magnet: string; infoHash: string } 
     }
   }
   const found = firstMagnet(body);
-  if (!found) throw new ProviderError('parse', 'No magnet link on the page');
+  if (!found) throw new ProviderError('parse', 'پیوند مگنتی در صفحه نیست');
   return found;
 }
 

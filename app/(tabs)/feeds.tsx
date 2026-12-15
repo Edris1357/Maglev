@@ -40,6 +40,17 @@ interface FeedState {
 }
 
 const ALL = 'all';
+const faNum = (n: number) => n.toLocaleString('fa-IR');
+/** Feed fetch errors come from utils/feeds in English; show them in Persian. */
+function feedError(e: unknown): string {
+  const m = e instanceof Error ? e.message : '';
+  if (/not an RSS or Atom/i.test(m)) return 'این نشانی خوراک RSS یا Atom نیست.';
+  const status = /answered (\d+)/.exec(m);
+  if (status) return `سرور خوراک پاسخ ${faNum(Number(status[1]))} داد.`;
+  if (/too long/i.test(m)) return 'پاسخ خوراک بیش از حد طول کشید.';
+  if (/could not reach/i.test(m)) return 'به خوراک دسترسی نشد. اتصالتان را بررسی کنید.';
+  return 'این خوراک بار نشد.';
+}
 /** Opening the tab refreshes the feeds, but never more than once in this long. */
 const REFRESH_MIN_MS = 2 * 60 * 1000;
 
@@ -97,7 +108,7 @@ export default function FeedsScreen() {
     } catch (e) {
       setStates((p) => ({
         ...p,
-        [feed.id]: { status: 'error', items: p[feed.id]?.items ?? [], error: e instanceof Error ? e.message : 'Could not load this feed.' },
+        [feed.id]: { status: 'error', items: p[feed.id]?.items ?? [], error: feedError(e) },
       }));
     }
   }, []);
@@ -155,8 +166,8 @@ export default function FeedsScreen() {
   const addFeed = useCallback(
     async (rawUrl: string): Promise<string | null> => {
       const url = normalizeFeedUrl(rawUrl);
-      if (!url) return 'Enter a web address that starts with http:// or https://.';
-      if (feeds.some((f) => f.url === url)) return 'You already follow this feed.';
+      if (!url) return 'نشانی وبی وارد کنید که با http:// یا https:// آغاز شود.';
+      if (feeds.some((f) => f.url === url)) return 'این خوراک را از پیش دنبال می‌کنید.';
       try {
         const parsed = await fetchFeed(url);
         const feed: Feed = {
@@ -177,7 +188,7 @@ export default function FeedsScreen() {
         setSheetOpen(false);
         return null;
       } catch (e) {
-        return e instanceof Error ? e.message : 'Could not load this feed.';
+        return feedError(e);
       }
     },
     [feeds],
@@ -264,7 +275,7 @@ export default function FeedsScreen() {
         await startTorrent(item.source);
         setSessionAdded((p) => new Set(p).add(key));
         markSeen([item]);
-        show({ tone: 'success', title: 'Added to Transfers', body: note ?? undefined, actionLabel: 'View', onAction: () => router.push('/' as never) });
+        show({ tone: 'success', title: 'به انتقال‌ها افزوده شد', body: note ?? undefined, actionLabel: 'مشاهده', onAction: () => router.push('/' as never) });
       } catch (e) {
         const { duplicate, notice: n } = addErrorNotice(e, () => {
           void restartEngine().then((ok) => {
@@ -300,10 +311,10 @@ export default function FeedsScreen() {
   const sheet = (
     <>
       <NewFeedSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} onSubmit={addFeed} />
-      <Sheet visible={!!removing} onClose={() => setRemoving(null)} title={`Remove ${removing?.name ?? 'feed'}?`} subtitle="Torrents you already added stay in your list.">
+      <Sheet visible={!!removing} onClose={() => setRemoving(null)} title={`حذف ${removing?.name ?? 'خوراک'}؟`} subtitle="تورنت‌هایی که از پیش افزوده‌اید در فهرستتان می‌مانند.">
         <View style={styles.stack}>
-          <Button label="Remove feed" variant="danger" fullWidth onPress={() => removing && removeFeed(removing)} />
-          <Button label="Cancel" variant="ghost" fullWidth onPress={() => setRemoving(null)} />
+          <Button label="حذف خوراک" variant="danger" fullWidth onPress={() => removing && removeFeed(removing)} />
+          <Button label="لغو" variant="ghost" fullWidth onPress={() => setRemoving(null)} />
         </View>
       </Sheet>
       <MobileDataSheet
@@ -320,13 +331,13 @@ export default function FeedsScreen() {
 
   if (feeds.length === 0) {
     return (
-      <Screen title="Feeds">
+      <Screen title="خوراک‌ها">
         <EmptyBlock
           icon="feeds"
           title={empty.feeds.none.title}
           body={empty.feeds.none.body}
-          primary={{ label: 'New feed', icon: 'plus', onPress: () => setSheetOpen(true) }}
-          secondary={{ label: 'Auto-download rules', onPress: () => router.push('/settings/feeds' as never) }}
+          primary={{ label: 'خوراک تازه', icon: 'plus', onPress: () => setSheetOpen(true) }}
+          secondary={{ label: 'قاعده‌های دانلود خودکار', onPress: () => router.push('/settings/feeds' as never) }}
         />
         {sheet}
       </Screen>
@@ -344,7 +355,7 @@ export default function FeedsScreen() {
             tone="danger"
             title={banners.feeds.loadFailed(f.name).title}
             body={states[f.id]?.error}
-            actionLabel="Retry"
+            actionLabel="دوباره امتحان کن"
             onAction={() => void loadOne(f)}
           />
         </View>
@@ -353,25 +364,25 @@ export default function FeedsScreen() {
   );
 
   return (
-    <Screen title="Feeds">
+    <Screen title="خوراک‌ها">
       <View style={styles.sub}>
         <Text style={styles.subText} accessibilityLiveRegion="polite">
-          {`${feeds.length} ${feeds.length === 1 ? 'feed' : 'feeds'} · ${newCount} new`}
+          {`${faNum(feeds.length)} خوراک · ${faNum(newCount)} تازه`}
         </Text>
-        <Button label="New feed" icon="plus" onPress={() => setSheetOpen(true)} />
+        <Button label="خوراک تازه" icon="plus" onPress={() => setSheetOpen(true)} />
       </View>
       <View style={styles.autoRow}>
         {newCount > 0 ? (
           <Button
-            label="Mark all seen"
+            label="همه دیده‌شده شود"
             variant="ghost"
             onPress={() => markSeen(feeds.flatMap((f) => (states[f.id]?.items ?? []).map((i) => ({ feedId: f.id, id: i.id }))))}
           />
         ) : null}
-        <Button label="Auto-download rules" icon="rule" variant="ghost" onPress={() => router.push('/settings/feeds' as never)} />
+        <Button label="قاعده‌های دانلود خودکار" icon="rule" variant="ghost" onPress={() => router.push('/settings/feeds' as never)} />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips}>
-        <Chip label="All" selected={selected === ALL} onPress={() => setSelected(ALL)} />
+        <Chip label="همه" selected={selected === ALL} onPress={() => setSelected(ALL)} />
         {feeds.map((f) => (
           <Chip key={f.id} label={f.name} selected={selected === f.id} onPress={() => setSelected(f.id)} />
         ))}
@@ -381,7 +392,7 @@ export default function FeedsScreen() {
           <Text style={styles.feedHost} numberOfLines={1}>
             {hostOf(selectedFeed.url)}
           </Text>
-          <Button label="Remove feed" variant="danger" onPress={() => setRemoving(selectedFeed)} />
+          <Button label="حذف خوراک" variant="danger" onPress={() => setRemoving(selectedFeed)} />
         </View>
       ) : null}
       <RefreshTrain refreshing={refreshing} />
@@ -420,7 +431,7 @@ const makeStyles = (c: ThemeColors) =>
     chipScroll: { flexGrow: 0, flexShrink: 0, marginBottom: spacing.sm },
     chips: { paddingHorizontal: spacing.lg, gap: spacing.sm },
     feedBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, marginBottom: spacing.sm },
-    feedHost: { ...type.mono, flex: 1, fontSize: type.size.sm, color: c.textMuted, marginRight: spacing.md },
+    feedHost: { ...type.mono, flex: 1, fontSize: type.size.sm, color: c.textMuted, marginEnd: spacing.md, textAlign: 'left', writingDirection: 'ltr' },
     stack: { gap: spacing.sm },
     errorWrap: { marginBottom: spacing.sm },
     list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl, flexGrow: 1 },

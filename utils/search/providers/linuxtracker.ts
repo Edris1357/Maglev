@@ -7,7 +7,7 @@ export const ID = 'linuxtracker';
 
 /** Table scrape. The info hash is in the row's link: /torrents/<hash>/. */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   const rows = body.split(/(?=<tr[\s>])/i);
   for (const row of rows) {

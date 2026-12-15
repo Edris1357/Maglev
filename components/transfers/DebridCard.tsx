@@ -65,9 +65,9 @@ function DebridCardImpl({ row, onPress, onAction, selectionMode = false, selecte
         onLongPress={onLongPress ? () => onLongPress(job.id) : undefined}
         scaleTo={0.99}
         accessibilityRole="button"
-        accessibilityLabel={`${job.name}, ${status.text}, ${pct} percent${selectionMode && selected ? ', selected' : ''}`}
+        accessibilityLabel={`${job.name}, ${status.text}, ${pct} درصد${selectionMode && selected ? '، انتخاب‌شده' : ''}`}
         accessibilityActions={[
-          { name: 'activate', label: selectionMode ? (selected ? 'Deselect' : 'Select') : 'Open' },
+          { name: 'activate', label: selectionMode ? (selected ? 'لغو انتخاب' : 'انتخاب') : 'باز کردن' },
           ...(action && !selectionMode ? [{ name: action.kind, label: action.label }] : []),
           ...(onRemove && !selectionMode ? [{ name: 'remove', label: debridActionLabel('remove', job.service) }] : []),
         ]}
@@ -91,7 +91,7 @@ function DebridCardImpl({ row, onPress, onAction, selectionMode = false, selecte
         ) : null}
         <View style={styles.body}>
           <Text style={[styles.name, { minHeight: heights.name }]} numberOfLines={nameLines === 0 ? undefined : nameLines} ellipsizeMode="tail">
-            {job.name || 'Torrent'}
+            {job.name || 'تورنت'}
           </Text>
           <ProgressBar progress={bar.progress} tone={bar.tone} indeterminate={bar.indeterminate} decorative resetKey={job.id} flow={serving ? 'debrid' : null} />
           <StatusLine status={status} />
@@ -185,13 +185,13 @@ const makeStyles = (c: ThemeColors) =>
       flexGrow: 1,
       flexDirection: 'row',
       gap: spacing.md,
-      paddingLeft: spacing.lg,
-      paddingRight: touch.min + spacing.sm,
+      paddingStart: spacing.lg,
+      paddingEnd: touch.min + spacing.sm,
       paddingVertical: spacing.md,
     },
     rail: { width: 24, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
     body: { flex: 1, gap: spacing.sm, justifyContent: 'space-between' },
-    actionAnchor: { position: 'absolute', right: spacing.sm, top: '50%', marginTop: -22, width: touch.min, height: touch.min },
+    actionAnchor: { position: 'absolute', end: spacing.sm, top: '50%', marginTop: -22, width: touch.min, height: touch.min },
     cardSelected: { borderColor: c.accent, backgroundColor: alpha(c.accent, 0.08) },
     name: { ...type.mono, fontSize: type.size.md, lineHeight: NAME_LINE, color: c.text, flex: 1 },
   });

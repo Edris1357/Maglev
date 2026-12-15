@@ -239,7 +239,7 @@ impl Downloads {
         }
         let c = build_client_with(proxy.as_deref(), scope.clone(), loopback_direct).map_err(|e| {
             warn!("download client failed: {e}");
-            EngineError::new(ErrorCode::Network, "The download client couldn't start. Check the proxy address.")
+            EngineError::new(ErrorCode::Network, "برنامهٔ دانلود شروع نشد. نشانی پروکسی را بررسی کنید.")
         })?;
         if clients.len() >= 16 {
             clients.clear();
@@ -330,7 +330,7 @@ impl Downloads {
     pub async fn allow_lan_host(self: &Arc<Self>, id: &str) -> Result<(), EngineError> {
         let s = self.state_of(id).ok_or_else(EngineError::not_found)?;
         if s != State::Error(DlError::LanAddress) {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This download doesn't need that"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "این دانلود آن را لازم ندارد"));
         }
         self.update(id, |r, _| {
             r.allow_lan = true;

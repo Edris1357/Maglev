@@ -21,30 +21,30 @@ export default function NetworkSettings() {
   );
 
   return (
-    <SettingsPage title="Network">
+    <SettingsPage title="شبکه">
       <Stack.Screen options={{ headerShown: false }} />
       <NetworkRestartBanner restartPending={restartPending} busy={busy} onRestart={() => void restart()} />
 
       <Card>
         <ListRow
-          title="Wi-Fi only"
-          subtitle="Pause downloads on mobile data."
-          accessory={sw('Wi-Fi only', n.wifiOnly, (v) => set({ wifiOnly: v }))}
+          title="فقط Wi-Fi"
+          subtitle="دانلودها روی دادهٔ همراه متوقف شوند."
+          accessory={sw('فقط Wi-Fi', n.wifiOnly, (v) => set({ wifiOnly: v }))}
         />
         <ListRow
-          title="Share on mobile data"
-          subtitle="Off: finished torrents stop uploading until you're on Wi-Fi."
-          accessory={sw('Share on mobile data', n.seedOnMobileData, (v) => set({ seedOnMobileData: v }))}
+          title="اشتراک‌گذاری روی دادهٔ همراه"
+          subtitle="خاموش: تورنت‌های تمام‌شده تا وقتی روی Wi-Fi نیستید بارگذاری را متوقف می‌کنند."
+          accessory={sw('اشتراک‌گذاری روی دادهٔ همراه', n.seedOnMobileData, (v) => set({ seedOnMobileData: v }))}
         />
         <ListRow
-          title="Only download over a VPN"
-          subtitle="Pauses when no VPN is connected."
-          accessory={sw('Only download over a VPN', n.vpnOnly, (v) => set({ vpnOnly: v }))}
+          title="دانلود فقط از راه VPN"
+          subtitle="وقتی هیچ VPNای متصل نیست متوقف می‌شود."
+          accessory={sw('دانلود فقط از راه VPN', n.vpnOnly, (v) => set({ vpnOnly: v }))}
         />
         <ListRow
-          title="Only on these networks"
-          subtitle="Limit downloads to Wi-Fi names you list."
-          accessory={sw('Only on these networks', n.ssidWhitelistEnabled, (v) => set({ ssidWhitelistEnabled: v }))}
+          title="فقط روی این شبکه‌ها"
+          subtitle="دانلودها را به نام‌های Wi-Fiای که فهرست می‌کنید محدود کن."
+          accessory={sw('فقط روی این شبکه‌ها', n.ssidWhitelistEnabled, (v) => set({ ssidWhitelistEnabled: v }))}
         />
         {n.ssidWhitelistEnabled ? (
           <>
@@ -56,17 +56,17 @@ export default function NetworkSettings() {
                   <IconButton
                     icon="close"
                     size={16}
-                    accessibilityLabel={`Remove ${name}`}
+                    accessibilityLabel={`حذف ${name}`}
                     onPress={() => set({ allowedSsids: n.allowedSsids.filter((x) => x !== name) })}
                   />
                 }
               />
             ))}
-            <ListRow icon="plus" title="Add network name" onPress={() => setField('ssid')} />
+            <ListRow icon="plus" title="افزودن نام شبکه" onPress={() => setField('ssid')} />
           </>
         ) : null}
       </Card>
-      {n.ssidWhitelistEnabled ? <Caption tone="warning">Needs location permission to work</Caption> : null}
+      {n.ssidWhitelistEnabled ? <Caption tone="warning">برای کار کردن به اجازهٔ مکان نیاز دارد</Caption> : null}
 
       <Card>
         <ListRow
@@ -77,13 +77,13 @@ export default function NetworkSettings() {
       </Card>
       <InputSheet
         visible={field === 'ssid'}
-        title="Add network name"
-        subtitle="Type the Wi-Fi name exactly as it appears."
+        title="افزودن نام شبکه"
+        subtitle="نام Wi-Fi را دقیقاً همان‌طور که دیده می‌شود بنویسید."
         initial=""
         validate={(r) =>
-          !r ? 'Enter a network name.' : n.allowedSsids.includes(r) ? 'That network is already in the list.' : null
+          !r ? 'یک نام شبکه وارد کنید.' : n.allowedSsids.includes(r) ? 'آن شبکه از پیش در فهرست هست.' : null
         }
-        submitLabel="Add"
+        submitLabel="افزودن"
         onClose={() => setField(null)}
         onSubmit={(r) => {
           set({ allowedSsids: [...n.allowedSsids, r] });

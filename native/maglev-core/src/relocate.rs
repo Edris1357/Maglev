@@ -76,19 +76,19 @@ pub fn check_destination(
     if !dest_dir.is_absolute() {
         return Err(EngineError::new(
             ErrorCode::InvalidSource,
-            "Pick a folder to move this torrent to",
+            "پوشه‌ای برای جابه‌جایی این تورنت انتخاب کنید",
         ));
     }
     if new_folder == old_folder {
         return Err(EngineError::new(
             ErrorCode::Unsupported,
-            "This torrent is already in that folder",
+            "این تورنت از قبل در آن پوشه است",
         ));
     }
     if own_folder && new_folder.starts_with(old_folder) {
         return Err(EngineError::new(
             ErrorCode::Unsupported,
-            "Pick a folder outside this torrent's own folder",
+            "پوشه‌ای بیرون از پوشهٔ خود این تورنت انتخاب کنید",
         ));
     }
     Ok(())
@@ -123,14 +123,14 @@ pub fn move_error(e: &std::io::Error) -> (ErrorCode, String) {
         Some(28) | Some(122) => {
             return (
                 ErrorCode::DiskFull,
-                "Not enough space to move the files. Free up some space, then try again.".to_string(),
+                "برای جابه‌جایی فایل‌ها فضا کافی نیست. کمی فضا آزاد کنید، بعد دوباره تلاش کنید.".to_string(),
             )
         }
         // EPERM, EACCES, EROFS
         Some(1) | Some(13) | Some(30) => {
             return (
                 ErrorCode::Permission,
-                "Maglev can't write to that folder. Pick another folder and try again.".to_string(),
+                "دانلودر ادریس در آن پوشه نمی‌نویسد. پوشهٔ دیگری انتخاب کنید و دوباره تلاش کنید.".to_string(),
             )
         }
         _ => {}
@@ -138,12 +138,12 @@ pub fn move_error(e: &std::io::Error) -> (ErrorCode, String) {
     if e.kind() == std::io::ErrorKind::PermissionDenied {
         return (
             ErrorCode::Permission,
-            "Maglev can't write to that folder. Pick another folder and try again.".to_string(),
+            "دانلودر ادریس در آن پوشه نمی‌نویسد. پوشهٔ دیگری انتخاب کنید و دوباره تلاش کنید.".to_string(),
         );
     }
     (
         ErrorCode::Internal,
-        "Couldn't move the files. Try again.".to_string(),
+        "فایل‌ها جابه‌جا نشدند. دوباره تلاش کنید.".to_string(),
     )
 }
 

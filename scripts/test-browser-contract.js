@@ -78,7 +78,7 @@ check('module functions exist natively and in the binding', () => {
 
 check('binding uses the native view manager and no fake data', () => {
   assert(/requireNativeViewManager<[^>]*>\('MaglevEngine', 'MaglevBrowserView'\)/.test(ts), 'requireNativeViewManager call');
-  assert(/isn't available in this build/.test(ts), 'plain fallback message');
+  assert(/مرورگر در این نسخه در دسترس نیست\./.test(ts), 'plain fallback message');
 });
 
 check('WebView settings', () => {

@@ -1,6 +1,7 @@
 // The sound ladder: the sound-only files a video page offers, as a few bitrate rungs the person picks from, and what
 // each pick saves. Pure; plain node can import this file. Kotlin's `AudioLadder` (videosites/AudioLadder.kt) follows it
 // rule for rule, so the Quick card and the queue pick the same file the Download options screen does.
+import { faDigits } from './faDigits.ts';
 import { sizeLabel } from '../constants/format.ts';
 import type { VideoSiteInfo, VideoSiteOption, VideoSitePart } from './videoSites.ts';
 
@@ -50,14 +51,14 @@ export interface AudioSave {
 }
 
 /** Cars and old players: shown beside Opus. */
-export const OPUS_NOTE = "Some car stereos and older players can't play Opus.";
+export const OPUS_NOTE = "بعضی ضبط‌های ماشین و پخش‌کننده‌های قدیمی Opus را پخش نمی‌کنند.";
 
-const FORMAT_NAME: Record<AudioFormatPref, string> = { best: 'Best quality', original: 'Original', opus: 'Opus', m4a: 'M4A', mp3: 'MP3' };
+const FORMAT_NAME: Record<AudioFormatPref, string> = { best: 'بهترین کیفیت', original: 'اصلی', opus: 'Opus', m4a: 'M4A', mp3: 'MP3' };
 
 /** Why the format picked in Settings isn't the one used: "No Opus sound here, so M4A is picked." Null when it is used. */
 export function fallbackNote(pref: AudioFormatPref, used: AudioFormatPref): string | null {
   if (pref === used || (pref !== 'opus' && pref !== 'm4a')) return null;
-  return `No ${FORMAT_NAME[pref]} sound here, so ${FORMAT_NAME[used]} is picked.`;
+  return `اینجا صدای ${FORMAT_NAME[pref]} نیست، پس ${FORMAT_NAME[used]} انتخاب شد.`;
 }
 
 const CODEC_ORDER: readonly AudioCodec[] = ['flac', 'wav', 'opus', 'aac', 'mp3'];
@@ -193,11 +194,11 @@ export function rungEstimate(rung: AudioRung, format: AudioFormatPref, mp3: Mp3B
 
 /** "160 kbps · Best · 4.1 MB", "Lossless (FLAC) · 31 MB", "Audio · 3 MB" when the bitrate is unknown, and "—" for an unknown size. */
 export function rungLabel(rung: AudioRung, format: AudioFormatPref, mp3: Mp3BitratePref, durationSec: number | null): string {
-  const head = rung.lossless ? `Lossless (${sourceFor(rung)?.codec === 'wav' ? 'WAV' : 'FLAC'})` : rung.kbps !== null ? `${rung.kbps} kbps` : 'Audio';
+  const head = rung.lossless ? `بدون افت کیفیت (${sourceFor(rung)?.codec === 'wav' ? 'WAV' : 'FLAC'})` : rung.kbps !== null ? `${faDigits(rung.kbps)} kbps` : 'صدا';
   const est = rungEstimate(rung, format, mp3, durationSec);
   const parts = [head];
-  if (rung.best) parts.push('Best');
-  if (rung.smallest) parts.push('Smallest');
+  if (rung.best) parts.push('بهترین');
+  if (rung.smallest) parts.push('کم‌حجم‌ترین');
   parts.push(est.bytes ? sizeLabel(est.bytes, est.exact) : '—');
   return parts.join(' · ');
 }
@@ -210,7 +211,7 @@ export function mp3AboveSource(rung: AudioRung, mp3: Mp3BitratePref): number | n
 
 /** The note under the MP3 bitrate chips. */
 export function mp3AboveSourceNote(kbps: number): string {
-  return `Higher than the source (${kbps} kbps): bigger, not better`;
+  return `بالاتر از منبع (${faDigits(kbps)} kbps): بزرگ‌تر است، نه بهتر`;
 }
 
 /** The Audio only row for a picked source: the sound's own part, extension, size and playlist kind, and `extractAudio` when a playlist is copied out. */

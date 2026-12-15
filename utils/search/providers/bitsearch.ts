@@ -25,7 +25,7 @@ function categoryFromLabel(label: string | undefined): Category | undefined {
  * Anything that does not match is skipped; a page with no cards is an empty result.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   const chunks = body.split(/(?=<h3[\s>])/i);
   for (const chunk of chunks) {

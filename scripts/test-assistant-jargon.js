@@ -57,6 +57,12 @@ async function main() {
   check('"multi" the word is ignored, MULTi matches', keys('a multi step plan').length === 0 && keys('MULTi release').length === 1);
   check('aka names match (HEVC, 4K)', JSON.stringify(keys('HEVC at 4K')) === '["hevc","2160p"]', keys('HEVC at 4K'));
 
+  console.log('jargon: Persian labels and English aka names');
+  check('Persian multi label matches', JSON.stringify(keys('نسخهٔ چندزبانه است')) === '["multi"]', keys('نسخهٔ چندزبانه است'));
+  check('English Multi-audio aka still matches', JSON.stringify(keys('a Multi-audio copy')) === '["multi"]', keys('a Multi-audio copy'));
+  check('Persian hardsub label matches', JSON.stringify(keys('زیرنویس چسبیده دارد')) === '["hardsub"]', keys('زیرنویس چسبیده دارد'));
+  check('English Hardsub aka still matches', JSON.stringify(keys('a Hardsub copy')) === '["hardsub"]', keys('a Hardsub copy'));
+
   console.log('jargon: several terms in one text');
   check('order and keys', JSON.stringify(keys('1080p WEB-DL x265 10-bit AAC')) === '["1080p","webdl","x265","10bit","aac"]', keys('1080p WEB-DL x265 10-bit AAC'));
 

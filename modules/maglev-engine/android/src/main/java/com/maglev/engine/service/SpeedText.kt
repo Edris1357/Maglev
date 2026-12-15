@@ -17,7 +17,7 @@ object SpeedText {
             i++
             v /= 1024.0
         }
-        if (i == 0) return "${Math.round(v)} B/s"
+        if (i == 0) return "${PersianText.digits(Math.round(v))} B/s"
         val two = String.format(Locale.US, "%.2f", v)
         val one = String.format(Locale.US, "%.1f", v)
         val shown = when {
@@ -25,6 +25,6 @@ object SpeedText {
             one.toDouble() < 100 -> one
             else -> String.format(Locale.US, "%.0f", v)
         }
-        return "$shown ${UNITS[i]}/s"
+        return "${PersianText.digits(shown)} ${UNITS[i]}/s"
     }
 }

@@ -20,14 +20,14 @@ internal fun ModuleDefinitionBuilder.debridFunctions(context: () -> Context?) {
     fun debrid(promise: Promise, block: (Context) -> Map<String, Any?>) {
         val c = context()
         if (c == null) {
-            promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+            promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             return
         }
         EngineHost.ioScope.launch {
             val result = try {
                 block(c)
             } catch (t: Throwable) {
-                Json.failure("INTERNAL", t.message ?: "Engine call failed")
+                Json.failure("INTERNAL", t.message ?: "تماس با موتور ناموفق بود")
             }
             promise.resolve(Json.camelize(result))
         }
@@ -37,7 +37,7 @@ internal fun ModuleDefinitionBuilder.debridFunctions(context: () -> Context?) {
     fun debridWith(promise: Promise, service: String, block: (Context, DebridService) -> Map<String, Any?>) {
         val s = DebridService.fromWire(service)
         if (s == null) {
-            promise.resolve(Json.failure("INVALID_ARGUMENT", "Unknown debrid service"))
+            promise.resolve(Json.failure("INVALID_ARGUMENT", "سرویس دبرید ناشناخته است"))
             return
         }
         debrid(promise) { c -> block(c, s) }
@@ -87,7 +87,7 @@ internal fun ModuleDefinitionBuilder.debridFunctions(context: () -> Context?) {
         debrid(promise) { c ->
             val opts = LinkedHashMap(Json.snakeify(options ?: emptyMap<String, Any?>()) as Map<String, Any?>)
             if (DebridService.fromWire(opts["service"] as? String ?: "") == null) {
-                return@debrid Json.failure("INVALID_ARGUMENT", "Unknown debrid service")
+                return@debrid Json.failure("INVALID_ARGUMENT", "سرویس دبرید ناشناخته است")
             }
             if (opts["folder"] == null) opts["folder"] = StorageManager.activeTarget(c).path
             EngineHost.call { NativeCore.nativeAddDebridTorrent(source, Json.toJson(opts)) }.also { EngineHost.pollNow() }

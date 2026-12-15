@@ -198,7 +198,7 @@ export default function FilterListsSettings() {
                 haptic('select');
                 setRegionsOpen((o) => !o);
               }}
-              accessibilityHint={regionsOpen ? undefined : 'Shows the lists for languages and countries'}
+              accessibilityHint={regionsOpen ? undefined : 'فهرست‌های زبان‌ها و کشورها را نشان می‌دهد'}
             />
             {regionsOpen ? regions.map(catalogRow) : null}
           </Card>

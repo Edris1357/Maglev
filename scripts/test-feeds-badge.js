@@ -44,14 +44,14 @@ check('initial count: unseen feed with no seen list counts all', store.countNewF
 
 // Label helper
 check('label 0 hidden', store.badgeLabel(0) === null);
-check('label 7', store.badgeLabel(7) === '7');
-check('label 99', store.badgeLabel(99) === '99');
-check('label 100 is 99+', store.badgeLabel(100) === '99+');
+check('label 7', store.badgeLabel(7) === '۷');
+check('label 99', store.badgeLabel(99) === '۹۹');
+check('label 100 is ۹۹+', store.badgeLabel(100) === '۹۹+');
 
 // Static wiring
 const layout = read('app/(tabs)/_layout.tsx');
 check('TabButton has badge prop', /badge\?: number/.test(layout));
-check('a11y label appends ", N new"', /, \$\{[^}]*\} new/.test(layout));
+check('a11y label appends «، N تازه» with Persian digits', /، \$\{faDigits\(badge \?\? 0\)\} تازه/.test(layout));
 check('layout passes useFeedsNewCount to feeds', /useFeedsNewCount\(\)/.test(layout) && /tab\('feeds'[^\n]*feedsNew/.test(layout));
 check('feeds screen publishes the count', /setFeedsNewCount\(/.test(read('app/(tabs)/feeds.tsx')));
 check('feeds.ts re-exports the store', /feedsBadge/.test(read('utils/feeds.ts')));

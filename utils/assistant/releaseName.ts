@@ -801,9 +801,14 @@ export function subtitleFiles(paths: readonly string[]): { count: number; langua
 }
 
 /** "hindi" → "Hindi". */
+const LANGUAGE_LABELS: Record<string, string> = {
+  hindi: 'هندی', tamil: 'تامیلی', telugu: 'تلوگو', english: 'انگلیسی', spanish: 'اسپانیایی', french: 'فرانسوی',
+  german: 'آلمانی', italian: 'ایتالیایی', japanese: 'ژاپنی', korean: 'کره‌ای', russian: 'روسی',
+  portuguese: 'پرتغالی', chinese: 'چینی', persian: 'فارسی', arabic: 'عربی', turkish: 'ترکی', urdu: 'اردو',
+};
 export function languageLabel(want: LanguageWant): string {
-  if (want === 'multi') return 'more than one';
-  return want.charAt(0).toUpperCase() + want.slice(1);
+  if (want === 'multi') return 'بیش از یک زبان';
+  return LANGUAGE_LABELS[want.toLowerCase()] ?? want.charAt(0).toUpperCase() + want.slice(1);
 }
 
 function hasOwnKey<T extends object>(obj: T, key: string): boolean {

@@ -1,115 +1,116 @@
 # Open every Settings sub-screen, check its page title or a key control, screenshot each.
-# Settings (app/(tabs)/settings.tsx) is grouped and long: Needs attention, App (About, Updates, Stats), General (Appearance, Assistant,
-# Notifications, Backup and restore), Finding things (Search sources, Auto-download), Downloads (Downloads, Speed and sharing, Storage,
-# Scheduling, Watches), Network and power (Network, Power, Browser). subflows/open-settings-row.yaml scrolls to a row before tapping it.
-# Pages are left with the in-app "Go back" button (components/ui/Screen.tsx:38).
+# Settings (app/(tabs)/settings.tsx) is grouped and long, with Persian row titles: برنامه (درباره, به‌روزرسانی‌ها, آمار),
+# عمومی (ظاهر, دستیار, مرورگر, اعلان‌ها, پشتیبان‌گیری و بازیابی), پیداکردن چیزها (منابع جستجو, دانلود خودکار, زیرنویس‌ها),
+# دانلودها (افزودن و پایان, سرعت و اشتراک‌گذاری, حافظه, زمان‌بندی, زیرنظرها), شبکه و توان (شبکه, برق و باتری).
+# subflows/open-settings-row.yaml scrolls to a row before tapping it.
+# Pages are left with the in-app «بازگشت» button (components/ui/Screen.tsx).
 appId: com.maglev
 name: settings-screens
 ---
 - runFlow: subflows/onboard-if-needed.yaml
-- tapOn: "Settings"
+- tapOn: "تنظیمات"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "About"
-- assertVisible: "Built by Kaos"
+      ROW: "درباره"
+- assertVisible: "بر پایهٔ Maglev ساختهٔ Harsh \\(Kaos599\\)"
 - takeScreenshot: settings-about
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Updates"
-- assertVisible: "App version"
+      ROW: "به‌روزرسانی‌ها"
+- assertVisible: "نسخهٔ برنامه"
 - takeScreenshot: settings-updates
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Appearance"
-- assertVisible: "Font"
+      ROW: "ظاهر"
+- assertVisible: "فونت"
 - takeScreenshot: settings-appearance
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Notifications"
-- assertVisible: "Finished-download alerts"
+      ROW: "اعلان‌ها"
+- assertVisible: "هشدار دانلودهای تمام‌شده"
 - takeScreenshot: settings-notifications
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Assistant"
-- assertVisible: "Adds an Assistant tab.*"
+      ROW: "دستیار"
+- assertVisible: "زبانهٔ دستیار را اضافه می‌کند.*"
 - takeScreenshot: settings-assistant
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Backup and restore"
-- assertVisible: "Export backup"
+      ROW: "پشتیبان‌گیری و بازیابی"
+- assertVisible: "برون‌بری پشتیبان"
 - takeScreenshot: settings-backup
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Search sources"
-- assertVisible: "Show adult sources"
+      ROW: "منابع جستجو"
+- assertVisible: "نمایش منابع بزرگسال"
 - takeScreenshot: settings-search-sources
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Auto-download"
-- assertVisible: "Download new items automatically"
+      ROW: "دانلود خودکار"
+- assertVisible: "دانلود خودکار موارد تازه"
 - takeScreenshot: settings-auto-download
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Speed and sharing"
-- assertVisible: "Download limit"
+      ROW: "سرعت و اشتراک‌گذاری"
+- assertVisible: "محدودیت دانلود"
 - takeScreenshot: settings-speed-queue
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Storage"
-- assertVisible: "Download folder"
+      ROW: "حافظه"
+- assertVisible: "پوشهٔ دانلود"
 - takeScreenshot: settings-storage
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Scheduling"
-- assertVisible: "Use a schedule"
+      ROW: "زمان‌بندی"
+- assertVisible: "استفاده از زمان‌بندی"
 - takeScreenshot: settings-scheduling
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Watches"
-- assertVisible: "Maglev checks for new copies.*"
+      ROW: "زیرنظرها"
+- assertVisible: "دانلودر ادریس در پس‌زمینه نسخه‌های تازه.*"
 - takeScreenshot: settings-watches
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Network"
-- assertVisible: "Wi-Fi only"
+      ROW: "شبکه"
+- assertVisible: "فقط Wi-Fi"
 - takeScreenshot: settings-network
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Power"
-- assertVisible: "Charging only"
+      ROW: "برق و باتری"
+- assertVisible: "فقط هنگام شارژ"
 - takeScreenshot: settings-power
-- tapOn: "Go back"
+- tapOn: "بازگشت"
 - runFlow:
     file: subflows/open-settings-row.yaml
     env:
-      ROW: "Browser"
-- assertVisible: "Blocking"
+      ROW: "مرورگر"
+- assertVisible: "تبلیغات و پنجره‌های بازشو"
 - takeScreenshot: settings-browser
-- tapOn: "Go back"
+- tapOn: "بازگشت"

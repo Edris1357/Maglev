@@ -88,34 +88,34 @@ export function mockSizeFor(url: string): number {
 
 function probeFailure(url: string): Item['probeFail'] {
   const u = url.toLowerCase();
-  if (u.includes('offline')) return { code: 'NETWORK', message: "Couldn't reach that link. Check your connection and the address." };
-  if (u.includes('auth')) return { code: 'AUTH_REQUIRED', message: 'This site wants you to sign in.', httpStatus: 401 };
-  if (u.includes('refused')) return { code: 'LINK_REFUSED', message: 'The site refused this link. Open its page again, then retry.', httpStatus: 403 };
-  if (u.includes('404')) return { code: 'HTTP_STATUS', message: "The file isn't there (404).", httpStatus: 404 };
-  if (/\.html?(?:[?#]|$)/.test(u)) return { code: 'NOT_A_FILE', message: 'This link opens a web page, not a file.' };
+  if (u.includes('offline')) return { code: 'NETWORK', message: "به آن پیوند نرسیدیم. اتصال و نشانی را بررسی کنید." };
+  if (u.includes('auth')) return { code: 'AUTH_REQUIRED', message: 'این سایت می‌خواهد وارد شوید.', httpStatus: 401 };
+  if (u.includes('refused')) return { code: 'LINK_REFUSED', message: 'سایت این پیوند را رد کرد. صفحه‌اش را دوباره باز کنید، بعد تلاش کنید.', httpStatus: 403 };
+  if (u.includes('404')) return { code: 'HTTP_STATUS', message: "فایل آنجا نیست (۴۰۴).", httpStatus: 404 };
+  if (/\.html?(?:[?#]|$)/.test(u)) return { code: 'NOT_A_FILE', message: 'این پیوند یک صفحهٔ وب باز می‌کند، نه فایل.' };
   return null;
 }
 
 function errorFor(code: DownloadError['code'], httpStatus?: number): DownloadError {
   switch (code) {
     case 'HTTP_STATUS':
-      return { code, httpStatus: httpStatus ?? null, message: `The server returned an error (${httpStatus ?? '?'}).` };
+      return { code, httpStatus: httpStatus ?? null, message: `سرور خطا برگرداند (${httpStatus ?? '؟'}).` };
     case 'FILE_CHANGED':
-      return { code, message: 'That link points to a different file' };
+      return { code, message: 'آن پیوند به فایل دیگری اشاره می‌کند' };
     case 'NOT_A_FILE':
-      return { code, message: 'This link opens a web page, not a file.' };
+      return { code, message: 'این پیوند یک صفحهٔ وب باز می‌کند، نه فایل.' };
     case 'CHECKSUM_MISMATCH':
-      return { code, message: "File doesn't match the checksum." };
+      return { code, message: "فایل با جمع کنترلی جور نیست." };
     case 'PERMISSION':
-      return { code, message: "Maglev can't write to that folder." };
+      return { code, message: "برنامه نمی‌تواند در آن پوشه بنویسد." };
     case 'AUTH_REQUIRED':
-      return { code, message: 'This site wants you to sign in.', httpStatus: httpStatus ?? null };
+      return { code, message: 'این سایت می‌خواهد وارد شوید.', httpStatus: httpStatus ?? null };
     case 'LINK_REFUSED':
-      return { code, message: 'The site refused this link. Open its page again, then retry.', httpStatus: httpStatus ?? null };
+      return { code, message: 'سایت این پیوند را رد کرد. صفحه‌اش را دوباره باز کنید، بعد تلاش کنید.', httpStatus: httpStatus ?? null };
     case 'LINK_EXPIRED':
-      return { code, message: 'Link expired', httpStatus: httpStatus ?? null };
+      return { code, message: 'پیوند منقضی شده است', httpStatus: httpStatus ?? null };
     default:
-      return { code: 'NETWORK', message: "Couldn't reach the server. Check your connection, then retry." };
+      return { code: 'NETWORK', message: "به سرور نرسیدیم. اتصال را بررسی کنید، بعد تلاش کنید." };
   }
 }
 
@@ -199,9 +199,9 @@ export class MockDownloads {
     if (o.segments !== undefined && (!Number.isInteger(o.segments) || o.segments < 1 || o.segments > 32)) {
       return fail('INVALID_ARGUMENT', 'Use 1 to 32 connections');
     }
-    if (o.expectedHash) return fail('UNSUPPORTED', "Checking a checksum isn't available yet");
-    if (o.stream) return fail('STREAM_UNSUPPORTED', "Maglev can't save this kind of stream yet.");
-    if (o.extractAudio && o.parts) return fail('INVALID_ARGUMENT', "Those download options aren't valid");
+    if (o.expectedHash) return fail('UNSUPPORTED', "بررسی جمع کنترلی هنوز در دسترس نیست");
+    if (o.stream) return fail('STREAM_UNSUPPORTED', "برنامه هنوز نمی‌تواند این نوع پخش را ذخیره کند.");
+    if (o.extractAudio && o.parts) return fail('INVALID_ARGUMENT', "آن گزینه‌های دانلود معتبر نیستند");
     return null;
   }
 
@@ -235,7 +235,7 @@ export class MockDownloads {
         && i.state !== 'finished'
         && (i.extractAudio === true) === (options?.extractAudio === true)
       ) {
-        return fail('DUPLICATE', 'This link is already in your downloads', { id: i.id });
+        return fail('DUPLICATE', 'این پیوند از پیش در دانلودهای شماست', { id: i.id });
       }
     }
     const id = `dl_${(++this.seq).toString(16).padStart(12, '0')}`;
@@ -280,7 +280,7 @@ export class MockDownloads {
 
   pause(id: string): EngineResult {
     const i = this.items.get(id);
-    if (!i) return fail('NOT_FOUND', "That download isn't in your list");
+    if (!i) return fail('NOT_FOUND', "آن دانلود در فهرست شما نیست");
     if (i.state === 'downloading' || i.state === 'queued') {
       i.state = 'paused';
       i.pausedBy = 'user';
@@ -294,14 +294,14 @@ export class MockDownloads {
   /** Resume and exempt the item from the rule pauses until it finishes or the user pauses it. */
   resumeAnyway(id: string): EngineResult {
     const i = this.items.get(id);
-    if (!i) return fail('NOT_FOUND', "That download isn't in your list");
+    if (!i) return fail('NOT_FOUND', "آن دانلود در فهرست شما نیست");
     i.allowedAnyway = true;
     return this.resume(id);
   }
 
   resume(id: string): EngineResult {
     const i = this.items.get(id);
-    if (!i) return fail('NOT_FOUND', "That download isn't in your list");
+    if (!i) return fail('NOT_FOUND', "آن دانلود در فهرست شما نیست");
     if (i.state === 'paused') {
       i.state = 'queued';
       i.pausedBy = null;
@@ -312,8 +312,8 @@ export class MockDownloads {
 
   retry(id: string): EngineResult {
     const i = this.items.get(id);
-    if (!i) return fail('NOT_FOUND', "That download isn't in your list");
-    if (i.state !== 'error') return fail('INVALID_STATE', 'Only a failed download can be retried');
+    if (!i) return fail('NOT_FOUND', "آن دانلود در فهرست شما نیست");
+    if (i.state !== 'error') return fail('INVALID_STATE', 'فقط دانلود ناموفق را می‌شود دوباره تلاش کرد');
     if (i.error?.code === 'FILE_CHANGED' || i.error?.code === 'CHECKSUM_MISMATCH' || i.needsRestart) {
       i.downloaded = 0;
       i.size = null;
@@ -337,7 +337,7 @@ export class MockDownloads {
   }
 
   remove(id: string, _deleteFiles: boolean): EngineResult {
-    if (!this.items.delete(id)) return fail('NOT_FOUND', "That download isn't in your list");
+    if (!this.items.delete(id)) return fail('NOT_FOUND', "آن دانلود در فهرست شما نیست");
     this.hooks.changed();
     return { ok: true };
   }
@@ -348,20 +348,20 @@ export class MockDownloads {
     const check = parseDownloadUrl(url);
     if (!check.ok) return fail('INVALID_SOURCE', 'That link doesn\'t start with http or https.');
     const i = this.items.get(id);
-    if (!i) return fail('NOT_FOUND', "That download isn't in your list");
+    if (!i) return fail('NOT_FOUND', "آن دانلود در فهرست شما نیست");
     // Same rules as Rust's refresh_url: needs_link as before; a paused plain file keeps its bytes on the same file,
     // is left alone on another file, and starts over from 0 with `restart`.
     const paused = i.state === 'paused';
     if (i.state !== 'needs_link' && !paused) {
       const working = i.state === 'downloading' || i.state === 'queued' || i.state === 'resolving';
-      return fail('INVALID_STATE', working ? 'Pause the download first, then give it a new link' : "This download doesn't need a new link");
+      return fail('INVALID_STATE', working ? 'نخست دانلود را متوقف کنید، بعد پیوند تازه‌ای به آن بدهید' : "این دانلود به پیوند تازه نیاز ندارد");
     }
-    if (options?.restart && !paused) return fail('INVALID_STATE', 'Only a paused download can start over with a new link');
-    if (paused && i.stream) return fail('INVALID_STATE', 'A video stream takes a new link only when it needs one');
+    if (options?.restart && !paused) return fail('INVALID_STATE', 'فقط دانلود متوقف‌شده می‌تواند با پیوند تازه از نو شروع شود');
+    if (paused && i.stream) return fail('INVALID_STATE', 'پخش ویدیو فقط وقتی نیاز داشته باشد پیوند تازه می‌گیرد');
     const f = probeFailure(check.url);
     if (f) return fail(f.code, f.message, f.httpStatus !== undefined ? { httpStatus: f.httpStatus } : {});
     if (paused) {
-      if (!options?.restart && i.size != null && mockSizeFor(check.url) !== i.size) return fail('FILE_CHANGED', 'That link points to a different file');
+      if (!options?.restart && i.size != null && mockSizeFor(check.url) !== i.size) return fail('FILE_CHANGED', 'آن پیوند به فایل دیگری اشاره می‌کند');
       i.url = check.url;
       i.urlDisplay = displayUrl(check.url);
       if (options?.pageUrl !== undefined) i.pageUrl = cleanPageUrl(options.pageUrl);
@@ -378,7 +378,7 @@ export class MockDownloads {
       i.state = 'error';
       i.error = errorFor('FILE_CHANGED');
       this.hooks.changed();
-      return fail('FILE_CHANGED', 'That link points to a different file');
+      return fail('FILE_CHANGED', 'آن پیوند به فایل دیگری اشاره می‌کند');
     }
     i.url = check.url;
     i.urlDisplay = displayUrl(check.url);
@@ -392,7 +392,7 @@ export class MockDownloads {
 
   setLimits(id: string, limits: { downLimitBps: number }): EngineResult {
     const i = this.items.get(id);
-    if (!i) return fail('NOT_FOUND', "That download isn't in your list");
+    if (!i) return fail('NOT_FOUND', "آن دانلود در فهرست شما نیست");
     i.limit = Math.max(0, Math.floor(limits?.downLimitBps ?? 0));
     return { ok: true };
   }

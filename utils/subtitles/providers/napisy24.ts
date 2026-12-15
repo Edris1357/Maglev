@@ -37,7 +37,7 @@ export function parseResponse(body: Uint8Array): N24Response {
   const head = latin1(cut < 0 ? body : body.subarray(0, cut));
   const archive = cut < 0 ? new Uint8Array(0) : body.subarray(cut + 2);
   if (head.startsWith('login error')) return { status: 'login error', fields: {}, archive: new Uint8Array(0) };
-  if (!/^OK-\d/.test(head)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/^OK-\d/.test(head)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const [status, ...parts] = head.split('|');
   const fields: Record<string, string> = {};
   for (const p of parts) {
@@ -68,7 +68,7 @@ export function requestBody(hash: string, bytes: number, fileName: string): stri
 
 /** A candidate from an OK-2 answer, or null for any other status. */
 export function toCandidates(r: N24Response, q: Pick<SubtitleQuery, 'hash' | 'videoBytes' | 'fileName'>): SubtitleCandidate[] {
-  if (r.status === 'login error') throw new ProviderError('http', 'Napisy24 login failed', 401);
+  if (r.status === 'login error') throw new ProviderError('http', 'ورود به Napisy24 ناموفق بود', 401);
   if (r.status !== 'OK-2' || r.archive.length === 0 || !q.hash) return [];
   const kind = archiveKind(r.archive);
   if (kind === 'rar' || kind === '7z') return [];
@@ -112,10 +112,10 @@ export const napisy24: SubtitleProvider = {
   },
   async download(c, ctx) {
     const id = parseId(c.id);
-    if (!id) throw new ProviderError('parse', 'Bad subtitle id');
+    if (!id) throw new ProviderError('parse', 'شناسهٔ زیرنویس معتبر نیست');
     const r = await lookup(ctx.baseUrl, id.hash, id.bytes, id.fileName, ctx);
-    if (r.status === 'login error') throw new ProviderError('http', 'Napisy24 login failed', 401);
-    if (r.status !== 'OK-2' || r.archive.length === 0) throw new ProviderError('parse', 'Subtitle is no longer there');
+    if (r.status === 'login error') throw new ProviderError('http', 'ورود به Napisy24 ناموفق بود', 401);
+    if (r.status !== 'OK-2' || r.archive.length === 0) throw new ProviderError('parse', 'زیرنویس دیگر آنجا نیست');
     return toPayload(r.archive, 'pl');
   },
 };

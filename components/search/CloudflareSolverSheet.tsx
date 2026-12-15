@@ -125,9 +125,9 @@ export function CloudflareSolverSheet({
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, spacing.md) }]} accessibilityViewIsModal>
         <View style={styles.head}>
           <Text style={styles.title} accessibilityRole="header">
-            {`Check ${providerName}`}
+            {`بررسی ${providerName}`}
           </Text>
-          <Text style={styles.caption}>Cloudflare is checking that you're a person. If a box appears, tick it.</Text>
+          <Text style={styles.caption}>Cloudflare بررسی می‌کند که انسان هستید. اگر کادری آمد، تیکش بزنید.</Text>
         </View>
         <View style={styles.web}>
           {visible && ready ? (
@@ -148,10 +148,10 @@ export function CloudflareSolverSheet({
           ) : null}
         </View>
         <View style={styles.foot}>
-          {timedOut ? <Text style={styles.error}>Didn't finish. Try again or close.</Text> : null}
+          {timedOut ? <Text style={styles.error}>تمام نشد. دوباره امتحان کنید یا ببندید.</Text> : null}
           <View style={styles.actions}>
-            {timedOut ? <Button label="Try again" variant="secondary" onPress={() => setAttempt((n) => n + 1)} /> : null}
-            <Button label="Close" variant={timedOut ? 'ghost' : 'secondary'} onPress={onClose} />
+            {timedOut ? <Button label="دوباره امتحان کن" variant="secondary" onPress={() => setAttempt((n) => n + 1)} /> : null}
+            <Button label="بستن" variant={timedOut ? 'ghost' : 'secondary'} onPress={onClose} />
           </View>
         </View>
       </View>

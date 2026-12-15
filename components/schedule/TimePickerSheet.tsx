@@ -35,21 +35,21 @@ export function TimePickerSheet({ visible, title, value, onClose, onSubmit }: Ti
 
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
-      <Text style={styles.label}>Hour</Text>
+      <Text style={styles.label}>ساعت</Text>
       <View style={styles.grid}>
         {HOURS.map((h) => (
           <Chip key={h} label={h} selected={h === hour} onPress={() => setHour(h)} />
         ))}
       </View>
-      <Text style={styles.label}>Minute</Text>
+      <Text style={styles.label}>دقیقه</Text>
       <View style={styles.grid}>
         {minutes.map((m) => (
           <Chip key={m} label={m} selected={m === minute} onPress={() => setMinute(m)} />
         ))}
       </View>
       <View style={styles.actions}>
-        <Button label="Cancel" variant="ghost" onPress={onClose} />
-        <Button label={`Set ${hour}:${minute}`} onPress={() => onSubmit(`${hour}:${minute}`)} />
+        <Button label="لغو" variant="ghost" onPress={onClose} />
+        <Button label={`ثبت ${hour}:${minute}`} onPress={() => onSubmit(`${hour}:${minute}`)} />
       </View>
     </Sheet>
   );

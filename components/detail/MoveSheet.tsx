@@ -9,19 +9,19 @@ interface Props {
   currentFolder: string;
   busy: boolean;
   error: string | null;
-  /** Offer "Pick a folder again" beside the error. */
+  /** Offer "انتخاب دوبارهٔ پوشه" beside the error. */
   pickAgain?: boolean;
   onDefault: () => void;
   onPick: () => void;
 }
 
-/** Destination chooser for "Move to…". */
+/** Destination chooser for "جابه‌جایی به…". */
 export function MoveSheet({ visible, onClose, currentFolder, busy, error, pickAgain, onDefault, onPick }: Props) {
   return (
-    <Sheet visible={visible} onClose={onClose} title="Move to…" subtitle={`Now in ${currentFolder}`}>
-      {error ? <Banner tone="danger" title={banners.detail.moveFailed.title} body={error} actionLabel={pickAgain ? 'Pick a folder again' : undefined} onAction={pickAgain ? onPick : undefined} /> : null}
-      <ListRow title="Download/Maglev (default)" icon="folder" disabled={busy} onPress={onDefault} />
-      <ListRow title="Pick a folder" icon="move" disabled={busy} onPress={onPick} />
+    <Sheet visible={visible} onClose={onClose} title="جابه‌جایی به…" subtitle={`اکنون در ${currentFolder}`}>
+      {error ? <Banner tone="danger" title={banners.detail.moveFailed.title} body={error} actionLabel={pickAgain ? 'انتخاب دوبارهٔ پوشه' : undefined} onAction={pickAgain ? onPick : undefined} /> : null}
+      <ListRow title="Download/Maglev (پیش‌فرض)" icon="folder" disabled={busy} onPress={onDefault} />
+      <ListRow title="انتخاب پوشه" icon="move" disabled={busy} onPress={onPick} />
     </Sheet>
   );
 }

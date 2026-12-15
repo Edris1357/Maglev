@@ -23,14 +23,14 @@ check('stops strictly increase', r.SIZE_STOPS.every((v, i) => i === 0 || v > r.S
 check('stops are binary', r.SIZE_STOPS[1] === 50 * MB && r.SIZE_STOPS[3] === 250 * MB && r.SIZE_STOPS[5] === GB && r.SIZE_STOPS[11] === 64 * GB);
 
 const both = (a, b) => r.sizeLabel({ minBytes: a, maxBytes: b });
-check('sizeLabel both open', r.sizeLabel({}) === 'Any size');
-check('sizeLabel min only', r.sizeLabel({ minBytes: GB }) === 'Over 1 GB');
-check('sizeLabel max only', r.sizeLabel({ maxBytes: 8 * GB }) === 'Under 8 GB');
-check('sizeLabel both in one unit', both(1.5 * GB, 4 * GB) === '1.5–4 GB', both(1.5 * GB, 4 * GB));
-check('sizeLabel both in two units', both(700 * MB, 1.5 * 1024 * GB) === '700 MB–1.5 TB', both(700 * MB, 1.5 * 1024 * GB));
-check('sizeLabel MB', r.sizeLabel({ minBytes: 50 * MB }) === 'Over 50 MB');
-check('stopLabel ends are Any', r.stopLabel(0) === 'Any' && r.stopLabel(last) === 'Any');
-check('stopLabel sizes', r.stopLabel(1) === '50 MB' && r.stopLabel(5) === '1 GB' && r.stopLabel(11) === '64 GB');
+check('sizeLabel both open', r.sizeLabel({}) === 'هر اندازه');
+check('sizeLabel min only', r.sizeLabel({ minBytes: GB }) === 'بیش از ۱ گیگابایت');
+check('sizeLabel max only', r.sizeLabel({ maxBytes: 8 * GB }) === 'کمتر از ۸ گیگابایت');
+check('sizeLabel both in one unit', both(1.5 * GB, 4 * GB) === '۱٫۵ تا ۴ گیگابایت', both(1.5 * GB, 4 * GB));
+check('sizeLabel both in two units', both(700 * MB, 1.5 * 1024 * GB) === '۷۰۰ مگابایت–۱٫۵ ترابایت', both(700 * MB, 1.5 * 1024 * GB));
+check('sizeLabel MB', r.sizeLabel({ minBytes: 50 * MB }) === 'بیش از ۵۰ مگابایت');
+check('stopLabel ends are هر اندازه', r.stopLabel(0) === 'هر اندازه' && r.stopLabel(last) === 'هر اندازه');
+check('stopLabel sizes', r.stopLabel(1) === '۵۰ مگابایت' && r.stopLabel(5) === '۱ گیگابایت' && r.stopLabel(11) === '۶۴ گیگابایت');
 
 const c = r.clampRange;
 check('clampRange keeps a valid range', JSON.stringify(c(2, 5)) === JSON.stringify({ low: 2, high: 5 }) || (c(2, 5).low === 2 && c(2, 5).high === 5));
@@ -52,9 +52,9 @@ check('min unchanged', s.passesResultFilter({ sizeBytes: 4 }, { hideDead: false,
 
 const sheet = read('components/search/SortFilterSheet.tsx');
 const slider = read('components/ui/RangeSlider.tsx');
-check('sheet has no size chips', !sheet.includes('Over 100 MB') && !sheet.includes('MIN_SIZES'));
+check('sheet has no size chips', !sheet.includes('بیش از ۱۰۰ مگابایت') && !sheet.includes('Over 100 MB') && !sheet.includes('MIN_SIZES'));
 check('sheet uses RangeSlider', /<RangeSlider\b/.test(sheet));
-check('sheet unknown-size caption', sheet.includes('Files of unknown size always show.'));
+check('sheet unknown-size caption', sheet.includes('فایل‌های با اندازهٔ نامعلوم همیشه نشان داده می‌شوند.'));
 check('slider is adjustable', slider.includes('accessibilityRole="adjustable"'));
 check('slider has increment and decrement', slider.includes("'increment'") && slider.includes("'decrement'"));
 check('slider thumb hit area uses touch.min', /touch\.min/.test(slider));

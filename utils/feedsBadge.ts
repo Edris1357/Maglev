@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { toFaDigits } from '../constants/format.ts';
 
 /**
  * Count of new (unseen) feed items, shared between the Feeds screen (which knows the live
@@ -43,8 +44,8 @@ export function countNewFromStored(
   return n;
 }
 
-/** Text inside the tab badge: hidden at 0, capped at "99+". */
+/** Text inside the tab badge: hidden at 0, capped at «۹۹+», Persian digits. */
 export function badgeLabel(n: number): string | null {
   if (!(n > 0)) return null;
-  return n > 99 ? '99+' : String(Math.floor(n));
+  return n > 99 ? '۹۹+' : toFaDigits(Math.floor(n));
 }

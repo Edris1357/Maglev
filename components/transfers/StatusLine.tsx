@@ -16,7 +16,7 @@ const STATUS_LINE = 18;
  * A fixed minimum width means a speed that gains a digit never shifts the text beside it.
  * An amount ("320 MB of 2.1 GB") has no fixed width: it takes what it needs and the left side gives way.
  */
-const SLOT_CHARS = { speed: 9, upload: 11, size: 9, amount: 0 } as const;
+const SLOT_CHARS = { speed: 17, upload: 19, size: 15, amount: 0 } as const;
 
 export type LineTone = 'muted' | 'accent' | 'danger' | 'download';
 
@@ -91,10 +91,10 @@ const makeStyles = () =>
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: STATUS_LINE },
     left: { flex: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center' },
     text: { ...type.mono, fontSize: STATUS_SIZE, lineHeight: STATUS_LINE },
-    cloud: { marginRight: spacing.xs },
-    bolt: { marginRight: spacing.xs },
+    cloud: { marginEnd: spacing.xs },
+    bolt: { marginEnd: spacing.xs },
     lead: { flexShrink: 1 },
     pct: { flexShrink: 0 },
     slot: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
-    value: { textAlign: 'right' },
+    value: { textAlign: 'left', flexShrink: 1 },
   });

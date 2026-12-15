@@ -94,10 +94,10 @@ object SafStorageManager {
     }
 
     fun displayName(context: Context, treeUri: Uri): String =
-        DocumentFile.fromTreeUri(context, treeUri)?.name ?: treeUri.lastPathSegment ?: "Selected folder"
+        DocumentFile.fromTreeUri(context, treeUri)?.name ?: treeUri.lastPathSegment ?: "پوشهٔ انتخاب‌شده"
 
     /** Shown when the picked folder can't be opened at all. The export maps this one to "pick the folder again". */
-    const val FOLDER_GONE = "Folder is no longer available"
+    const val FOLDER_GONE = "پوشه دیگر در دسترس نیست"
 
     /** True when the tree root itself can be read/created under [treeUri]. */
     fun isRootWritable(context: Context, treeUri: Uri): Boolean {
@@ -120,13 +120,13 @@ object SafStorageManager {
      * A missing source is a failure.
      */
     fun copyFileIntoTree(context: Context, treeUri: Uri, relativePath: String, source: File, replace: Boolean = false): String? {
-        if (!source.exists()) return "Missing file: $relativePath"
+        if (!source.exists()) return "فایل نیست: $relativePath"
         val root = DocumentFile.fromTreeUri(context, treeUri) ?: return FOLDER_GONE
         val parts = relativePath.split('/').filter { it.isNotEmpty() }
         if (parts.isEmpty()) return null
         var dir: DocumentFile = root
         for (seg in parts.dropLast(1)) {
-            dir = findOrCreateSubdir(treeUri, dir, seg) ?: return "Could not create folder $seg"
+            dir = findOrCreateSubdir(treeUri, dir, seg) ?: return "پوشهٔ $seg ساخته نشد"
         }
         val name = parts.last()
         val existing = findChildIgnoreCase(dir, name)
@@ -152,14 +152,14 @@ object SafStorageManager {
         earlier: String?,
         record: (String) -> Unit,
     ): FileCopy {
-        if (!source.exists()) return FileCopy("Missing file: $relativePath", null)
+        if (!source.exists()) return FileCopy("فایل نیست: $relativePath", null)
         val root = DocumentFile.fromTreeUri(context, treeUri) ?: return FileCopy(FOLDER_GONE, null)
         val parts = relativePath.split('/').filter { it.isNotEmpty() }
         if (parts.isEmpty()) return FileCopy(null, null)
         var dir: DocumentFile = root
         val dirNames = ArrayList<String>()
         for (seg in parts.dropLast(1)) {
-            dir = findOrCreateSubdir(treeUri, dir, seg) ?: return FileCopy("Could not create folder $seg", null)
+            dir = findOrCreateSubdir(treeUri, dir, seg) ?: return FileCopy("پوشهٔ $seg ساخته نشد", null)
             dirNames.add(dir.name ?: seg)
         }
         val dirRel = dirNames.joinToString("/")
@@ -217,7 +217,7 @@ object SafStorageManager {
         pendingKey: String? = null,
         subfolder: String? = null,
     ): CopyOutcome {
-        if (!source.exists()) return CopyOutcome("Missing file: $name", null, null)
+        if (!source.exists()) return CopyOutcome("فایل نیست: $name", null, null)
         val root = DocumentFile.fromTreeUri(context, treeUri) ?: return CopyOutcome(FOLDER_GONE, null, null)
         val cleanSub = subfolder?.trim().orEmpty()
         var fellBack = false
@@ -265,9 +265,9 @@ object SafStorageManager {
                 source.inputStream().use { it.copyTo(out, 256 * 1024) }
                 out.flush()
             } ?: return "Couldn't write $label in your folder."
-            if (doc.length() != source.length()) "Copy of $label didn't finish. Maglev will try again." else null
+            if (doc.length() != source.length()) "کپی $label تمام نشد. برنامه دوباره تلاش می‌کند." else null
         } catch (e: Exception) {
-            e.message ?: "Copy failed for $label"
+            e.message ?: "کپی $label ناموفق بود"
         }
     }
 

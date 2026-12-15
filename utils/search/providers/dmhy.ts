@@ -42,7 +42,7 @@ export function categoryFromSortId(id: string | undefined): Category {
 
 /** Scrape of `table#topic_list`. Magnets carry a base32 info hash. Dates are China time. */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<table|<div/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table|<div/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const out: SearchResult[] = [];
   const start = body.indexOf('id="topic_list"');

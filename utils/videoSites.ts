@@ -1,5 +1,6 @@
 // Video sites. Pure helpers: which links are video pages, and the quality list built from the format list the
 // native side reads from the page. Plain node can import this file.
+import { faDigits } from './faDigits.ts';
 import { sizeLabel } from '../constants/format.ts';
 import { videoSitesCopy } from '../constants/copy.ts';
 import type { AudioCodec, AudioSource } from './audioLadder.ts';
@@ -245,42 +246,42 @@ export interface VideoSiteErrorDetails {
  * and `videoSiteErrorMessage` puts the site in.
  */
 export const VIDEO_SITE_MESSAGES: Record<VideoSiteErrorCode, string> = {
-  SITE_NOT_SUPPORTED: "No video Maglev can read here. Open it in Maglev's browser to find the video.",
-  SITE_NEEDS_LOGIN: 'This site only shows this video to people who are signed in.',
-  SITE_FAILED: "Couldn't read this video. Try again.",
+  SITE_NOT_SUPPORTED: "اینجا ویدیویی نیست که برنامه بتواند بخواند. آن را در مرورگر برنامه باز کنید تا ویدیو را پیدا کنید.",
+  SITE_NEEDS_LOGIN: 'این سایت این ویدیو را فقط به واردشده‌ها نشان می‌دهد.',
+  SITE_FAILED: "این ویدیو خوانده نشد. دوباره تلاش کنید.",
   /** The page has no video (a picture or text post). Nothing to retry; Maglev's browser can still show the post. */
-  SITE_NO_VIDEO: "There's no video in this post. Open it in Maglev's browser to see it.",
+  SITE_NO_VIDEO: "در این پست ویدیویی نیست. آن را در مرورگر برنامه باز کنید تا ببینیدش.",
   /** The page lists video, but none of it is a file Maglev can save. The browser may still find one. */
-  SITE_NO_FORMAT: "The site offers it in a way Maglev can't save yet. Open it in Maglev's browser to look for another copy.",
-  VIDEO_SITES_UNAVAILABLE: "Video sites aren't available in this build.",
+  SITE_NO_FORMAT: "سایت آن را به روشی ارائه می‌کند که برنامه هنوز نمی‌تواند ذخیره کند. آن را در مرورگر برنامه باز کنید تا نسخهٔ دیگری پیدا کنید.",
+  VIDEO_SITES_UNAVAILABLE: "سایت‌های ویدیویی در این نسخه در دسترس نیستند.",
   /**
    * The read failed while the copy that came with the app still runs (a fresh install that hasn't reached Wi-Fi yet).
    * The screen offers Update now, which may use mobile data because the person asked for it.
    */
   VIDEO_SITES_OUTDATED:
-    'Video support still runs the version that came with the app, and sites refuse it. Maglev gets the new one by itself on Wi-Fi, or tap Update now.',
+    'پشتیبانی ویدیو هنوز نسخهٔ همراه برنامه را اجرا می‌کند و سایت‌ها آن را رد می‌کنند. برنامه نسخهٔ تازه را خودش روی Wi-Fi می‌گیرد، یا «همین حالا به‌روز کنید» را بزنید.',
   /** Only HLS or DASH pieces: the browser's Find videos can save the stream. */
-  SITE_STREAM_ONLY: "This site sends the video in small pieces. Open it in Maglev's browser, play it, then tap the video in Find videos.",
-  SITE_PROTECTED: "The site locks this video, so Maglev can't save it.",
-  SITE_UNAVAILABLE: 'It may be private, removed or blocked where you are.',
-  SITE_UPCOMING: "Try again once it's out.",
-  STREAM_LIVE: 'Maglev can save it once the stream has ended.',
-  PLAYLIST_EMPTY: "It's empty, or every video in it is private or removed.",
-  READ_TIMEOUT: "The site didn't answer in time. Try again.",
-  LAN_ADDRESS: "Maglev doesn't read video from addresses on your own network.",
+  SITE_STREAM_ONLY: "این سایت ویدیو را تکه‌تکه می‌فرستد. آن را در مرورگر برنامه باز کنید، پخشش کنید، بعد در «پیدا کردن ویدیو» روی ویدیو بزنید.",
+  SITE_PROTECTED: "سایت این ویدیو را قفل کرده است، پس برنامه نمی‌تواند آن را ذخیره کند.",
+  SITE_UNAVAILABLE: 'ممکن است خصوصی باشد، حذف شده باشد یا در محل شما مسدود باشد.',
+  SITE_UPCOMING: "وقتی منتشر شد دوباره تلاش کنید.",
+  STREAM_LIVE: 'وقتی پخش زنده تمام شد برنامه می‌تواند آن را ذخیره کند.',
+  PLAYLIST_EMPTY: "خالی است، یا همهٔ ویدیوهایش خصوصی یا حذف‌شده‌اند.",
+  READ_TIMEOUT: "سایت به‌موقع جواب نداد. دوباره تلاش کنید.",
+  LAN_ADDRESS: "برنامه از نشانی‌های شبکهٔ خودتان ویدیو نمی‌خواند.",
   /** Snapchat's reader is broken until it updates itself: nothing to retry now, and the browser can't save it either. */
   SITE_SNAPCHAT_DOWN: snapchatCopy.down,
   /** A Snapchat story or profile: no reader saves these. */
   SITE_SNAPCHAT_STORY: snapchatCopy.story,
-  SITE_SIGN_IN_REFUSED: "Your account can't watch this video. It may be for members only or private.",
-  SITE_BLOCKED_WITH_SIGN_IN: "YouTube blocked this video even with your account. Signing in again won't help. Try again later.",
-  SITE_RATE_LIMITED: 'YouTube is limiting your account or connection for up to an hour. Try again later.',
+  SITE_SIGN_IN_REFUSED: "حساب شما نمی‌تواند این ویدیو را ببیند. ممکن است فقط برای اعضا باشد یا خصوصی باشد.",
+  SITE_BLOCKED_WITH_SIGN_IN: "YouTube این ویدیو را حتی با حساب شما مسدود کرد. ورود دوباره کمکی نمی‌کند. بعداً دوباره تلاش کنید.",
+  SITE_RATE_LIMITED: 'YouTube حساب یا اتصال شما را تا یک ساعت محدود کرده است. بعداً دوباره تلاش کنید.',
   SIGN_IN_PRIVATE:
-    "Turn off private browsing to use your account. On this phone, turning it off also signs you out of every site in Maglev's browser.",
-  SIGN_IN_BROWSER_UNSUPPORTED: "Maglev's browser can't share its sign-in on this phone.",
-  SIGN_IN_MISSING: 'This site only shows this video to people who are signed in.',
-  SIGN_IN_FILE_UNREADABLE: "Maglev can't open the cookies file you imported any more.",
-  SIGN_IN_UNAVAILABLE: "Maglev couldn't use your account just now. Try again.",
+    "برای استفاده از حسابتان مرور خصوصی را خاموش کنید. در این گوشی، خاموش کردنش شما را از همهٔ سایت‌های مرورگر برنامه هم خارج می‌کند.",
+  SIGN_IN_BROWSER_UNSUPPORTED: "مرورگر برنامه در این گوشی نمی‌تواند ورودش را به اشتراک بگذارد.",
+  SIGN_IN_MISSING: 'این سایت این ویدیو را فقط به واردشده‌ها نشان می‌دهد.',
+  SIGN_IN_FILE_UNREADABLE: "برنامه دیگر نمی‌تواند فایل کوکی واردشده را باز کند.",
+  SIGN_IN_UNAVAILABLE: "برنامه الان نتوانست از حساب شما استفاده کند. دوباره تلاش کنید.",
 };
 
 /** The read failed because video support still runs the copy that came with the app: offer Update now. */
@@ -394,15 +395,15 @@ export function videoSiteErrorMessage(code: string | undefined, details?: VideoS
   const site = details?.site?.trim() || null;
   switch (known) {
     case 'SITE_NEEDS_LOGIN':
-      return `${site ?? 'This site'} only shows this ${post ? 'post' : 'video'} to people who are signed in.`;
+      return `${site ?? 'این سایت'} این ${post ? 'پست' : 'ویدیو'} را فقط به واردشده‌ها نشان می‌دهد.`;
     case 'SITE_SIGN_IN_REFUSED':
       return post
-        ? `Your ${site ? `${site} ` : ''}account can't see this post. It may be for members only or private.`
-        : `Your ${site ? `${site} ` : ''}account can't watch this video. It may be for members only or private.`;
+        ? `حساب ${site ? `${site} ` : ''}شما نمی‌تواند این پست را ببیند. ممکن است فقط برای اعضا باشد یا خصوصی باشد.`
+        : `حساب ${site ? `${site} ` : ''}شما نمی‌تواند این ویدیو را ببیند. ممکن است فقط برای اعضا باشد یا خصوصی باشد.`;
     case 'SIGN_IN_MISSING':
       return details?.source === 'file'
-        ? `The cookies file you imported has nothing for ${site ?? 'this site'}.`
-        : `${site ?? 'This site'} only shows this ${post ? 'post' : 'video'} to people who are signed in.`;
+        ? `فایل کوکی واردشده برای ${site ?? 'این سایت'} چیزی ندارد.`
+        : `${site ?? 'این سایت'} این ${post ? 'پست' : 'ویدیو'} را فقط به واردشده‌ها نشان می‌دهد.`;
     default: {
       const text = VIDEO_SITE_MESSAGES[known] ?? VIDEO_SITE_MESSAGES.SITE_FAILED;
       // Only the general failure names the kind of page; every other message already says what is wrong.
@@ -420,7 +421,7 @@ export function isPostLink(url: string): boolean {
   return name !== null && POST_SITE_NAMES.has(name);
 }
 
-const POST_FAILED_MESSAGE = "Couldn't read this post. Try again.";
+const POST_FAILED_MESSAGE = "این پست خوانده نشد. دوباره تلاش کنید.";
 
 interface RawFormat {
   format_id?: string;
@@ -652,7 +653,7 @@ function labelFor(prefix: string, est: number | null, exact: boolean): string {
 
 /** Audio only taken out of a video: the number is what is downloaded, the m4a that comes out is smaller. Always an estimate. */
 function extractLabel(est: number | null): string {
-  return est ? `Audio only · downloads ${sizeLabel(est, false)}` : 'Audio only · —';
+  return est ? `فقط صدا · ${sizeLabel(est, false)} دانلود می‌شود` : 'فقط صدا · —';
 }
 
 /**
@@ -996,7 +997,7 @@ export function buildVideoSiteInfo(raw: unknown, pick: SoundPick = {}): VideoSit
     const est = sizeOf(sound.fmt);
     options.push({
       id: `audio-${sound.fmt.format_id ?? sound.index}`,
-      label: labelFor('Audio only', est, est !== null && isExactSize(sound.fmt)),
+      label: labelFor('فقط صدا', est, est !== null && isExactSize(sound.fmt)),
       height: null,
       audioOnly: true,
       ext: 'm4a',
@@ -1073,7 +1074,7 @@ export function buildVideoSiteInfo(raw: unknown, pick: SoundPick = {}): VideoSit
       const est = streamSizeOf(c.fmt, duration);
       options.push({
         id: `audio-${c.fmt.format_id ?? c.index}`,
-        label: labelFor('Audio only', est, false),
+        label: labelFor('فقط صدا', est, false),
         height: null,
         audioOnly: true,
         ext: 'm4a',
@@ -1271,7 +1272,7 @@ export function applySoundQuality(info: VideoSiteInfo, tier: SoundQuality): Vide
       return { ...o, audio: pickedAudio.part, estBytes, sizeExact, label: labelFor(prefix, estBytes, sizeExact), sound: pickedAudio.tier };
     }
     if (o.audioOnly && !o.extractAudio) {
-      return { ...o, video: pickedAudio.part, estBytes: pickedAudio.estBytes, sizeExact: pickedAudio.sizeExact, label: labelFor('Audio only', pickedAudio.estBytes, pickedAudio.sizeExact), sound: pickedAudio.tier };
+      return { ...o, video: pickedAudio.part, estBytes: pickedAudio.estBytes, sizeExact: pickedAudio.sizeExact, label: labelFor('فقط صدا', pickedAudio.estBytes, pickedAudio.sizeExact), sound: pickedAudio.tier };
     }
     return o;
   });
@@ -1317,15 +1318,15 @@ function orderTracks(tracks: VideoSiteAudioTrack[]): VideoSiteAudioTrack[] {
 
 /** Language names for when the JS engine has no `Intl.DisplayNames`. */
 const LANGUAGE_NAMES: Record<string, string> = {
-  ar: 'Arabic', bn: 'Bengali', cs: 'Czech', da: 'Danish', de: 'German', el: 'Greek', en: 'English', es: 'Spanish',
-  fa: 'Persian', fi: 'Finnish', fil: 'Filipino', fr: 'French', he: 'Hebrew', hi: 'Hindi', hu: 'Hungarian',
-  id: 'Indonesian', it: 'Italian', ja: 'Japanese', kn: 'Kannada', ko: 'Korean', ml: 'Malayalam', mr: 'Marathi',
-  ms: 'Malay', nl: 'Dutch', no: 'Norwegian', pa: 'Punjabi', pl: 'Polish', pt: 'Portuguese', ro: 'Romanian',
-  ru: 'Russian', sv: 'Swedish', ta: 'Tamil', te: 'Telugu', th: 'Thai', tr: 'Turkish', uk: 'Ukrainian', ur: 'Urdu',
-  vi: 'Vietnamese', zh: 'Chinese',
+  ar: 'عربی', bn: 'بنگالی', cs: 'چکی', da: 'دانمارکی', de: 'آلمانی', el: 'یونانی', en: 'انگلیسی', es: 'اسپانیایی',
+  fa: 'فارسی', fi: 'فنلاندی', fil: 'فیلیپینی', fr: 'فرانسوی', he: 'عبری', hi: 'هندی', hu: 'مجاری',
+  id: 'اندونزیایی', it: 'ایتالیایی', ja: 'ژاپنی', kn: 'کانادا', ko: 'کره‌ای', ml: 'مالایالام', mr: 'مراتی',
+  ms: 'مالایی', nl: 'هلندی', no: 'نروژی', pa: 'پنجابی', pl: 'لهستانی', pt: 'پرتغالی', ro: 'رومانیایی',
+  ru: 'روسی', sv: 'سوئدی', ta: 'تامیلی', te: 'تلوگو', th: 'تایلندی', tr: 'ترکی', uk: 'اوکراینی', ur: 'اردو',
+  vi: 'ویتنامی', zh: 'چینی',
 };
 
-/** A language code as a name in the app's language ("es-419" → "Spanish (Latin America)"), else the code. */
+/** A language code as a name in the app's language ("es-419" → "اسپانیایی (آمریکای لاتین)"), else the code. */
 export function languageName(code: string | null | undefined): string {
   const c = (code ?? '').trim();
   if (!c) return '';
@@ -1334,7 +1335,7 @@ export function languageName(code: string | null | undefined): string {
   try {
     const DN = (Intl as unknown as { DisplayNames?: new (l: string[], o: { type: string }) => { of(x: string): string | undefined } }).DisplayNames;
     if (DN) {
-      const name = new DN(['en'], { type: 'language' }).of(c);
+      const name = new DN(['fa'], { type: 'language' }).of(c);
       if (name && name.toLowerCase() !== c.toLowerCase()) return name;
     }
   } catch {
@@ -1352,33 +1353,33 @@ function regionalName(code: string): string | null {
   const parts = code.toLowerCase().replace(/_/g, '-').split('-');
   const rest = parts.slice(1);
   if (parts[0] === 'zh') {
-    if (rest.includes('hant') || rest.some((p) => p === 'tw' || p === 'hk' || p === 'mo')) return 'Chinese (Traditional)';
-    if (rest.includes('hans') || rest.some((p) => p === 'cn' || p === 'sg')) return 'Chinese (Simplified)';
+    if (rest.includes('hant') || rest.some((p) => p === 'tw' || p === 'hk' || p === 'mo')) return 'چینی (سنتی)';
+    if (rest.includes('hans') || rest.some((p) => p === 'cn' || p === 'sg')) return 'چینی (ساده‌شده)';
   }
-  if (parts[0] === 'pt' && rest.includes('br')) return 'Portuguese (Brazil)';
-  if (parts[0] === 'pt' && rest.includes('pt')) return 'Portuguese (Portugal)';
-  if (parts[0] === 'es' && rest.includes('419')) return 'Spanish (Latin America)';
-  if (parts[0] === 'es' && rest.includes('es')) return 'Spanish (Spain)';
+  if (parts[0] === 'pt' && rest.includes('br')) return 'پرتغالی (برزیل)';
+  if (parts[0] === 'pt' && rest.includes('pt')) return 'پرتغالی (پرتغال)';
+  if (parts[0] === 'es' && rest.includes('419')) return 'اسپانیایی (آمریکای لاتین)';
+  if (parts[0] === 'es' && rest.includes('es')) return 'اسپانیایی (اسپانیا)';
   return null;
 }
 
 /** A track's name for the list: its language, or "Track 3" when it has none. */
 export function soundLanguageName(t: VideoSiteAudioTrack): string {
-  return languageName(t.language) || `Track ${t.position + 1}`;
+  return languageName(t.language) || `ترک ${faDigits(t.position + 1)}`;
 }
 
 /** The Sound language row's value: "English (original)", "English · Audio description". */
 export function soundLanguageLabel(t: VideoSiteAudioTrack): string {
   const name = soundLanguageName(t);
-  if (t.isDescription) return `${name} · Audio description`;
-  return t.isOriginal ? `${name} (original)` : name;
+  if (t.isDescription) return `${name} · توضیح صوتی`;
+  return t.isOriginal ? `${name} (اصلی)` : name;
 }
 
 /** The tag a row shows in the language sheet: Original only at rank 10, Dubbed for the other ranked tracks. */
-export function soundLanguageTag(t: VideoSiteAudioTrack): 'Original' | 'Dubbed' | 'Audio description' | null {
-  if (t.isDescription) return 'Audio description';
-  if (t.isOriginal) return 'Original';
-  return t.rank !== null && t.rank < 5 ? 'Dubbed' : null;
+export function soundLanguageTag(t: VideoSiteAudioTrack): 'اصلی' | 'دوبله' | 'توضیح صوتی' | null {
+  if (t.isDescription) return 'توضیح صوتی';
+  if (t.isOriginal) return 'اصلی';
+  return t.rank !== null && t.rank < 5 ? 'دوبله' : null;
 }
 
 function subtitlesOf(r: Record<string, unknown>): VideoSiteSubtitle[] {

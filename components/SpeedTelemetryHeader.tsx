@@ -8,7 +8,7 @@ import { Button } from './ui';
 export interface SpeedTelemetryHeaderProps {
   downloadBytes: number;
   uploadBytes: number;
-  /** Show Pause all when something is running, otherwise Resume all. */
+  /** Show توقف همه when something is running, otherwise ادامهٔ همه. */
   canPause: boolean;
   canResume: boolean;
   onPauseAll: () => void;
@@ -21,17 +21,17 @@ export function SpeedTelemetryHeader({ downloadBytes, uploadBytes, canPause, can
   return (
     <View style={styles.strip}>
       <View style={styles.speeds}>
-        <Text style={[styles.speed, { color: colors.download }]} accessibilityLabel={`Download ${formatSpeed(downloadBytes)}`}>
+        <Text style={[styles.speed, { color: colors.download }]} accessibilityLabel={`دانلود ${formatSpeed(downloadBytes)}`}>
           {`↓ ${formatSpeed(downloadBytes)}`}
         </Text>
-        <Text style={[styles.speed, { color: colors.upload }]} accessibilityLabel={`Upload ${formatSpeed(uploadBytes)}`}>
+        <Text style={[styles.speed, { color: colors.upload }]} accessibilityLabel={`بارگذاری ${formatSpeed(uploadBytes)}`}>
           {`↑ ${formatSpeed(uploadBytes)}`}
         </Text>
       </View>
       {canPause ? (
-        <Button label="Pause all" variant="secondary" icon="pause" onPress={onPauseAll} />
+        <Button label="توقف همه" variant="secondary" icon="pause" onPress={onPauseAll} />
       ) : canResume ? (
-        <Button label="Resume all" variant="secondary" icon="play" onPress={onResumeAll} />
+        <Button label="ادامهٔ همه" variant="secondary" icon="play" onPress={onResumeAll} />
       ) : null}
     </View>
   );

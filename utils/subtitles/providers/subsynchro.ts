@@ -194,7 +194,7 @@ export const subsynchro: SubtitleProvider = {
   },
   async download(c: SubtitleCandidate, ctx: SubtitleContext) {
     const res = await httpBytes(joinBase(ctx.baseUrl, c.id), { signal: ctx.signal, referer: joinBase(ctx.baseUrl, '/') });
-    if (/html/i.test(res.contentType)) throw new ProviderError('parse', 'The source sent a page, not a subtitle');
+    if (/html/i.test(res.contentType)) throw new ProviderError('parse', 'منبع یک صفحه فرستاد، نه زیرنویس');
     return toPayload(res.bytes);
   },
 };

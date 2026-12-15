@@ -217,17 +217,17 @@ fn storage_faults_do_not_become_network_errors() {
 fn new_error_copy_is_plain_english() {
     assert_eq!(
         error_message(DlError::StorageUnavailable, None),
-        "The folder isn't available. Is the SD card in?"
+        "پوشه در دسترس نیست. کارت SD داخل است؟"
     );
     assert_eq!(
         error_message(DlError::FileTooLarge, None),
-        "This file is bigger than the card's format allows (4 GB). Use phone storage."
+        "این فایل از حدی که قالب کارت اجازه می‌دهد بزرگ‌تر است (۴ گیگابایت). از حافظهٔ گوشی استفاده کنید."
     );
     assert_eq!(
         error_message(DlError::LocalRedirect, None),
-        "A redirect tried to send Maglev to a device on your network, so it stopped."
+        "تغییرمسیری خواست دانلودر ادریس را به دستگاهی روی شبکهٔ شما بفرستد، پس ایستاد."
     );
-    assert_eq!(error_message(DlError::LanAddress, None), "This address points to a device on your network.");
+    assert_eq!(error_message(DlError::LanAddress, None), "این نشانی به دستگاهی روی شبکهٔ شما اشاره می‌کند.");
 }
 
 #[test]
@@ -374,10 +374,10 @@ fn remove_keeps_or_deletes_the_files() {
 
 #[test]
 fn error_copy_is_plain_english() {
-    assert_eq!(error_message(DlError::NotAFile, None), "This link opens a web page, not a file.");
-    assert_eq!(error_message(DlError::FileChanged, None), "That link points to a different file");
-    assert_eq!(error_message(DlError::HttpStatus, Some(404)), "The file isn't there anymore (404).");
-    assert_eq!(error_message(DlError::HttpStatus, Some(500)), "The server returned an error (500).");
+    assert_eq!(error_message(DlError::NotAFile, None), "این لینک صفحهٔ وب باز می‌کند، نه فایل.");
+    assert_eq!(error_message(DlError::FileChanged, None), "آن لینک به فایل دیگری اشاره می‌کند");
+    assert_eq!(error_message(DlError::HttpStatus, Some(404)), "فایل دیگر آنجا نیست (۴۰۴).");
+    assert_eq!(error_message(DlError::HttpStatus, Some(500)), "سرور خطا برگرداند (۵۰۰).");
 }
 
 // ---- second hardening round ----
@@ -644,7 +644,7 @@ async fn the_download_json_carries_the_page_url() {
 fn a_lost_login_asks_to_sign_in_again() {
     let e = needs_link_info(None, true, false);
     assert_eq!(e.code, "AUTH_REQUIRED");
-    assert_eq!(e.message, "Sign in again: paste the link again.");
+    assert_eq!(e.message, "دوباره وارد شوید: لینک را دوباره بچسبانید.");
     assert_eq!(needs_link_info(Some(401), false, false).code, "AUTH_REQUIRED");
     let gone = needs_link_info(Some(410), true, false);
     assert_eq!(gone.code, "LINK_EXPIRED");
@@ -657,7 +657,7 @@ fn a_403_is_a_refused_link_unless_the_link_carried_a_login() {
     // No sign-in details: the site refused the link.
     let e = needs_link_info(Some(403), false, false);
     assert_eq!(e.code, "LINK_REFUSED");
-    assert_eq!(e.message, "The site refused this link. Open its page again, then retry.");
+    assert_eq!(e.message, "سایت این پیوند را رد کرد. صفحه‌اش را دوباره باز کنید، بعد دوباره تلاش کنید.");
     assert_eq!(e.http_status, Some(403));
     // Browser cookies set `needs_login` but never `link_login`: still a refused link.
     assert_eq!(needs_link_info(Some(403), true, false).code, "LINK_REFUSED");
@@ -668,7 +668,7 @@ fn a_403_is_a_refused_link_unless_the_link_carried_a_login() {
 
 #[test]
 fn the_stalled_error_has_plain_copy() {
-    assert_eq!(error_message(DlError::Stalled, None), "The server stopped sending data. Try again later.");
+    assert_eq!(error_message(DlError::Stalled, None), "سرور فرستادن داده را متوقف کرد. بعداً دوباره تلاش کنید.");
 }
 
 #[tokio::test]

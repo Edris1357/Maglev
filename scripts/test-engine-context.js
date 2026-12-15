@@ -71,13 +71,19 @@ const names = (() => {
   const m = /FONT_NAMES\s*=\s*\{([\s\S]*?)\}\s*as const/.exec(src);
   return Object.fromEntries([...m[1].matchAll(/(\w+):\s*'([^']+)'/g)].map((x) => [x[1], x[2]]));
 })();
-check('FONT_NAMES parsed', Object.keys(names).length === 7, String(Object.keys(names).length));
+check('FONT_NAMES parsed', Object.keys(names).length === 9 && names.vazirmatn === 'Vazirmatn' && names.vazirmatnBold === 'VazirmatnBold' && names.interBold === 'InterBold', String(Object.keys(names).length));
 for (const [key, family] of Object.entries(names)) {
   const f = fonts.find((x) => x && x.fontFamily === family);
   check(`font family ${family} (${key}) is embedded`, !!f);
   const p = f && (f.path || (f.fontDefinitions[0] && f.fontDefinitions[0].path));
   check(`${family}: font file exists`, !!p && fs.existsSync(path.join(root, p)), String(p));
-  check(`${family}: full file from @expo-google-fonts, not a subset`, !!p && /@expo-google-fonts\//.test(p));
+  // Vazirmatn ships as the full local TTF in assets/fonts (811 glyphs, Persian covered); the Latin
+  // families come full from @expo-google-fonts. Either way: never a subset.
+  const isVazir = family.startsWith('Vazirmatn');
+  check(
+    `${family}: full file (${isVazir ? 'local assets/fonts TTF' : '@expo-google-fonts'}), not a subset`,
+    !!p && (isVazir ? /^\.\/assets\/fonts\/Vazirmatn-(Regular|Bold)\.ttf$/.test(p) && fs.statSync(path.join(root, p)).size > 100000 : /@expo-google-fonts\//.test(p)),
+  );
 }
 check('_layout no longer gates first paint on useFonts', !/useFonts/.test(layout));
 

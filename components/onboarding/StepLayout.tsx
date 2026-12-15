@@ -79,11 +79,11 @@ const makeStyles = (c: ThemeColors) =>
     main: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     hero: { alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xxl },
     extra: { alignSelf: 'stretch' },
-    title: { ...type.bodyStrong, fontSize: type.size.xxl, lineHeight: 28, color: c.text, textAlign: 'center' },
+    title: { ...type.bodyStrong, fontSize: type.size.xxl, lineHeight: 36, color: c.text, textAlign: 'center' },
     body: {
       ...type.body,
       fontSize: type.size.lg,
-      lineHeight: 22,
+      lineHeight: 27,
       color: c.textMuted,
       textAlign: 'center',
       marginTop: spacing.md,
@@ -93,7 +93,7 @@ const makeStyles = (c: ThemeColors) =>
     detail: {
       ...type.body,
       fontSize: type.size.base,
-      lineHeight: 20,
+      lineHeight: 24,
       color: c.textMuted,
       textAlign: 'center',
       marginTop: spacing.sm,

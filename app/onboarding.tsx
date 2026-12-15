@@ -145,7 +145,7 @@ export default function OnboardingScreen() {
   }, [next, refreshPermissions]);
 
   const folder = settings.downloadFolder;
-  const folderLabel = folder ? folder.displayName : storageStatus?.fallback ? 'App storage' : DEFAULT_FOLDER_LABEL;
+  const folderLabel = folder ? folder.displayName : storageStatus?.fallback ? 'فضای ذخیره‌سازی برنامه' : DEFAULT_FOLDER_LABEL;
 
   let content: React.ReactNode;
   if (step === 'welcome') {
@@ -157,8 +157,8 @@ export default function OnboardingScreen() {
         detail={copy.welcome.detail}
         actions={
           <>
-            <Button label="Get started" size="lg" fullWidth onPress={next} />
-            <Button label="Skip setup" variant="ghost" fullWidth onPress={finish} />
+            <Button label="شروع کنید" size="lg" fullWidth onPress={next} />
+            <Button label="رد کردن راه‌اندازی" variant="ghost" fullWidth onPress={finish} />
           </>
         }
       />
@@ -171,8 +171,8 @@ export default function OnboardingScreen() {
         body={copy.notifications.body}
         actions={
           <>
-            <Button label="Allow" size="lg" fullWidth loading={busy} onPress={allowNotifications} />
-            <Button label="Not now" variant="ghost" fullWidth disabled={busy} onPress={next} />
+            <Button label="اجازه بده" size="lg" fullWidth loading={busy} onPress={allowNotifications} />
+            <Button label="الان نه" variant="ghost" fullWidth disabled={busy} onPress={next} />
           </>
         }
       />
@@ -185,23 +185,23 @@ export default function OnboardingScreen() {
         body={copy.folder.body}
         extra={
           <View style={styles.folderWrap}>
-            <View style={styles.folderRow} accessible accessibilityLabel={`Current folder ${folderLabel}`}>
+            <View style={styles.folderRow} accessible accessibilityLabel={`پوشهٔ فعلی ${folderLabel}`}>
               <PixelIcon name="folder" size={20} color={colors.textMuted} />
               <Text style={styles.folderText} numberOfLines={1} ellipsizeMode="middle">
                 {folderLabel}
               </Text>
             </View>
             {folder?.mode === 'staging' ? (
-              <Text style={styles.caption}>Files are copied there when they finish.</Text>
+              <Text style={styles.caption}>فایل‌ها وقتی تمام شوند آنجا کپی می‌شوند.</Text>
             ) : null}
             {folderNote ? <Banner tone="warning" title={folderNote} /> : null}
           </View>
         }
         actions={
           <>
-            <Button label="Use this folder" size="lg" fullWidth loading={busy} onPress={useFolder} />
-            <Button label="Choose another…" variant="secondary" fullWidth disabled={busy} onPress={chooseFolder} />
-            <Button label="Skip" variant="ghost" fullWidth disabled={busy} onPress={next} />
+            <Button label="استفاده از همین پوشه" size="lg" fullWidth loading={busy} onPress={useFolder} />
+            <Button label="انتخاب پوشهٔ دیگر…" variant="secondary" fullWidth disabled={busy} onPress={chooseFolder} />
+            <Button label="رد کردن" variant="ghost" fullWidth disabled={busy} onPress={next} />
           </>
         }
       />
@@ -214,8 +214,8 @@ export default function OnboardingScreen() {
         body={copy.background.body}
         actions={
           <>
-            <Button label="Allow" size="lg" fullWidth loading={busy} onPress={allowBackground} />
-            <Button label="Skip" variant="ghost" fullWidth disabled={busy} onPress={next} />
+            <Button label="اجازه بده" size="lg" fullWidth loading={busy} onPress={allowBackground} />
+            <Button label="رد کردن" variant="ghost" fullWidth disabled={busy} onPress={next} />
           </>
         }
       />
@@ -229,8 +229,8 @@ export default function OnboardingScreen() {
         extra={
           <View style={styles.optionWrap}>
             <ListRow
-              title="Wi-Fi only (recommended)"
-              subtitle="Downloads wait until you are on Wi-Fi"
+              title="فقط Wi-Fi (پیشنهادی)"
+              subtitle="دانلودها صبر می‌کنند تا روی Wi-Fi باشید"
               selected={wifiOnly}
               onPress={() => {
                 if (!wifiOnly) haptic('select');
@@ -238,8 +238,8 @@ export default function OnboardingScreen() {
               }}
             />
             <ListRow
-              title="Wi-Fi and mobile data"
-              subtitle="Downloads also run on mobile data"
+              title="Wi-Fi و دادهٔ همراه"
+              subtitle="دانلودها روی دادهٔ همراه هم اجرا می‌شوند"
               selected={!wifiOnly}
               onPress={() => {
                 if (wifiOnly) haptic('select');
@@ -248,7 +248,7 @@ export default function OnboardingScreen() {
             />
           </View>
         }
-        actions={<Button label="Continue" size="lg" fullWidth onPress={saveNetwork} />}
+        actions={<Button label="ادامه" size="lg" fullWidth onPress={saveNetwork} />}
       />
     );
   }

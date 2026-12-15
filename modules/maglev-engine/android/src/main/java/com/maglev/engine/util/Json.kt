@@ -29,12 +29,12 @@ object Json {
 
     /** Parses a JSON object into Maps/Lists. Keys are left untouched. Never throws. */
     fun parseObject(text: String?): Map<String, Any?> {
-        if (text.isNullOrBlank()) return failure("INTERNAL", "Empty response from engine")
+        if (text.isNullOrBlank()) return failure("INTERNAL", "پاسخ موتور خالی است")
         return try {
             @Suppress("UNCHECKED_CAST")
             fromJson(JSONObject(text)) as Map<String, Any?>
         } catch (e: Exception) {
-            failure("INTERNAL", "Unreadable response from engine")
+            failure("INTERNAL", "پاسخ موتور خوانا نیست")
         }
     }
 

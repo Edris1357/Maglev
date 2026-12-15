@@ -31,7 +31,7 @@ export function SkeletonRows({ count = SKELETON_FIRST_COUNT }: { count?: number 
   }, [opacity, reduceMotion]);
 
   return (
-    <Animated.View style={{ opacity }} accessibilityLabel="Loading" accessibilityLiveRegion="polite" importantForAccessibility="yes">
+    <Animated.View style={{ opacity }} accessibilityLabel="در حال بارگذاری" accessibilityLiveRegion="polite" importantForAccessibility="yes">
       {Array.from({ length: count }, (_, i) => (
         <View key={i} style={styles.row} importantForAccessibility="no-hide-descendants">
           <View style={styles.lines}>
@@ -58,8 +58,8 @@ const makeStyles = (c: ThemeColors) =>
       alignItems: 'center',
       minHeight: 72,
       paddingVertical: spacing.md,
-      paddingLeft: spacing.lg,
-      paddingRight: spacing.sm,
+      paddingStart: spacing.lg,
+      paddingEnd: spacing.sm,
       marginBottom: spacing.sm,
       borderRadius: radius.md,
       backgroundColor: c.surface,
@@ -71,5 +71,5 @@ const makeStyles = (c: ThemeColors) =>
     meta: { flexDirection: 'row', gap: spacing.md },
     stat: { width: 44, height: 10, borderRadius: 3, backgroundColor: c.surfaceRaised }, // design-exception: skeleton bar 10 px tall, radius must stay under half the height
     via: { width: '36%', height: 8, borderRadius: 3, backgroundColor: c.surfaceRaised }, // design-exception: skeleton bar 8 px tall, radius must stay under half the height
-    action: { width: touch.min, height: touch.min, marginLeft: spacing.sm, borderRadius: radius.md, backgroundColor: c.surfaceRaised },
+    action: { width: touch.min, height: touch.min, marginStart: spacing.sm, borderRadius: radius.md, backgroundColor: c.surfaceRaised },
   });

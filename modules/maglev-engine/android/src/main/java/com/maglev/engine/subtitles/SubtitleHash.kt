@@ -41,7 +41,7 @@ object SubtitleHash {
         var pos = position
         while (bb.hasRemaining()) {
             val n = ch.read(bb, pos)
-            if (n < 0) throw IOException("File ended early")
+            if (n < 0) throw IOException("فایل زود تمام شد")
             pos += n
         }
     }

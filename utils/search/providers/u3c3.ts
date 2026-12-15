@@ -17,7 +17,7 @@ function parseDate(s: string | undefined): number | undefined {
  * when its title points at `/view`. Every row is adult content.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   if (ctx.hideAdult) return [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const out: SearchResult[] = [];
@@ -53,7 +53,7 @@ export function parse(body: string, ctx: ParseContext): SearchResult[] {
  */
 export function parseToken(body: string): string {
   const m = /^[ \t]*var\s+nmefafej\s*=\s*"([A-Za-z0-9]+)"/m.exec(body);
-  if (!m) throw new ProviderError('parse', 'Search token not found');
+  if (!m) throw new ProviderError('parse', 'نشانهٔ جست‌وجو پیدا نشد');
   return m[1];
 }
 

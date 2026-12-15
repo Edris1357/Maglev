@@ -193,7 +193,7 @@ export const subf2m: SubtitleProvider = {
   async download(c: SubtitleCandidate, ctx: SubtitleContext): Promise<SubtitlePayload> {
     const page = absUrl(ctx.baseUrl, c.id);
     const path = parseDownloadPath(await httpPage(page, { signal: ctx.signal, referer: ctx.baseUrl }));
-    if (!path) throw new ProviderError('parse', 'Unexpected response');
+    if (!path) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
     return toPayload((await httpBytes(absUrl(ctx.baseUrl, path), { signal: ctx.signal, referer: page })).bytes, c.language);
   },
 };

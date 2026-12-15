@@ -51,26 +51,26 @@ async function main() {
   const MB = 1024 ** 2;
   const tight = admit({ freeBytes: 2252 * MB, pendingNeed: 1400 * MB, stagingFactor: 1, selectionBytes: 11 * MB });
   const cap = admissionCaption(tight, 1400 * MB);
-  check('tight with pending downloads says "after your other downloads finish"', /free after your other downloads finish/.test(cap || ''), String(cap));
-  check('tight caption names the pending need and the 200 MB margin', /1\.4 GB still to come/.test(cap || '') && /200 MB kept spare/.test(cap || ''), String(cap));
+  check('tight with pending downloads says "after your other downloads finish"', /پس از تمام شدن دانلودهای دیگرتان .* خالی می‌ماند/.test(cap || ''), String(cap));
+  check('tight caption names the pending need and the 200 MB margin', /۱٫۴ گیگابایت هنوز در راه است/.test(cap || '') && /۲۰۰ مگابایت ذخیره نگه داشته شده/.test(cap || ''), String(cap));
   const tightAlone = admit({ freeBytes: 1000 * MB, pendingNeed: 0, stagingFactor: 1, selectionBytes: 100 * MB });
-  check('tight without pending downloads does not mention them', !/other downloads/.test(admissionCaption(tightAlone, 0) || ''));
+  check('tight without pending downloads does not mention them', !/دانلودهای دیگرتان/.test(admissionCaption(tightAlone, 0) || ''));
   // Doesn't fit: one number, the space to free, never a "free" figure (Maglev keeps part of the phone's free space,
   // so a "free" figure disagrees with Android's Settings). Seen on a phone: "Needs 123 MB, 242 MB free" refused a
   // 123 MB torrent, because the shown figure left out what the other downloads still needed.
   const no = admit({ freeBytes: 500 * MB, pendingNeed: 100 * MB, stagingFactor: 1, selectionBytes: 900 * MB });
-  check('doesnt fit says how much to free and why', admissionCaption(no, 100 * MB) === 'Free up 700 MB to download this. Your other downloads are using the rest.', String(admissionCaption(no, 100 * MB)));
+  check('doesnt fit says how much to free and why', admissionCaption(no, 100 * MB) === 'برای دانلود این، ۷۰۰ مگابایت فضا خالی کنید. دانلودهای دیگرتان بقیهٔ فضا را استفاده می‌کنند.', String(admissionCaption(no, 100 * MB)));
   const { noSpaceBody, shortfallBytes } = await import('../utils/admissionCopy.ts');
   const held = admit({ freeBytes: 2765 * MB, pendingNeed: 1400 * MB, stagingFactor: 1, selectionBytes: 1500 * MB });
   const heldBody = noSpaceBody(held, 1400 * MB);
-  check('no-space body with other downloads: space to free, then the reason', heldBody === 'Free up 335 MB to download this. Your other downloads are using the rest.', heldBody);
+  check('no-space body with other downloads: space to free, then the reason', heldBody === 'برای دانلود این، ۳۳۵ مگابایت فضا خالی کنید. دانلودهای دیگرتان بقیهٔ فضا را استفاده می‌کنند.', heldBody);
   check('freeing the shortfall makes it fit', admit({ freeBytes: 2765 * MB + shortfallBytes(held), pendingNeed: 1400 * MB, stagingFactor: 1, selectionBytes: 1500 * MB }).result !== 'DoesntFit');
   const alone = admit({ freeBytes: 1000 * MB, pendingNeed: 0, stagingFactor: 1, selectionBytes: 900 * MB });
   const aloneBody = noSpaceBody(alone, 0);
-  check('no-space body alone: only the space to free', aloneBody === 'Free up 100 MB to download this.', aloneBody);
+  check('no-space body alone: only the space to free', aloneBody === 'برای دانلود این، ۱۰۰ مگابایت فضا خالی کنید.', aloneBody);
   const hair = admit({ freeBytes: 1000 * MB, pendingNeed: 0, stagingFactor: 1, selectionBytes: 800 * MB + 1 });
   check('the shortfall rounds up to a whole MB', shortfallBytes(hair) === MB, String(shortfallBytes(hair)));
-  check('no "free" figure in a no-space line', !/ free\b/.test(heldBody + aloneBody));
+  check('no "free" figure in a no-space line', !/خالی می‌ماند|فضای خالی/.test(heldBody + aloneBody));
   // The app judges space with the storage rule's reserve, as the share card does (seen on a phone: the card asked
   // to free 4.4 GB and Add torrent 3.6 GB for the same torrent, 824 MiB apart).
   const { admissionFree } = await import('../utils/admission.ts');

@@ -51,7 +51,7 @@ check(
 );
 check(
   'clear button is an IconButton labelled "Clear", shown only with text',
-  /<IconButton[^>]*accessibilityLabel=\{clearLabel\}/.test(code) && /clearLabel = 'Clear'/.test(code) && /showClear = clearable && editable && typeof value === 'string' && value\.length > 0/.test(code),
+  /<IconButton[^>]*accessibilityLabel=\{clearLabel\}/.test(code) && /clearLabel = 'پاک کردن'/.test(code) && /showClear = clearable && editable && typeof value === 'string' && value\.length > 0/.test(code),
 );
 check('clear button keeps a 44x44 target (IconButton box)', /box: \{ width: (44|touch\.min), height: (44|touch\.min)/.test(read('components/ui/IconButton.tsx')));
 check(

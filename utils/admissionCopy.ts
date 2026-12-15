@@ -5,7 +5,7 @@ import { formatBytes } from '../constants/format.ts';
 import { ADMISSION_RESERVE_BYTES, type AdmissionOutcome } from './admission.ts';
 
 const MB = 1024 * 1024;
-const SPARE = `${ADMISSION_RESERVE_BYTES / MB} MB`;
+const SPARE = formatBytes(ADMISSION_RESERVE_BYTES);
 
 /**
  * How much the user must free for a DoesntFit selection to be let in: need minus budget, rounded up to a whole MB
@@ -21,8 +21,8 @@ export function shortfallBytes(out: AdmissionOutcome): number {
  * the one in Android's Settings. With other downloads pending, it says they hold the rest.
  */
 export function freeUpLine(out: AdmissionOutcome, pendingNeed: number): string {
-  const line = `Free up ${formatBytes(shortfallBytes(out))} to download this.`;
-  return pendingNeed > 0 ? `${line} Your other downloads are using the rest.` : line;
+  const line = `برای دانلود این، ${formatBytes(shortfallBytes(out))} فضا خالی کنید.`;
+  return pendingNeed > 0 ? `${line} دانلودهای دیگرتان بقیهٔ فضا را استفاده می‌کنند.` : line;
 }
 
 /** The caption for a Tight or DoesntFit outcome, or null when the selection fits comfortably. */
@@ -31,8 +31,8 @@ export function admissionCaption(out: AdmissionOutcome, pendingNeed: number): st
   if (out.result === 'DoesntFit') return freeUpLine(out, pendingNeed);
   if (out.result === 'Tight') {
     return others
-      ? `Leaves ${formatBytes(out.leftAfter)} free after your other downloads finish (${formatBytes(pendingNeed)} still to come, ${SPARE} kept spare)`
-      : `Leaves ${formatBytes(out.leftAfter)} free (${SPARE} kept spare)`;
+      ? `پس از تمام شدن دانلودهای دیگرتان ${formatBytes(out.leftAfter)} خالی می‌ماند (${formatBytes(pendingNeed)} هنوز در راه است، ${SPARE} ذخیره نگه داشته شده)`
+      : `${formatBytes(out.leftAfter)} خالی می‌ماند (${SPARE} ذخیره نگه داشته شده)`;
   }
   return null;
 }

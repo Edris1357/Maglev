@@ -36,7 +36,7 @@ export function LinkFields({
 }) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  // The same "Recognised: …" line as Add a link, so a new link is read back the same way wherever it is typed.
+  // The same "Recognised: …" line as افزودن لینک, so a new link is read back the same way wherever it is typed.
   const recognised = recognisedLink(value);
   return (
     <View style={styles.stack}>

@@ -143,7 +143,7 @@ export const subtitlestar: SubtitleProvider = {
     return [];
   },
   async download(c: SubtitleCandidate, ctx: SubtitleContext) {
-    if (!DL_HOST.test(c.id)) throw new ProviderError('parse', 'Unexpected response');
+    if (!DL_HOST.test(c.id)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
     const res = await httpBytes(c.id, { signal: ctx.signal, referer: joinBase(ctx.baseUrl, '/') });
     return toPayload(res.bytes);
   },

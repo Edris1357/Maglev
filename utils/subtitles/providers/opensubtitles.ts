@@ -328,7 +328,7 @@ export async function probeOpenSubtitlesKey(opts: {
   now?: number;
 }): Promise<ProbeKeyResult> {
   const key = opts.apiKey.trim();
-  if (!key) return { ok: false, status: 401, message: 'Paste your OpenSubtitles API key.' };
+  if (!key) return { ok: false, status: 401, message: 'کلید API اوپن‌ساب‌تایتلز را بچسبانید.' };
   const f = opts.fetchFn ?? fetch;
   const base = normalizeApiBaseUrl(opts.baseUrl);
   const now = opts.now ?? Date.now();
@@ -340,13 +340,13 @@ export async function probeOpenSubtitlesKey(opts: {
       headers: requestHeaders({ apiKey: key, userAgent: opts.userAgent }),
     });
     if (res.status === 401 || res.status === 403) {
-      return { ok: false, status: res.status, message: "OpenSubtitles didn't accept this key. Check it on opensubtitles.com." };
+      return { ok: false, status: res.status, message: "OpenSubtitles این کلید را قبول نکرد. آن را در opensubtitles.com بررسی کنید." };
     }
     if (res.status === 429) {
       return {
         ok: false,
         status: 429,
-        message: 'Too many requests. Wait a moment and test again.',
+        message: 'درخواست‌ها زیاد شده‌اند. کمی صبر کنید و دوباره آزمایش کنید.',
         retryAfterMs: parseRetryAfterMs(res.headers.get('retry-after'), now),
       };
     }
@@ -384,7 +384,7 @@ export async function probeOpenSubtitlesKey(opts: {
     };
   } catch (e) {
     const name = e instanceof Error ? e.name : '';
-    if (name === 'AbortError') return { ok: false, status: 'timeout', message: 'OpenSubtitles took too long to answer.' };
+    if (name === 'AbortError') return { ok: false, status: 'timeout', message: 'OpenSubtitles خیلی دیر جواب داد.' };
     return { ok: false, status: 'net', message: "Couldn't reach OpenSubtitles. Check your connection." };
   }
 }
@@ -443,18 +443,18 @@ export async function loginOpenSubtitles(opts: {
       if (!keyProbe.ok && (keyProbe.status === 401 || keyProbe.status === 403)) {
         return { ok: false, status: keyProbe.status, reason: 'key_rejected', message: keyProbe.message };
       }
-      return { ok: false, status: res.status, reason: 'credentials', message: 'Check your OpenSubtitles username and password.' };
+      return { ok: false, status: res.status, reason: 'credentials', message: 'نام کاربری و گذرواژهٔ OpenSubtitles را بررسی کنید.' };
     }
     if (res.status === 429) {
-      return { ok: false, status: 429, reason: 'rate_limit', message: 'Too many requests. Wait a minute and try again.' };
+      return { ok: false, status: 429, reason: 'rate_limit', message: 'درخواست‌ها زیاد شده‌اند. یک دقیقه صبر کنید و دوباره تلاش کنید.' };
     }
     if (!res.ok) {
-      return { ok: false, status: res.status, reason: 'other', message: "OpenSubtitles couldn't sign in right now." };
+      return { ok: false, status: res.status, reason: 'other', message: "OpenSubtitles الان نتوانست وارد شود." };
     }
     const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     const token = typeof json?.token === 'string' ? json.token.trim() : '';
     if (!token) {
-      return { ok: false, status: 500, reason: 'other', message: 'OpenSubtitles sent an unexpected sign-in response.' };
+      return { ok: false, status: 500, reason: 'other', message: 'OpenSubtitles پاسخ ورود غیرمنتظره‌ای فرستاد.' };
     }
     const user = (json?.user && typeof json.user === 'object' ? json.user : null) as Record<string, unknown> | null;
     const initial = parseUserQuota(user, 20, now);
@@ -492,7 +492,7 @@ export async function loginOpenSubtitles(opts: {
     };
   } catch (e) {
     const name = e instanceof Error ? e.name : '';
-    if (name === 'AbortError') return { ok: false, status: 'timeout', reason: 'other', message: 'Sign-in took too long. Try again.' };
+    if (name === 'AbortError') return { ok: false, status: 'timeout', reason: 'other', message: 'ورود خیلی طول کشید. دوباره تلاش کنید.' };
     return { ok: false, status: 'net', reason: 'other', message: "Couldn't reach OpenSubtitles. Check your connection." };
   }
 }
@@ -574,7 +574,7 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
       const cached = readCache(cacheKey, now);
       if (cached) return cached;
       if (now < rateLimitedUntil) {
-        throw new ProviderError('http', 'Too many requests', 429);
+        throw new ProviderError('http', 'درخواست‌ها زیاد شده‌اند', 429);
       }
 
       const f = deps.fetchFn ?? fetch;
@@ -586,8 +586,8 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
           headers: requestHeaders({ apiKey, token, userAgent: deps.userAgent }),
         });
       } catch (e) {
-        if (ctx.signal.aborted) throw new ProviderError('cancelled', 'Cancelled');
-        throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+        if (ctx.signal.aborted) throw new ProviderError('cancelled', 'لغو شد');
+        throw new ProviderError('network', e instanceof Error ? e.message : 'خطای شبکه');
       }
 
       if (res.status === 401 || res.status === 403) {
@@ -603,12 +603,12 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
           // Key is fine: with a token and a 401 the 24 h JWT expired; otherwise it is a temporary failure.
           if (token && res.status === 401) await store.markTokenExpired();
         } else if (keyCheck.status === 401 || keyCheck.status === 403) await store.markRejected();
-        throw new ProviderError('blocked', "OpenSubtitles didn't accept this key", res.status);
+        throw new ProviderError('blocked', "OpenSubtitles این کلید را قبول نکرد", res.status);
       }
 
       if (res.status === 429) {
         recordRateLimit(res, now);
-        throw new ProviderError('http', 'Too many requests', 429);
+        throw new ProviderError('http', 'درخواست‌ها زیاد شده‌اند', 429);
       }
 
       if (!res.ok) {
@@ -616,7 +616,7 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
       }
 
       const json = await res.json().catch(() => null);
-      if (!json) throw new ProviderError('parse', 'Unexpected OpenSubtitles response');
+      if (!json) throw new ProviderError('parse', 'پاسخ غیرمنتظرهٔ OpenSubtitles');
       const rows = parseSearchResults(json, q);
       writeCache(cacheKey, rows, now);
       return rows;
@@ -625,11 +625,11 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
     async download(c: SubtitleCandidate, ctx: SubtitleContext): Promise<SubtitlePayload> {
       const now = (deps.now ?? Date.now)();
       const store = deps.getStore();
-      if (!store) throw new SubtitleError('error', 'OpenSubtitles is not set up');
+      if (!store) throw new SubtitleError('error', 'OpenSubtitles راه‌اندازی نشده است');
       store.refreshReset(now);
       const prefs = store.get();
       if (!deps.hasConsent() || !deps.isSourceEnabled() || prefs.keyState !== 'working') {
-        throw new SubtitleError('error', 'OpenSubtitles is turned off');
+        throw new SubtitleError('error', 'OpenSubtitles خاموش است');
       }
       // Invariant `NoDownloadWhenExhausted`: never call POST /download while today's allowance is 0.
       const qState = effectiveAllowance(prefs as OpenSubtitlesState, now);
@@ -638,16 +638,16 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
       }
 
       const parsed = decodeCandidateId(c.id);
-      if (!parsed) throw new ProviderError('parse', 'Invalid OpenSubtitles file id');
+      if (!parsed) throw new ProviderError('parse', 'شناسهٔ فایل OpenSubtitles معتبر نیست');
       const apiKey = await store.getApiKey();
       if (!apiKey) {
         await store.markRejected();
-        throw new SubtitleError('error', 'OpenSubtitles API key missing');
+        throw new SubtitleError('error', 'کلید API اوپن‌ساب‌تایتلز نیست');
       }
       const token = await store.getToken(now);
       const base = normalizeApiBaseUrl(prefs.baseUrl ?? ctx.baseUrl);
       if (now < rateLimitedUntil) {
-        throw new ProviderError('http', 'Too many requests', 429);
+        throw new ProviderError('http', 'درخواست‌ها زیاد شده‌اند', 429);
       }
       const f = deps.fetchFn ?? fetch;
 
@@ -660,8 +660,8 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
           body: JSON.stringify({ file_id: parsed.fileId }),
         });
       } catch (e) {
-        if (ctx.signal.aborted) throw new ProviderError('cancelled', 'Cancelled');
-        throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+        if (ctx.signal.aborted) throw new ProviderError('cancelled', 'لغو شد');
+        throw new ProviderError('network', e instanceof Error ? e.message : 'خطای شبکه');
       }
 
       const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
@@ -685,12 +685,12 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
           // Key is fine: with a token and a 401 the 24 h JWT expired; otherwise it is a temporary failure.
           if (token && res.status === 401) await store.markTokenExpired();
         } else if (keyCheck.status === 401 || keyCheck.status === 403) await store.markRejected();
-        throw new ProviderError('blocked', "OpenSubtitles didn't accept this key", res.status);
+        throw new ProviderError('blocked', "OpenSubtitles این کلید را قبول نکرد", res.status);
       }
 
       if (res.status === 429) {
         recordRateLimit(res, now);
-        throw new ProviderError('http', 'Too many requests', 429);
+        throw new ProviderError('http', 'درخواست‌ها زیاد شده‌اند', 429);
       }
 
       if (!res.ok) {
@@ -698,7 +698,7 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
       }
 
       const link = typeof body?.link === 'string' ? body.link.trim() : '';
-      if (!link) throw new ProviderError('parse', 'OpenSubtitles sent no download link');
+      if (!link) throw new ProviderError('parse', 'OpenSubtitles پیوند دانلودی نفرستاد');
 
       const remaining = typeof body?.remaining === 'number' && Number.isFinite(body.remaining) ? body.remaining : null;
       const requests = typeof body?.requests === 'number' && Number.isFinite(body.requests) ? body.requests : null;

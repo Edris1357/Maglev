@@ -338,9 +338,9 @@ export function limitedFeed(base: FeedFetch, timeoutMs: number = FEED_TIMEOUT_MS
     try {
       const res = await base(url, { ...init, headers: { 'User-Agent': 'Maglev', ...init?.headers }, signal: ctl.signal });
       const stated = Number(res.headers?.get('content-length'));
-      if (Number.isFinite(stated) && stated > maxBytes) throw new Error('feed too large');
+      if (Number.isFinite(stated) && stated > maxBytes) throw new Error('خوراک خیلی بزرگ است');
       const text = await res.text();
-      if (text.length > maxBytes) throw new Error('feed too large');
+      if (text.length > maxBytes) throw new Error('خوراک خیلی بزرگ است');
       return { ok: res.ok, status: res.status, text: async () => text };
     } finally {
       clearTimeout(timer);

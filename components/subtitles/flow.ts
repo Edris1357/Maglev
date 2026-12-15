@@ -12,6 +12,7 @@ import { saveWithChoice, type SaveChoice } from '../../utils/subtitles/naming.ts
 import { textToBase64 } from '../../utils/subtitles/payload.ts';
 import type { SubtitleCandidate, SubtitleProvider, SubtitleQuery } from '../../utils/subtitles/types.ts';
 import { stateVisible, type SubtitleCardState, type SubtitleState } from '../../utils/subtitles/prefs.ts';
+import { faDigits } from '../../utils/faDigits.ts';
 
 // ---------------------------------------------------------------- a file to path or URI
 
@@ -261,7 +262,7 @@ export function noAnswerCount(sources: readonly SubtitleSourceStatus[]): number 
 export function didntRespondLine(sources: readonly SubtitleSourceStatus[]): string {
   const n = failedSources(sources).length;
   if (n === 0) return '';
-  return n === 1 ? "1 source didn't respond" : `${n} sources didn't respond`;
+  return n === 1 ? '۱ منبع پاسخ نداد' : `${faDigits(n)} منبع پاسخ ندادند`;
 }
 
 // ---------------------------------------------------------------- card icon
@@ -284,11 +285,11 @@ export function sameCardIcon(a: CardIconModel | null | undefined, b: CardIconMod
 
 /** What TalkBack says: the state in words. */
 export function cardIconLabel(m: CardIconModel): string {
-  return `${CARD_ICON_WORDS[m.state] ?? CARD_ICON_WORDS['needs-look']}. Opens subtitles.`;
+  return `${CARD_ICON_WORDS[m.state] ?? CARD_ICON_WORDS['needs-look']}. زیرنویس‌ها را باز می‌کند.`;
 }
 
 /** The saved toast, e.g. "English subtitles saved". */
-export const savedToast = (lang: string): string => `${languageName(lang)} subtitles saved`;
+export const savedToast = (lang: string): string => `زیرنویس ${languageName(lang)} ذخیره شد`;
 
 // ---------------------------------------------------------------- download and save
 

@@ -11,7 +11,7 @@ export const ID = 'nekobt';
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
   const results = json?.data?.results;
-  if (!Array.isArray(results)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(results)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const out: SearchResult[] = [];
   for (const r of results) {

@@ -61,7 +61,7 @@ async function main() {
 
   const sp = playPlan(half, { state: 'PAUSED', pausedBy: 'storage_full' });
   check('a storage-paused torrent is blocked with a storage reason', sp.kind === 'blocked' && sp.reason === 'storageFull', JSON.stringify(sp));
-  check('storage-blocked Play message points to freeing space', /free up space/i.test(copy.playCopy.storageFull ?? '') && !/resume/i.test(copy.playCopy.storageFull ?? ''));
+  check('storage-blocked Play message points to freeing space', /فضا آزاد کنید/.test(copy.playCopy.storageFull ?? '') && !/ادامه دهید|resume/i.test(copy.playCopy.storageFull ?? ''));
   const pa = fs.readFileSync(path.join(root, 'components/detail/playActions.ts'), 'utf8');
   check('playActions uses the storage message for a storage block', /storageFull/.test(pa));
 
@@ -72,19 +72,19 @@ async function main() {
   const ts = model.torrentStatus(tor, '—');
   const dl = { id: 'dl:1', name: 'f.pdf', urlDisplay: 'https://a.example/f.pdf', state: 'paused', pausedBy: 'storage_full', size: 13000, downloaded: 5000, downBps: 0, eta: -1, error: null };
   const ds = dcopy.downloadStatus(dl);
-  check('torrent Storage full: red, phrase and percent, amount on the right, no sub-line', ts.lead === 'Storage full' && ts.pct === '40%' && ts.tone === 'danger' && ts.value === '40 B of 100 B' && !('sub' in ts), JSON.stringify(ts));
-  check('download Storage full: same as the torrent', ds.lead === 'Storage full' && ds.pct === '38%' && ds.tone === 'danger' && /^\d.* of ~?\d/.test(ds.value) && !('sub' in ds), JSON.stringify(ds));
+  check('torrent Storage full: red, phrase and percent, amount on the right, no sub-line', ts.lead === 'حافظه پر است' && ts.pct === '۴۰٪' && ts.tone === 'danger' && ts.value === '۴۰ بایت از ۱۰۰ بایت' && !('sub' in ts), JSON.stringify(ts));
+  check('download Storage full: same as the torrent', ds.lead === 'حافظه پر است' && ds.pct === '۳۸٪' && ds.tone === 'danger' && ds.value === '۴٫۹ کیلوبایت از ۱۲٫۷ کیلوبایت' && !('sub' in ds), JSON.stringify(ds));
   const da = dcopy.downloadActions(dl)[0];
   const ta = model.torrentCardAction(tor);
-  check('download Storage full action is Free up space, like the torrent', da && da.kind === 'freeSpace' && da.label === 'Free up space' && ta.kind === 'freeSpace' && da.icon === ta.icon, JSON.stringify(da));
+  check('download Storage full action is Free up space, like the torrent', da && da.kind === 'freeSpace' && da.label === 'آزادکردن فضا' && ta.label === 'آزادکردن فضا' && ta.kind === 'freeSpace' && da.icon === ta.icon, JSON.stringify(da));
   check('freeSpace routes to /free-space', dcopy.actionRoute('freeSpace') === '/free-space');
 
   // Screen-reader progress for a link download uses the known size.
   const fmt = (await import('../constants/format.ts')).formatBytes;
   const fin = { ...dl, state: 'finished', pausedBy: null, downloaded: 13000 };
-  check('finished download label names its size, not "size unknown"', dcopy.downloadProgressLabel(fin).includes(fmt(13000)) && !/unknown/i.test(dcopy.downloadProgressLabel(fin)), dcopy.downloadProgressLabel(fin));
+  check('finished download label names its size, not "size unknown"', dcopy.downloadProgressLabel(fin).includes(fmt(13000)) && !/unknown|نامعلوم/i.test(dcopy.downloadProgressLabel(fin)), dcopy.downloadProgressLabel(fin));
   const finNoSize = { ...fin, size: null };
-  check('finished download with only downloaded bytes uses them', !/unknown/i.test(dcopy.downloadProgressLabel(finNoSize)) && dcopy.downloadProgressLabel(finNoSize).includes(fmt(13000)), dcopy.downloadProgressLabel(finNoSize));
+  check('finished download with only downloaded bytes uses them', !/unknown|نامعلوم/i.test(dcopy.downloadProgressLabel(finNoSize)) && dcopy.downloadProgressLabel(finNoSize).includes(fmt(13000)), dcopy.downloadProgressLabel(finNoSize));
 
   // Reserve math and the shared vectors.
   const vectors = JSON.parse(fs.readFileSync(path.join(root, 'scripts/fixtures/storage-reserve-vectors.json'), 'utf8'));
@@ -117,9 +117,9 @@ async function main() {
   check('selected bytes add known sizes only', selectedBytes(rows, new Set(['t2', 'dl_c', 'dl_a'])) === 14000);
 
   // Copy strings.
-  check('paused title matches the notification', copy.storageCopy.pausedTitle === 'Paused: phone storage is almost full');
-  check('free up space action', copy.storageCopy.freeUp === 'Free up space' && copy.storageCopy.removeAction === 'Remove and delete files');
-  check('play label', copy.playCopy.label === 'Play');
+  check('paused title matches the notification', copy.storageCopy.pausedTitle === 'متوقف شد: حافظهٔ گوشی تقریباً پر است');
+  check('free up space action', copy.storageCopy.freeUp === 'آزادکردن فضا' && copy.storageCopy.removeAction === 'حذف و پاک‌کردن فایل‌ها');
+  check('play label', copy.playCopy.label === 'پخش');
   {
     const card = fs.readFileSync(path.join(__dirname, '..', 'components', 'TransferCard.tsx'), 'utf8');
     check('row Play uses the video icon, not the Resume triangle', /<IconButton icon="file-video"[^>]*playCopy\.a11y/.test(card) && !/<IconButton icon="play"[^>]*playCopy\.a11y/.test(card));

@@ -84,7 +84,7 @@ interface Props {
 }
 
 /** The folder toast's words. The engine's own text is never shown: it can carry a path. */
-const CANT_OPEN_FOLDER = "Maglev can't open this folder.";
+const CANT_OPEN_FOLDER = 'برنامه نمی‌تواند این پوشه را باز کند.';
 
 const nameOf = (id: string): string => SUBTITLE_PROVIDERS.find((p) => p.id === id)?.name ?? id;
 
@@ -463,7 +463,7 @@ export function SubtitleSheet({ target, onClose, initial = 'results' }: Props) {
           {state.copiesFull ? null : (
             <>
               <Button label={NAME_TAKEN_ACTIONS.keepBoth} variant="secondary" fullWidth onPress={() => send({ type: 'CHOOSE', choice: 'keep-both' })} />
-              <Text style={styles.hint}>{`Keep both saves a second file. ${KEEP_BOTH_NOTE}`}</Text>
+              <Text style={styles.hint}>{`«هر دو را نگه دار» یک فایل دوم ذخیره می‌کند. ${KEEP_BOTH_NOTE}`}</Text>
             </>
           )}
           <Button label={NAME_TAKEN_ACTIONS.cancel} variant="ghost" fullWidth onPress={() => send({ type: 'CHOOSE', choice: 'cancel' })} />
@@ -474,7 +474,7 @@ export function SubtitleSheet({ target, onClose, initial = 'results' }: Props) {
       return (
         <View style={styles.stack}>
           <Banner tone="danger" title={state.error.message} actionLabel={state.error.action} onAction={() => runAction(state.error!.actionKind)} />
-          <Button label="Close" variant="ghost" fullWidth onPress={close} />
+          <Button label="بستن" variant="ghost" fullWidth onPress={close} />
         </View>
       );
     }
@@ -496,7 +496,7 @@ export function SubtitleSheet({ target, onClose, initial = 'results' }: Props) {
               />
             ))}
           </ScrollView>
-          <Button label="Back" variant="ghost" fullWidth onPress={() => setPicker(false)} />
+          <Button label="بازگشت" variant="ghost" fullWidth onPress={() => setPicker(false)} />
         </View>
       );
     }

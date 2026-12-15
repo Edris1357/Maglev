@@ -3,6 +3,7 @@
  * the "What's inside" summary, a tiny safe text formatter, token wording and the starter prompts.
  * Everything here is plain English and total: unknown input degrades to a sensible fallback, never throws.
  */
+import { faDigits } from '../faDigits.ts';
 import type { ChatPhase, FileKind, ProgressStep, ResultDetailsView, ScreenTarget } from './runtime.ts';
 
 /** Icon names this file may ask for. All exist in components/icons.generated.ts. */
@@ -33,17 +34,17 @@ export interface ToolMeta {
 }
 
 const META: Record<string, ToolMeta> = {
-  search_torrents: { icon: 'search', running: 'Searching', done: 'Searched', failed: "Couldn't search" },
-  browse_torrents: { icon: 'search', running: 'Looking at what is out', done: 'Looked at what is out', failed: "Couldn't list" },
-  get_result_details: { icon: 'folder', running: 'Looking inside', done: 'Looked inside', failed: "Couldn't look inside" },
-  parse_release_name: { icon: 'file-doc', running: 'Reading the name', done: 'Read the name', failed: "Couldn't read the name" },
-  get_free_space: { icon: 'storage', running: 'Checking space', done: 'Checked space', failed: "Couldn't check space" },
-  list_transfers: { icon: 'transfers', running: 'Checking your downloads', done: 'Checked your downloads', failed: "Couldn't check your downloads" },
-  get_transfer_details: { icon: 'transfers', running: 'Looking at a download', done: 'Looked at a download', failed: "Couldn't look at a download" },
-  explain_error: { icon: 'warning', running: 'Finding out what went wrong', done: 'Found out what went wrong', failed: "Couldn't find out what went wrong" },
+  search_torrents: { icon: 'search', running: 'در حال جست‌وجو', done: 'جست‌وجو شد', failed: 'نشد جست‌وجو کرد' },
+  browse_torrents: { icon: 'search', running: 'در حال دیدن تازه‌ها', done: 'تازه‌ها دیده شد', failed: 'نشد تازه‌ها را دید' },
+  get_result_details: { icon: 'folder', running: 'در حال نگاه به درون', done: 'به درون نگاه شد', failed: "نشد به درون نگاه کرد" },
+  parse_release_name: { icon: 'file-doc', running: 'در حال خواندن نام', done: 'نام خوانده شد', failed: "نشد نام را خواند" },
+  get_free_space: { icon: 'storage', running: 'در حال بررسی فضا', done: 'فضا بررسی شد', failed: "نشد فضا را بررسی کرد" },
+  list_transfers: { icon: 'transfers', running: 'در حال بررسی دانلودهای شما', done: 'دانلودهای شما بررسی شد', failed: "نشد دانلودهای شما را بررسی کرد" },
+  get_transfer_details: { icon: 'transfers', running: 'در حال دیدن یک دانلود', done: 'یک دانلود دیده شد', failed: "نشد دانلود را دید" },
+  explain_error: { icon: 'warning', running: 'در حال فهمیدن اشکال', done: 'اشکال پیدا شد', failed: "نشد اشکال را پیدا کرد" },
 };
 
-const FALLBACK: ToolMeta = { icon: 'check', running: 'Working', done: 'Done', failed: "Couldn't finish" };
+const FALLBACK: ToolMeta = { icon: 'check', running: 'در حال کار', done: 'انجام شد', failed: 'نشد تمام کرد' };
 
 function toolMeta(tool: string | undefined): ToolMeta {
   return (tool && META[tool]) || FALLBACK;
@@ -56,7 +57,7 @@ export function stepLabel(step: ProgressStep): string {
   const base = step.state === 'running' ? known.running : step.state === 'failed' ? known.failed : known.done;
   if (step.tool === 'search_torrents') {
     const n = /(\d+)\s+sources?/i.exec(step.text);
-    if (n) return `${base} ${n[1]} source${n[1] === '1' ? '' : 's'}`;
+    if (n) return `${base} (${faDigits(n[1])} منبع)`;
   }
   if (step.tool === 'get_result_details') {
     const h = /\br\d+\b/.exec(step.text);
@@ -95,8 +96,8 @@ export function stepsSummary(steps: ProgressStep[]): string {
     }
   }
   const failed = steps.filter((s) => s.state === 'failed').length;
-  if (parts.length > 3) parts.splice(3, parts.length - 3, `${parts.length - 3} more`);
-  if (failed > 0) parts.push(failed === 1 ? '1 step failed' : `${failed} steps failed`);
+  if (parts.length > 3) parts.splice(3, parts.length - 3, `${faDigits(parts.length - 3)} مورد دیگر`);
+  if (failed > 0) parts.push(failed === 1 ? '۱ گام ناموفق بود' : `${faDigits(failed)} گام ناموفق بود`);
   return parts.join(' · ');
 }
 
@@ -110,7 +111,7 @@ export function traceOpen(userChoice: boolean | null, steps: ProgressStep[]): bo
 
 /** The words next to the working squares, or null when the turn already shows its own progress. */
 export function workingLabel(phase: ChatPhase | undefined): string | null {
-  return phase === 'thinking' ? 'Thinking\u2026' : null;
+  return phase === 'thinking' ? 'در حال فکر کردن\u2026' : null;
 }
 
 /** True when any step is still running. */
@@ -122,15 +123,15 @@ export function stepsRunning(steps: ProgressStep[]): boolean {
 
 const KIND_ORDER: FileKind[] = ['video', 'audio', 'subtitle', 'image', 'archive', 'app', 'book', 'text', 'other'];
 const KIND_WORDS: Record<FileKind, [string, string]> = {
-  video: ['video', 'videos'],
-  audio: ['audio file', 'audio files'],
-  subtitle: ['subtitle', 'subtitles'],
-  image: ['image', 'images'],
-  archive: ['archive', 'archives'],
-  app: ['app', 'apps'],
-  book: ['book', 'books'],
-  text: ['text file', 'text files'],
-  other: ['other file', 'other files'],
+  video: ['ویدیو', 'ویدیو'],
+  audio: ['فایل صوتی', 'فایل صوتی'],
+  subtitle: ['زیرنویس', 'زیرنویس'],
+  image: ['تصویر', 'تصویر'],
+  archive: ['بایگانی', 'بایگانی'],
+  app: ['برنامه', 'برنامه'],
+  book: ['کتاب', 'کتاب'],
+  text: ['فایل متنی', 'فایل متنی'],
+  other: ['فایل دیگر', 'فایل دیگر'],
 };
 
 /** "1 video · 3 subtitles · 4.2 GB". Uses the total from the file list, never the .torrent's own size. */
@@ -138,9 +139,9 @@ export function kindsSummary(d: ResultDetailsView): string {
   const parts: string[] = [];
   for (const k of KIND_ORDER) {
     const n = d.kinds?.[k] ?? 0;
-    if (n > 0) parts.push(`${n} ${KIND_WORDS[k][n === 1 ? 0 : 1]}`);
+    if (n > 0) parts.push(`${faDigits(n)} ${KIND_WORDS[k][n === 1 ? 0 : 1]}`);
   }
-  if (parts.length === 0 && d.fileCount > 0) parts.push(`${d.fileCount} ${d.fileCount === 1 ? 'file' : 'files'}`);
+  if (parts.length === 0 && d.fileCount > 0) parts.push(`${faDigits(d.fileCount)} فایل`);
   if (d.totalText) parts.push(d.totalText);
   return parts.join(' · ');
 }
@@ -246,12 +247,12 @@ export function parseLight(text: string): Block[] {
 
 /** One-tap prompts on the empty chat. */
 export const SUGGESTIONS: readonly string[] = [
-  "What's new in movies this week?",
-  'Popular shows right now',
-  'Why is my download stuck?',
-  'What does WEB-DL mean?',
-  'Suggest a good book to read',
-  'How do I download a game?',
+  'این هفته در فیلم‌ها چه تازه است؟',
+  'سریال‌های پرطرفدار الان',
+  'چرا دانلودم گیر کرده است؟',
+  'WEB-DL یعنی چه؟',
+  'یک کتاب خوب برای خواندن پیشنهاد بده',
+  'چطور یک بازی دانلود کنم؟',
 ];
 
 /** 950 -> "950", 12400 -> "12.4k", 2300000 -> "2.3M". */
@@ -262,10 +263,10 @@ export function compactCount(n: number): string {
   return `${(v / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
 }
 
-/** "12.4k tokens used" in plain words. Zero reads "No tokens used yet". */
+/** "12.4k tokens used" in plain words. Zero reads "هنوز توکنی مصرف نشده است". */
 export function tokensLine(used: { input: number; output: number }): string {
   const total = (used?.input ?? 0) + (used?.output ?? 0);
-  return total > 0 ? `${compactCount(total)} tokens used` : 'No tokens used yet';
+  return total > 0 ? `${faDigits(compactCount(total))} توکن مصرف شده` : 'هنوز توکنی مصرف نشده است';
 }
 
 /** The model chip's text: the model if known, else the provider. */
@@ -316,44 +317,44 @@ export function routeForTarget(t: ScreenTarget): AppRoute {
 
 /** Speech for a question once it is answered or shown. */
 export function questionLabel(question: string, answered?: string): string {
-  return answered ? `${question} You chose ${answered}.` : `${question} Choose one answer.`;
+  return answered ? `${question} شما ${answered} را برگزیدید.` : `${question} یک پاسخ برگزینید.`;
 }
 
-// ---------------------------------------------------------------- "What the Assistant can do" sheet
+// ---------------------------------------------------------------- "دستیار چه کارهایی می‌تواند بکند" sheet
 
-export const CAPABILITIES_TITLE = 'What the Assistant can do';
+export const CAPABILITIES_TITLE = 'دستیار چه کارهایی می‌تواند بکند';
 
 export const CAN_DO: readonly string[] = [
-  'Find something to download and compare the copies: quality, size and how many people are sharing.',
-  'Explain the words in file names, like WEB-DL or x265.',
-  'Look inside a download before you add it.',
-  'Check on your downloads and say why one is stuck.',
-  'Get an add, pause, file choice or removal ready for you to confirm.',
-  'Take you to the right screen or setting.',
+  'چیزی برای دانلود پیدا می‌کند و نسخه‌ها را مقایسه می‌کند: کیفیت، حجم و شمار اشتراک‌گذاران.',
+  'واژه‌های نام فایل‌ها را توضیح می‌دهد، مثل WEB-DL یا x265.',
+  'پیش از افزودن، به درون دانلود نگاه می‌کند.',
+  'دانلودهای شما را بررسی می‌کند و می‌گوید چرا یکی گیر کرده است.',
+  'افزودن، توقف، انتخاب فایل یا حذف را برای تأیید شما آماده می‌کند.',
+  'شما را به صفحه یا تنظیم درست می‌برد.',
 ];
 
 export const CANT_DO: readonly string[] = [
-  'Change anything without your tap. Every change is a card you confirm.',
-  'Remember earlier chats. Leaving Maglev or tapping Clear ends the chat.',
-  'Know the newest releases from memory. It searches for those.',
-  "Tell you a file is safe, or what's legal where you live.",
+  'بدون لمس شما چیزی را عوض نمی‌کند. هر تغییر کارتی است که شما تأیید می‌کنید.',
+  'گفتگوهای قبلی را به یاد نمی‌آورد. بیرون رفتن از برنامه یا لمس «پاک کردن» گفتگو را تمام می‌کند.',
+  'تازه‌ترین انتشارها را از حافظه نمی‌داند. برایشان جست‌وجو می‌کند.',
+  "نمی‌گوید فایلی امن است یا در محل زندگی شما چه چیزی قانونی است.",
 ];
 
 export const CAPABILITIES_NOTE =
-  'Free models are small. They can misread a question, stop early or pick the wrong result. Check every card before you confirm.';
+  'مدل‌های رایگان کوچک‌اند. ممکن است پرسش را اشتباه بفهمند، زود متوقف شوند یا نتیجهٔ اشتباه برگزینند. پیش از تأیید، هر کارت را بررسی کنید.';
 
 /** The collapsed "Technical details" lines. `contextLabel` is optional and skipped when empty. */
 export function capabilitiesFacts(info: { modelName?: string; providerName: string; contextLabel?: string }): string[] {
-  const model = info.modelName?.trim() || (/openrouter/i.test(info.providerName) ? 'Auto (any free model)' : "the provider's default model");
-  const context = info.contextLabel?.trim() ? ` Context ${info.contextLabel.trim()}.` : '';
+  const model = info.modelName?.trim() || (/openrouter/i.test(info.providerName) ? 'خودکار (هر مدل رایگان)' : "مدل پیش‌فرض ارائه‌دهنده");
+  const context = info.contextLabel?.trim() ? ` زمینه ${info.contextLabel.trim()}.` : '';
   return [
-    `Model: ${model} on ${info.providerName}.${context}`,
-    'Each message can use up to 6 model requests, 8 tool calls and 2 cards, only 1 of which can delete.',
-    'Tools: search by title, list what is new or popular, look inside a result, list downloads, ask you a question, open a screen, propose an add, propose a change.',
-    'The model only sees names, sizes, sharing counts and file lists from the search sources you turned on, and the names of your downloads. It never sees your files.',
-    'Every fact on a card is worked out by Maglev, not the model, and every tool call is checked before it runs.',
-    'Smaller models sometimes answer without searching, make up details in their text, or send a broken tool call. Maglev rejects broken calls; the text can still be wrong.',
-    "OpenRouter's free models are rate limited (about 20 requests a minute, and 50 a day on accounts with less than $10 of credit), and one message can use several requests.",
+    `مدل: ${model} روی ${info.providerName}.${context}`,
+    'هر پیام حداکثر ۶ درخواست مدل، ۸ فراخوانی ابزار و ۲ کارت می‌تواند داشته باشد که فقط ۱ کارت حذف می‌تواند باشد.',
+    'ابزارها: جست‌وجو با عنوان، فهرست تازه‌ها یا پرطرفدارها، نگاه به درون نتیجه، فهرست دانلودها، پرسش از شما، باز کردن صفحه، پیشنهاد افزودن، پیشنهاد تغییر.',
+    'مدل فقط نام‌ها، حجم‌ها، شمار اشتراک‌گذاران و فهرست فایل‌های منابع جستجویی را که روشن کرده‌اید و نام دانلودهای شما را می‌بیند. هرگز فایل‌های شما را نمی‌بیند.',
+    'هر واقعیت روی کارت را برنامه حساب می‌کند، نه مدل، و هر فراخوانی ابزار پیش از اجرا بررسی می‌شود.',
+    'مدل‌های کوچک‌تر گاهی بدون جست‌وجو جواب می‌دهند، در متن‌شان جزئیات می‌سازند یا فراخوانی ابزار خراب می‌فرستند. برنامه فراخوانی‌های خراب را رد می‌کند؛ متن همچنان ممکن است اشتباه باشد.',
+    "مدل‌های رایگان OpenRouter محدودیت نرخ دارند (حدود ۲۰ درخواست در دقیقه و ۵۰ درخواست در روز برای حساب‌های با کمتر از ۱۰ دلار اعتبار) و یک پیام می‌تواند چند درخواست مصرف کند.",
   ];
 }
 

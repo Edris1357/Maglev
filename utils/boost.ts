@@ -59,7 +59,7 @@ export function boostStripModel(enabled: boolean, s: BoostStatus | null, oneConn
         icon: 'boost',
         title: c.stripOn,
         speed: `↓ ${formatSpeed(s.mobileBps)}`,
-        line: `${c.onMobileData} · ${formatDecimalBytes(s.usedBytes)}${s.limitBytes > 0 ? ` of ${formatDecimalBytes(s.limitBytes)}` : ''} ${month ? 'this month' : 'today'}`,
+        line: `${c.onMobileData} · ${formatDecimalBytes(s.usedBytes)}${s.limitBytes > 0 ? ` of ${formatDecimalBytes(s.limitBytes)}` : ''} ${month ? 'این ماه' : 'امروز'}`,
         mono: true,
         button: 'stop',
       };

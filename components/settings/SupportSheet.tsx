@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, Linking, StyleSheet, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { SvgXml } from 'react-native-svg';
 import { useTheme } from '../../context/ThemeContext';
@@ -105,7 +105,7 @@ export function SupportSheet({ visible, onClose }: { visible: boolean; onClose: 
             accessibilityLabel={upi.back}
             accessibilityHint={upi.backHint}
           >
-            <PixelIcon name="back" size={20} color={colors.textMuted} />
+            <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}><PixelIcon name="back" size={20} color={colors.textMuted} /></View>
           </PressableScale>
           <View style={s.tile} accessible accessibilityRole="image" accessibilityLabel={upi.qrLabel}>
             <SvgXml xml={UPI_QR_XML} width={QR_SIZE} height={QR_SIZE} />

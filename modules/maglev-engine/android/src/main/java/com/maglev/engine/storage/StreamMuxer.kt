@@ -68,12 +68,12 @@ object StreamMuxer {
     private const val MIME_OPUS = "audio/opus"
 
     /** Shown when the parts are fine but this pair of formats can't go into one mp4. Plain words, no codec names. */
-    const val CANT_JOIN = "This video and sound can't be joined into one file."
+    const val CANT_JOIN = "این ویدیو و صدا در یک فایل یکی نمی‌شوند."
     private const val JOIN_FAILED = "Couldn't join the video and audio. Try again."
     private const val EXTRACT_FAILED = "Couldn't take the sound from this video. Try again."
-    private const val STORAGE_FULL = "Not enough space. Free up some storage, then try again."
-    private const val NO_SOUND = "This video has no sound track"
-    private const val AUDIO_UNSUPPORTED = "This video's sound format isn't supported for audio only"
+    private const val STORAGE_FULL = "فضای کافی نیست. کمی فضا خالی کنید، بعد دوباره تلاش کنید."
+    private const val NO_SOUND = "این ویدیو ترک صدا ندارد"
+    private const val AUDIO_UNSUPPORTED = "قالب صدای این ویدیو برای «فقط صدا» پشتیبانی نمی‌شود"
 
     /**
      * Opus inside an mp4 is off. Media3 1.11 writes the Opus setup box (`dOps`) with the wrong byte order, so the file
@@ -384,7 +384,7 @@ object StreamMuxer {
         extractAudio: Boolean = false,
         write: (dest: File, durable: Boolean) -> Unit,
     ): JoinReport {
-        if (output.exists()) throw MuxException("The output file already exists")
+        if (output.exists()) throw MuxException("فایل خروجی از قبل هست")
         val tmp = File(output.parentFile, output.name + ".mux.tmp")
         work.delete()
         tmp.delete()
@@ -445,7 +445,7 @@ object StreamMuxer {
         extractAudio: Boolean = false,
         write: (dest: File, durable: Boolean) -> Unit,
     ) {
-        if (output.exists()) throw MuxException("The output file already exists")
+        if (output.exists()) throw MuxException("فایل خروجی از قبل هست")
         val tmp = File(output.parentFile, output.name + ".mux.tmp")
         tmp.delete()
         val runMsg = failedMessage(extractAudio)
@@ -617,9 +617,9 @@ object StreamMuxer {
                 val ax = ap.ex
                 val vIdx = firstTrack(vx, "video/")
                 val aIdx = firstTrack(ax, "audio/")
-                if (vIdx < 0) throw MuxException("The video part has no video track")
+                if (vIdx < 0) throw MuxException("بخش ویدیو ترک تصویر ندارد")
                 // A rewrapped stream with no sound track becomes a picture-only mp4.
-                if (aIdx < 0 && !rewrap) throw MuxException("The audio part has no audio track")
+                if (aIdx < 0 && !rewrap) throw MuxException("بخش صدا ترک صدا ندارد")
                 val aMime = if (aIdx >= 0) mimeOf(ax, aIdx) else null
                 val fits = if (rewrap) canRewrap(mimeOf(vx, vIdx), aMime) else canJoin(mimeOf(vx, vIdx), aMime)
                 if (!fits) throw MuxException(CANT_JOIN)

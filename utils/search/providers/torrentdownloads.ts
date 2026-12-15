@@ -30,7 +30,7 @@ const ICON: Record<string, Category> = { '1': 'anime', '2': 'books', '3': 'games
  * adds it. `infoHash` is a stand-in key (`torrentdownloads:<torrent id>`) until then.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const at = body.lastIndexOf('class="inner_container"');
@@ -64,7 +64,7 @@ export function parseMagnet(body: string): { magnet: string; infoHash: string } 
   const m = /href="(magnet:\?[^"]+)"/i.exec(body);
   const magnet = m ? decodeEntities(m[1]) : '';
   const hash = infoHashFromMagnet(magnet);
-  if (!hash) throw new ProviderError('parse', 'No magnet link on the page');
+  if (!hash) throw new ProviderError('parse', 'پیوند مگنتی در صفحه نیست');
   return { magnet, infoHash: hash };
 }
 

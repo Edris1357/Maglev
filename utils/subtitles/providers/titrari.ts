@@ -51,7 +51,7 @@ function fromComment(c: string): { season?: number; episode?: number } {
 
 /** Result blocks of a search page (the page is UTF-8). */
 export function parseRows(html: string): TitrariRow[] {
-  if (!/<html|<body|<table/i.test(html)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table/i.test(html)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: TitrariRow[] = [];
   const seen = new Set<string>();
   for (const part of html.split(/(?=<tr><td\s+rowspan\s*=\s*['"]?4['"]?\s+class\s*=\s*['"]?row1)/i)) {

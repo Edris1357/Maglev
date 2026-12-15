@@ -17,7 +17,7 @@ const CATEGORY_ID: Partial<Record<Category, number>> = {
  * `infoHash` is a stand-in (`megapeer:<torrent id>`).
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const row of tableRows(body)) {
     if (!/class="table_fon"/i.test(row.slice(0, 40))) continue;
@@ -68,7 +68,7 @@ export const megapeer: SearchProvider = {
   async resolveMagnet(result, signal) {
     if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
     const found = firstMagnet(await httpText(result.detailUrl, { signal, accept: 'text/html' }));
-    if (!found) throw new ProviderError('parse', 'No magnet link on the page');
+    if (!found) throw new ProviderError('parse', 'پیوند مگنتی در صفحه نیست');
     return found;
   },
 };

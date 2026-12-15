@@ -6,6 +6,7 @@
 // The rules that decide what is shown (period window, "new" means newly released, one copy per title, order)
 // are pure functions below so they can be tested without a network.
 
+import { faDigits } from '../faDigits.ts';
 import { eligibleProviders, mergeResults } from './aggregate.ts';
 import type { ProviderPrefs } from './aggregate.ts';
 import { looksAdult } from './adultName.ts';
@@ -279,7 +280,7 @@ async function runSource(
   // Settles when the controller aborts, even if a fetch ignores the signal.
   let gateListener: (() => void) | undefined;
   const gate = new Promise<never>((_, reject) => {
-    const fire = () => reject(timedOut ? new ProviderError('timeout', `No answer in ${Math.round((waitMs / 1000) * 10) / 10}s`) : new ProviderError('cancelled', 'Cancelled'));
+    const fire = () => reject(timedOut ? new ProviderError('timeout', `در ${faDigits(Math.round((waitMs / 1000) * 10) / 10)} ثانیه جوابی نیامد`) : new ProviderError('cancelled', 'لغو شد'));
     if (controller.signal.aborted) fire();
     else {
       gateListener = fire;
@@ -315,15 +316,15 @@ async function runSource(
     return finish(rows.length ? 'done' : 'empty', rows);
   } catch (e) {
     if (e instanceof ProviderError) {
-      if (e.kind === 'cancelled') return finish('error', [], 'Cancelled');
-      if (e.kind === 'challenge') return finish('blocked', [], 'Blocked by a bot check');
+      if (e.kind === 'cancelled') return finish('error', [], 'لغو شد');
+      if (e.kind === 'challenge') return finish('blocked', [], 'با بررسی ربات مسدود شد');
       recordFailure(src.id);
       if (e.kind === 'timeout') return finish('timeout', [], e.message);
       if (e.kind === 'blocked') return finish('blocked', [], e.message);
       return finish('error', [], e.message);
     }
     recordFailure(src.id);
-    return finish('error', [], e instanceof Error ? e.message : 'Unexpected error');
+    return finish('error', [], e instanceof Error ? e.message : 'خطای غیرمنتظره');
   } finally {
     clearTimeout(timer);
     opts.signal?.removeEventListener('abort', onCancel);

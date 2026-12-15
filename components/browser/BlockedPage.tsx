@@ -98,6 +98,6 @@ const makeStyles = (c: ThemeColors) =>
       backgroundColor: c.surface,
       padding: spacing.md,
     },
-    url: { ...type.mono, fontSize: type.size.sm, color: c.text },
+    url: { ...type.mono, fontSize: type.size.sm, color: c.text, textAlign: 'left', writingDirection: 'ltr' },
     actions: { gap: spacing.sm, marginTop: spacing.sm },
   });

@@ -44,9 +44,9 @@ const CHIP_VECTORS = [
   { id: 3, labels: ['2160p', 'BluRay', 'REMUX', 'HDR10', 'H.265', 'TrueHD', 'Atmos'] },
   { id: 4, labels: ['CAM', 'x264', 'AC3'] },
   { id: 14, labels: ['2160p', 'WEB-DL', 'Dolby Vision', 'H.265', 'DD+'] },
-  { id: 17, labels: ['BluRay', '1080p', 'Hi10P', 'FLAC', 'Multi-audio'] },
-  { id: 18, labels: ['720p', 'HDRip', 'Burned-in subs', 'x264', 'AAC'] },
-  { id: 19, labels: ['Multi-audio', '1080p', 'WEB', 'x264'] },
+  { id: 17, labels: ['BluRay', '1080p', 'Hi10P', 'FLAC', 'چندزبانه'] },
+  { id: 18, labels: ['720p', 'HDRip', 'زیرنویس چسبیده', 'x264', 'AAC'] },
+  { id: 19, labels: ['چندزبانه', '1080p', 'WEB', 'x264'] },
   { id: 22, labels: ['1080p', 'HDTV', 'MPEG-2'] },
 ];
 
@@ -84,6 +84,21 @@ async function main() {
     check(`${k}: no bracket explaining another term`, hits.length === 0, hits);
     check(`${k}: no brackets in plain`, !e.plain.includes('('), e.plain);
   }
+
+  console.log('glossary: Persian copy');
+  const fa = /[\u0600-\u06FF]/;
+  for (const k of entryKeys) {
+    const e = GLOSSARY[k];
+    check(`${k}: plain is Persian`, fa.test(e.plain), e.plain);
+    if (e.tradeoff !== undefined) check(`${k}: tradeoff is Persian`, fa.test(e.tradeoff), e.tradeoff);
+    if (e.phoneNote !== undefined) check(`${k}: phoneNote is Persian`, fa.test(e.phoneNote), e.phoneNote);
+  }
+  // Descriptive labels are Persian; release-name tokens (CAM, WEB-DL, x265) stay Latin.
+  for (const k of ['channels', 'multi', 'hardsub', 'service', 'year', 'season', 'episode', 'complete', 'group', 'extension']) {
+    check(`${k}: descriptive label is Persian`, fa.test(GLOSSARY[k].label), GLOSSARY[k].label);
+  }
+  check('multi aka keeps MULTi and Multi-audio for matching', (GLOSSARY.multi.aka ?? []).includes('MULTi') && (GLOSSARY.multi.aka ?? []).includes('Multi-audio'));
+  check('hardsub aka keeps HC and Hardsub for matching', (GLOSSARY.hardsub.aka ?? []).includes('HC') && (GLOSSARY.hardsub.aka ?? []).includes('Hardsub'));
 
   console.log('glossary: aka fields');
   const akaKeys = entryKeys.filter((k) => GLOSSARY[k].aka !== undefined);

@@ -101,14 +101,14 @@ export function ResultPreviewSheet({ result, onClose, onAdd, onOpenInBrowser, li
     [linkKind, getLink, flashCopied],
   );
 
-  const noun = linkKind === 'file' ? 'link' : 'magnet link';
+  const noun = linkKind === 'file' ? 'پیوند' : 'پیوند مگنت';
   const hint = result ? sharingHint(result.seeders) : null;
   const lines: [string, string][] = result
     ? [
-        ['Size', result.sizeBytes ? formatBytes(result.sizeBytes) : 'Unknown'],
-        ['People', sharingWords(result.seeders, result.leechers)],
-        ['Source', result.via],
-        ['Added', result.age ? `${result.age} ago` : 'Unknown'],
+        ['اندازه', result.sizeBytes ? formatBytes(result.sizeBytes) : 'نامعلوم'],
+        ['افراد', sharingWords(result.seeders, result.leechers)],
+        ['منبع', result.via],
+        ['افزوده‌شده', result.age ? `${result.age} پیش` : 'نامعلوم'],
       ]
     : [];
   return (
@@ -121,27 +121,27 @@ export function ResultPreviewSheet({ result, onClose, onAdd, onOpenInBrowser, li
           </View>
         ))}
         {hint ? <Text style={styles.warn}>{hint}</Text> : null}
-        <Button label={result?.added ? 'Already added' : 'Add'} icon="download" fullWidth disabled={result?.added} onPress={onAdd} />
+        <Button label={result?.added ? 'از پیش افزوده شده' : 'افزودن'} icon="download" fullWidth disabled={result?.added} onPress={onAdd} />
         {linkKind || result?.detailUrl ? (
           <View style={styles.row}>
             {linkKind ? (
               <>
                 <View style={styles.cell}>
-                  <Button label="Share" icon="share" variant="secondary" fullWidth stacked loading={busy === 'share' && slow} disabled={!!busy && busy !== 'share'} accessibilityLabel={`Share ${noun}`} onPress={() => void run('share')} />
+                  <Button label="اشتراک‌گذاری" icon="share" variant="secondary" fullWidth stacked loading={busy === 'share' && slow} disabled={!!busy && busy !== 'share'} accessibilityLabel={`اشتراک‌گذاری ${noun}`} onPress={() => void run('share')} />
                 </View>
                 <View style={styles.cell}>
-                  <Button label="Copy" icon={copiedNow ? 'check' : 'copy'} variant="secondary" fullWidth stacked loading={busy === 'copy' && slow} disabled={!!busy && busy !== 'copy'} accessibilityLabel={`Copy ${noun}`} onPress={() => void run('copy')} />
+                  <Button label="رونوشت" icon={copiedNow ? 'check' : 'copy'} variant="secondary" fullWidth stacked loading={busy === 'copy' && slow} disabled={!!busy && busy !== 'copy'} accessibilityLabel={`رونوشت ${noun}`} onPress={() => void run('copy')} />
                 </View>
               </>
             ) : null}
             {result?.detailUrl ? (
               <View style={styles.cell}>
-                <Button label="Open page" icon="network" variant="secondary" fullWidth stacked accessibilityLabel="Open source page in browser" onPress={onOpenInBrowser} />
+                <Button label="باز کردن صفحه" icon="network" variant="secondary" fullWidth stacked accessibilityLabel="باز کردن صفحهٔ منبع در مرورگر" onPress={onOpenInBrowser} />
               </View>
             ) : null}
           </View>
         ) : null}
-        {busy && slow ? <Text style={styles.note}>Getting the {noun}…</Text> : failed ? <Text style={styles.fail}>Couldn't get the {noun}. Try again.</Text> : null}
+        {busy && slow ? <Text style={styles.note}>در حال گرفتن {noun}…</Text> : failed ? <Text style={styles.fail}>{noun} گرفته نشد. دوباره امتحان کنید.</Text> : null}
       </View>
     </Sheet>
   );
@@ -152,7 +152,7 @@ const makeStyles = (c: ThemeColors) =>
     stack: { gap: spacing.sm },
     line: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
     key: { ...type.body, fontSize: type.size.md, color: c.textMuted },
-    value: { ...type.mono, fontSize: type.size.md, color: c.text, flexShrink: 1, textAlign: 'right' },
+    value: { ...type.mono, fontSize: type.size.md, color: c.text, flexShrink: 1, textAlign: 'left' },
     row: { flexDirection: 'row', gap: spacing.sm },
     cell: { flex: 1, minWidth: 0 },
     note: { ...type.body, fontSize: type.size.md, color: c.textMuted },

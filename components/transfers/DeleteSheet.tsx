@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { spacing } from '../../constants/theme';
-import { formatBytes } from '../../constants/format';
+import { formatBytes, toFaDigits } from '../../constants/format';
 import { Button, Sheet } from '../ui';
 
 export interface DeleteSheetProps {
@@ -23,7 +23,7 @@ export function DeleteSheet({ visible, count, bytes, onClose, onConfirm, note = 
     if (!visible) setConfirming(false);
   }, [visible]);
 
-  const noun = count === 1 ? '1 transfer' : `${count} transfers`;
+  const noun = count === 1 ? '۱ دانلود' : `${toFaDigits(count)} دانلود`;
   const size = bytes > 0 ? formatBytes(bytes) : null;
 
   if (confirming) {
@@ -31,23 +31,23 @@ export function DeleteSheet({ visible, count, bytes, onClose, onConfirm, note = 
       <Sheet
         visible={visible}
         onClose={onClose}
-        title={`Delete ${noun} and files?`}
-        subtitle={size ? `This permanently deletes ${size} from your device.` : 'This permanently deletes the downloaded files.'}
+        title={`${noun} و فایل‌ها پاک شوند؟`}
+        subtitle={size ? `این کار ${size} را برای همیشه از دستگاهتان پاک می‌کند.` : 'این کار فایل‌های دانلودشده را برای همیشه پاک می‌کند.'}
       >
         <View style={styles.stack}>
-          <Button label={size ? `Delete ${size}` : 'Delete files'} variant="danger" icon="trash" fullWidth onPress={() => onConfirm(true)} />
-          <Button label="Cancel" variant="ghost" fullWidth onPress={onClose} />
+          <Button label={size ? `پاک‌کردن ${size}` : 'پاک‌کردن فایل‌ها'} variant="danger" icon="trash" fullWidth onPress={() => onConfirm(true)} />
+          <Button label="لغو" variant="ghost" fullWidth onPress={onClose} />
         </View>
       </Sheet>
     );
   }
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={`Remove ${noun}?`} subtitle={note ? `Downloaded files can stay on your device or be deleted too. ${note}` : 'Downloaded files can stay on your device or be deleted too.'}>
+    <Sheet visible={visible} onClose={onClose} title={`${noun} حذف شود؟`} subtitle={note ? `فایل‌های دانلودشده می‌توانند روی دستگاهتان بمانند یا آن‌ها هم پاک شوند. ${note}` : 'فایل‌های دانلودشده می‌توانند روی دستگاهتان بمانند یا آن‌ها هم پاک شوند.'}>
       <View style={styles.stack}>
-        <Button label="Remove (keep files)" variant="secondary" fullWidth onPress={() => onConfirm(false)} />
-        <Button label="Remove and delete files" variant="danger" icon="trash" fullWidth onPress={() => setConfirming(true)} />
-        <Button label="Cancel" variant="ghost" fullWidth onPress={onClose} />
+        <Button label="حذف (نگه‌داشتن فایل‌ها)" variant="secondary" fullWidth onPress={() => onConfirm(false)} />
+        <Button label="حذف و پاک‌کردن فایل‌ها" variant="danger" icon="trash" fullWidth onPress={() => setConfirming(true)} />
+        <Button label="لغو" variant="ghost" fullWidth onPress={onClose} />
       </View>
     </Sheet>
   );

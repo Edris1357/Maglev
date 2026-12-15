@@ -100,11 +100,11 @@ function DownloadCardImpl({ download: d, onPress, onAction: onActionProp, select
         onLongPress={onLongPress ? () => onLongPress(d.id) : undefined}
         scaleTo={0.99}
         accessibilityRole="button"
-        accessibilityLabel={`${d.name}, ${status.text}, ${downloadProgressLabel(d)}${selectionMode && selected ? ', selected' : ''}`}
+        accessibilityLabel={`${d.name}, ${status.text}, ${downloadProgressLabel(d)}${selectionMode && selected ? '، انتخاب‌شده' : ''}`}
         accessibilityActions={[
-          { name: 'activate', label: selectionMode ? (selected ? 'Deselect' : 'Select') : 'Open' },
+          { name: 'activate', label: selectionMode ? (selected ? 'لغو انتخاب' : 'انتخاب') : 'باز کردن' },
           ...(action && !selectionMode ? [{ name: action.kind, label: action.label }] : []),
-          ...(onRemove && !selectionMode ? [{ name: 'remove', label: 'Remove' }] : []),
+          ...(onRemove && !selectionMode ? [{ name: 'remove', label: 'حذف' }] : []),
         ]}
         accessibilityState={{ selected: selectionMode ? selected : undefined }}
         onAccessibilityAction={(e) => {
@@ -211,14 +211,14 @@ const makeStyles = (c: ThemeColors) =>
       flexGrow: 1,
       flexDirection: 'row',
       gap: spacing.md,
-      paddingLeft: spacing.lg,
-      paddingRight: touch.min + spacing.sm,
+      paddingStart: spacing.lg,
+      paddingEnd: touch.min + spacing.sm,
       paddingVertical: spacing.md,
     },
     rail: { width: 24, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
     body: { flex: 1, gap: spacing.sm, justifyContent: 'space-between' },
-    actionAnchor: { position: 'absolute', right: spacing.sm, top: '50%', marginTop: -22, width: touch.min, height: touch.min },
-    subtitleAnchor: { position: 'absolute', right: spacing.sm + 8, top: 4, width: 28, height: 28 },
+    actionAnchor: { position: 'absolute', end: spacing.sm, top: '50%', marginTop: -22, width: touch.min, height: touch.min },
+    subtitleAnchor: { position: 'absolute', end: spacing.sm + 8, top: 4, width: 28, height: 28 },
     cardSelected: { borderColor: c.accent, backgroundColor: alpha(c.accent, 0.08) },
     name: { ...type.mono, fontSize: type.size.md, lineHeight: NAME_LINE, color: c.text, flex: 1 },
   });

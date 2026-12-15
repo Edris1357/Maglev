@@ -30,7 +30,7 @@ fn reply(env: &mut JNIEnv, out: &str) -> jstring {
 }
 
 fn bad_argument() -> String {
-    EngineError::internal("The app sent the filter engine something it couldn't read").to_json()
+    EngineError::internal("برنامه چیزی برای موتور پالایه فرستاد که خوانده نشد").to_json()
 }
 
 fn envelope<T: serde::Serialize>(r: Result<T, FilterError>) -> String {

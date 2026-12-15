@@ -32,7 +32,7 @@ function categoryFromPath(seg: string | undefined): Category | undefined {
  * (`ext:<torrent id>`) until then, so rows never merge with other sources.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const at = body.search(/<table[^>]*search-table/i);
@@ -75,7 +75,7 @@ export function parseDetailPage(body: string): ExtMagnetForm {
   const torrentId = /<a[^>]*detail-magnet-link[^>]*data-id="(\d+)"/i.exec(body)?.[1] ?? /<a[^>]*data-id="(\d+)"[^>]*detail-magnet-link/i.exec(body)?.[1];
   const sessionId = /<meta\s+name="csrf-token"\s+content="([^"]*)"/i.exec(body)?.[1] ?? /<meta\s+content="([^"]*)"\s+name="csrf-token"/i.exec(body)?.[1];
   const pageToken = /window\.pageToken\s*=\s*'([^']*)'/.exec(body)?.[1];
-  if (!torrentId || !sessionId || !pageToken) throw new ProviderError('parse', 'No magnet on the page');
+  if (!torrentId || !sessionId || !pageToken) throw new ProviderError('parse', 'مگنتی در صفحه نیست');
   return { torrentId, sessionId, pageToken };
 }
 
@@ -96,7 +96,7 @@ export function magnetFormBody(f: ExtMagnetForm, timestampSec: number): string {
 export function parseMagnetResponse(body: string): { magnet: string; infoHash: string } {
   const magnet = String(parseJson(body)?.url ?? '');
   const hash = infoHashFromMagnet(magnet);
-  if (!hash) throw new ProviderError('parse', 'No magnet link in the answer');
+  if (!hash) throw new ProviderError('parse', 'در پاسخ پیوند مگنتی نیست');
   return { magnet, infoHash: hash };
 }
 

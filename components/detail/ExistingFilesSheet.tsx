@@ -66,7 +66,7 @@ export function ExistingFilesSheet({ sheet, onClose, onButton, error, busy }: Pr
           {row.state === 'bar' && row.percent != null ? (
             <>
               <View style={styles.track}>
-                <View style={[styles.fill, { width: `${Math.floor(row.percent)}%` }]} />
+                <View style={[styles.fill, { width: `${Math.floor(row.percent)}٪` }]} />
               </View>
               <Text style={styles.rowPct}>{C.percent(Math.floor(row.percent))}</Text>
             </>
@@ -74,7 +74,7 @@ export function ExistingFilesSheet({ sheet, onClose, onButton, error, busy }: Pr
         </View>
       ))}
       {sheet?.details ? (
-        <Collapsible open={detailsOpen} onToggle={() => setDetailsOpen((o) => !o)} accessibilityLabel="Details" header={<Text style={styles.detailsHead}>Details</Text>}>
+        <Collapsible open={detailsOpen} onToggle={() => setDetailsOpen((o) => !o)} accessibilityLabel="جزئیات" header={<Text style={styles.detailsHead}>جزئیات</Text>}>
           <Text style={styles.details}>{sheet.details}</Text>
         </Collapsible>
       ) : null}
@@ -90,7 +90,7 @@ export function ExistingFilesSheet({ sheet, onClose, onButton, error, busy }: Pr
 
 /**
  * The same sheet for a file link or a video on its download's page, when a file with the wanted name is already in the
- * folder. Nothing changes until a button is pressed; Not now leaves the download held, and the page's card still says
+ * folder. Nothing changes until a button is pressed; الآن نه leaves the download held, and the page's card still says
  * "Already here · choose".
  */
 export function ExistingDownloadSheet({ download: d }: { download: DownloadSnapshot }) {

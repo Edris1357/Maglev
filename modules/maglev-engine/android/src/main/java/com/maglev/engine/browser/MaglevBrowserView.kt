@@ -682,7 +682,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     /** 28: highlight matches of [query] in the page. An empty query clears them. Results come as onFindResult. */
     fun findInPage(query: String, promise: Promise) {
         if (destroyed) {
-            promise.reject("VIEW_GONE", "The browser was closed.", null)
+            promise.reject("VIEW_GONE", "مرورگر بسته شد.", null)
             return
         }
         findActive = query.isNotEmpty()
@@ -692,7 +692,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
 
     fun findNext(forward: Boolean, promise: Promise) {
         if (destroyed) {
-            promise.reject("VIEW_GONE", "The browser was closed.", null)
+            promise.reject("VIEW_GONE", "مرورگر بسته شد.", null)
             return
         }
         webView.findNext(forward)
@@ -701,7 +701,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
 
     fun clearFind(promise: Promise) {
         if (destroyed) {
-            promise.reject("VIEW_GONE", "The browser was closed.", null)
+            promise.reject("VIEW_GONE", "مرورگر بسته شد.", null)
             return
         }
         findActive = false
@@ -1014,7 +1014,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
      */
     fun followRedirect(raw: String, promise: Promise) {
         if (destroyed) {
-            promise.reject("VIEW_GONE", "The browser was closed.", null)
+            promise.reject("VIEW_GONE", "مرورگر بسته شد.", null)
             return
         }
         val url = raw.trim()
@@ -1046,7 +1046,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
      */
     fun openApp(raw: String, promise: Promise) {
         if (destroyed) {
-            promise.reject("VIEW_GONE", "The browser was closed.", null)
+            promise.reject("VIEW_GONE", "مرورگر بسته شد.", null)
             return
         }
         val source = docUrl ?: sourceUrl()
@@ -1113,7 +1113,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
      */
     fun resetFound(promise: Promise) {
         if (destroyed) {
-            promise.reject("VIEW_GONE", "The browser was closed.", null)
+            promise.reject("VIEW_GONE", "مرورگر بسته شد.", null)
             return
         }
         tracker.clear()

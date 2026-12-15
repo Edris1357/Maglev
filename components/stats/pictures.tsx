@@ -42,7 +42,7 @@ export function Crates({ finished, ink }: { finished: number; ink: StatsInk }) {
     const y = i < 3 ? 11 : 5;
     P.frame(x, y, 5, 5, 'a').h(x + 1, x + 3, y + 2, 'a');
   }
-  return pic(P, ink.pic, ink.hi, `${fmtCount(finished)} finished, one crate per ${per === 1 ? 'download' : `${per} downloads`}`);
+  return pic(P, ink.pic, ink.hi, `${fmtCount(finished)} تمام‌شده، یک جعبه برای هر ${per === 1 ? 'دانلود' : `${per} دانلود`}`);
 }
 
 /** Sand in the bottom bulb: this range's time against the most in one range. */
@@ -62,7 +62,7 @@ export function Hourglass({ fraction, ink }: { fraction: number; ink: StatsInk }
   for (let i = 0; i < k; i++) P.h(o + sides[bottom[i]] + 1, o + 14 - sides[bottom[i]], o + bottom[i], 'a');
   for (let j = 0; j < 5 - k && f > 0; j++) P.h(o + sides[top[j]] + 1, o + 14 - sides[top[j]], o + top[j], 'a');
   if (f > 0 && f < 1) P.v(o + 7, o + 8, o + bottom[k - 1] - 1, 'a');
-  return pic(P, ink.pic, ink.data, 'Time against your busiest period');
+  return pic(P, ink.pic, ink.data, 'زمان در برابر شلوغ‌ترین دوره‌تان');
 }
 
 /** A compact gauge: a one-pixel arc lit up to the value, and a needle. `v` and `max` in the same unit. */
@@ -82,7 +82,7 @@ export function Speedo({ v, max, ink }: { v: number; max: number; ink: StatsInk 
   P.h(3, 17, 17, 's');
   const ang = Math.PI * (1 - f);
   P.line(cx, cy, Math.round(cx + 5 * Math.cos(ang)), Math.round(cy - 5 * Math.sin(ang)), f > 0 ? 'a' : 's');
-  return pic(P, ink.pic, ink.data, 'Speedometer');
+  return pic(P, ink.pic, ink.data, 'سرعت‌سنج');
 }
 
 /** A 12-hour face with one lime hand, and a tiny moon (pm) or sun (am) in the corner. `hour` null: not enough data, no accent. */
@@ -97,7 +97,7 @@ export function Clock({ hour, ink }: { hour: number | null; ink: StatsInk }) {
     if (isPm(hour)) P.p(16, 2, 's').p(15, 3, 's').p(16, 4, 's');
     else P.p(16, 2, 's').p(15, 3, 's').p(17, 3, 's').p(16, 4, 's');
   } else P.p(cx, cy, 's');
-  return pic(P, ink.pic, ink.hi, hour == null ? 'Not enough downloads yet' : `Usually around ${hour}:00`);
+  return pic(P, ink.pic, ink.hi, hour == null ? 'هنوز دانلود کافی نیست' : `معمولاً حدود ساعت ${hour}`);
 }
 
 const FIRE_SHAPES: Record<1 | 2, string[]> = {
@@ -128,7 +128,7 @@ export function Fire({ stage, ink }: { stage: FireStage; ink: StatsInk }) {
     }
     for (const [x, y] of FIRE_CORE[stage]) P.p(o + x, o + y, 'a');
   }
-  return pic(P, ink.pic, ink.hi, ['An ember: no streak right now', 'A flame: a streak has started', 'A full fire: a week or more in a row'][stage]);
+  return pic(P, ink.pic, ink.hi, ['اخگر: در حال حاضر رشته‌ای نیست', 'شعله: رشته‌ای شروع شده است', 'آتش کامل: یک هفته یا بیشتر پیاپی'][stage]);
 }
 
 /** Mobile data against the monthly limit: a battery. */
@@ -138,17 +138,17 @@ export function Battery({ used, limit, ink }: { used: number; limit: number; ink
   const P = new Pix(N);
   P.frame(1, 5, 16, 10, 's').fill(17, 8, 2, 4, 's');
   for (let i = 0; i < n; i++) P.fill(3 + i * 3, 7, 2, 6, 'a');
-  return pic(P, ink.pic, over ? ink.danger : ink.data, 'Mobile data against your monthly limit');
+  return pic(P, ink.pic, over ? ink.danger : ink.data, 'دادهٔ موبایل در برابر حد ماهانه‌تان');
 }
 
 /** A phone, when there is no limit to measure against. */
 export function Phone({ ink }: { ink: StatsInk }) {
   const P = new Pix(N);
   P.frame(5, 1, 10, 18, 's').h(8, 11, 16, 'a');
-  return pic(P, ink.pic, ink.data, 'Mobile');
+  return pic(P, ink.pic, ink.data, 'موبایل');
 }
 
-/** Downloaded against uploaded: two bars under two arrows. */
+/** دانلودشده در برابر بارگذاری‌شده: two bars under two arrows. */
 export function UpDown({ down, up, ink }: { down: number; up: number; ink: StatsInk }) {
   const hd = down > 0 ? 12 : 0;
   const hu = down > 0 ? Math.max(up > 0 ? 1 : 0, Math.round(12 * Math.min(1, up / down))) : 0;
@@ -159,7 +159,7 @@ export function UpDown({ down, up, ink }: { down: number; up: number; ink: Stats
   P.p(13, 1, 's').h(12, 14, 2, 's').h(11, 15, 3, 's').p(13, 4, 's');
   if (hd) P.fill(4, 18 - hd, 5, hd, 'a');
   if (hu) P.fill(11, 18 - hu, 5, hu, 's');
-  return pic(P, ink.pic, ink.data, 'Downloaded against uploaded');
+  return pic(P, ink.pic, ink.data, 'دانلودشده در برابر بارگذاری‌شده');
 }
 
 /** The speedometer's full scale: a download at this speed (60 MB/s) lights the whole arc. */
@@ -174,7 +174,7 @@ export interface CargoWagon {
   kind: CargoKind;
   /** Share of the whole, 0 to 100. A wagon is never narrower than a 2% share. */
   pct: number;
-  /** For example "Torrents". */
+  /** For example "تورنت‌ها". */
   label: string;
 }
 
@@ -291,13 +291,13 @@ export function CargoTrain({ wagons, selected, onSelect, label, ink: given }: Ca
       // With a pick handler the train is one adjustable element: TalkBack steps wagon by wagon, since the wagons themselves are hidden.
       accessibilityRole={onSelect ? 'adjustable' : 'image'}
       accessibilityLabel={label}
-      accessibilityValue={onSelect && wagons[selected] ? { text: `${wagons[selected].label} ${wagons[selected].pct}%` } : undefined}
+      accessibilityValue={onSelect && wagons[selected] ? { text: `${wagons[selected].label} ${wagons[selected].pct}٪` } : undefined}
       accessibilityActions={onSelect ? STEP_ACTIONS : undefined}
       onAccessibilityAction={onSelect ? (e) => onSelect(stepIndex(selected, e.nativeEvent.actionName === 'increment' ? 1 : -1, wagons.length)) : undefined}
     >
       <View style={cargoStyles.wagons} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {wagons.map((w, i) => (
-          <Wagon key={`${w.kind}${i}`} wagon={w} selected={selected === i} onPress={onSelect ? () => onSelect(i) : undefined} ink={ink} label={`${w.label} ${w.pct}%`} />
+          <Wagon key={`${w.kind}${i}`} wagon={w} selected={selected === i} onPress={onSelect ? () => onSelect(i) : undefined} ink={ink} label={`${w.label} ${w.pct}٪`} />
         ))}
       </View>
       <View style={{ width: Math.round(locoH * MARK_RATIO), height: 30, marginLeft: 3, justifyContent: 'flex-start', paddingTop: 8 }}>
@@ -412,9 +412,9 @@ export function Flap({ text, ink: given, still }: FlapProps) {
 export type TicketState = 'earned' | 'new' | 'locked';
 
 export interface TicketStubProps {
-  /** The big line, for example "100 GB". */
+  /** The big line, for example "۱۰۰ گیگابایت". */
   title: string;
-  /** What it was for, for example "First 100 GB". Locked tickets show their progress here. */
+  /** What it was for, for example "First ۱۰۰ گیگابایت". Locked tickets show their progress here. */
   sub: string;
   /** The day it was reached. Locked tickets have none. */
   date?: string;
@@ -480,7 +480,7 @@ const makeStyles = (c: ThemeColors) =>
     name: { color: c.text, fontSize: type.size.md, ...type.mono },
     note: { color: c.textMuted, fontSize: type.size.xs, ...type.body },
     bar: { height: 6, borderRadius: radius.sm / 2, marginTop: spacing.xs, overflow: 'hidden' },
-    value: { minWidth: 64, textAlign: 'right', color: c.text, fontSize: type.size.md, ...type.mono },
+    value: { minWidth: 64, textAlign: 'left', color: c.text, fontSize: type.size.md, ...type.mono },
     flap: { flexDirection: 'row', gap: 1 },
     flapCell: { minWidth: 9, textAlign: 'center', paddingVertical: 1, borderRadius: 1, fontSize: type.size.md, ...type.mono },
     stub: { width: 118, minHeight: 84, borderWidth: 1, borderColor: c.border, borderRadius: radius.sm, paddingVertical: spacing.sm, paddingHorizontal: spacing.sm, gap: 2, justifyContent: 'flex-start' },

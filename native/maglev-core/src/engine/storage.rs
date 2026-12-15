@@ -20,7 +20,7 @@ impl MaglevEngine {
                 return Err(if pending {
                     EngineError::new(
                         ErrorCode::Unsupported,
-                        "Wait until this torrent has its info, then move it",
+                        "صبر کنید این تورنت اطلاعاتش را بگیرد، بعد جابه‌جایش کنید",
                     )
                 } else {
                     EngineError::not_found()
@@ -41,14 +41,14 @@ impl MaglevEngine {
         if matches!(state.state, TorrentState::Checking | TorrentState::Initializing) {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "Wait until the torrent has been checked, then move it",
+                "صبر کنید تورنت بررسی شود، بعد جابه‌جایش کنید",
             ));
         }
         let dest = dest_dir.trim();
         if dest.is_empty() {
             return Err(EngineError::new(
                 ErrorCode::InvalidSource,
-                "Pick a folder to move this torrent to",
+                "پوشه‌ای برای جابه‌جایی این تورنت انتخاب کنید",
             ));
         }
         let dest = PathBuf::from(dest);
@@ -66,7 +66,7 @@ impl MaglevEngine {
                     md.torrent_bytes.clone(),
                 )
             })
-            .map_err(|_| EngineError::internal("This torrent has no info to move yet"))?;
+            .map_err(|_| EngineError::internal("این تورنت هنوز اطلاعاتی برای جابه‌جایی ندارد"))?;
         let old_folder = h.output_folder().to_path_buf();
         let new_folder = destination_folder(&dest, &name, file_count);
         let own_folder = subfolder_for(&name, file_count).is_some();
@@ -80,7 +80,7 @@ impl MaglevEngine {
         if moves.iter().any(|m| m.to.exists()) {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "That folder already has files with the same names",
+                "آن پوشه از قبل فایل‌هایی با همین نام‌ها دارد",
             ));
         }
         probe_writable(&new_folder).map_err(|e| {
@@ -97,7 +97,7 @@ impl MaglevEngine {
         let entry = Arc::new(MoveEntry {
             progress: progress.clone(),
             name: if name.is_empty() {
-                "Unnamed torrent".to_string()
+                "تورنت بی‌نام".to_string()
             } else {
                 name
             },
@@ -111,7 +111,7 @@ impl MaglevEngine {
             if mv.contains_key(&id) {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "This torrent is moving. Wait for the move to finish.",
+                    "این تورنت در حال جابه‌جایی است. صبر کنید جابه‌جایی تمام شود.",
                 ));
             }
             mv.insert(id.clone(), entry);
@@ -248,7 +248,7 @@ impl MaglevEngine {
                 ErrorCode::DiskFull | ErrorCode::Permission => (err.code, err.message),
                 _ => (
                     ErrorCode::Internal,
-                    "Couldn't move the files. Try again.".to_string(),
+                    "فایل‌ها جابه‌جا نشدند. دوباره تلاش کنید.".to_string(),
                 ),
             };
             return Err(EngineError::new(code, message));

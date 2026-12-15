@@ -21,7 +21,7 @@ export function base32ToHex(base32: string): string {
   const upper = base32.toUpperCase();
   for (let i = 0; i < upper.length; i++) {
     const val = BASE32.indexOf(upper.charAt(i));
-    if (val === -1) throw new Error(`Invalid Base32 character at index ${i}: ${upper.charAt(i)}`);
+    if (val === -1) throw new Error(`نویسهٔ Base32 نامعتبر در جای ${i}: ${upper.charAt(i)}`);
     bits += val.toString(2).padStart(5, '0');
   }
   let hex = '';

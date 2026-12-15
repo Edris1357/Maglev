@@ -231,7 +231,7 @@ export default function AddLinksScreen() {
   const chosen: PlaylistQuality = quality ?? defaultPlaylistQuality(prefs.streamQuality, prefs.videoType);
   const rootDisplay = settings.downloadFolder?.displayName ?? friendlyPath(storageStatus?.path || defaultStoragePath);
   const folderLabel = folder ? friendlyPath(folder.label) : rootDisplay;
-  const optionsLine = C.options.row(folderLabel, hasVideo ? `Videos ${PLAYLIST_COPY.qualities[chosen]}` : null, paused);
+  const optionsLine = C.options.row(folderLabel, hasVideo ? `ویدیوها ${PLAYLIST_COPY.qualities[chosen]}` : null, paused);
   const mobileNote = mobileDataCountLine(onMeteredNetwork, settings.network.wifiOnly, n);
 
   const changeFolder = async () => {
@@ -373,7 +373,7 @@ export default function AddLinksScreen() {
         ) : null}
         <PressableScale pressableRef={optionsRowRef} style={styles.optionsRow} onPress={() => setOptionsOpen(true)} haptic="tap" accessibilityRole="button" accessibilityLabel={optionsLine} disabled={adding}>
           <Text style={styles.optionsText} numberOfLines={1} ellipsizeMode="middle">{optionsLine}</Text>
-          <PixelIcon name="chevron-right" size={20} color={colors.textMuted} />
+          <View style={{ transform: [{ scaleX: -1 }] }}><PixelIcon name="chevron-right" size={20} color={colors.textMuted} /></View>
         </PressableScale>
         <MorphButton label={n ? C.add(n) : C.addNone} morphed={adding} disabled={!n} onPress={() => void add()} />
       </View>
@@ -408,11 +408,11 @@ const makeStyles = (c: ThemeColors) =>
     counts: { ...type.body, fontSize: type.size.md, color: c.textMuted },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     list: { flex: 1 },
-    row: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingRight: spacing.lg, borderBottomWidth: 1, borderBottomColor: c.border },
+    row: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingEnd: spacing.lg, borderBottomWidth: 1, borderBottomColor: c.border },
     rowDim: { opacity: 0.6 },
     tick: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },
     icon: { width: 28, alignItems: 'center' },
-    text: { flex: 1, paddingLeft: spacing.sm, paddingVertical: spacing.sm },
+    text: { flex: 1, paddingStart: spacing.sm, paddingVertical: spacing.sm },
     name: { ...type.mono, fontSize: type.size.md, color: c.text },
     line: { ...type.body, fontSize: type.size.sm, color: c.textMuted, marginTop: 2 },
     foot: { padding: spacing.lg, gap: spacing.sm, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.bg },

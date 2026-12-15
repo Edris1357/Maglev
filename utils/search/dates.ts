@@ -21,11 +21,11 @@ export function parseRelative(s: string | undefined | null, now = Date.now()): n
   if (!s) return undefined;
   const t = s.trim().toLowerCase();
   if (!t) return undefined;
-  if (t === 'today' || t === 'just now' || t === 'now') return now;
-  if (t === 'yesterday') return now - 86_400e3;
-  if (t === 'last week') return now - UNIT_MS.week;
-  if (t === 'last month') return now - UNIT_MS.month;
-  if (t === 'last year') return now - UNIT_MS.year;
+  if (t === 'today' || t === 'just now' || t === 'now' || t === 'امروز' || t === 'همین حالا') return now;
+  if (t === 'yesterday' || t === 'دیروز') return now - 86_400e3;
+  if (t === 'last week' || t === 'هفتهٔ گذشته') return now - UNIT_MS.week;
+  if (t === 'last month' || t === 'ماه گذشته') return now - UNIT_MS.month;
+  if (t === 'last year' || t === 'سال گذشته') return now - UNIT_MS.year;
   let total = 0;
   let found = false;
   const re = /(\d+)\s*(second|sec|minute|min|hour|day|week|month|year)s?\b/g;

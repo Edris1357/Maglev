@@ -76,7 +76,7 @@ export function PopupCard({ prompt, onBlock, onAllowOnce, onAlwaysAllow, onDismi
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     body: { gap: spacing.sm },
-    target: { ...type.mono, fontSize: type.size.md, color: c.text },
+    target: { ...type.mono, fontSize: type.size.md, color: c.text, textAlign: 'left', writingDirection: 'ltr' },
     more: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
     actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
     leftGroup: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },

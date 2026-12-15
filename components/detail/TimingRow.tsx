@@ -1,5 +1,5 @@
 /**
- * The detail screen's timing: one full-width row, "Took" (or "Downloading for") and "Avg download",
+ * The detail screen's timing: one full-width row, "Took" (or "Downloading for") and "میانگین دانلود",
  * that opens the Timing sheet. While no timing is known yet it reads "—" and has no chevron. The sheet adds only what the row does not
  * show: when it was added and finished, where that time went, the network split and seeding. Rows with nothing to say
  * are left out.
@@ -31,14 +31,14 @@ export function TimingRow({ timing, onOpen }: { timing: TimingInput; onOpen?: ()
         </Text>
       </View>
       <View style={s.cellBox}>
-        <Text style={s.k}>Avg download</Text>
+        <Text style={s.k}>میانگین دانلود</Text>
         <Text style={s.v} numberOfLines={1}>
           {v.avg ?? '—'}
         </Text>
       </View>
     </>
   );
-  const label = `Timing: ${v.tookLabel.toLowerCase()} ${v.took ?? 'unknown'}, average download ${v.avg ?? 'unknown'}`;
+  const label = `زمان‌بندی: ${v.tookLabel} ${v.took ?? 'نامشخص'}، میانگین دانلود ${v.avg ?? 'نامشخص'}`;
   if (!v.known) {
     return (
       <View style={[s.row, s.box]} accessible accessibilityLabel={label}>
@@ -55,15 +55,15 @@ export function TimingRow({ timing, onOpen }: { timing: TimingInput; onOpen?: ()
         style={[s.row, s.box]}
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityHint="Opens details"
+        accessibilityHint="جزئیات را باز می‌کند"
       >
         {cells}
         <View style={s.chev}>
-          <PixelIcon name="chevron-right" size={20} color={colors.textMuted} />
+          <View style={{ transform: [{ scaleX: -1 }] }}><PixelIcon name="chevron-right" size={20} color={colors.textMuted} /></View>
         </View>
       </PressableScale>
       {onOpen ? null : (
-        <Sheet visible={open} onClose={() => setOpen(false)} title="Timing" returnFocusRef={ref}>
+        <Sheet visible={open} onClose={() => setOpen(false)} title="زمان‌بندی" returnFocusRef={ref}>
           <TimingDetails timing={timing} />
         </Sheet>
       )}
@@ -78,32 +78,32 @@ function TimingDetails({ timing }: { timing: TimingInput }) {
   const v = timingView(timing, Date.now());
   return (
     <>
-      {v.added ? <Row k="Added" v={v.added} s={s} first /> : null}
-      {v.finished ? <Row k="Finished" v={v.finished} s={s} /> : null}
+      {v.added ? <Row k="افزوده‌شده" v={v.added} s={s} first /> : null}
+      {v.finished ? <Row k="تمام‌شده" v={v.finished} s={s} /> : null}
       {v.span ? (
         <Strip
           s={s}
-          title="From added to finished"
+          title="از افزودن تا پایان"
           total={v.span.totalLabel}
           parts={[
-            { label: 'Downloading', value: v.span.downloadingLabel, n: v.span.total === 0 ? 1 : v.span.downloading, color: colors.download },
-            { label: 'Queued, paused or waiting', value: v.span.waitingLabel, n: v.span.waiting, color: colors.borderStrong },
+            { label: 'در حال دانلود', value: v.span.downloadingLabel, n: v.span.total === 0 ? 1 : v.span.downloading, color: colors.download },
+            { label: 'در صف، متوقف یا در انتظار', value: v.span.waitingLabel, n: v.span.waiting, color: colors.borderStrong },
           ]}
         />
       ) : null}
       {v.network ? (
         <Strip
           s={s}
-          title="Network"
+          title="شبکه"
           total={fmtSize(v.network.wifi + v.network.mobile)}
           parts={[
             { label: 'Wi-Fi', value: fmtSize(v.network.wifi), n: v.network.wifi, color: colors.download },
-            { label: 'Mobile', value: fmtSize(v.network.mobile), n: v.network.mobile, color: colors.borderStrong },
+            { label: 'موبایل', value: fmtSize(v.network.mobile), n: v.network.mobile, color: colors.borderStrong },
           ]}
         />
       ) : null}
-      {v.seeding ? <Row k="Seeding for" v={v.seeding} s={s} /> : null}
-      {v.uploaded ? <Row k="Uploaded" v={v.uploaded} s={s} /> : null}
+      {v.seeding ? <Row k="اشتراک‌گذاری برای" v={v.seeding} s={s} /> : null}
+      {v.uploaded ? <Row k="بارگذاری‌شده" v={v.uploaded} s={s} /> : null}
     </>
   );
 }
@@ -153,7 +153,7 @@ const makeStyles = (c: ThemeColors) =>
     trow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.md, borderTopWidth: 1, borderTopColor: c.border },
     first: { borderTopWidth: 0 },
     tl: { ...type.body, fontSize: type.size.md, color: c.textMuted },
-    tv: { ...type.mono, fontSize: type.size.base, color: c.text, flexShrink: 1, textAlign: 'right' },
+    tv: { ...type.mono, fontSize: type.size.base, color: c.text, flexShrink: 1, textAlign: 'left' },
     strip: { paddingVertical: spacing.md, gap: spacing.md, borderTopWidth: 1, borderTopColor: c.border },
     hd: { flexDirection: 'row', justifyContent: 'space-between' },
     hv: { ...type.mono, fontSize: type.size.md, color: c.text },

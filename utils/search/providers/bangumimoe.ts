@@ -9,7 +9,7 @@ export const ID = 'bangumimoe';
 /** `POST /api/v2/torrent/search` -> `{ torrents: [...] }`. Size is a string such as "52.02 GB". */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
-  if (!json || !Array.isArray(json.torrents)) throw new ProviderError('parse', 'Unexpected response');
+  if (!json || !Array.isArray(json.torrents)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const out: SearchResult[] = [];
   for (const t of json.torrents) {

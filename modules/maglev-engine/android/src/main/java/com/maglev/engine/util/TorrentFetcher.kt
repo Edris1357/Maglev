@@ -32,7 +32,7 @@ object TorrentFetcher {
     fun socksFrom(proxyUrl: String?): Pair<Socks?, Map<String, Any?>?> {
         val raw = proxyUrl?.trim().orEmpty()
         if (raw.isEmpty()) return null to null
-        val bad = null to Json.failure("NETWORK", "The proxy address could not be read.")
+        val bad = null to Json.failure("NETWORK", "نشانی پروکسی خوانده نشد.")
         val rest = raw.substringAfter("://", "")
         if (rest.isEmpty()) return bad
         val hostPort = rest.substringAfterLast('@')
@@ -78,7 +78,7 @@ object TorrentFetcher {
                 setRequestProperty("User-Agent", "Maglev")
             }
             val code = conn.responseCode
-            if (code !in 200..299) return null to Json.failure("NETWORK", "The server answered with error $code.")
+            if (code !in 200..299) return null to Json.failure("NETWORK", "سرور با خطای $code جواب داد.")
             val out = ByteArrayOutputStream()
             val buf = ByteArray(16 * 1024)
             conn.inputStream.use { input ->
@@ -86,13 +86,13 @@ object TorrentFetcher {
                     val n = input.read(buf)
                     if (n < 0) break
                     out.write(buf, 0, n)
-                    if (out.size() > MAX_BYTES) return null to Json.failure("INVALID_SOURCE", "That file is too large to be a torrent.")
-                    if (System.currentTimeMillis() > deadline) return null to Json.failure("NETWORK", "The download took too long.")
+                    if (out.size() > MAX_BYTES) return null to Json.failure("INVALID_SOURCE", "آن فایل برای تورنت بودن خیلی بزرگ است.")
+                    if (System.currentTimeMillis() > deadline) return null to Json.failure("NETWORK", "دانلود خیلی طول کشید.")
                 }
             }
             val bytes = out.toByteArray()
             if (bytes.isEmpty() || bytes[0] != 'd'.code.toByte()) {
-                return null to Json.failure("INVALID_SOURCE", "That link is not a torrent file.")
+                return null to Json.failure("INVALID_SOURCE", "آن پیوند فایل تورنت نیست.")
             }
             val dir = File(context.cacheDir, "torrents").also { it.mkdirs() }
             prune(dir)
@@ -100,11 +100,11 @@ object TorrentFetcher {
             f.writeBytes(bytes)
             return f.absolutePath to null
         } catch (e: java.net.SocketTimeoutException) {
-            return null to Json.failure("NETWORK", "The server took too long to answer.")
+            return null to Json.failure("NETWORK", "سرور خیلی دیر جواب داد.")
         } catch (e: java.net.MalformedURLException) {
-            return null to Json.failure("INVALID_SOURCE", "That link is not valid.")
+            return null to Json.failure("INVALID_SOURCE", "آن پیوند معتبر نیست.")
         } catch (e: Exception) {
-            return null to Json.failure("NETWORK", "Could not download the torrent file.")
+            return null to Json.failure("NETWORK", "فایل تورنت دانلود نشد.")
         } finally {
             conn?.disconnect()
         }

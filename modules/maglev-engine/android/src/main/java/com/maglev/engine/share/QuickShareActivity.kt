@@ -435,12 +435,12 @@ class QuickShareActivity : Activity() {
     }
 
     private fun size(bytes: Long): String {
-        if (bytes < 1) return "0 B"
+        if (bytes < 1) return "۰ B"
         val units = arrayOf("B", "KB", "MB", "GB", "TB")
         var i = (ln(bytes.toDouble()) / ln(1024.0)).toInt().coerceIn(0, units.size - 1)
         var v = bytes / 1024.0.pow(i)
         if (v >= 1023.5 && i < units.size - 1) { i += 1; v /= 1024 }
-        return "${if (i == 0 || v >= 99.95) String.format(java.util.Locale.US, "%.0f", v) else String.format(java.util.Locale.US, "%.1f", v)} ${units[i]}"
+        return "${com.maglev.engine.service.PersianText.digits(if (i == 0 || v >= 99.95) String.format(java.util.Locale.US, "%.0f", v) else String.format(java.util.Locale.US, "%.1f", v))} ${units[i]}"
     }
 
     private fun render() {
@@ -771,7 +771,7 @@ class QuickShareActivity : Activity() {
     private fun copyDetails() {
         try {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("Maglev share details", shape))
+            cm.setPrimaryClip(ClipData.newPlainText("جزئیات اشتراک‌گذاری برنامه", shape))
             Toast.makeText(this, QuickShareText.DETAILS_COPIED, Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             // Nothing else to do: the card stays.

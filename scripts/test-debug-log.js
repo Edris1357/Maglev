@@ -52,20 +52,20 @@ check('logcat writer is android-only (host tests still build)', /#\[cfg\(target_
 check('nativeInit installs it once', /crate::android_log::init\(\)/.test(rustJni));
 
 console.log('About row and Dialog');
-check('copy: row title and caption', /title: 'Export debug log'/.test(copy) && /subtitle: 'For bug reports'/.test(copy));
-check('copy: dialog title, body and buttons', /dialogTitle: 'Share debug log\?'/.test(copy)
-  && /dialogBody: 'The log can include file names and website addresses\. Send it only to someone you trust\.'/.test(copy)
-  && /share: 'Share'/.test(copy) && /cancel: 'Cancel'/.test(copy));
-check('copy: failure notice', /failed: "Couldn't make the debug log\."/.test(copy));
+check('copy: row title and caption', /title: 'خروجی‌گرفتن از گزارش اشکال‌زدایی'/.test(copy) && /subtitle: 'برای گزارش خطا'/.test(copy));
+check('copy: dialog title, body and buttons', /dialogTitle: 'گزارش اشکال‌زدایی به اشتراک گذاشته شود؟'/.test(copy)
+  && /dialogBody: 'این گزارش ممکن است نام فایل‌ها و نشانی وب‌سایت‌ها را در بر داشته باشد\. آن را فقط برای کسی بفرستید که به او اعتماد دارید\.'/.test(copy)
+  && /share: 'اشتراک‌گذاری'/.test(copy) && /cancel: 'لغو'/.test(copy));
+check('copy: failure notice', /failed: 'ساختن گزارش اشکال‌زدایی ممکن نشد\.'/.test(copy));
 check('About has the row, opening the warning first', /aboutExtrasCopy\.debugLog\.title/.test(about) && /setLogWarning\(true\)/.test(about) && /<Dialog/.test(about));
 check('Share exports, then opens the share sheet', /exportDebugLog\(\)[\s\S]{0,200}shareDebugLog\(made\.uri\)/.test(about));
 check('an error shows the notice', /showNotice\(\{ message: aboutExtrasCopy\.debugLog\.failed \}\)/.test(about));
 
 console.log('Settings index');
-const entry = /"about-export-debug-log",\s*"Export debug log",\s*"about",[\s\S]*?\],\s*\)/.exec(index);
+const entry = /"about-export-debug-log",\s*"خروجی‌گرفتن از گزارش اشکال‌زدایی",\s*"about",[\s\S]*?\],\s*\)/.exec(index);
 check('entry exists with the visible title', !!entry);
 check('entry keywords: logs, debug, bug report, diagnostics, support',
-  !!entry && ['logs', 'debug', 'bug report', 'diagnostics', 'support'].every((k) => entry[0].includes(`"${k}"`)));
+  !!entry && ['logs', 'debug', 'bug report', 'diagnostics', 'support', 'گزارش', 'اشکال‌زدایی', 'اشتراک‌گذاری'].every((k) => entry[0].includes(`"${k}"`)));
 
 console.log('Debug actions (pull request builds)');
 const dbg = 'modules/maglev-engine/android/src/main/java/com/maglev/engine/debug/';

@@ -36,7 +36,7 @@ function AddFileRowBase({ file, checked, first, onToggle, onLongPress, fitsIfUnt
       <Checkbox
         checked={checked}
         onChange={(next) => onToggle(file.index, next)}
-        accessibilityLabel={`Include ${file.path}, ${formatBytes(file.length)}`}
+        accessibilityLabel={`شامل‌کردن ${file.path}، ${formatBytes(file.length)}`}
       />
       <PressableScale
         style={styles.press}
@@ -45,20 +45,20 @@ function AddFileRowBase({ file, checked, first, onToggle, onLongPress, fitsIfUnt
         onLongPress={onLongPress ? () => onLongPress(file.index) : undefined}
         accessibilityRole="button"
         accessibilityLabel={`${file.path}, ${formatBytes(file.length)}`}
-        accessibilityHint={onLongPress ? 'Press and hold to change priority' : undefined}
+        accessibilityHint={onLongPress ? 'برای تغییر اولویت نگه دارید' : undefined}
       >
         <PixelIcon name={fileGlyph(file.path)} size={20} color={checked ? colors.textMuted : colors.textFaint} />
         <View style={styles.body}>
           <Text style={[styles.name, !checked && styles.off]} numberOfLines={1} ellipsizeMode="middle">
             {file.path}
           </Text>
-          <Text style={styles.size}>{checked ? formatBytes(file.length) : `Skipped · ${formatBytes(file.length)}`}</Text>
+          <Text style={styles.size}>{checked ? formatBytes(file.length) : `ردشده · ${formatBytes(file.length)}`}</Text>
           {checked && fitsIfUnticked ? <Text style={styles.hint}>{addTorrentSpaceCopy.skipToFit}</Text> : null}
         </View>
         {first && checked ? (
           <View style={styles.chip}>
             <PixelIcon name="priority-first" size={16} color={colors.firstFg} />
-            <Text style={styles.chipText}>First</Text>
+            <Text style={styles.chipText}>اول</Text>
           </View>
         ) : null}
       </PressableScale>
@@ -80,7 +80,7 @@ const makeStyles = (c: ThemeColors) =>
       borderColor: c.border,
       borderRadius: radius.md,
       marginBottom: spacing.sm,
-      paddingLeft: spacing.xs,
+      paddingStart: spacing.xs,
     },
     rowSkipped: { backgroundColor: 'transparent', borderStyle: 'dashed', opacity: 0.6 },
     press: {
@@ -89,7 +89,7 @@ const makeStyles = (c: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.sm,
-      paddingRight: spacing.md,
+      paddingEnd: spacing.md,
       paddingVertical: spacing.sm,
     },
     body: { flex: 1 },

@@ -83,14 +83,14 @@ export function SelectionCard({
         </View>
         <View style={styles.actions}>
           <Button
-            label="All"
+            label="همه"
             variant="ghost"
             disabled={allDisabled}
             accessibilityLabel={hasFileQuery ? c.selectAllMatching : c.selectAll}
             onPress={onAll}
           />
           <Button
-            label="None"
+            label="هیچ‌کدام"
             variant="ghost"
             disabled={noneDisabled}
             accessibilityLabel={hasFileQuery ? c.deselectAllMatching : c.deselectAll}
@@ -190,7 +190,7 @@ function LimitBar({ colors, totalBytes, selectedBytes, room, label, left, right 
 
 const makeBarStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    wrap: { gap: spacing.xs, paddingTop: spacing.xs, paddingRight: spacing.sm },
+    wrap: { gap: spacing.xs, paddingTop: spacing.xs, paddingEnd: spacing.sm },
     // design-exception: the bar and flag are drawn on the 2 px pixel grid, so their sizes are raw numbers
     area: { height: 14, marginVertical: spacing.xs },
     track: {
@@ -218,8 +218,8 @@ const makeStyles = (c: ThemeColors) =>
       borderWidth: 1,
       borderColor: c.border,
       borderRadius: radius.lg,
-      paddingLeft: spacing.lg,
-      paddingRight: spacing.sm,
+      paddingStart: spacing.lg,
+      paddingEnd: spacing.sm,
       paddingBottom: spacing.md,
       gap: spacing.sm,
     },
@@ -227,10 +227,10 @@ const makeStyles = (c: ThemeColors) =>
     summary: { flexShrink: 1, gap: spacing.xs, paddingTop: spacing.sm },
     count: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
     actions: { flexDirection: 'row' },
-    verdictRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.xs, paddingRight: spacing.sm },
+    verdictRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.xs, paddingEnd: spacing.sm },
     verdict: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, minWidth: 160 },
     verdictText: { ...type.body, flex: 1, fontSize: type.size.md },
-    staging: { gap: spacing.xs, paddingRight: spacing.sm },
+    staging: { gap: spacing.xs, paddingEnd: spacing.sm },
     stagingRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
     stagingLabel: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
     stagingValue: { ...type.mono, fontSize: type.size.sm, color: c.text },

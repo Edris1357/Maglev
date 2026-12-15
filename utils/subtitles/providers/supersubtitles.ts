@@ -52,7 +52,7 @@ export function parseTitle(text: string): Pick<SuperRow, 'title' | 'year' | 'sea
 
 /** Rows of a movie-tab or series-tab results page. */
 export function parseRows(html: string): SuperRow[] {
-  if (!/<html|<body|<table|<tr/i.test(html)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table|<tr/i.test(html)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SuperRow[] = [];
   const seen = new Set<string>();
   for (const chunk of html.split(/<tr\s+id="vilagit"/i).slice(1)) {

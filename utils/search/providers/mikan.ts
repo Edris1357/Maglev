@@ -14,7 +14,7 @@ export function parseCstDate(s: string | undefined): number | undefined {
 
 /** Scrape of `tr.js-search-results-row`: name link, copy-magnet link (`data-clipboard-text`), size, date. */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<table|<div/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table|<div/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const out: SearchResult[] = [];
   for (const row of body.split(/<tr class="js-search-results-row"/i).slice(1)) {

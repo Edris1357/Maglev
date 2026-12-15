@@ -3,6 +3,7 @@
  * Merging adds, counts, the words, the timer deadline and which action shows all live here so they can be tested.
  * The component and the hook that use it are components/search/AddedTray.tsx.
  */
+import { faDigits } from './faDigits.ts';
 import { formatBytes } from '../constants/format.ts';
 import { SOURCE_PATTERNS, parseName, parseRelease, stripName } from './subtitles/parseName.ts';
 import type { RequestPhase, SubtitleAsk } from './subtitles/requests.ts';
@@ -99,7 +100,7 @@ export function isSeasonPack(name: string): boolean {
 export function buildAsk(i: { infoHash: string; name: string; sizeBytes?: number; sourceName?: string; videoCount?: number; key?: string }): SubtitleAsk {
   const { display } = readName(i.name);
   const pack = isSeasonPack(i.name);
-  const title = pack && i.videoCount && i.videoCount > 1 ? `${display} · ${i.videoCount} episodes` : display;
+  const title = pack && i.videoCount && i.videoCount > 1 ? `${display} · ${faDigits(i.videoCount)} قسمت` : display;
   const resolution = parseRelease(i.name).resolution;
   const detail = [resolution, i.sourceName, i.sizeBytes && i.sizeBytes > 0 ? formatBytes(i.sizeBytes) : null].filter(Boolean).join(' · ');
   return { key: i.key ?? `t:${i.infoHash.toLowerCase()}`, title, detail };
@@ -164,7 +165,7 @@ export function markAsked(s: TrayState, keys: readonly string[]): TrayState {
 
 /**
  * Skip: only the videos the tray asked for in automatic mode become skipped. A video asked for with
- * "Get subtitles" is never touched. Returns the keys to hand to `skipSubtitles`.
+ * "گرفتن زیرنویس" is never touched. Returns the keys to hand to `skipSubtitles`.
  */
 export function skipAsked(s: TrayState): { state: TrayState; keys: string[] } {
   const mine = (x: TrayItem) => !!x.ask && x.sub === 'asked' && x.via === 'auto';
@@ -215,7 +216,7 @@ export const askedAsks = (s: TrayState): SubtitleAsk[] => s.items.filter((x) => 
 /** "{A}", "{A}, {B}", "{A}, {B} and {k} more". */
 function nameList(names: readonly string[]): string {
   if (names.length <= 2) return names.join(', ');
-  return `${names[0]}, ${names[1]} and ${names.length - 2} more`;
+  return `${names[0]}، ${names[1]} و ${faDigits(names.length - 2)} مورد دیگر`;
 }
 
 /**
@@ -238,17 +239,17 @@ function autoTitle(s: TrayState, c: TrayCounts): boolean {
 
 export function trayTitle(s: TrayState): string {
   const c = trayCounts(s);
-  if (isAlreadyOnly(s)) return 'Already in Transfers';
-  if (autoTitle(s, c)) return c.n === 1 ? 'Added · Getting subtitles' : `Added ${c.n} · Getting subtitles for ${c.asked}`;
-  return c.n === 1 ? 'Added to Transfers' : `Added ${c.n} to Transfers`;
+  if (isAlreadyOnly(s)) return 'از قبل در دانلودها هست';
+  if (autoTitle(s, c)) return c.n === 1 ? 'اضافه شد · در حال گرفتن زیرنویس' : `${faDigits(c.n)} مورد اضافه شد · در حال گرفتن زیرنویس برای ${faDigits(c.asked)} مورد`;
+  return c.n === 1 ? 'به دانلودها اضافه شد' : `${faDigits(c.n)} مورد به دانلودها اضافه شد`;
 }
 
 export function trayLine(s: TrayState): string {
   if (isAlreadyOnly(s)) return nameList(s.already.map((x) => x.display));
   let line = nameList(itemNames(s.items));
   if (s.items.length === 1 && s.items[0].note) line = `${line} · ${s.items[0].note}`;
-  if (s.already.length === 1) line = `${line} · ${s.already[0].short} was already there`;
-  else if (s.already.length > 1) line = `${line} · ${s.already.length} were already there`;
+  if (s.already.length === 1) line = `${line} · ${s.already[0].short} از قبل آنجا بود`;
+  else if (s.already.length > 1) line = `${line} · ${faDigits(s.already.length)} مورد از قبل آنجا بودند`;
   return line;
 }
 
@@ -270,7 +271,7 @@ export interface TrayAction {
   skip: boolean;
 }
 
-const gettingLabel = (asked: number) => (asked === 1 ? 'Getting subtitles' : `Getting subtitles for ${asked}`);
+const gettingLabel = (asked: number) => (asked === 1 ? 'در حال گرفتن زیرنویس' : `در حال گرفتن زیرنویس برای ${faDigits(asked)} مورد`);
 
 /** The action row's words for the videos asked for, from their live phases. */
 export function liveLabel(askedKeys: readonly string[], phases: Record<string, RequestPhase | undefined>): string {
@@ -280,15 +281,15 @@ export function liveLabel(askedKeys: readonly string[], phases: Record<string, R
   const waiting = count((p) => p === undefined || p === 'queued' || p === 'searching' || p === 'offline' || p === 'limited');
   if (waiting > 0) return gettingLabel(n);
   const needYou = count((p) => p === 'needs-pick');
-  if (needYou > 0) return `${needYou} ${needYou === 1 ? 'needs' : 'need'} you`;
+  if (needYou > 0) return `${faDigits(needYou)} مورد به شما نیاز دارد`;
   const saved = count((p) => p === 'saved');
-  if (saved === n) return 'Subtitles saved';
-  if (saved > 0) return `${saved} saved`;
-  if (count((p) => p === 'failed') > 0) return "Sources didn't answer";
-  if (count((p) => p === 'unavailable') > 0) return "Can't save here";
-  if (count((p) => p === 'has-already') === n) return 'Already has subtitles';
-  if (count((p) => p === 'skipped') === n) return 'Skipped';
-  return 'No subtitles found';
+  if (saved === n) return 'زیرنویس‌ها ذخیره شدند';
+  if (saved > 0) return `${faDigits(saved)} مورد ذخیره شد`;
+  if (count((p) => p === 'failed') > 0) return "منبع‌ها جواب ندادند";
+  if (count((p) => p === 'unavailable') > 0) return "اینجا ذخیره نمی‌شود";
+  if (count((p) => p === 'has-already') === n) return 'از قبل زیرنویس دارد';
+  if (count((p) => p === 'skipped') === n) return 'رد شد';
+  return 'زیرنویسی پیدا نشد';
 }
 
 export function trayAction(s: TrayState, phases?: Record<string, RequestPhase | undefined>): TrayAction {
@@ -297,14 +298,14 @@ export function trayAction(s: TrayState, phases?: Record<string, RequestPhase | 
   if (autoTitle(s, c) && c.v === 0) return { main: null, see: c.asked >= 2, skip: s.items.some((x) => x.sub === 'asked' && x.via === 'auto') };
   if (c.asked === 0) {
     if (c.v === 0) return { main: null, see: false, skip: false };
-    return { main: { kind: 'ask', label: c.v === 1 ? 'Get subtitles' : `Get subtitles for ${c.v}`, count: c.v }, see: false, skip: false };
+    return { main: { kind: 'ask', label: c.v === 1 ? 'گرفتن زیرنویس' : `گرفتن زیرنویس برای ${faDigits(c.v)} مورد`, count: c.v }, see: false, skip: false };
   }
   const askedKeys = s.items.filter((x) => x.ask && x.sub === 'asked').map((x) => x.ask!.key);
   return {
     main: {
       kind: 'getting',
       label: phases ? liveLabel(askedKeys, phases) : gettingLabel(c.asked),
-      more: c.v > 0 ? { label: `${c.v} more`, a11y: `Get subtitles for ${c.v} more`, count: c.v } : null,
+      more: c.v > 0 ? { label: `${faDigits(c.v)} مورد دیگر`, a11y: `گرفتن زیرنویس برای ${faDigits(c.v)} مورد دیگر`, count: c.v } : null,
       opensStatus: c.asked >= 2,
     },
     see: false,

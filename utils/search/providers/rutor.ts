@@ -17,7 +17,7 @@ const CATEGORY_ID: Record<Category, number> = {
  * The row has no category: a category search labels its rows, an "all" search leaves them unlabelled.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   const seen = new Set<string>();
   for (const row of tableRows(body)) {

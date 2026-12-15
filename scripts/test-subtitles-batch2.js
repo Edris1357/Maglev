@@ -86,7 +86,7 @@ const epQ = (over = {}) => ({ fileName: 'Breaking.Bad.S05E16.720p.HDTV.mkv', vid
   } catch (e) {
     rarErr = e;
   }
-  check('toPayload: RAR is refused in plain words', rarErr instanceof ProviderError && /file type isn't supported/.test(rarErr.message));
+  check('toPayload: RAR is refused in plain words', rarErr instanceof ProviderError && /نوع فایل این زیرنویس پشتیبانی نمی‌شود/.test(rarErr.message));
 
   // ------------------------------------------------------------------ yifysubtitles
   console.log('[yifysubtitles]');

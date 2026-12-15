@@ -58,14 +58,14 @@ object LinkShare {
 
     /** `linkShareTake`: the text, once. The file is deleted when read. NOT_FOUND for an id that isn't ours or is gone. */
     fun take(c: Context, id: String): Map<String, Any?> {
-        if (!VideoWork.safeId(id)) return Json.failure("NOT_FOUND", "That list of links is gone.")
+        if (!VideoWork.safeId(id)) return Json.failure("NOT_FOUND", "آن فهرست پیوندها دیگر نیست.")
         val f = File(dir(c), "$id.txt")
-        if (!f.isFile) return Json.failure("NOT_FOUND", "That list of links is gone.")
+        if (!f.isFile) return Json.failure("NOT_FOUND", "آن فهرست پیوندها دیگر نیست.")
         return try {
             val text = f.readText(Charsets.UTF_8)
             mapOf("ok" to true, "text" to text)
         } catch (t: Throwable) {
-            Json.failure("NOT_FOUND", "That list of links is gone.")
+            Json.failure("NOT_FOUND", "آن فهرست پیوندها دیگر نیست.")
         } finally {
             f.delete()
         }

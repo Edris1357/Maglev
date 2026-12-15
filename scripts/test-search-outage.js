@@ -40,9 +40,9 @@ function check(name, cond, extra) {
   let e = await attempt(503, maintenance, { 'retry-after': '3600' });
   check('503 maintenance page is an outage (http), not blocked', e && e.kind === 'http' && e.status === 503, e && e.kind);
   check('503 maintenance is retryable', e && e.retryable === true);
-  check('503 maintenance says "Down for maintenance"', e && e.message === 'Down for maintenance', e && e.message);
+  check('503 maintenance says «برای تعمیرات از کار افتاده است»', e && e.message === 'برای تعمیرات از کار افتاده است', e && e.message);
   e = await attempt(502, '<html><body>Bad gateway</body></html>');
-  check('502 is an outage: "Not answering right now"', e && e.kind === 'http' && e.status === 502 && e.message === 'Not answering right now' && e.retryable);
+  check('502 is an outage: «فعلاً جواب نمی‌دهد»', e && e.kind === 'http' && e.status === 502 && e.message === 'فعلاً جواب نمی‌دهد' && e.retryable);
   e = await attempt(504, '<html><body>Gateway timeout</body></html>');
   check('504 is an outage', e && e.kind === 'http' && e.status === 504 && e.retryable);
   e = await attempt(503, cfBody, { server: 'cloudflare' });
@@ -55,28 +55,28 @@ function check(name, cond, extra) {
   // 2. Reasons.
   const st = (state, message) => ({ providerId: state, state, count: 0, ms: 0, message });
   const why = ans.unansweredReason;
-  check('reason: timeout', why(st('timeout', 'No answer in 8s')) === "Didn't answer in time");
-  check('reason: blocked', why(st('blocked', 'Blocked by a bot check')) === 'Blocked by a bot check');
-  check('reason: challenge', why(st('challenge', 'Needs a quick check')) === 'Needs a quick check');
-  check('reason: maintenance', why(st('error', 'Down for maintenance')) === 'Down for maintenance');
-  check('reason: 502/504', why(st('error', 'Not answering right now')) === 'Not answering right now');
-  check('reason: network', why(st('error', 'Network request failed')) === 'No connection');
-  check('reason: unknown error', why(st('error', 'Unexpected response')) === "Didn't respond");
+  check('reason: timeout', why(st('timeout', 'No answer in 8s')) === 'به‌موقع جواب نداد');
+  check('reason: blocked', why(st('blocked', 'با بررسی ربات مسدود شد')) === 'با بررسی ربات مسدود شد');
+  check('reason: challenge', why(st('challenge', 'به بررسی سریع نیاز دارد')) === 'به بررسی سریع نیاز دارد');
+  check('reason: maintenance', why(st('error', 'برای تعمیرات از کار افتاده است')) === 'برای تعمیرات از کار افتاده است');
+  check('reason: 502/504', why(st('error', 'فعلاً جواب نمی‌دهد')) === 'فعلاً جواب نمی‌دهد');
+  check('reason: network', why(st('error', 'Network request failed')) === 'اتصالی نیست');
+  check('reason: unknown error', why(st('error', 'Unexpected response')) === 'جواب نداد');
 
   // 3. Summary line.
   const tally = (...states) => ans.tallySources(states.map((s, i) => ({ ...st(s), providerId: `p${i}` })));
-  check('summary: all answered, nothing extra', ans.resultsSummary(84, tally('done', 'empty'), false) === '84 results');
-  check('summary: one result', ans.resultsSummary(1, tally('done'), false) === '1 result');
-  check('summary: one unanswered', ans.resultsSummary(84, tally('done', 'error'), false) === "84 results · 1 didn't respond");
-  check('summary: several unanswered', ans.resultsSummary(5, tally('done', 'error', 'timeout', 'blocked'), false) === "5 results · 3 didn't respond");
-  check('summary: stopped prefix', ans.resultsSummary(2, tally('done'), true) === 'Stopped · 2 results');
+  check('summary: all answered, nothing extra', ans.resultsSummary(84, tally('done', 'empty'), false) === '۸۴ نتیجه');
+  check('summary: one result', ans.resultsSummary(1, tally('done'), false) === '۱ نتیجه');
+  check('summary: one unanswered', ans.resultsSummary(84, tally('done', 'error'), false) === '۸۴ نتیجه · ۱ منبع جواب نداد');
+  check('summary: several unanswered', ans.resultsSummary(5, tally('done', 'error', 'timeout', 'blocked'), false) === '۵ نتیجه · ۳ منبع جواب ندادند');
+  check('summary: stopped prefix', ans.resultsSummary(2, tally('done'), true) === 'متوقف شد · ۲ نتیجه');
   // The line under the count: how many sources answered, or "No source answered".
   // Nothing when all answered; a quick check counts as not answered (its own hint offers the check).
   const line = (...states) => ans.sourcesLine(tally(...states));
   check('sources line: all answered, none', line('done', 'empty') === null);
-  check('sources line: some missing', JSON.stringify(line('done', 'empty', 'error')) === JSON.stringify({ text: '2 of 3 sources', bad: false }));
-  check('sources line: a check counts as missing', line('done', 'challenge').text === '1 of 2 sources');
-  check('sources line: none answered is red', JSON.stringify(line('error', 'timeout')) === JSON.stringify({ text: 'No source answered', bad: true }));
+  check('sources line: some missing', JSON.stringify(line('done', 'empty', 'error')) === JSON.stringify({ text: '۲ از ۳ منبع', bad: false }));
+  check('sources line: a check counts as missing', line('done', 'challenge').text === '۱ از ۲ منبع');
+  check('sources line: none answered is red', JSON.stringify(line('error', 'timeout')) === JSON.stringify({ text: 'هیچ منبعی جواب نداد', bad: true }));
   check('sources line: no sources, none', line() === null);
   check('allFailed: only when nobody answered', ans.allFailed(tally('error', 'timeout')) && !ans.allFailed(tally('error', 'done')) && !ans.allFailed(tally()));
 
@@ -84,13 +84,13 @@ function check(name, cond, extra) {
   const list = ans.unansweredSources(
     [
       { ...st('done'), providerId: 'tpb' },
-      { ...st('error', 'Down for maintenance'), providerId: 'gutenberg' },
+      { ...st('error', 'برای تعمیرات از کار افتاده است'), providerId: 'gutenberg' },
       { ...st('timeout', 'x'), providerId: 'nyaa' },
     ],
     (id) => ({ gutenberg: 'Project Gutenberg', nyaa: 'Nyaa' })[id] ?? id,
   );
   check('list: only sources that did not answer, with names and reasons',
-    list.length === 2 && list[0].name === 'Project Gutenberg' && list[0].reason === 'Down for maintenance' && list[1].name === 'Nyaa' && list[1].reason === "Didn't answer in time", JSON.stringify(list));
+    list.length === 2 && list[0].name === 'Project Gutenberg' && list[0].reason === 'برای تعمیرات از کار افتاده است' && list[1].name === 'Nyaa' && list[1].reason === 'به‌موقع جواب نداد', JSON.stringify(list));
 
   // 5. Wiring.
   const screen = read('app/(tabs)/search.tsx');

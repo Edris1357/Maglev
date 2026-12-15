@@ -30,7 +30,7 @@ object VideoSiteInfo {
     )
 
     data class Info(val title: String, val id: String, val site: String, val thumbnail: String?, val durationSec: Double?, val options: List<Option>,
-        /** "German" when the video has more than one sound track and this one is the track the rows use; else null. As the Download options "You'll get" line names it. */
+        /** "آلمانی" when the video has more than one sound track and this one is the track the rows use; else null. As the Download options "You'll get" line names it. */
         val soundName: String? = null,
         /** The channel or uploader, written into an Opus or MP3 as its artist. Null when the site gave none. */
         val uploader: String? = null,
@@ -121,7 +121,7 @@ object VideoSiteInfo {
     /** "Title.jpg" for a post with one photo, "Title 3.jpg" (its place in the post) when it has more. As `photoFileName`. */
     fun photoFileName(info: Info, p: Photo): String {
         val title = cleanTitle(info.title)
-        val fallback = cleanTitle(info.site.ifEmpty { "Photo" }).ifEmpty { "Photo" }
+        val fallback = cleanTitle(info.site.ifEmpty { "عکس" }).ifEmpty { "عکس" }
         val base = if (title.isNotEmpty()) title else fallback
         return (if (info.photos.size > 1) "$base ${p.position}" else base) + "." + p.ext
     }
@@ -552,7 +552,7 @@ object VideoSiteInfo {
     /** The file name, as `suggestedBaseName` builds it, plus the extension. */
     fun fileName(info: Info, o: Option, named: String? = null): String {
         val site = cleanTitle(info.site)
-        val fallback = cleanTitle(if (site.isNotEmpty() && info.id.isNotEmpty()) "$site ${info.id}" else site.ifEmpty { info.id }).ifEmpty { "Video" }
+        val fallback = cleanTitle(if (site.isNotEmpty() && info.id.isNotEmpty()) "$site ${info.id}" else site.ifEmpty { info.id }).ifEmpty { "ویدیو" }
         val title = cleanTitle(named ?: info.title)
         val base = if (title.isNotEmpty() && !title.contains('/') && !title.contains('\\')) title else fallback
         return (if (o.height != null) "$base ${o.height}p" else base) + "." + o.ext
@@ -634,14 +634,14 @@ object VideoSiteInfo {
     /** "1080p · 240 MB" (exact), "1080p · ~240 MB" (estimate), "1080p · —" when the size is unknown, "Audio only · downloads ~4.8 MB" when taken out of a video: the Quick card's quality line. */
     fun line(o: Option): String {
         val prefix = when {
-            o.audioOnly -> "Audio only"
+            o.audioOnly -> "فقط صدا"
             o.height != null -> "${o.height}p"
-            else -> "Video"
+            else -> "ویدیو"
         }
         return when {
             o.estBytes == null -> "$prefix · —"
             // Taken out of a video: the number is what is downloaded, the m4a that comes out is smaller.
-            o.extractAudio -> "$prefix · downloads ${sizeLabel(o.estBytes, false)}"
+            o.extractAudio -> "$prefix · ${sizeLabel(o.estBytes, false)} دانلود می‌شود"
             else -> "$prefix · ${sizeLabel(o.estBytes, o.sizeExact)}"
         }
     }
@@ -651,37 +651,37 @@ object VideoSiteInfo {
 
     /** As `formatBytes` in constants/format.ts. */
     fun bytes(n: Long): String {
-        if (n < 1) return "0 B"
+        if (n < 1) return "۰ B"
         val units = arrayOf("B", "KB", "MB", "GB", "TB")
         var i = (ln(n.toDouble()) / ln(1024.0)).toInt().coerceIn(0, units.size - 1)
         var v = n / 1024.0.pow(i)
         if (v >= 1023.5 && i < units.size - 1) { i += 1; v /= 1024 }
-        return "${if (i == 0 || v >= 99.95) String.format(java.util.Locale.US, "%.0f", v) else String.format(java.util.Locale.US, "%.1f", v)} ${units[i]}"
+        return "${com.maglev.engine.service.PersianText.digits(if (i == 0 || v >= 99.95) String.format(java.util.Locale.US, "%.0f", v) else String.format(java.util.Locale.US, "%.1f", v))} ${units[i]}"
     }
 
     /** Names for the codes sites use, as `LANGUAGE_NAMES` in utils/videoSites.ts (the app has no Intl.DisplayNames). */
     private val LANGUAGE_NAMES = mapOf(
-        "ar" to "Arabic", "bn" to "Bengali", "cs" to "Czech", "da" to "Danish", "de" to "German", "el" to "Greek", "en" to "English", "es" to "Spanish",
-        "fa" to "Persian", "fi" to "Finnish", "fil" to "Filipino", "fr" to "French", "he" to "Hebrew", "hi" to "Hindi", "hu" to "Hungarian",
-        "id" to "Indonesian", "it" to "Italian", "ja" to "Japanese", "kn" to "Kannada", "ko" to "Korean", "ml" to "Malayalam", "mr" to "Marathi",
-        "ms" to "Malay", "nl" to "Dutch", "no" to "Norwegian", "pa" to "Punjabi", "pl" to "Polish", "pt" to "Portuguese", "ro" to "Romanian",
-        "ru" to "Russian", "sv" to "Swedish", "ta" to "Tamil", "te" to "Telugu", "th" to "Thai", "tr" to "Turkish", "uk" to "Ukrainian", "ur" to "Urdu",
-        "vi" to "Vietnamese", "zh" to "Chinese",
+        "ar" to "عربی", "bn" to "بنگالی", "cs" to "چکی", "da" to "دانمارکی", "de" to "آلمانی", "el" to "یونانی", "en" to "انگلیسی", "es" to "اسپانیایی",
+        "fa" to "فارسی", "fi" to "فنلاندی", "fil" to "فیلیپینی", "fr" to "فرانسوی", "he" to "عبری", "hi" to "هندی", "hu" to "مجاری",
+        "id" to "اندونزیایی", "it" to "ایتالیایی", "ja" to "ژاپنی", "kn" to "کانادا", "ko" to "کره‌ای", "ml" to "مالایالام", "mr" to "مراتی",
+        "ms" to "مالایی", "nl" to "هلندی", "no" to "نروژی", "pa" to "پنجابی", "pl" to "لهستانی", "pt" to "پرتغالی", "ro" to "رومانیایی",
+        "ru" to "روسی", "sv" to "سوئدی", "ta" to "تامیلی", "te" to "تلوگو", "th" to "تایلندی", "tr" to "ترکی", "uk" to "اوکراینی", "ur" to "اردو",
+        "vi" to "ویتنامی", "zh" to "چینی",
     )
 
-    /** As `languageName` in utils/videoSites.ts: "es-419" is "Spanish (Latin America)", an unknown code stays as it is, nothing is "". */
+    /** As `languageName` in utils/videoSites.ts: "es-419" is "اسپانیایی (آمریکای لاتین)", an unknown code stays as it is, nothing is "". */
     fun languageName(code: String?): String {
         val c = (code ?: "").trim()
         if (c.isEmpty()) return ""
         val parts = c.lowercase().replace('_', '-').split('-')
         val rest = parts.drop(1)
         val regional = when {
-            parts[0] == "zh" && (rest.contains("hant") || rest.any { it == "tw" || it == "hk" || it == "mo" }) -> "Chinese (Traditional)"
-            parts[0] == "zh" && (rest.contains("hans") || rest.any { it == "cn" || it == "sg" }) -> "Chinese (Simplified)"
-            parts[0] == "pt" && rest.contains("br") -> "Portuguese (Brazil)"
-            parts[0] == "pt" && rest.contains("pt") -> "Portuguese (Portugal)"
-            parts[0] == "es" && rest.contains("419") -> "Spanish (Latin America)"
-            parts[0] == "es" && rest.contains("es") -> "Spanish (Spain)"
+            parts[0] == "zh" && (rest.contains("hant") || rest.any { it == "tw" || it == "hk" || it == "mo" }) -> "چینی (سنتی)"
+            parts[0] == "zh" && (rest.contains("hans") || rest.any { it == "cn" || it == "sg" }) -> "چینی (ساده‌شده)"
+            parts[0] == "pt" && rest.contains("br") -> "پرتغالی (برزیل)"
+            parts[0] == "pt" && rest.contains("pt") -> "پرتغالی (پرتغال)"
+            parts[0] == "es" && rest.contains("419") -> "اسپانیایی (آمریکای لاتین)"
+            parts[0] == "es" && rest.contains("es") -> "اسپانیایی (اسپانیا)"
             else -> null
         }
         return regional ?: LANGUAGE_NAMES[c.lowercase().split('-')[0]] ?: c

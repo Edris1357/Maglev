@@ -52,7 +52,7 @@ export function CargoSection({ slice, kind }: SectionProps) {
             wagons={cargo.rows.map((r) => ({ kind: kindOf(r.via), pct: r.pct, label: nameOf(r.via) }))}
             selected={sel ? pick : -1}
             onSelect={setPick}
-            label={cargo.rows.map((r) => `${nameOf(r.via)} ${r.pct}%`).join(', ')}
+            label={cargo.rows.map((r) => `${nameOf(r.via)} ${r.pct}٪`).join(', ')}
             ink={ink}
           />
           <Text style={s.cap}>
@@ -63,14 +63,14 @@ export function CargoSection({ slice, kind }: SectionProps) {
               key={r.via || 'unknown'}
               onPress={() => setPick(pick === i ? -1 : i)}
               accessibilityRole="button"
-              accessibilityLabel={`${nameOf(r.via)}, ${r.pct}%, ${valueOf(r)}`}
+              accessibilityLabel={`${nameOf(r.via)}, ${r.pct}٪, ${valueOf(r)}`}
               accessibilityState={{ selected: pick === i }}
               style={[h.leg, pick === i && h.legOn]}
             >
               <Text style={h.legName} numberOfLines={1}>
                 {nameOf(r.via)}
               </Text>
-              <Text style={h.legPct}>{`${r.pct}%`}</Text>
+              <Text style={h.legPct}>{`${r.pct}٪`}</Text>
               <Text style={h.legVal}>{valueOf(r)}</Text>
             </PressableScale>
           ))}
@@ -117,6 +117,6 @@ const makeStyles = (c: ThemeColors) =>
     leg: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44, paddingHorizontal: spacing.xs, borderTopWidth: 1, borderTopColor: c.border },
     legOn: { backgroundColor: c.surfaceRaised },
     legName: { ...type.body, fontSize: type.size.md, color: c.text, flex: 1 },
-    legPct: { ...type.bodyStrong, fontSize: type.size.md, color: c.text, minWidth: 40, textAlign: 'right', fontVariant: ['tabular-nums'] },
-    legVal: { ...type.body, fontSize: type.size.sm, color: c.textMuted, minWidth: 64, textAlign: 'right', fontVariant: ['tabular-nums'] },
+    legPct: { ...type.bodyStrong, fontSize: type.size.md, color: c.text, minWidth: 40, textAlign: 'left', fontVariant: ['tabular-nums'] },
+    legVal: { ...type.body, fontSize: type.size.sm, color: c.textMuted, minWidth: 64, textAlign: 'left', fontVariant: ['tabular-nums'] },
   });

@@ -27,10 +27,10 @@ export const Trace = memo(function Trace({ steps }: { steps: ProgressStep[] }) {
       <Collapsible
         open={open}
         onToggle={() => setChoice(!open)}
-        accessibilityLabel={`Steps. ${summary}`}
+        accessibilityLabel={`گام‌ها. ${summary}`}
         header={
           <>
-            <Text style={styles.title}>Steps</Text>
+            <Text style={styles.title}>گام‌ها</Text>
             {running ? (
               <Shimmer text={summary} style={styles.summary} />
             ) : (
@@ -95,5 +95,5 @@ const makeStyles = (c: ThemeColors) =>
     list: { paddingBottom: spacing.sm, gap: spacing.xs },
     stepRow: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     stepText: { ...type.body, fontSize: type.size.md, color: c.textMuted },
-    detail: { ...type.body, fontSize: type.size.md, lineHeight: 18, color: c.textFaint, paddingLeft: spacing.xxl, paddingBottom: spacing.xs },
+    detail: { ...type.body, fontSize: type.size.md, lineHeight: 18, color: c.textFaint, paddingStart: spacing.xxl, paddingBottom: spacing.xs },
   });

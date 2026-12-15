@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A finished torrent never reads 99%, "Done · {reason}" on the card, Resume is not offered for a
+// A finished torrent never reads 99%, "تمام · {reason}" on the card, Resume is not offered for a
 // torrent held by a file health tag (card, swipe, menu, selection, Resume all, Kotlin), and a refused resume explains itself.
 // Needs Node 22.18+.
 process.removeAllListeners('warning');
@@ -36,35 +36,35 @@ const row = (o = {}) => ({
 
   console.log('[card lines]');
   let s = model.torrentStatus(row(), '—');
-  check('finished + files_changed: "Done · Files changed", no percent, size on the right', s.lead === 'Done · Files changed' && !s.pct && s.value === '24.0 GB' && s.slot === 'size', JSON.stringify(s));
+  check('finished + files_changed: "تمام · فایل‌ها عوض شدند", no percent, size on the right', s.lead === 'تمام · فایل‌ها عوض شدند' && !s.pct && s.value === '۲۴٫۰ گیگابایت' && s.slot === 'size', JSON.stringify(s));
   s = model.torrentStatus(row({ pausedBy: 'files_missing', health: 'files_missing' }), '—');
-  check('finished + files_missing: "Done · Needs your choice"', s.lead === 'Done · Needs your choice' && !s.pct, JSON.stringify(s));
+  check('finished + files_missing: "تمام · به انتخاب شما نیاز دارد"', s.lead === 'تمام · به انتخاب شما نیاز دارد' && !s.pct, JSON.stringify(s));
   s = model.torrentStatus(row({ pausedBy: 'files_foreign', health: 'files_foreign' }), '—');
-  check('finished + files_foreign: "Done · Needs your choice"', s.lead === 'Done · Needs your choice' && !s.pct, JSON.stringify(s));
+  check('finished + files_foreign: "تمام · به انتخاب شما نیاز دارد"', s.lead === 'تمام · به انتخاب شما نیاز دارد' && !s.pct, JSON.stringify(s));
   s = model.torrentStatus(row({ pausedBy: 'user', health: null }), '—');
-  check('finished + user pause: "Done · Paused"', s.lead === 'Done · Paused' && !s.pct, JSON.stringify(s));
+  check('finished + user pause: "تمام · متوقف شد"', s.lead === 'تمام · متوقف شد' && !s.pct, JSON.stringify(s));
   s = model.torrentStatus(row({ finished: false, pausedBy: 'user', health: null }), '—');
-  check('finished by bytes alone (no flag) is still Done', s.lead === 'Done · Paused' && !s.pct, JSON.stringify(s));
+  check('finished by bytes alone (no flag) is still تمام', s.lead === 'تمام · متوقف شد' && !s.pct, JSON.stringify(s));
   s = model.torrentStatus(row({ finished: false, pausedBy: 'user', health: null, downloadedBytes: 12 * GB }), '—');
-  check('unfinished paused keeps the percent', s.lead === 'Paused' && s.pct === '50%', JSON.stringify(s));
+  check('unfinished paused keeps the percent', s.lead === 'متوقف شد' && s.pct === '۵۰٪', JSON.stringify(s));
   s = model.torrentStatus(row({ finished: false, pausedBy: 'user', health: null, downloadedBytes: 24 * GB - 1 }), '—');
-  check('unfinished never reads above 99', s.pct === '99%', JSON.stringify(s));
-  check('seed lines are unchanged', model.torrentStatus(row({ pausedBy: 'seed_limit', health: null }), '—').lead.startsWith('Done'));
-  check('storage_full is not turned into Done', model.torrentStatus(row({ pausedBy: 'storage_full', health: 'storage_full', finished: false, downloadedBytes: 12 * GB }), '—').pct === '50%');
+  check('unfinished never reads above ۹۹', s.pct === '۹۹٪', JSON.stringify(s));
+  check('seed lines are unchanged', model.torrentStatus(row({ pausedBy: 'seed_limit', health: null }), '—').lead.startsWith('تمام'));
+  check('storage_full is not turned into تمام', model.torrentStatus(row({ pausedBy: 'storage_full', health: 'storage_full', finished: false, downloadedBytes: 12 * GB }), '—').pct === '۵۰٪');
 
   console.log('[no Resume for a held torrent]');
   check('card: files_changed has no button', model.torrentCardAction(row()) === null);
   for (const tag of ['files_missing', 'files_foreign']) {
     const a = model.torrentCardAction(row({ pausedBy: tag, health: tag }));
-    check(`card: ${tag} offers Choose folder`, !!a && a.kind === 'choose' && a.label === 'Choose folder' && a.icon === 'folder', JSON.stringify(a));
+    check(`card: ${tag} offers Choose folder`, !!a && a.kind === 'choose' && a.label === 'انتخاب پوشه' && a.icon === 'folder', JSON.stringify(a));
     const u = model.torrentCardAction(row({ pausedBy: 'user', health: tag }));
-    check(`card: user pause over ${tag} still offers Choose folder`, !!u && u.kind === 'choose', JSON.stringify(u));
+    check(`card: user pause over ${tag} still offers انتخاب پوشه`, !!u && u.kind === 'choose', JSON.stringify(u));
   }
   // Files that were there and match nothing: the card says Choose (the answer is Skip them or Replace, not a folder).
   const mm = model.torrentCardAction(row({ pausedBy: 'files_mismatch', health: 'files_mismatch' }));
-  check('card: files_mismatch offers Choose', !!mm && mm.kind === 'choose' && mm.label === 'Choose', JSON.stringify(mm));
+  check('card: files_mismatch offers انتخاب', !!mm && mm.kind === 'choose' && mm.label === 'انتخاب', JSON.stringify(mm));
   check('files_mismatch holds the torrent and needs a choice', model.isHeldByFiles({ health: 'files_mismatch' }) && model.needsChoice({ pausedBy: 'files_mismatch' }));
-  check('finished + files_mismatch: "Done · Needs your choice"', model.torrentStatus(row({ pausedBy: 'files_mismatch', health: 'files_mismatch', finished: true }), '—').lead === 'Done · Needs your choice');
+  check('finished + files_mismatch: "تمام · به انتخاب شما نیاز دارد"', model.torrentStatus(row({ pausedBy: 'files_mismatch', health: 'files_mismatch', finished: true }), '—').lead === 'تمام · به انتخاب شما نیاز دارد');
   check('card: user pause over a files_changed tag has no button', model.torrentCardAction(row({ pausedBy: 'user' })) === null);
   check('card: a plain user pause still resumes', model.torrentCardAction(row({ pausedBy: 'user', health: null }))?.kind === 'resume');
   check('swipe: no right swipe for a held torrent', swipePlan({ action: model.torrentCardAction(row({ pausedBy: 'user' })), busy: false, selectionMode: false, enabled: true }).right === null);
@@ -74,17 +74,17 @@ const row = (o = {}) => ({
   check('Resume all and bulk Resume skip held torrents', rules.resumableIds(list, (id) => id === 'p').join() === 'u,n', rules.resumableIds(list).join());
 
   console.log('[the refused resume]');
-  const refused = { ok: false, code: 'UNSUPPORTED', debugMessage: 'Files were changed after downloading. Recheck them first.' };
+  const refused = { ok: false, code: 'UNSUPPORTED', debugMessage: 'فایل‌ها پس از دانلود عوض شدند. اول دوباره بررسی‌شان کنید.' };
   let n = rules.resumeFailureNotice(refused, row(), 'Season');
-  check('held + UNSUPPORTED: the engine message and an Open action', n.message === refused.debugMessage && n.openTorrent && rules.OPEN_TORRENT_LABEL === 'Open', JSON.stringify(n));
-  n = rules.resumeFailureNotice({ ...refused, debugMessage: 'Some files are missing. Choose what to do with them first.', code: 'FILES_MISSING' }, row({ pausedBy: 'files_missing', health: 'files_missing' }), 'Season');
-  check('held by files_missing: the engine message and Open', /missing/.test(n.message) && n.openTorrent);
+  check('held + UNSUPPORTED: the engine message and an Open action', n.message === refused.debugMessage && n.openTorrent && rules.OPEN_TORRENT_LABEL === 'باز کردن', JSON.stringify(n));
+  n = rules.resumeFailureNotice({ ...refused, debugMessage: 'بعضی فایل‌ها نیستند. اول مشخص کنید با آن‌ها چه شود.', code: 'FILES_MISSING' }, row({ pausedBy: 'files_missing', health: 'files_missing' }), 'Season');
+  check('held by files_missing: the engine message and باز کردن', /بعضی فایل‌ها نیستند/.test(n.message) && n.openTorrent);
   n = rules.resumeFailureNotice(refused, row({ pausedBy: 'user', health: null }), 'Season');
-  check('UNSUPPORTED without a file hold keeps the generic text', n.message === "Couldn't resume Season. Try again." && !n.openTorrent, JSON.stringify(n));
-  n = rules.resumeFailureNotice({ ok: false, code: 'FILES_MISSING', debugMessage: 'Some files are missing. Choose what to do with them first.' }, row({ pausedBy: 'user', health: null }), 'Season');
-  check('FILES_MISSING before the row shows the tag: the engine message and Open', /missing/.test(n.message) && n.openTorrent, JSON.stringify(n));
+  check('UNSUPPORTED without a file hold keeps the generic text', n.message === 'ادامهٔ «Season» ممکن نشد. دوباره تلاش کنید.' && !n.openTorrent, JSON.stringify(n));
+  n = rules.resumeFailureNotice({ ok: false, code: 'FILES_MISSING', debugMessage: 'بعضی فایل‌ها نیستند. اول مشخص کنید با آن‌ها چه شود.' }, row({ pausedBy: 'user', health: null }), 'Season');
+  check('FILES_MISSING before the row shows the tag: the engine message and باز کردن', /بعضی فایل‌ها نیستند/.test(n.message) && n.openTorrent, JSON.stringify(n));
   n = rules.resumeFailureNotice({ ok: false, code: 'INTERNAL', debugMessage: 'boom' }, row(), 'Season');
-  check('another failure keeps the generic text', n.message === "Couldn't resume Season. Try again." && !n.openTorrent);
+  check('another failure keeps the generic text', n.message === 'ادامهٔ «Season» ممکن نشد. دوباره تلاش کنید.' && !n.openTorrent);
   n = rules.resumeFailureNotice(refused, undefined, 'Season');
   check('an unknown torrent keeps the generic text', !n.openTorrent);
 

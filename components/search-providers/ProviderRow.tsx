@@ -45,7 +45,7 @@ export function ProviderRow({ provider, enabled, position, note, noteTone = 'nor
     <View style={[styles.row, !first && styles.divider]}>
       {position !== undefined ? (
         <Text style={styles.position} accessibilityElementsHidden importantForAccessibility="no">
-          {position}
+          {position.toLocaleString('fa-IR')}
         </Text>
       ) : null}
       <PressableScale
@@ -53,8 +53,8 @@ export function ProviderRow({ provider, enabled, position, note, noteTone = 'nor
         containerStyle={styles.main}
         style={styles.mainInner}
         accessibilityRole="button"
-        accessibilityLabel={`${provider.name}${unsafe ? ', unsafe' : ''}${position !== undefined ? `, priority ${position}` : ''}, ${note}`}
-        accessibilityHint="Opens details"
+        accessibilityLabel={`${provider.name}${unsafe ? '، ناامن' : ''}${position !== undefined ? `، اولویت ${position.toLocaleString('fa-IR')}` : ''}، ${note}`}
+        accessibilityHint="جزئیات را باز می‌کند"
       >
         <Monogram abbr={provider.abbr} dashed={!enabled} tint={enabled} />
         <View style={styles.texts}>
@@ -64,7 +64,7 @@ export function ProviderRow({ provider, enabled, position, note, noteTone = 'nor
             </Text>
             {unsafe ? (
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>Unsafe</Text>
+                <Text style={styles.badgeText}>ناامن</Text>
               </View>
             ) : null}
           </View>
@@ -78,12 +78,12 @@ export function ProviderRow({ provider, enabled, position, note, noteTone = 'nor
           onPress={onCheck}
           style={styles.check}
           accessibilityRole="button"
-          accessibilityLabel={`Open ${provider.name} once to pass its check`}
+          accessibilityLabel={`باز کردن یک‌بارهٔ ${provider.name} برای گذر از بررسی‌اش`}
         >
           <Text style={styles.checkText}>?</Text>
         </PressableScale>
       ) : null}
-      <Toggle value={enabled} onValueChange={onToggle} disabled={locked} accessibilityLabel={toggleLabel ?? `Use ${provider.name} for search`} />
+      <Toggle value={enabled} onValueChange={onToggle} disabled={locked} accessibilityLabel={toggleLabel ?? `استفاده از ${provider.name} برای جستجو`} />
     </View>
   );
 }

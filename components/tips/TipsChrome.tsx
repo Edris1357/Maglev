@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { I18nManager, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, radius, spacing, touch, type } from '../../constants/theme';
 import { tipsCopy } from '../../constants/tipsCopy';
@@ -13,8 +13,8 @@ export function TipsHeader({ topic, onBack, onOpenPicker }: { topic: DeckTopic; 
   const s = useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={s.header}>
-      <PressableScale onPress={onBack} accessibilityRole="button" accessibilityLabel="Go back" feedback="sink" style={s.back} testID="tips-back">
-        <PixelIcon name="back" size={24} color={colors.text} />
+      <PressableScale onPress={onBack} accessibilityRole="button" accessibilityLabel="بازگشت" feedback="sink" style={s.back} testID="tips-back">
+        <View style={I18nManager.isRTL ? s.mirror : undefined}><PixelIcon name="back" size={24} color={colors.text} /></View>
       </PressableScale>
       <PressableScale
         onPress={onOpenPicker}
@@ -63,7 +63,7 @@ export function TipsBar({
         style={[s.nav, index === 0 && s.navOff]}
         testID="tips-prev"
       >
-        <PixelIcon name="back" size={24} color={colors.text} />
+        <View style={I18nManager.isRTL ? s.mirror : undefined}><PixelIcon name="back" size={24} color={colors.text} /></View>
       </PressableScale>
       <View style={s.position}>
         <Text style={s.counter} accessibilityLiveRegion="polite">
@@ -84,7 +84,7 @@ export function TipsBar({
         style={[s.nav, atEnd && s.navOff]}
         testID="tips-next"
       >
-        <PixelIcon name="forward" size={24} color={colors.text} />
+        <View style={I18nManager.isRTL ? s.mirror : undefined}><PixelIcon name="forward" size={24} color={colors.text} /></View>
       </PressableScale>
     </View>
   );
@@ -120,6 +120,7 @@ const makeStyles = (c: ThemeColors) =>
       justifyContent: 'center',
     },
     navOff: { opacity: 0.35 },
+    mirror: { transform: [{ scaleX: -1 }] },
     position: { alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
     counter: { ...type.mono, fontSize: type.size.md, color: c.text },
     ticks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.xs, maxWidth: 200 },

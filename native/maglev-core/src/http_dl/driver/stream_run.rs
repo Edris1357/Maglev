@@ -328,7 +328,7 @@ impl Downloads {
         if state != State::Verifying || !needed {
             return Err(EngineError::new(
                 ErrorCode::InvalidState,
-                "This download isn't waiting for its video and audio to be joined",
+                "این دانلود در انتظار وصل‌شدن ویدیو و صدایش نیست",
             ));
         }
         if ok {
@@ -1209,9 +1209,9 @@ mod tests {
         assert_eq!(stream_dl_error(StreamError::Unsupported), DlError::StreamUnsupported);
         assert_eq!(
             error_message(DlError::StreamProtected, None),
-            "This stream is protected. Maglev can't save it."
+            "این پخش محافظت‌شده است. دانلودر ادریس نمی‌تواند ذخیره‌اش کند."
         );
-        assert_eq!(error_message(DlError::MuxFailed, None), "Couldn't join the video and audio. Try again.");
+        assert_eq!(error_message(DlError::MuxFailed, None), "ویدیو و صدا به هم وصل نشدند. دوباره تلاش کنید.");
     }
 
     #[test]
@@ -1308,7 +1308,7 @@ mod tests {
         assert_eq!(m.state_of("dl_s"), Some(State::Error(DlError::MuxFailed)));
         let snap = m.snapshots();
         assert_eq!(snap[0]["error"]["code"], "MUX_FAILED");
-        assert_eq!(snap[0]["error"]["message"], "Couldn't join the video and audio. Try again.");
+        assert_eq!(snap[0]["error"]["message"], "ویدیو و صدا به هم وصل نشدند. دوباره تلاش کنید.");
         // The parts stay for the retry.
         assert!(d.join("Film 1080p.mp4.video.part").exists());
         m.retry("dl_s").unwrap();

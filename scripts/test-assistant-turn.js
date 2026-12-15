@@ -23,7 +23,7 @@ async function main() {
   const ctx = await import('../utils/assistant/context.ts');
   const { USER_TEXT_MAX } = await import('../utils/assistant/sanitize.ts');
   const { TOOLS } = await import('../utils/assistant/tools.ts');
-  const STOPPED = "I hit my limit for one question. Here's what I found. Ask me to keep going.";
+  const STOPPED = "به سقف یک پرسش رسیدم. این چیزی است که پیدا کردم. بخواهید ادامه دهم.";
 
   const mk = (opts = {}) => {
     const registry = new HandleRegistry();
@@ -82,12 +82,12 @@ async function main() {
   }
   {
     const r = step(mk(), { type: 'Send', text: 'hi', enabled: true, warningAccepted: true, hasKey: false });
-    check('idle + Send (no key) -> idle, notice', r.state.kind === 'idle' && r.state.history.length === 0 && JSON.stringify(r.effects) === JSON.stringify([{ type: 'showNotice', text: 'Add an API key in Settings → Assistant.' }]), r.effects);
+    check('idle + Send (no key) -> idle, notice', r.state.kind === 'idle' && r.state.history.length === 0 && JSON.stringify(r.effects) === JSON.stringify([{ type: 'showNotice', text: 'در تنظیمات ← دستیار یک کلید API بیفزایید.' }]), r.effects);
   }
   check('requesting + FirstByte -> streaming', step(toRequesting(), FIRST).state.kind === 'streaming');
-  const KEY_MSG = "{provider} didn't accept your key. Sign in again in Settings → Assistant.";
-  const CREDIT_MSG = 'Your {provider} account is out of credit. Add credit on their site, or pick a free model in Settings.';
-  for (const [status, msg] of [[401, KEY_MSG], [403, KEY_MSG], [402, CREDIT_MSG], [429, 'Rate limited. Try again in a minute.']]) {
+  const KEY_MSG = "{provider} کلید شما را قبول نکرد. در تنظیمات ← دستیار دوباره وارد شوید.";
+  const CREDIT_MSG = 'اعتبار حساب {provider} شما تمام شده است. در سایتشان اعتبار بیفزایید یا در تنظیمات مدل رایگانی برگزینید.';
+  for (const [status, msg] of [[401, KEY_MSG], [403, KEY_MSG], [402, CREDIT_MSG], [429, 'محدودیت نرخ. یک دقیقهٔ دیگر دوباره تلاش کنید.']]) {
     const r = step(toRequesting(), { type: 'HttpErr', status });
     check(`requesting + HttpErr(${status}) -> idle, ErrorCard "${msg}"`, r.state.kind === 'idle' && JSON.stringify(r.effects) === JSON.stringify([{ type: 'errorCard', message: msg }]), r.effects);
   }
@@ -304,7 +304,7 @@ async function main() {
     const r2 = step(step(r.state, FIRST).state, bad('bad_response'));
     check('a second bad response -> idle with the provider message', r2.state.kind === 'idle' && r2.effects[0].type === 'errorCard' && r2.effects[0].message === 'Bad response from the provider.', r2.effects);
     const r3 = step(toStreaming(), { type: 'StreamFailed', error: { code: 'provider', message: 'x', status: 429 } });
-    check('a mid-stream 429 is not retried', r3.state.kind === 'idle' && r3.effects[0].message === 'Rate limited. Try again in a minute.');
+    check('a mid-stream 429 is not retried', r3.state.kind === 'idle' && r3.effects[0].message === 'محدودیت نرخ. یک دقیقهٔ دیگر دوباره تلاش کنید.');
     const r4 = step(toStreaming(), { type: 'StreamFailed', error: { code: 'incomplete', message: 'The answer was cut off.' } });
     check('an incomplete stream counts as a bad response (retried once)', types(r4.effects).join() === 'retryOnce');
     const after = run(toRequesting(), { type: 'NetErr' }, FIRST, { type: 'ToolCallsDone', calls: [searchCall('q')] }, { type: 'ToolsDone', results: okResults([searchCall('q')]) });
@@ -358,7 +358,7 @@ async function main() {
       threw = true;
     }
     check('RangeError from buildContext never escapes the reducer', !threw);
-    check('RangeError path: stays idle, message not kept, plain error card', !threw && r.state.kind === 'idle' && r.state.history.length === 0 && JSON.stringify(r.effects) === JSON.stringify([{ type: 'errorCard', message: 'That message is too long. Try a shorter one.' }]), r && r.effects);
+    check('RangeError path: stays idle, message not kept, plain error card', !threw && r.state.kind === 'idle' && r.state.history.length === 0 && JSON.stringify(r.effects) === JSON.stringify([{ type: 'errorCard', message: 'آن پیام خیلی طولانی است. کوتاه‌ترش کنید.' }]), r && r.effects);
     const a = toAwaitingConfirmation();
     const tight = step({ ...a.state, config: { ...a.state.config, budget: 5 } }, send('hi'));
     check('RangeError while awaitingConfirmation keeps the cards and the state', tight.state.kind === 'awaitingConfirmation' && tight.state.pendingCards.length === 1 && types(tight.effects).join() === 'errorCard', types(tight.effects));
@@ -381,11 +381,11 @@ async function main() {
     const gate = (over) => step(mk(), { type: 'Send', text: 'hi', enabled: true, warningAccepted: true, hasKey: true, ...over });
     const notice = (r) => (r.effects[0] && r.effects[0].type === 'showNotice' ? r.effects[0].text : null);
     const off = gate({ enabled: false });
-    check('Assistant off -> its own notice, state unchanged', notice(off) === 'Turn on the Assistant in Settings first.' && off.state.kind === 'idle' && off.state.history.length === 0, off.effects);
+    check('Assistant off -> its own notice, state unchanged', notice(off) === 'نخست دستیار را در تنظیمات روشن کنید.' && off.state.kind === 'idle' && off.state.history.length === 0, off.effects);
     const nowarn = gate({ warningAccepted: false });
-    check('notice not accepted -> its own notice', notice(nowarn) === 'Read the Assistant notice in Settings first.' && nowarn.state.history.length === 0, nowarn.effects);
+    check('notice not accepted -> its own notice', notice(nowarn) === 'نخست اطلاعیهٔ دستیار را در تنظیمات بخوانید.' && nowarn.state.history.length === 0, nowarn.effects);
     const nokey = gate({ hasKey: false });
-    check('no key -> its own notice', notice(nokey) === 'Add an API key in Settings → Assistant.');
+    check('no key -> its own notice', notice(nokey) === 'در تنظیمات ← دستیار یک کلید API بیفزایید.');
     check('the three notices are different', new Set([notice(off), notice(nowarn), notice(nokey)]).size === 3);
     check('all three present -> request goes out', gate({}).state.kind === 'requesting');
   }
@@ -398,7 +398,7 @@ async function main() {
     const r = step(st, { type: 'ToolCallsDone', calls: [deleteCall('d1'), deleteCall('d2', 't2'), deleteCall('d3', 't3')] });
     const creates = r.effects.filter((e) => e.type === 'createCard');
     const errs = toolMsgs(r.state).filter((m) => JSON.parse(m.content).ok === false).map((m) => JSON.parse(m.content).error);
-    check('3 deletes in one round -> 1 card plus 2 tool errors', creates.length === 1 && errs.length === 2 && errs.every((e) => e === 'Only one delete per question. Ask again after this one.') && r.state.pendingCards.length === 1, { creates: creates.length, errs });
+    check('3 deletes in one round -> 1 card plus 2 tool errors', creates.length === 1 && errs.length === 2 && errs.every((e) => e === 'در هر پرسش فقط یک حذف. بعد از این دوباره بپرسید.') && r.state.pendingCards.length === 1, { creates: creates.length, errs });
     const later = run(r.state, FIRST, { type: 'ToolCallsDone', calls: [call('d4', 'propose_change', { transfer_id: 't2', action: 'remove_files', file_indices: [0], reason: 'x' })] });
     check('the destructive cap is per turn: a remove_files in round 2 is refused too', !later.effects.some((e) => e.type === 'createCard') && JSON.parse(toolMsgs(later.state).at(-1).content).ok === false);
     const next = run(later.state, FIRST, { type: 'Stop' }, send('delete another'), FIRST, { type: 'ToolCallsDone', calls: [deleteCall('d5', 't3')] });
@@ -433,9 +433,9 @@ async function main() {
   }
   {
     const t = run(toStreaming(), { type: 'TextDelta', text: 'Part of an answ' }, { type: 'Stop', truncated: true });
-    check('a truncated stream ends the turn with the plain note and keeps the text', t.state.kind === 'idle' && JSON.stringify(t.effects) === JSON.stringify([{ type: 'note', text: 'The answer was too long. Ask a narrower question.' }]) && t.state.history.at(-1).content === 'Part of an answ', t.effects);
+    check('a truncated stream ends the turn with the plain note and keeps the text', t.state.kind === 'idle' && JSON.stringify(t.effects) === JSON.stringify([{ type: 'note', text: 'پاسخ خیلی طولانی بود. پرسش محدودتری بپرسید.' }]) && t.state.history.at(-1).content === 'Part of an answ', t.effects);
     const f = step(toStreaming(), { type: 'StreamFailed', error: { code: 'bad_args', message: 'Bad response from the provider.' }, truncated: true });
-    check('a truncated stream that failed to parse never retries', f.state.kind === 'idle' && !types(f.effects).includes('retryOnce') && f.effects[0].text === 'The answer was too long. Ask a narrower question.', f.effects);
+    check('a truncated stream that failed to parse never retries', f.state.kind === 'idle' && !types(f.effects).includes('retryOnce') && f.effects[0].text === 'پاسخ خیلی طولانی بود. پرسش محدودتری بپرسید.', f.effects);
     const c = step(toStreaming(), { type: 'ToolCallsDone', calls: [searchCall()], truncated: true });
     check('a truncated tool call is never run', c.state.kind === 'idle' && !types(c.effects).includes('runTool'));
   }
@@ -466,7 +466,7 @@ async function main() {
     const t1 = step(running, { type: 'ToolTimeout', toolCallId: 's1' });
     check('ToolTimeout answers that call and keeps waiting for the other', t1.state.kind === 'runningTools' && JSON.stringify(t1.effects) === JSON.stringify([{ type: 'cancelTools', callIds: ['s1'] }]), t1.effects);
     const t2 = step(t1.state, { type: 'ToolsDone', results: [{ toolCallId: 's2', content: '{"ok":true}' }, { toolCallId: 's1', content: '{"ok":true,"late":1}' }] });
-    check('the timed-out call keeps its timeout answer even if a late result arrives', t2.state.kind === 'requesting' && JSON.parse(toolMsgs(t2.state)[0].content).error === 'That took too long.');
+    check('the timed-out call keeps its timeout answer even if a late result arrives', t2.state.kind === 'requesting' && JSON.parse(toolMsgs(t2.state)[0].content).error === 'خیلی طول کشید.');
     const one = run(mk(), send(), FIRST, { type: 'ToolCallsDone', calls: [searchCall('only')] }).state;
     const t3 = step(one, { type: 'ToolTimeout', toolCallId: 'only' });
     check('ToolTimeout on the only call continues the turn', t3.state.kind === 'requesting' && types(t3.effects).join() === 'cancelTools,appendToolMessage,request', types(t3.effects));
@@ -480,10 +480,10 @@ async function main() {
       const r = step(toRequesting(), event);
       return r.effects.length === 1 && r.effects[0].type === 'errorCard' && r.state.kind === 'idle' ? r.effects[0].message : r;
     };
-    const NO_TOOLS = "This model can't use Maglev's tools. Pick another model in Settings → Assistant.";
-    const GONE = "That model isn't available any more. Pick another in Settings → Assistant.";
-    const MUCH = 'That was too much for this model. Clear the chat or ask a shorter question.';
-    const REFUSED = 'The AI service refused this message. Try again, or pick another model in Settings.';
+    const NO_TOOLS = "این مدل نمی‌تواند از ابزارهای برنامه استفاده کند. در تنظیمات ← دستیار مدل دیگری برگزینید.";
+    const GONE = "آن مدل دیگر در دسترس نیست. در تنظیمات ← دستیار مدل دیگری برگزینید.";
+    const MUCH = 'این برای این مدل خیلی زیاد بود. گفتگو را پاک کنید یا پرسش کوتاه‌تری بپرسید.';
+    const REFUSED = 'سرویس هوش مصنوعی این پیام را رد کرد. دوباره تلاش کنید یا در تنظیمات مدل دیگری برگزینید.';
     check('400 "does not support tools" -> pick another model', err({ type: 'HttpErr', status: 400, body: 'This model does not support tools' }) === NO_TOOLS);
     check('400 "function calling not supported" -> pick another model', err({ type: 'HttpErr', status: 400, body: 'function calling is not supported' }) === NO_TOOLS);
     check('404 "No endpoints found that support tool use" -> tools copy first', err({ type: 'HttpErr', status: 404, body: 'No endpoints found that support tool use' }) === NO_TOOLS);
@@ -492,30 +492,30 @@ async function main() {
     check('413 -> too much', err({ type: 'HttpErr', status: 413 }) === MUCH);
     check('400 "maximum context length" -> too much', err({ type: 'HttpErr', status: 400, body: "This model's maximum context length is 8192 tokens" }) === MUCH);
     check('other 4xx -> refused', err({ type: 'HttpErr', status: 422, body: 'bad field' }) === REFUSED && err({ type: 'HttpErr', status: 400 }) === REFUSED);
-    check('429 with Retry-After 20 s keeps "Rate limited."', err({ type: 'HttpErr', status: 429, retryAfterMs: 20_000 }) === 'Rate limited. Try again in a minute.');
-    check('429 free daily cap names the cap and the fix', /today's free requests on OpenRouter/.test(err({ type: 'HttpErr', status: 429, body: '{"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits","code":429}}' })));
-    check('429 with Retry-After 120 s -> limit for now', err({ type: 'HttpErr', status: 429, retryAfterMs: 120_000 }) === "You've hit this model's limit for now. Try again later, or pick another model.");
+    check('429 with Retry-After 20 s keeps "Rate limited."', err({ type: 'HttpErr', status: 429, retryAfterMs: 20_000 }) === 'محدودیت نرخ. یک دقیقهٔ دیگر دوباره تلاش کنید.');
+    check('429 free daily cap names the cap and the fix', /درخواست‌های رایگان امروز OpenRouter/.test(err({ type: 'HttpErr', status: 429, body: '{"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits","code":429}}' })));
+    check('429 with Retry-After 120 s -> limit for now', err({ type: 'HttpErr', status: 429, retryAfterMs: 120_000 }) === "فعلاً به سقف این مدل رسیده‌اید. بعداً دوباره تلاش کنید یا مدل دیگری برگزینید.");
     check('a 5xx body is not used (still retried)', step(toRequesting(), { type: 'HttpErr', status: 503, body: 'tools' }).effects[0].type === 'retryOnce');
     // Groq tool_use_failed: retried once, then a plain message.
     const t1 = step(toRequesting(), { type: 'HttpErr', status: 400, body: '{"error":{"code":"tool_use_failed"}}' });
     check('400 tool_use_failed -> retried once', t1.state.kind === 'requesting' && types(t1.effects).join() === 'retryOnce' && t1.state.retried === true);
     const t2 = step(step(t1.state, { type: 'HttpErr', status: 400, body: 'tool_use_failed' }).state, { type: 'HttpErr', status: 400, body: 'tool_use_failed' });
     const t2b = step(t1.state, { type: 'HttpErr', status: 400, body: 'tool_use_failed' });
-    check('second tool_use_failed -> "The model sent a broken request."', t2b.effects[0].message === 'The model sent a broken request. Try again.', t2b.effects);
+    check('second tool_use_failed -> "The model sent a broken request."', t2b.effects[0].message === 'مدل درخواست خرابی فرستاد. دوباره تلاش کنید.', t2b.effects);
     void t2;
     const s1 = step(toStreaming(), { type: 'StreamFailed', error: { code: 'provider', message: 'x', providerCode: 'tool_use_failed' } });
     check('in-stream tool_use_failed code -> retried once, partial discarded', types(s1.effects).join() === 'retryOnce' && s1.effects[0].discardPartial === true);
     const s2 = step(step(s1.state, FIRST).state, { type: 'StreamFailed', error: { code: 'provider', message: 'x', providerCode: 'tool_use_failed' } });
-    check('in-stream tool_use_failed twice -> broken request copy', s2.effects[0].message === 'The model sent a broken request. Try again.');
+    check('in-stream tool_use_failed twice -> broken request copy', s2.effects[0].message === 'مدل درخواست خرابی فرستاد. دوباره تلاش کنید.');
     const s3 = step(toStreaming(), { type: 'StreamFailed', error: { code: 'provider', message: 'x', status: 400, detail: 'tools not supported' } });
     check('in-stream error with a status uses its detail', s3.effects[0].message === NO_TOOLS);
-    check('PortalErr -> public Wi-Fi copy', err({ type: 'PortalErr' }) === "Couldn't reach the AI service. If you're on public Wi-Fi, open your browser to sign in to it.");
+    check('PortalErr -> public Wi-Fi copy', err({ type: 'PortalErr' }) === "به سرویس هوش مصنوعی نرسیدیم. اگر روی Wi-Fi عمومی هستید، مرورگر را باز کنید تا وارد آن شوید.");
   }
 
   // ---- empty answer and the background note ----------------------------------------------------------------------
   {
     const r = run(toRequesting(), FIRST, { type: 'Stop' });
-    check('a stop with no text and no tool calls -> "The model didn\'t answer." error card', r.state.kind === 'idle' && r.effects.length === 1 && r.effects[0].type === 'errorCard' && r.effects[0].message === "The model didn't answer. Try again.", r.effects);
+    check('a stop with no text and no tool calls -> "The model didn\'t answer." error card', r.state.kind === 'idle' && r.effects.length === 1 && r.effects[0].type === 'errorCard' && r.effects[0].message === "مدل جواب نداد. دوباره تلاش کنید.", r.effects);
     const t = run(toRequesting(), FIRST, { type: 'TextDelta', text: 'Hi' }, { type: 'Stop' });
     check('a stop with text shows no error', !t.effects.some((e) => e.type === 'errorCard'));
     const c = run(mk(), send('pause it'), FIRST, { type: 'ToolCallsDone', calls: [proposePause()] }, FIRST, { type: 'Stop' });

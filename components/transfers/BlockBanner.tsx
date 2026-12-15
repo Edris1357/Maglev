@@ -7,6 +7,7 @@ import { ThemeColors, radius, spacing, type } from '../../constants/theme';
 import { moreCount, reasonForBlock, visibleBlocks } from '../../utils/blocks/reasons';
 import { useMinuteTick } from '../../utils/blocks/useMinuteTick';
 import { Banner, Button, Sheet } from '../ui';
+import { toFaDigits } from '../../constants/format';
 import type { LowSpaceWarning } from './lowSpace';
 
 export interface BlockBannerProps {
@@ -53,7 +54,7 @@ export function BlockBanner({ blocks, hasUnfinished, hasSeedEligible, lowSpace, 
       };
     });
     if (lowSpace && hasUnfinished) {
-      const storage: Entry = { key: 'storage_full', title: lowSpace.title, body: lowSpace.body, button: { label: 'Free up space', onPress: onFreeSpace } };
+      const storage: Entry = { key: 'storage_full', title: lowSpace.title, body: lowSpace.body, button: { label: 'آزادکردن فضا', onPress: onFreeSpace } };
       const at = out.findIndex((e) => e.key === 'storage_full');
       if (at >= 0) out[at] = storage;
       else out.unshift(storage);
@@ -83,15 +84,15 @@ export function BlockBanner({ blocks, hasUnfinished, hasSeedEligible, lowSpace, 
         extraAction={
           hasExtra ? (
             <Button
-              label={more > 0 ? `+${more} more` : 'See all'}
+              label={more > 0 ? `+${toFaDigits(more)} مورد دیگر` : 'مشاهدهٔ همه'}
               variant="ghost"
               onPress={() => setOpen(true)}
-              accessibilityLabel={more > 0 ? `Show ${more} more ${more === 1 ? 'reason' : 'reasons'} transfers are held` : 'Show everything that holds transfers'}
+              accessibilityLabel={more > 0 ? `نمایش ${more} دلیل دیگر نگه‌داشته‌شدن دانلودها` : 'نمایش همهٔ دلایل نگه‌داشته‌شدن دانلودها'}
             />
           ) : undefined
         }
       />
-      <Sheet visible={open} onClose={() => setOpen(false)} title="Why transfers are held">
+      <Sheet visible={open} onClose={() => setOpen(false)} title="چرا دانلودها نگه داشته شده‌اند">
         {entries.map((e) => (
           <View key={e.key} style={styles.item}>
             <Text style={styles.itemTitle}>{e.title}</Text>

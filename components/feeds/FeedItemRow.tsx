@@ -31,18 +31,18 @@ function FeedItemRowImpl({ title, feedName, sizeBytes, publishedAt, hasSource, a
         <Text style={styles.title} numberOfLines={2}>
           {title}
         </Text>
-        {isNew ? <Text style={styles.newTag}>New</Text> : null}
+        {isNew ? <Text style={styles.newTag}>تازه</Text> : null}
         <Text style={styles.meta} numberOfLines={1}>
-          {hasSource ? meta : `${meta} · No torrent link`}
+          {hasSource ? meta : `${meta} · پیوند تورنت ندارد`}
         </Text>
       </View>
       {added ? (
-        <IconButton icon="check" color={colors.success} accessibilityLabel={`${title}, added`} disabled />
+        <IconButton icon="check" color={colors.success} accessibilityLabel={`${title}، افزوده شد`} disabled />
       ) : (
         <IconButton
           icon="download"
           color={colors.accentText}
-          accessibilityLabel={hasSource ? `Add ${title}` : `${title}, no torrent link`}
+          accessibilityLabel={hasSource ? `افزودن ${title}` : `${title}، پیوند تورنت ندارد`}
           onPress={onAdd}
           disabled={!hasSource || busy}
         />
@@ -60,8 +60,8 @@ const makeStyles = (c: ThemeColors) =>
       alignItems: 'center',
       minHeight: 72,
       paddingVertical: spacing.md,
-      paddingLeft: spacing.lg,
-      paddingRight: spacing.sm,
+      paddingStart: spacing.lg,
+      paddingEnd: spacing.sm,
       marginBottom: spacing.sm,
       borderRadius: radius.md,
       backgroundColor: c.surface,

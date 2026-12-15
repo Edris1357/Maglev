@@ -46,7 +46,7 @@ function dayLabel(ms: number, now: number): string {
   y.setDate(y.getDate() - 1);
   if (day === y.getTime()) return historyCopy.yesterday;
   try {
-    return new Date(ms).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
+    return new Date(ms).toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'short' });
   } catch {
     return new Date(ms).toDateString();
   }
@@ -54,7 +54,7 @@ function dayLabel(ms: number, now: number): string {
 
 function timeLabel(ms: number): string {
   try {
-    return new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    return new Date(ms).toLocaleTimeString('fa-IR', { hour: 'numeric', minute: '2-digit' });
   } catch {
     return new Date(ms).toTimeString().slice(0, 5);
   }
@@ -163,7 +163,7 @@ export default function BrowserHistoryScreen() {
       showNotice(
         {
           message,
-          actionLabel: 'Undo',
+          actionLabel: 'واگرد',
           onAction: () => {
             restorePages(removed).catch(() => showNotice({ message: notices.browser.historyRestoreFailed }, 3000));
           },
@@ -292,7 +292,7 @@ export default function BrowserHistoryScreen() {
         <TextField
           leadingIcon="search"
           clearable
-          clearLabel="Clear search"
+          clearLabel="پاک‌کردن جستجو"
           value={text}
           onChangeText={setText}
           placeholder={historyCopy.searchPlaceholder}
@@ -329,9 +329,9 @@ const makeStyles = (c: ThemeColors) =>
     fill: { flex: 1 },
     search: { marginHorizontal: spacing.lg, marginBottom: spacing.sm },
     header: { ...type.heading, fontSize: type.size.md, color: c.textMuted, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xs },
-    row: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, paddingRight: spacing.xs },
+    row: { flexDirection: 'row', alignItems: 'center', paddingStart: spacing.lg, paddingEnd: spacing.xs },
     rowMain: { flex: 1, minHeight: 56, justifyContent: 'center', minWidth: 0 },
     title: { ...type.body, fontSize: type.size.md, color: c.text },
-    meta: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
+    meta: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, textAlign: 'left', writingDirection: 'ltr' },
     more: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, textAlign: 'center', padding: spacing.lg },
   });

@@ -8,7 +8,7 @@ import { consumeTrustedShare, getLinkHeaders, maglevEngine, infoHashToMagnet, is
 import { useTheme } from '../context/ThemeContext';
 import { useMaglevEngine } from '../context/EngineContext';
 import { ThemeColors, radius, spacing, touch, type } from '../constants/theme';
-import { formatBytes } from '../constants/format';
+import { formatBytes, toFaDigits } from '../constants/format';
 import { haptic } from '../constants/haptics';
 import { StreamSheet } from '../components/browser/StreamSheet';
 import { streamKindOfLink } from '../components/browser/streamChoice';
@@ -60,9 +60,9 @@ const PAGE_READ_MS = 20_000;
 /** The read failures that prove a video is on an unlisted page, so they show their own message instead of "no video here". */
 const PAGE_READ_KEEPS: ReadonlySet<string> = new Set(['SITE_NEEDS_LOGIN', 'SITE_PROTECTED', 'VIDEO_SITES_OUTDATED', 'SITE_STREAM_ONLY', 'STREAM_LIVE', 'SITE_UPCOMING']);
 
-const INVALID_TEXT = "That isn't a link. Use a link that starts with http or https.";
+const INVALID_TEXT = "این لینک نیست. از لینکی استفاده کنید که با http یا https شروع شود.";
 
-const PART_OPTIONS: { value: DownloadParts; label: string }[] = PART_CHOICES.map((n) => ({ value: n, label: String(n) }));
+const PART_OPTIONS: { value: DownloadParts; label: string }[] = PART_CHOICES.map((n) => ({ value: n, label: toFaDigits(n) }));
 
 export default function AddDownloadScreen() {
   const { colors } = useTheme();
@@ -89,7 +89,7 @@ export default function AddDownloadScreen() {
   // The read is a guess on a link that isn't on the video-site list (the check called it a page): it says so while it
   // works and gives up after PAGE_READ_MS.
   const [pageRead, setPageRead] = useState(false);
-  // The video-site read's error code, for the second action of its error screen (Open in Maglev's browser).
+  // The video-site read's error code, for the second action of its error screen (بازکردن در مرورگر دانلودر ادریس).
   const [siteCode, setSiteCode] = useState<string | null>(null);
   // The site (and where an account would have come from) the read's error names, for the sign-in block.
   const [siteDetails, setSiteDetails] = useState<VideoSiteErrorDetails | null>(null);
@@ -179,7 +179,7 @@ export default function AddDownloadScreen() {
 
   // Reads a video page. Returns true when it took over (the quality list or an error is showing).
   // `quiet` keeps the page's own "not a file" answer when the page isn't a video site, instead of an error of ours.
-  // `fresh` skips the 10-minute read cache: Try again must really read again.
+  // `fresh` skips the 10-minute read cache: تلاش دوباره must really read again.
   const readSite = useCallback(async (input: string, mine: number, quiet: boolean, fresh = false, signIn?: SignInMode): Promise<boolean> => {
     setPageRead(quiet);
     setPhase('reading');
@@ -220,7 +220,7 @@ export default function AddDownloadScreen() {
       // so a finished read must not open a screen over where they are now.
       if (info && info.photos.length > 0) {
         if (leftRef.current) return true;
-        // `from=add-link` vouches for the link (the user already tapped Get info), `account` keeps a sign-in choice this
+        // `from=add-link` vouches for the link (the user already tapped گرفتن اطلاعات), `account` keeps a sign-in choice this
         // read succeeded with, and `private` keeps the host out of Stats.
         router.replace({
           pathname: '/download-options',
@@ -268,7 +268,7 @@ export default function AddDownloadScreen() {
   const submit = useCallback(
     async (raw: string, allowLan = false, fresh = false, signIn?: SignInMode) => {
       const input = normalizeIncoming(raw);
-      // A magnet or a .torrent link is a torrent: hand it to Add torrent instead of refusing it.
+      // A magnet or a .torrent link is a torrent: hand it to افزودن تورنت instead of refusing it.
       if (isTorrentSource(input)) {
         router.replace({ pathname: '/add-torrent', params: { source: input } });
         return;
@@ -368,7 +368,7 @@ export default function AddDownloadScreen() {
 
   // The `url` or `source` param (a share, a edrisdownloader:// link, or another screen) fills the field.
   // Only a share (`from=share`, set by app/+native-intent.tsx and stripped from every outside link)
-  // or the Add torrent hand-off (`from=add-torrent`) checks the link at once. Anything else waits for a tap, so a web page or app cannot make the
+  // or the افزودن تورنت hand-off (`from=add-torrent`) checks the link at once. Anything else waits for a tap, so a web page or app cannot make the
   // phone fetch a link by opening edrisdownloader://add-download.
   const lastIncoming = useRef<string | null>(null);
   useEffect(() => {
@@ -384,8 +384,8 @@ export default function AddDownloadScreen() {
     resetState();
     const shared = isShareOpen({ url: params.url, from: params.from });
     const clean = normalizeIncoming(incoming);
-    // Add torrent hands a plain web link over with `from=add-torrent` (also stripped from outside links):
-    // the user already tapped Get info there, so run it once here instead of asking again.
+    // افزودن تورنت hands a plain web link over with `from=add-torrent` (also stripped from outside links):
+    // the user already tapped گرفتن اطلاعات there, so run it once here instead of asking again.
     const handoff = params.from === 'add-torrent' && isDownloadLink(clean);
     if (shared || handoff) {
       setText(clean);
@@ -481,7 +481,7 @@ export default function AddDownloadScreen() {
     void submit(link);
   };
 
-  // "Change" picks a folder for this download only: the path goes to startDownload and the default folder is untouched.
+  // "تغییر" picks a folder for this download only: the path goes to startDownload and the default folder is untouched.
   const handleChangeFolder = async () => {
     haptic('tap');
     try {
@@ -500,7 +500,7 @@ export default function AddDownloadScreen() {
 
   const nameProblem = baseNameProblem(baseName);
   const nameInvalid = nameProblem !== null;
-  const nameError = nameProblem === 'empty' ? 'Enter a file name.' : nameProblem === 'slash' ? "A file name can't contain a slash." : null;
+  const nameError = nameProblem === 'empty' ? 'نام فایل را وارد کنید.' : nameProblem === 'slash' ? "نام فایل نمی‌تواند اسلش داشته باشد." : null;
   // The same link was downloaded before: say so, and still allow another copy.
   const already = phase === 'ready' || phase === 'adding' ? findFinishedDownload(urlRef.current, downloads) : null;
   const alreadyNote = already ? <Banner tone="info" title={notices.addDownload.alreadyDownloaded} body={already.name} /> : null;
@@ -580,7 +580,7 @@ export default function AddDownloadScreen() {
           durationSec: site.durationSec ?? undefined,
           ...(privateOpen ? { noSite: true } : {}),
         }),
-        name: `${sanitizeFileName(baseName.trim()) || 'Video'}.${picked.ext}`,
+        name: `${sanitizeFileName(baseName.trim()) || 'ویدیو'}.${picked.ext}`,
         ...(folderPath ? { folder: folderPath } : {}),
         sort: !folderPath && sortEnabled,
       };
@@ -641,13 +641,13 @@ export default function AddDownloadScreen() {
   // ---------- Reading a video page ----------
   if (phase === 'reading') {
     return (
-      <Screen title="Add a link" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close}>
         <View style={styles.centered}>
-          <Text style={styles.heading} accessibilityLiveRegion="polite">{pageRead ? 'Looking for a video on this page…' : 'Reading the video…'}</Text>
+          <Text style={styles.heading} accessibilityLiveRegion="polite">{pageRead ? 'در حال جستجوی ویدیو در این صفحه…' : 'در حال خواندن ویدیو…'}</Text>
           <View style={styles.loadingBar}>
             <ProgressBar indeterminate decorative />
           </View>
-          <Button label="Cancel" variant="ghost" onPress={() => { token.current++; cancelRead(); setPhase('input'); }} />
+          <Button label="لغو" variant="ghost" onPress={() => { token.current++; cancelRead(); setPhase('input'); }} />
         </View>
       </Screen>
     );
@@ -656,13 +656,13 @@ export default function AddDownloadScreen() {
   // ---------- Probing ----------
   if (phase === 'probing') {
     return (
-      <Screen title="Add a link" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close}>
         <View style={styles.centered}>
-          <Text style={styles.heading} accessibilityLiveRegion="polite">Checking the link…</Text>
+          <Text style={styles.heading} accessibilityLiveRegion="polite">در حال بررسی لینک…</Text>
           <View style={styles.loadingBar}>
             <ProgressBar indeterminate decorative />
           </View>
-          <Button label="Cancel" variant="ghost" onPress={() => { token.current++; setPhase('input'); }} />
+          <Button label="لغو" variant="ghost" onPress={() => { token.current++; setPhase('input'); }} />
         </View>
       </Screen>
     );
@@ -671,36 +671,36 @@ export default function AddDownloadScreen() {
   // ---------- Error ----------
   if (phase === 'error' && errorView?.primary === 'blocked') {
     return (
-      <Screen title="Add a link" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close}>
         <EmptyBlock
           icon="warning"
           error
           // BLOCKED comes from Wi-Fi only or from the VPN rule; only the first is "waiting for Wi-Fi".
-          title={settings.network.wifiOnly ? empty.addDownload.waitingForNetwork.title : 'Blocked by your network settings'}
+          title={settings.network.wifiOnly ? empty.addDownload.waitingForNetwork.title : 'به‌خاطر تنظیمات شبکه‌تان مسدود شد'}
           body={errorView.body}
-          primary={{ label: 'Open settings', onPress: () => router.push(actionRoute('openNetworkSettings') ?? '/settings/network') }}
-          secondary={{ label: 'Add anyway', onPress: () => void start(true) }}
+          primary={{ label: 'بازکردن تنظیمات', onPress: () => router.push(actionRoute('openNetworkSettings') ?? '/settings/network') }}
+          secondary={{ label: 'با این حال اضافه کن', onPress: () => void start(true) }}
         />
       </Screen>
     );
   }
   if (phase === 'error' && errorView?.primary === 'allowDevice') {
     return (
-      <Screen title="Add a link" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close}>
         <EmptyBlock
           icon="warning"
           error
           title={empty.addDownload.deviceOnNetwork.title}
           body={errorView.body}
-          primary={{ label: 'Allow this device', onPress: () => void submit(urlRef.current, true) }}
-          secondary={{ label: 'Back', onPress: () => setPhase('input') }}
+          primary={{ label: 'اجازه به این دستگاه', onPress: () => void submit(urlRef.current, true) }}
+          secondary={{ label: 'برگشت', onPress: () => setPhase('input') }}
         />
       </Screen>
     );
   }
   if (phase === 'error' && siteCode && isSignInCode(siteCode)) {
     return (
-      <Screen title="Add a link" onBack={close} scroll>
+      <Screen title="افزودن لینک" onBack={close} scroll>
         <SignInErrorBlock
           code={siteCode}
           details={siteDetails}
@@ -708,37 +708,37 @@ export default function AddDownloadScreen() {
           onTryWithAccount={() => void submit(urlRef.current, false, true, 'on')}
           onRetry={() => void submit(urlRef.current, false, true, 'auto')}
           onClose={() => setPhase('input')}
-          below={<Button label="Paste another link" variant="ghost" fullWidth onPress={() => { setText(''); void handlePaste(); }} />}
+          below={<Button label="چسباندن لینک دیگر" variant="ghost" fullWidth onPress={() => { setText(''); void handlePaste(); }} />}
         />
       </Screen>
     );
   }
   if (phase === 'error' && readerOld) {
     return (
-      <Screen title="Add a link" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close}>
         <EmptyBlock
           icon="warning"
           error
           title={empty.addDownload.badLink.title}
           body={errorView?.body}
           primary={{ label: videoSitesCopy.add.updateNow, onPress: () => void updateReaderAndRetry() }}
-          secondary={{ label: 'Back', onPress: () => setPhase('input') }}
+          secondary={{ label: 'برگشت', onPress: () => setPhase('input') }}
         />
       </Screen>
     );
   }
   if (phase === 'error' && noVideo) {
     return (
-      <Screen title="Add a link" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close}>
         <EmptyBlock
           icon="warning"
           error
           title={empty.addDownload.badLink.title}
           body={errorView?.body}
-          primary={{ label: 'Back', onPress: () => setPhase('input') }}
+          primary={{ label: 'برگشت', onPress: () => setPhase('input') }}
           secondary={
             videoSiteErrorAction(siteCode ?? undefined).secondary === 'browser'
-              ? { label: "Open in Maglev's browser", onPress: () => openBrowser(router, { url: urlRef.current }, 'replace') }
+              ? { label: "بازکردن در مرورگر دانلودر ادریس", onPress: () => openBrowser(router, { url: urlRef.current }, 'replace') }
               : undefined
           }
         />
@@ -747,7 +747,7 @@ export default function AddDownloadScreen() {
   }
   if (phase === 'error') {
     return (
-      <Screen title="Add a link" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close}>
         <EmptyBlock
           icon="warning"
           error
@@ -755,17 +755,17 @@ export default function AddDownloadScreen() {
           body={errorView?.body}
           primary={
             notAFile
-              ? { label: 'Open in browser', onPress: () => openBrowser(router, { url: urlRef.current }, 'replace') }
+              ? { label: 'بازکردن در مرورگر', onPress: () => openBrowser(router, { url: urlRef.current }, 'replace') }
               : errorView?.primary === 'pasteAnother'
-                ? { label: 'Paste another link', onPress: () => { setText(''); void handlePaste(); } }
-                : { label: 'Try again', onPress: () => void submit(urlRef.current, false, true) }
+                ? { label: 'چسباندن لینک دیگر', onPress: () => { setText(''); void handlePaste(); } }
+                : { label: 'تلاش دوباره', onPress: () => void submit(urlRef.current, false, true) }
           }
           secondary={
             notAFile
-              ? { label: 'Paste another link', onPress: () => { setText(''); void handlePaste(); } }
+              ? { label: 'چسباندن لینک دیگر', onPress: () => { setText(''); void handlePaste(); } }
               : siteCode && videoSiteErrorAction(siteCode).secondary === 'browser'
-                ? { label: "Open in Maglev's browser", onPress: () => openBrowser(router, { url: urlRef.current }, 'replace') }
-                : { label: 'Back', onPress: () => setPhase('input') }
+                ? { label: "بازکردن در مرورگر دانلودر ادریس", onPress: () => openBrowser(router, { url: urlRef.current }, 'replace') }
+                : { label: 'برگشت', onPress: () => setPhase('input') }
           }
         />
       </Screen>
@@ -779,7 +779,7 @@ export default function AddDownloadScreen() {
     const fullPlaylistUrl = extractYouTubePlaylistUrl(urlRef.current);
     const mobileNote = mobileDataLine(onMeteredNetwork, settings.network.wifiOnly, picked.estBytes, picked.sizeExact);
     return (
-      <Screen title="Add a link" onBack={close} scroll contentStyle={styles.content}>
+      <Screen title="افزودن لینک" onBack={close} scroll contentStyle={styles.content}>
         {alreadyNote}
         <TextField
           value={baseName}
@@ -791,12 +791,12 @@ export default function AddDownloadScreen() {
           size="lg"
           trailing={<Text style={styles.ext}>{`.${picked.ext}`}</Text>}
           error={nameError ?? undefined}
-          accessibilityLabel="File name"
+          accessibilityLabel="نام فایل"
         />
         {fullPlaylistUrl ? (
           <View style={styles.actions}>
             <Button
-              label="Open full playlist"
+              label="بازکردن فهرست پخش کامل"
               variant="secondary"
               disabled={adding}
               onPress={() => router.replace({ pathname: '/choose-videos', params: { url: fullPlaylistUrl } })}
@@ -805,7 +805,7 @@ export default function AddDownloadScreen() {
         ) : null}
         {nextTime.site ? <NextTimeQuestion site={nextTime.site} onAnswer={nextTime.answer} /> : null}
         <View style={styles.labelRow}>
-          <Text style={styles.meta}>Quality</Text>
+          <Text style={styles.meta}>کیفیت</Text>
           <ExperimentalTag />
         </View>
         <View style={styles.cards} accessibilityRole="radiogroup">
@@ -826,7 +826,7 @@ export default function AddDownloadScreen() {
         </View>
         {site.audioOptions.length > 1 && !!picked && (picked.audio !== null || picked.audioOnly) ? (
           <ChipGroup
-            label="Sound"
+            label="صدا"
             options={site.audioOptions.map((a) => ({ value: a.tier, label: a.label }))}
             value={activeSoundTier}
             onChange={(tier) => {
@@ -836,26 +836,26 @@ export default function AddDownloadScreen() {
           />
         ) : null}
         <View style={styles.captionRow}>
-          <Text style={styles.caption}>Video links are experimental. If this one fails,</Text>
+          <Text style={styles.caption}>لینک‌های ویدیو آزمایشی‌اند. اگر این یکی ناموفق بود،</Text>
           <Pressable
             onPress={openBugReport}
             hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
             accessibilityRole="link"
-            accessibilityLabel="Report a bug"
+            accessibilityLabel="گزارش اشکال"
           >
-            <Text style={styles.captionLink}>report it</Text>
+            <Text style={styles.captionLink}>گزارشش دهید</Text>
           </Pressable>
           <Text style={styles.caption}>.</Text>
         </View>
         <View style={styles.destRow}>
           <View style={styles.destText}>
-            <Text style={styles.meta}>Save to</Text>
-            <Text style={styles.dest} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`Save to ${savePreview.destination}`}>
+            <Text style={styles.meta}>ذخیره در</Text>
+            <Text style={styles.dest} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`ذخیره در ${savePreview.destination}`}>
               {savePreview.destination}
             </Text>
             {savePreview.note ? <Text style={styles.meta}>{savePreview.note}</Text> : null}
           </View>
-          <Button label="Change" variant="secondary" disabled={adding} onPress={() => void handleChangeFolder()} />
+          <Button label="تغییر" variant="secondary" disabled={adding} onPress={() => void handleChangeFolder()} />
         </View>
         {mobileNote ? <Banner tone="info" title={mobileNote} /> : null}
         {doesntFit ? <Banner tone="danger" title={banners.addDownload.notEnoughSpace.title} body={noSpace} /> : null}
@@ -873,8 +873,8 @@ export default function AddDownloadScreen() {
           )
         ) : null}
         <View style={styles.gap}>
-          <MorphButton label="Start" morphed={adding} disabled={doesntFit || nameInvalid} onPress={() => void startSite()} />
-          <Button label="Cancel" variant="ghost" size="lg" fullWidth disabled={adding} onPress={close} />
+          <MorphButton label="شروع" morphed={adding} disabled={doesntFit || nameInvalid} onPress={() => void startSite()} />
+          <Button label="لغو" variant="ghost" size="lg" fullWidth disabled={adding} onPress={close} />
         </View>
       </Screen>
     );
@@ -886,7 +886,7 @@ export default function AddDownloadScreen() {
     const size = probe.size;
     const mobileNote = mobileDataLine(onMeteredNetwork, settings.network.wifiOnly, size);
     return (
-      <Screen title="Add a link" onBack={close} scroll contentStyle={styles.content}>
+      <Screen title="افزودن لینک" onBack={close} scroll contentStyle={styles.content}>
         {alreadyNote}
         <TextField
           value={baseName}
@@ -898,26 +898,26 @@ export default function AddDownloadScreen() {
           size="lg"
           trailing={splitName(probe.name).ext ? <Text style={styles.ext}>{splitName(probe.name).ext}</Text> : null}
           error={nameError ?? undefined}
-          accessibilityLabel="File name"
+          accessibilityLabel="نام فایل"
         />
-        <Text style={styles.meta}>{size != null ? formatBytes(size) : 'Size unknown'}</Text>
+        <Text style={styles.meta}>{size != null ? formatBytes(size) : 'حجم نامشخص'}</Text>
         <Text style={styles.meta} numberOfLines={2}>{probe.urlDisplay}</Text>
         <Text style={styles.meta}>
-          {probe.resumable ? 'You can pause and resume this one.' : "This server can't resume. It starts over if it stops."}
+          {probe.resumable ? 'این یکی را می‌توانید متوقف و ادامه دهید.' : "این سرور ادامه‌دادن را پشتیبانی نمی‌کند. اگر متوقف شود از اول شروع می‌شود."}
         </Text>
         <View style={styles.destRow}>
           <View style={styles.destText}>
-            <Text style={styles.meta}>Save to</Text>
-            <Text style={styles.dest} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`Save to ${savePreview.destination}`}>
+            <Text style={styles.meta}>ذخیره در</Text>
+            <Text style={styles.dest} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`ذخیره در ${savePreview.destination}`}>
               {savePreview.destination}
             </Text>
             {savePreview.note ? <Text style={styles.meta}>{savePreview.note}</Text> : null}
           </View>
-          <Button label="Change" variant="secondary" disabled={adding} onPress={() => void handleChangeFolder()} />
+          <Button label="تغییر" variant="secondary" disabled={adding} onPress={() => void handleChangeFolder()} />
         </View>
         {subs.show ? <SubtitlesAutoRow on={subs.on} onChange={subs.setOn} disabled={adding} /> : null}
         {subs.node}
-        <ChipGroup label="Parts" options={PART_OPTIONS} value={parts} onChange={(v) => setPartsOverride(v)} />
+        <ChipGroup label="بخش‌ها" options={PART_OPTIONS} value={parts} onChange={(v) => setPartsOverride(v)} />
         {mobileNote ?<Banner tone="info" title={mobileNote} /> : null}
         {doesntFit ? <Banner tone="danger" title={banners.addDownload.notEnoughSpace.title} body={noSpace} /> : null}
         {addError ? (
@@ -934,8 +934,8 @@ export default function AddDownloadScreen() {
           )
         ) : null}
         <View style={styles.gap}>
-          <MorphButton label="Start" morphed={adding} disabled={doesntFit || nameInvalid} onPress={() => void start()} />
-          <Button label="Cancel" variant="ghost" size="lg" fullWidth disabled={adding} onPress={close} />
+          <MorphButton label="شروع" morphed={adding} disabled={doesntFit || nameInvalid} onPress={() => void start()} />
+          <Button label="لغو" variant="ghost" size="lg" fullWidth disabled={adding} onPress={close} />
         </View>
       </Screen>
     );
@@ -945,12 +945,12 @@ export default function AddDownloadScreen() {
   const canSubmit = text.trim().length > 0;
   const recognised = recognisedLink(text);
   return (
-    <Screen title="Add a link" onBack={close} scroll contentStyle={styles.content}>
+    <Screen title="افزودن لینک" onBack={close} scroll contentStyle={styles.content}>
       <TextField
-        label="Link to a file"
+        label="لینک فایل"
         value={text}
         onChangeText={onChangeText}
-        placeholder="Paste a link"
+        placeholder="لینکی بچسبانید"
         mono
         multiline
         minLines={3}
@@ -958,13 +958,13 @@ export default function AddDownloadScreen() {
         onSubmitEditing={() => canSubmit && void submit(text)}
         error={message ?? undefined}
         help={recognised ? recognisedCopy.line(recognised) : undefined}
-        accessibilityLabel="Link to a file"
+        accessibilityLabel="لینک فایل"
       />
       <View style={styles.actions}>
-        <Button label="Paste" icon="clipboard" variant="secondary" onPress={() => void handlePaste()} />
+        <Button label="چسباندن" icon="clipboard" variant="secondary" onPress={() => void handlePaste()} />
       </View>
       <View style={styles.gap}>
-        <Button label="Get info" size="lg" fullWidth disabled={!canSubmit} onPress={() => void submit(text)} />
+        <Button label="گرفتن اطلاعات" size="lg" fullWidth disabled={!canSubmit} onPress={() => void submit(text)} />
       </View>
       <StreamSheet item={streamItem} onClose={() => setStreamItem(null)} onStarted={() => { setStreamItem(null); close(); }} onCopyLink={(u) => Clipboard.setStringAsync(u).then(() => true, () => false)} />
     </Screen>
@@ -980,7 +980,7 @@ const makeStyles = (c: ThemeColors) =>
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     captionRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
     caption: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
-    captionLink: { ...type.bodyStrong, fontSize: type.size.sm, color: c.accentText, marginLeft: 4 },
+    captionLink: { ...type.bodyStrong, fontSize: type.size.sm, color: c.accentText, marginStart: 4 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, paddingHorizontal: spacing.xxxl },
     heading: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, textAlign: 'center' },
     loadingBar: { width: '70%' },

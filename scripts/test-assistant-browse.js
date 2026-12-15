@@ -346,8 +346,8 @@ async function main() {
     check('newest upload first', j.data.results.map((r) => r.uploaded).join('|') === '1 day ago|2 days ago|3 days ago|5 days ago', j.data.results.map((r) => r.uploaded));
     check('rows have the search row shape', j.data.results.every((r) => /^r\d+$/.test(r.id) && typeof r.size_text === 'string' && 'sharing' in r && typeof r.fit === 'string' && Array.isArray(r.flags)), j.data.results[0]);
     check('the first 3 rows are on cards, in the same order', out.results.length === 3 && j.data.results.slice(0, 3).every((r, i) => r.on_card === true && r.id === out.results[i].handle), [out.results.map((c) => c.handle), j.data.results.map((r) => r.id)]);
-    check('progress names the browse', ctx.lines.some(([t, s]) => t === 'Looking at new movies this week' && s === 'running') && ctx.lines.some(([t, s]) => t === 'Looking at new movies this week' && s === 'done'), ctx.lines);
-    check('detail line counts titles and sources', out.detail === '4 titles from 2 sources', out.detail);
+    check('progress names the browse', ctx.lines.some(([t, s]) => t === 'دیدن تازه‌های فیلم‌ها این هفته' && s === 'running') && ctx.lines.some(([t, s]) => t === 'دیدن تازه‌های فیلم‌ها این هفته' && s === 'done'), ctx.lines);
+    check('detail line counts titles and sources', out.detail === '۴ عنوان از ۲ منبع', out.detail);
     check('no hashes or magnets in the content', !/magnet:|[0-9a-f]{40}/i.test(out.content));
 
     // Same handle registry and stored entries as search: details and propose_add work.
@@ -392,7 +392,7 @@ async function main() {
     const j = parse(out);
     check('all rows old: empty result', j.ok && j.data.count === 0 && out.results.length === 0, j.data);
     check('all rows old: a note says nothing new in that period', j.data.notes.some((n) => /^Nothing new in that period/.test(n)), j.data.notes);
-    check('detail says no titles', out.detail === 'No titles', out.detail);
+    check('detail says no titles', out.detail === 'عنوانی نیست', out.detail);
   }
   {
     resetHealth();

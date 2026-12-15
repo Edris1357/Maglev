@@ -62,7 +62,7 @@ export default function SubtitleLanguagesSettings() {
         <TextField
           leadingIcon="search"
           clearable
-          clearLabel="Clear search"
+          clearLabel="پاک کردن جست‌وجو"
           size="lg"
           value={query}
           onChangeText={setQuery}
@@ -76,7 +76,7 @@ export default function SubtitleLanguagesSettings() {
         ) : (
           <Card>
             {pickable.map((l) => (
-              <ListRow key={l.code} title={l.name} subtitle={l.native !== l.name ? l.native : undefined} icon="plus" onPress={() => set(toggleLanguage(chosen, l.code))} accessibilityLabel={`Add ${l.name}`} />
+              <ListRow key={l.code} title={l.name} subtitle={l.native !== l.name ? l.native : undefined} icon="plus" onPress={() => set(toggleLanguage(chosen, l.code))} accessibilityLabel={`افزودن ${l.name}`} />
             ))}
           </Card>
         )}
@@ -91,7 +91,7 @@ const makeStyles = (c: ThemeColors) =>
     row: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: spacing.md, gap: spacing.xs },
     divider: { borderTopWidth: 1, borderTopColor: c.border },
     position: { ...type.mono, width: 18, fontSize: type.size.sm, color: c.textMuted, textAlign: 'center' },
-    texts: { flex: 1, gap: 2, marginLeft: spacing.xs },
+    texts: { flex: 1, gap: 2, marginStart: spacing.xs },
     name: { ...type.bodyStrong, fontSize: type.size.lg, color: c.text },
     native: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
     empty: { ...type.body, fontSize: type.size.md, color: c.textMuted, padding: spacing.lg },

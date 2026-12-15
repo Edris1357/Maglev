@@ -15,19 +15,19 @@ object CompletionPolicy {
 
     /** "Downloaded · 1.4 GB". Without a known size, just "Downloaded". */
     fun body(sizeBytes: Long): String =
-        if (sizeBytes > 0) "Downloaded · ${size(sizeBytes)}" else "Downloaded"
+        if (sizeBytes > 0) "دانلود شد · ${size(sizeBytes)}" else "دانلود شد"
 
-    fun summaryTitle(count: Int): String = if (count == 1) "1 download finished" else "$count downloads finished"
+    fun summaryTitle(count: Int): String = if (count == 1) "۱ دانلود تمام شد" else "${PersianText.digits(count)} دانلود تمام شد"
 
     /** Binary units, same style as [Notifications.speed]. */
     fun size(bytes: Long): String {
         val v = bytes.toDouble()
         return when {
-            v >= 1024.0 * 1024 * 1024 * 1024 -> String.format(Locale.US, "%.1f TB", v / (1024.0 * 1024 * 1024 * 1024))
-            v >= 1024.0 * 1024 * 1024 -> String.format(Locale.US, "%.1f GB", v / (1024.0 * 1024 * 1024))
-            v >= 1024.0 * 1024 -> String.format(Locale.US, "%.1f MB", v / (1024.0 * 1024))
-            v >= 1024.0 -> String.format(Locale.US, "%.0f KB", v / 1024.0)
-            else -> "$bytes B"
+            v >= 1024.0 * 1024 * 1024 * 1024 -> PersianText.digits(String.format(Locale.US, "%.1f TB", v / (1024.0 * 1024 * 1024 * 1024)))
+            v >= 1024.0 * 1024 * 1024 -> PersianText.digits(String.format(Locale.US, "%.1f GB", v / (1024.0 * 1024 * 1024)))
+            v >= 1024.0 * 1024 -> PersianText.digits(String.format(Locale.US, "%.1f MB", v / (1024.0 * 1024)))
+            v >= 1024.0 -> PersianText.digits(String.format(Locale.US, "%.0f KB", v / 1024.0))
+            else -> "${PersianText.digits(bytes)} B"
         }
     }
 }

@@ -1,5 +1,5 @@
 /**
- * Free up space. Pure: no React, no react-native.
+ * آزادکردن فضا. Pure: no React, no react-native.
  * The reserve math mirrors native/maglev-core/src/storage_guard.rs and StorageGuard.kt (shared vectors).
  */
 

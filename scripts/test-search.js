@@ -293,7 +293,7 @@ async function main() {
   check('testProvider ok', tp.ok && tp.count === 2 && tp.ms >= 0, JSON.stringify(tp));
   installFetch({ 'api.knaben.org': () => jsonRes('<html></html>', 403, 'text/html') });
   const tp2 = await agg.testProvider('knaben');
-  check('testProvider reports blocked', !tp2.ok && /bot check/i.test(tp2.message), tp2.message);
+  check('testProvider reports blocked', !tp2.ok && tp2.message === 'با بررسی ربات مسدود شد', tp2.message);
   health.resetHealth();
 
   // Torznab factory.
@@ -424,7 +424,7 @@ async function main() {
     return challengeRes();
   };
   let out = await agg.rerunProvider('cftest', 'ubuntu', 'all', { enabled: ['cftest'], extraProviders: [cfProvider()], waitSeconds: 2 });
-  check('state: provider with cloudflare field -> challenge', out.status.state === 'challenge' && out.status.message === 'Needs a quick check', out.status.state);
+  check('state: provider with cloudflare field -> challenge', out.status.state === 'challenge' && out.status.message === 'به بررسی سریع نیاز دارد', out.status.state);
   check('state: first request uses the generic UA and no cookies', seenUa[0][0].startsWith('Maglev/') && seenUa[0][1] === 'omit', JSON.stringify(seenUa[0]));
   out = await agg.rerunProvider('cftest', 'ubuntu', 'all', { enabled: ['cftest'], extraProviders: [cfProvider({ cloudflare: undefined })], waitSeconds: 2 });
   check('state: provider without cloudflare field stays blocked', out.status.state === 'blocked', out.status.state);
@@ -507,7 +507,7 @@ async function main() {
   health.resetHealth();
   globalThis.fetch = async () => new Response(cfBody, { status: 403, headers: cfHeaders });
   const xOut = await agg.rerunProvider('x1337', 'ubuntu', 'all', { enabled: ['x1337'], waitSeconds: 2 });
-  check('1337x: recorded 403 -> state challenge with the check message', xOut.status.state === 'challenge' && xOut.status.message === 'Needs a quick check', xOut.status.state);
+  check('1337x: recorded 403 -> state challenge with the check message', xOut.status.state === 'challenge' && xOut.status.message === 'به بررسی سریع نیاز دارد', xOut.status.state);
 
   // Deferred magnet: resolveResult reads the detail page on add and fills in the real hash.
   const xSeen = [];
@@ -547,10 +547,10 @@ async function main() {
   check('answered: searching sources are not answered', ans.tallySources([stt('searching'), stt('done')]).answered === 1);
   const tf = ans.tallySources(['timeout', 'error', 'blocked', 'done'].map(stt));
   check('answered: timeout, error and blocked are failures, not answers', tf.answered === 1 && tf.failed === 3);
-  check('answered: note for one check', ans.unansweredNote(t7) === '1 needs a quick check');
+  check('answered: note for one check', ans.unansweredNote(t7) === '۱ منبع به بررسی سریع نیاز دارد');
   check(
     'answered: note for checks and failures',
-    ans.unansweredNote({ total: 5, answered: 1, needsCheck: 2, failed: 1 }) === "2 need a quick check · 1 didn't respond",
+    ans.unansweredNote({ total: 5, answered: 1, needsCheck: 2, failed: 1 }) === '۲ منبع به بررسی سریع نیاز دارند · ۱ منبع جواب نداد',
   );
   check('answered: no note when all answered', ans.unansweredNote(ans.tallySources([stt('done'), stt('empty')])) === '');
 

@@ -2,7 +2,7 @@
 /**
  * Onboarding motion and copy contract (static checks).
  *
- * The idea: the train carries you forward. Step 1 the train arrives; moving between steps slides the
+ * The idea: the mark carries you forward. Step 1 the hero mark arrives first; moving between steps slides the
  * content in a few whole-pixel steps (the way the mark moves); the progress squares step in.
  * Rules: reduce motion is read and honoured, no spring or overshoot, no glow, native driver only,
  * UI durations 100-320 ms, no haptic from an effect, and step 1 no longer sells "Fast, simple torrents."
@@ -40,7 +40,7 @@ check('no spring, bounce, elastic or back easing', !/Animated\.spring|\bspring\(
 check('no glow or shadows', !/shadowColor|shadowRadius|textShadow|elevation|glow/i.test(code));
 check('native driver only', /useNativeDriver:\s*true/.test(code) && !/useNativeDriver:\s*false/.test(code));
 check('slide uses pixel-stepped easing (steppedRanges)', /steppedRanges/.test(of('components/onboarding/StepSlide.tsx')));
-check('the train arrives on step 1 (arrive)', /\barrive\b/.test(of('components/onboarding/BrandMark.tsx')));
+check('the hero mark arrives first on step 1', /hero=\{<BrandMark/.test(of('app/onboarding.tsx')) && /<Chunk delay=\{0\}>\s*<View style=\{styles\.hero\}>\{hero\}<\/View>/.test(of('components/onboarding/StepLayout.tsx')) && /EdrisMark/.test(of('components/onboarding/BrandMark.tsx')));
 
 // Durations are tokens now: resolve `motion.duration.<name>` against constants/theme.ts, and still read any bare number.
 const tokenBlock = (read('constants/theme.ts').match(/duration:\s*\{([\s\S]*?)\n  \},/) || [])[1] || '';
@@ -65,7 +65,7 @@ check('step 1 no longer says "Fast, simple torrents."', !/Fast, simple torrents\
 const m = copy.match(/export const onboarding = \{([\s\S]*?)\n\};/);
 const ob = m ? m[1] : '';
 check('onboarding copy lives in constants/copy.ts', !!m);
-check('promise names links and videos, not only torrents', /link/i.test(ob) && /video/i.test(ob));
+check('promise names links and videos, not only torrents', /لینک/.test(ob) && /ویدیو/.test(ob) && /تورنت/.test(ob));
 check('no hype words or exclamation marks in onboarding copy', !/!|seamless|powerful|blazing|effortless|supercharge|revolution|unleash/i.test(ob));
 
 if (failed) {

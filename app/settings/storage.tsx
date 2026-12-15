@@ -16,9 +16,9 @@ import { RenameTypeFolderSheet } from '../../components/settings/RenameTypeFolde
 import { banners, notices, sortByTypeCopy } from '../../constants/copy';
 
 const hideCopy = {
-  title: 'Hide from gallery',
-  subtitle: "Photos and video apps won't list Maglev's downloads. Your files stay in the folder.",
-  caption: 'Turning this off shows only new files. Files already hidden show up the next time they are scanned.',
+  title: 'پنهان از گالری',
+  subtitle: 'برنامه‌های عکس و ویدیو دانلودهای برنامه را فهرست نمی‌کنند. فایل‌هایتان در پوشه می‌مانند.',
+  caption: 'خاموش کردن این فقط فایل‌های تازه را نشان می‌دهد. فایل‌های از پیش پنهان دفعهٔ بعد که اسکن شوند دیده می‌شوند.',
 } as const;
 
 export default function StorageSettings() {
@@ -92,18 +92,18 @@ export default function StorageSettings() {
       : null;
 
   const caption = !folder
-    ? 'Files are saved to the default folder.'
+    ? 'فایل‌ها در پوشهٔ پیش‌فرض ذخیره می‌شوند.'
     : folder.mode === 'staging'
-      ? 'Files are copied there when they finish.'
-      : 'Files are saved straight to this folder.';
+      ? 'فایل‌ها وقتی تمام شوند آنجا کپی می‌شوند.'
+      : 'فایل‌ها مستقیم در همین پوشه ذخیره می‌شوند.';
 
   return (
-    <SettingsPage title="Storage">
+    <SettingsPage title="فضای ذخیره‌سازی">
       <Stack.Screen options={{ headerShown: false }} />
       {storageStatus?.safLost ? (
-        <Banner tone="danger" title={banners.storage.folderAccessLost.title} body={banners.storage.folderAccessLost.body} actionLabel="Pick again" onAction={change} />
+        <Banner tone="danger" title={banners.storage.folderAccessLost.title} body={banners.storage.folderAccessLost.body} actionLabel="دوباره انتخاب کن" onAction={change} />
       ) : storageStatus?.fallback ? (
-        <Banner tone="warning" title={banners.storage.appStorageFallback.title} body={banners.storage.appStorageFallback.body} actionLabel="Choose folder" onAction={change} />
+        <Banner tone="warning" title={banners.storage.appStorageFallback.title} body={banners.storage.appStorageFallback.body} actionLabel="انتخاب پوشه" onAction={change} />
       ) : unwritableFolder ? (
         <Banner
           tone="warning"
@@ -113,18 +113,18 @@ export default function StorageSettings() {
           onAction={() => setEditingCategory(unwritableFolder.id)}
         />
       ) : null}
-      {error ? <Banner tone="danger" title={error} actionLabel="Retry" onAction={change} /> : null}
+      {error ? <Banner tone="danger" title={error} actionLabel="تلاش دوباره" onAction={change} /> : null}
       <Card>
         <ListRow
           icon="folder"
-          title="Download folder"
+          title="پوشهٔ دانلود"
           subtitle={rootDisplay}
         />
       </Card>
       <Caption>{caption}</Caption>
-      <Button label="Change folder" onPress={change} variant="secondary" />
+      <Button label="تغییر پوشه" onPress={change} variant="secondary" />
       {folder ? (
-        <Button label="Use default folder" onPress={useDefault} variant="ghost" />
+        <Button label="استفاده از پوشهٔ پیش‌فرض" onPress={useDefault} variant="ghost" />
       ) : null}
       <Card>
         <ListRow
@@ -147,8 +147,8 @@ export default function StorageSettings() {
         />
       </Card>
       {/* Always shown, greyed out while Sort by type is off, so a search for these rows still has somewhere to land. */}
-      <FocusAnchor anchorKey={rowKey('Type folders')}>
-        <Section title="Type folders" caption={sortByType.enabled ? sortByTypeCopy.section.caption : sortByTypeCopy.section.captionOff}>
+      <FocusAnchor anchorKey={rowKey('پوشه‌های نوع فایل')}>
+        <Section title="پوشه‌های نوع فایل" caption={sortByType.enabled ? sortByTypeCopy.section.caption : sortByTypeCopy.section.captionOff}>
           {/* Literal title keeps settings search section matching aligned with the rendered heading. */}
           <Card>
             {SORT_CATEGORY_IDS.map((id) => (

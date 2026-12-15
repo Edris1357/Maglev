@@ -54,11 +54,11 @@ export const PRESETS: readonly ProviderPreset[] = [
     // for openrouter/free (router, 200k context) and google/gemma-4-31b-it:free. openai/gpt-5-nano is paid and has tools.
     defaultModel: 'openrouter/free',
     models: [
-      { id: 'openrouter/free', label: 'Auto (any free model)', free: true },
+      { id: 'openrouter/free', label: 'خودکار (هر مدل رایگان)', free: true },
       { id: 'google/gemma-4-31b-it:free', label: 'Gemma 4 31B', free: true },
       { id: 'openai/gpt-5-nano', label: 'GPT-5 Nano', free: false },
     ],
-    notes: 'One key, many models. Sign in with OpenRouter, or paste a key.',
+    notes: 'یک کلید، مدل‌های زیاد. با OpenRouter وارد شوید، یا کلیدی بچسبانید.',
     verified: true,
     sourceUrl: 'https://openrouter.ai/docs/quickstart',
     local: false,
@@ -73,14 +73,14 @@ export const PRESETS: readonly ProviderPreset[] = [
       { id: 'gpt-5-nano', label: 'GPT-5 Nano', free: false },
       { id: 'gpt-5-mini', label: 'GPT-5 Mini', free: false },
     ],
-    notes: 'OpenAI API key from the OpenAI platform.',
+    notes: 'کلید API اوپن‌ای‌آی از سکوی OpenAI.',
     verified: true,
     sourceUrl: 'https://developers.openai.com/api/reference/overview',
     local: false,
   },
   {
     id: 'anthropic',
-    label: 'Anthropic (compatible)',
+    label: 'Anthropic (سازگار)',
     baseUrl: 'https://api.anthropic.com/v1/',
     defaultModel: 'claude-haiku-5-5',
     // Claude models support tool use: https://platform.claude.com/docs/en/about-claude/models/overview (no free tier).
@@ -88,7 +88,7 @@ export const PRESETS: readonly ProviderPreset[] = [
       { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', free: false },
       { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', free: false },
     ],
-    notes: 'Claude through its OpenAI-compatible layer. Anthropic calls this layer a test tool, not a production API.',
+    notes: 'Claude از راه لایهٔ سازگار با OpenAI. Anthropic این لایه را ابزار آزمایش می‌نامد، نه API تولیدی.',
     verified: true,
     sourceUrl: 'https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk',
     local: false,
@@ -104,14 +104,14 @@ export const PRESETS: readonly ProviderPreset[] = [
       { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B', free: true },
       { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B', free: true },
     ],
-    notes: 'Fast hosted models. Free tier has daily token limits.',
+    notes: 'مدل‌های میزبانی‌شدهٔ سریع. سطح رایگان سقف روزانهٔ توکن دارد.',
     verified: true,
     sourceUrl: 'https://console.groq.com/docs/openai',
     local: false,
   },
   {
     id: 'gemini',
-    label: 'Gemini (OpenAI-compatible)',
+    label: 'Gemini (سازگار با OpenAI)',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
     defaultModel: 'gemini-2.5-flash-lite',
     // Both are on https://ai.google.dev/gemini-api/docs/pricing with a free tier (checked 2026-11-12); function calling is supported.
@@ -119,19 +119,19 @@ export const PRESETS: readonly ProviderPreset[] = [
       { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite', free: true },
       { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', free: true },
     ],
-    notes: 'Google AI Studio key, through the OpenAI-compatible endpoint.',
+    notes: 'کلید Google AI Studio، از راه نقطهٔ پایانی سازگار با OpenAI.',
     verified: true,
     sourceUrl: 'https://aistudio.google.com/docs/openai',
     local: false,
   },
   {
     id: 'custom',
-    label: 'Custom (Ollama on your network)',
+    label: 'سفارشی (Ollama در شبکهٔ شما)',
     // No default. On a phone, localhost is the phone; the user types the computer's address.
     baseUrl: '',
     defaultModel: 'llama3.1',
     models: [],
-    notes: 'Ollama or any OpenAI-compatible server. Private addresses may use http.',
+    notes: 'Ollama یا هر سرور سازگار با OpenAI. نشانی‌های خصوصی می‌توانند http باشند.',
     verified: true,
     sourceUrl: 'https://docs.ollama.com/api/openai-compatibility',
     local: true,
@@ -213,10 +213,10 @@ export function isPrivateHost(hostname: string): boolean {
   return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
 }
 
-const ADDRESS_COPY = 'That address must start with https://';
+const ADDRESS_COPY = 'آن نشانی باید با https:// شروع شود';
 
 /** Android can't resolve mDNS (.local) names, so those addresses are refused with this line. */
-export const LOCAL_NAME_COPY = "Use the computer's address, like 192.168.1.20, not a .local name.";
+export const LOCAL_NAME_COPY = "از نشانی رایانه استفاده کنید، مثل 192.168.1.20، نه نام .local.";
 
 export type BaseUrlCheck = { ok: true; url: string } | { ok: false; reason: string };
 

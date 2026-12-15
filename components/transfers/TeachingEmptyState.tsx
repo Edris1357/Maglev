@@ -5,6 +5,7 @@ import { ThemeColors, radius, spacing, touch, type } from '../../constants/theme
 import { PixelIcon, type PixelIconName } from '../PixelIcon';
 import { Button, PressableScale } from '../ui';
 import { empty } from '../../constants/copy';
+import { toFaDigits } from '../../constants/format';
 
 export interface TeachingEmptyStateProps {
   /** Opens the add screen, where a link can be typed or pasted. The main button. */
@@ -51,23 +52,23 @@ export function TeachingEmptyState({ onAdd, onOpenFile, onSearch, onBrowse, sear
       </Text>
       <Text style={styles.body}>{empty.transfers.none.body}</Text>
       <View style={styles.actions}>
-        <Button label="Add a link" icon="link" fullWidth onPress={onAdd} />
-        <Button label="Open a .torrent file" icon="file" variant="ghost" fullWidth onPress={onOpenFile} />
+        <Button label="افزودن لینک" icon="link" fullWidth onPress={onAdd} />
+        <Button label="بازکردن فایل .torrent" icon="file" variant="ghost" fullWidth onPress={onOpenFile} />
       </View>
       <View style={styles.divider}>
         <View style={styles.rule} />
-        <Text style={styles.dividerLabel}>or find something</Text>
+        <Text style={styles.dividerLabel}>یا چیزی پیدا کنید</Text>
         <View style={styles.rule} />
       </View>
       <View style={styles.finders}>
-        <FinderTile icon="search" title="Search" subtitle={`${searchSources} ${searchSources === 1 ? 'source' : 'sources'} at once`} onPress={onSearch} />
-        <FinderTile icon="network" title="Browser" subtitle="Find videos on a page" onPress={onBrowse} />
+        <FinderTile icon="search" title="جستجو" subtitle={`${toFaDigits(searchSources)} منبع هم‌زمان`} onPress={onSearch} />
+        <FinderTile icon="network" title="مرورگر" subtitle="پیداکردن ویدیوها در صفحه" onPress={onBrowse} />
       </View>
       <View style={styles.hint} accessible accessibilityLabel={hint}>
         <PixelIcon name="share" size={16} color={colors.textMuted} />
         <Text style={styles.hintText}>
           {/* The two words to look for in the other app's menus stand out. */}
-          {hint.split(/("Share"|Maglev)/).map((part, i) =>
+          {hint.split(/(«اشتراک‌گذاری»|دانلودر ادریس)/).map((part, i) =>
             i % 2 === 1 ? <Text key={i} style={styles.hintStrong}>{part}</Text> : part,
           )}
         </Text>

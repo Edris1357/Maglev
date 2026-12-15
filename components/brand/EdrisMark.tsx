@@ -10,7 +10,7 @@ import { useTheme } from '../../context/ThemeContext';
 export function EdrisMark({ size = 40, tile = true }: { size?: number; tile?: boolean }) {
   const { dark } = useTheme();
   return (
-    <Svg width={size} height={size} viewBox="0 0 108 108" accessibilityLabel="Edris Downloader logo">
+    <Svg width={size} height={size} viewBox="0 0 108 108" accessibilityLabel="نشان دانلودر ادریس">
       <Defs>
         <LinearGradient id="edrisBg" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#0B1B45" />

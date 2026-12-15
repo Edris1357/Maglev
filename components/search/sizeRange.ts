@@ -13,6 +13,8 @@ export interface SizeFilter {
 
 export type SizeUnit = 'KB' | 'MB' | 'GB' | 'TB';
 export const SIZE_UNITS: readonly SizeUnit[] = ['KB', 'MB', 'GB', 'TB'];
+/** Persian display name for each unit; the keys stay as they are. */
+export const SIZE_UNIT_LABEL: Record<SizeUnit, string> = { KB: 'کیلوبایت', MB: 'مگابایت', GB: 'گیگابایت', TB: 'ترابایت' };
 const UNIT_BYTES: Record<SizeUnit, number> = { KB, MB, GB, TB };
 
 /** The largest size a field takes: 1024 TB. */
@@ -25,9 +27,9 @@ const LAST = SIZE_STOPS.length - 1;
 
 /** "Any" at both ends, otherwise "50 MB", "1 GB", "64 GB". */
 export function stopLabel(idx: number): string {
-  if (idx <= 0 || idx >= LAST) return 'Any';
+  if (idx <= 0 || idx >= LAST) return 'هر اندازه';
   const b = SIZE_STOPS[idx];
-  return b >= GB ? `${b / GB} GB` : `${b / MB} MB`;
+  return b >= GB ? `${(b / GB).toLocaleString('fa-IR')} گیگابایت` : `${(b / MB).toLocaleString('fa-IR')} مگابایت`;
 }
 
 /** Keeps both indices inside the stops and at least one stop apart. */
@@ -80,19 +82,20 @@ function trimmed(n: number, decimals: number): string {
 function amount(bytes: number, unit: SizeUnit): string {
   const n = bytes / UNIT_BYTES[unit];
   const s = trimmed(n, 2);
-  return s === '0' ? trimmed(n, 4) : s;
+  const out = s === '0' ? trimmed(n, 4) : s;
+  return Number(out).toLocaleString('fa-IR', { maximumFractionDigits: 4 });
 }
 
 /** "Any size", "Over 700 MB", "Under 2 GB", "1.5–4 GB" or "700 MB–1.5 TB". */
 export function sizeLabel(f: SizeFilter): string {
   const min = f.minBytes && f.minBytes > 0 ? f.minBytes : undefined;
   const max = f.maxBytes;
-  const part = (b: number) => `${amount(b, unitFor(b))} ${unitFor(b)}`;
-  if (min === undefined && max === undefined) return 'Any size';
-  if (max === undefined) return `Over ${part(min as number)}`;
-  if (min === undefined) return `Under ${part(max)}`;
+  const part = (b: number) => `${amount(b, unitFor(b))} ${SIZE_UNIT_LABEL[unitFor(b)]}`;
+  if (min === undefined && max === undefined) return 'هر اندازه';
+  if (max === undefined) return `بیش از ${part(min as number)}`;
+  if (min === undefined) return `کمتر از ${part(max)}`;
   const u = unitFor(min);
-  if (u === unitFor(max)) return `${amount(min, u)}–${amount(max, u)} ${u}`;
+  if (u === unitFor(max)) return `${amount(min, u)} تا ${amount(max, u)} ${SIZE_UNIT_LABEL[u]}`;
   return `${part(min)}–${part(max)}`;
 }
 
@@ -101,7 +104,7 @@ export type FieldRead = { kind: 'empty' } | { kind: 'bytes'; bytes: number } | {
 
 /** Reads field text in a unit. A comma counts as the decimal point; a second separator, a sign or a letter is bad. */
 export function readSize(text: string, unit: SizeUnit): FieldRead {
-  const t = text.trim();
+  const t = text.trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/٫/g, '.');
   if (!t) return { kind: 'empty' };
   if (!/^[0-9]*[.,]?[0-9]*$/.test(t) || !/[0-9]/.test(t)) return { kind: 'bad' };
   const bytes = Math.round(Number(t.replace(',', '.')) * UNIT_BYTES[unit]);

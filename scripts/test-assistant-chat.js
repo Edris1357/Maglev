@@ -192,7 +192,7 @@ async function main() {
     check('body: groq omits parallel_tool_calls', !('parallel_tool_calls' in buildRequestBody(mk('groq'))));
     const g = buildRequestBody(mk('gemini'));
     check('body: gemini and custom use max_tokens', g.max_tokens === 2048 && !('max_completion_tokens' in g) && buildRequestBody(mk('custom')).max_tokens === 2048);
-    check('headers: attribution on OpenRouter only', buildHeaders(mk('openrouter'))['X-Title'] === 'Maglev' && buildHeaders(mk('openrouter'))['HTTP-Referer'] === 'https://github.com/Kaos599/Maglev' && !('X-Title' in buildHeaders(mk('openai'))) && !('HTTP-Referer' in buildHeaders(mk('groq'))));
+    check('headers: attribution on OpenRouter only', buildHeaders(mk('openrouter'))['X-Title'] === 'Maglev' && buildHeaders(mk('openrouter'))['HTTP-Referer'] === 'https://github.com/Edris1357/Maglev' && !('X-Title' in buildHeaders(mk('openai'))) && !('HTTP-Referer' in buildHeaders(mk('groq'))));
     check('headers: bearer when a key exists, none for a keyless local server', buildHeaders(mk('openai')).Authorization === 'Bearer k' && !('Authorization' in buildHeaders(mk('custom', null))));
   }
 
@@ -280,8 +280,8 @@ async function main() {
       return s.fetch.requests[0].body.messages[0].content;
     };
     check('French locale adds "Answer in French."', (await send('fr-FR')).includes('Answer in French.'));
-    check('English locales add no language line', !(await send('en-US')).includes('Answer in') && !(await send('en')).includes('Answer in'));
-    check('a junk locale adds nothing and does not throw', !(await send('zz-ZZ-garbage!!')).includes('Answer in'));
+    check('English locales default to Persian', (await send('en-US')).includes('Answer in Persian.') && (await send('en')).includes('Answer in Persian.'));
+    check('a junk locale defaults to Persian and does not throw', (await send('zz-ZZ-garbage!!')).includes('Answer in Persian.'));
   }
 
   // ---- 0.11: system prompt per question, step tool and detail, questions, links, model name -------------------------
@@ -432,14 +432,14 @@ async function main() {
     s.chat().send('hi');
     await settle();
     const e = s.chat().items.at(-1);
-    check('401: error item names the provider, with action settings', e.kind === 'error' && e.message === "OpenRouter didn't accept your key. Sign in again in Settings → Assistant." && e.action === 'settings' && !s.chat().busy, e);
+    check('401: error item names the provider, with action settings', e.kind === 'error' && e.message === "OpenRouter کلید شما را قبول نکرد. در تنظیمات ← دستیار دوباره وارد شوید." && e.action === 'settings' && !s.chat().busy, e);
   }
   {
     const s = setup();
     s.fetch.queue.push({ status: 402, chunks: [] });
     s.chat().send('hi');
     await settle();
-    check('402: out of credit with the provider named, action settings', s.chat().items.at(-1).action === 'settings' && s.chat().items.at(-1).message === 'Your OpenRouter account is out of credit. Add credit on their site, or pick a free model in Settings.', s.chat().items.at(-1));
+    check('402: out of credit with the provider named, action settings', s.chat().items.at(-1).action === 'settings' && s.chat().items.at(-1).message === 'اعتبار حساب OpenRouter شما تمام شده است. در سایتشان اعتبار بیفزایید یا در تنظیمات مدل رایگانی برگزینید.', s.chat().items.at(-1));
   }
   {
     const s = setup();
@@ -447,7 +447,7 @@ async function main() {
     s.chat().send('hi');
     await settle();
     const e = s.chat().items.at(-1);
-    check('429: the turn does not retry it; error item "Rate limited." with action retry', s.fetch.requests.length === 1 && e.message === 'Rate limited. Try again in a minute.' && e.action === 'retry', e);
+    check('429: the turn does not retry it; error item "Rate limited." with action retry', s.fetch.requests.length === 1 && e.message === 'محدودیت نرخ. یک دقیقهٔ دیگر دوباره تلاش کنید.' && e.action === 'retry', e);
   }
   {
     // A free model's 429 (OpenRouter JSON body, no Retry-After): rate-limited copy with Retry, never "couldn't reach".
@@ -456,12 +456,12 @@ async function main() {
     s.chat().send('hi');
     await settle();
     const e = s.chat().items.at(-1);
-    check('429 JSON body: "Rate limited. Try again in a minute." with Retry, one request', e.message === 'Rate limited. Try again in a minute.' && e.action === 'retry' && s.fetch.requests.length === 1 && !/reach/.test(e.message), e);
+    check('429 JSON body: "Rate limited. Try again in a minute." with Retry, one request', e.message === 'محدودیت نرخ. یک دقیقهٔ دیگر دوباره تلاش کنید.' && e.action === 'retry' && s.fetch.requests.length === 1 && !/نرسیدیم/.test(e.message), e);
     const t = setup();
     t.fetch.queue.push({ status: 429, headers: { 'x-ratelimit-reset': String(Date.now() + 6 * 3600_000) }, chunks: [] });
     t.chat().send('hi');
     await settle();
-    check('429 with X-RateLimit-Reset hours away: "limit for now" copy', t.chat().items.at(-1).message === "You've hit this model's limit for now. Try again later, or pick another model.", t.chat().items.at(-1));
+    check('429 with X-RateLimit-Reset hours away: "limit for now" copy', t.chat().items.at(-1).message === "فعلاً به سقف این مدل رسیده‌اید. بعداً دوباره تلاش کنید یا مدل دیگری برگزینید.", t.chat().items.at(-1));
     check('readWaitMs: Retry-After first, reset header next, throwing headers ignored', readWaitMs({ get: (n) => (n === 'retry-after' ? '2' : null) }, 0) === 2000 && readWaitMs({ get: (n) => (n === 'x-ratelimit-reset' ? '5000000000000' : null) }, 4999999999000) === 1000 && readWaitMs({ get: () => { throw new Error('x'); } }, 0) === undefined && readWaitMs(undefined, 0) === undefined);
   }
   {
@@ -485,17 +485,17 @@ async function main() {
     await settle();
     await s.timers.advance(1000 + 250);
     const e = s.chat().items.at(-1);
-    check('5xx twice: one retry (1 s plus jitter), then "The provider is having trouble."', s.fetch.requests.length === 2 && e.kind === 'error' && e.message === 'The provider is having trouble. Try again later.' && e.action === 'retry', e);
+    check('5xx twice: one retry (1 s plus jitter), then "The provider is having trouble."', s.fetch.requests.length === 2 && e.kind === 'error' && e.message === 'ارائه‌دهنده مشکل دارد. بعداً دوباره تلاش کنید.' && e.action === 'retry', e);
   }
 
   // ---- errors with a way forward (R1: no dead ends) ------------------------------------------------------
   {
     const cases = [
-      [400, 'This model does not support tools', "This model can't use Maglev's tools. Pick another model in Settings → Assistant.", 'settings'],
-      [404, '{"error":{"message":"No endpoints found"}}', "That model isn't available any more. Pick another in Settings → Assistant.", 'settings'],
-      [413, '', 'That was too much for this model. Clear the chat or ask a shorter question.', 'retry'],
-      [422, 'nope', 'The AI service refused this message. Try again, or pick another model in Settings.', 'retry'],
-      [429, '', 'Rate limited. Try again in a minute.', 'retry'],
+      [400, 'This model does not support tools', "این مدل نمی‌تواند از ابزارهای برنامه استفاده کند. در تنظیمات ← دستیار مدل دیگری برگزینید.", 'settings'],
+      [404, '{"error":{"message":"No endpoints found"}}', "آن مدل دیگر در دسترس نیست. در تنظیمات ← دستیار مدل دیگری برگزینید.", 'settings'],
+      [413, '', 'این برای این مدل خیلی زیاد بود. گفتگو را پاک کنید یا پرسش کوتاه‌تری بپرسید.', 'retry'],
+      [422, 'nope', 'سرویس هوش مصنوعی این پیام را رد کرد. دوباره تلاش کنید یا در تنظیمات مدل دیگری برگزینید.', 'retry'],
+      [429, '', 'محدودیت نرخ. یک دقیقهٔ دیگر دوباره تلاش کنید.', 'retry'],
     ];
     for (const [status, body, msg, action] of cases) {
       const s = setup();
@@ -520,7 +520,7 @@ async function main() {
     await settle();
     await s2.timers.advance(1000 + 250);
     const e2 = s2.chat().items.at(-1);
-    check('tool_use_failed twice: "The model sent a broken request." with retry', s2.fetch.requests.length === 2 && e2.message === 'The model sent a broken request. Try again.' && e2.action === 'retry', e2);
+    check('tool_use_failed twice: "The model sent a broken request." with retry', s2.fetch.requests.length === 2 && e2.message === 'مدل درخواست خرابی فرستاد. دوباره تلاش کنید.' && e2.action === 'retry', e2);
     const s3 = setup();
     s3.fetch.queue.push({ chunks: [`data: ${JSON.stringify({ error: { code: 'tool_use_failed', message: 'Failed to call a function' } })}\n\n`] });
     s3.fetch.queue.push({ chunks: sseText(['Fine now.']) });
@@ -543,18 +543,18 @@ async function main() {
     s.chat().send('hi');
     await settle();
     const e = s.chat().items.at(-1);
-    check('200 JSON error with code 402: mapped like HTTP 402, not retried', e.kind === 'error' && e.action === 'settings' && e.message.includes('out of credit') && s.fetch.requests.length === 1, e);
+    check('200 JSON error with code 402: mapped like HTTP 402, not retried', e.kind === 'error' && e.action === 'settings' && e.message.includes('تمام شده است') && s.fetch.requests.length === 1, e);
     const s2 = setup();
     s2.fetch.queue.push({ headers: { 'content-type': 'application/json; charset=utf-8' }, chunks: ['{"error":{"message":"model does not support tools"}}'] });
     s2.chat().send('hi');
     await settle();
-    check('200 JSON error without a code: mapped by its message', s2.chat().items.at(-1).message.startsWith("This model can't use Maglev's tools"), s2.chat().items.at(-1));
+    check('200 JSON error without a code: mapped by its message', s2.chat().items.at(-1).message.startsWith("این مدل نمی‌تواند از ابزارهای برنامه استفاده کند"), s2.chat().items.at(-1));
     const s3 = setup();
     s3.fetch.queue.push({ headers: { 'content-type': 'text/html; charset=utf-8' }, chunks: ['<html>Sign in to Wi-Fi</html>'] });
     s3.chat().send('hi');
     await settle();
     const e3 = s3.chat().items.at(-1);
-    check('200 HTML: public Wi-Fi copy with retry, not retried automatically', e3.kind === 'error' && e3.message === "Couldn't reach the AI service. If you're on public Wi-Fi, open your browser to sign in to it." && e3.action === 'retry' && s3.fetch.requests.length === 1, e3);
+    check('200 HTML: public Wi-Fi copy with retry, not retried automatically', e3.kind === 'error' && e3.message === "به سرویس هوش مصنوعی نرسیدیم. اگر روی Wi-Fi عمومی هستید، مرورگر را باز کنید تا وارد آن شوید." && e3.action === 'retry' && s3.fetch.requests.length === 1, e3);
     const s4 = setup();
     s4.fetch.queue.push({ headers: { 'content-type': 'text/event-stream' }, chunks: sseText(['Hello.']) });
     s4.chat().send('hi');
@@ -586,7 +586,7 @@ async function main() {
     await s2.timers.advance(1_500);
     await s2.timers.advance(45_000);
     const e2 = s2.chat().items.at(-1);
-    check('idle twice: "The answer was cut off." (no third try), not busy', s2.fetch.requests.length === 2 && e2.kind === 'error' && e2.message === 'The answer was cut off.' && !s2.chat().busy, e2);
+    check('idle twice: "The answer was cut off." (no third try), not busy', s2.fetch.requests.length === 2 && e2.kind === 'error' && e2.message === 'پاسخ قطع شد.' && !s2.chat().busy, e2);
     const s3 = setup();
     s3.fetch.queue.push({ chunks: [chunk({ content: 'A' })], hang: true });
     s3.chat().send('hi');
@@ -613,7 +613,7 @@ async function main() {
     s.chat().send('hi');
     await settle();
     const e = s.chat().items.at(-1);
-    check('empty answer: "The model didn\'t answer." with retry', e.kind === 'error' && e.message === "The model didn't answer. Try again." && e.action === 'retry' && !s.chat().busy, e);
+    check('empty answer: "The model didn\'t answer." with retry', e.kind === 'error' && e.message === "مدل جواب نداد. دوباره تلاش کنید." && e.action === 'retry' && !s.chat().busy, e);
     const b = setup();
     b.fetch.queue.push({ chunks: [chunk({ content: 'Partial ' })], hang: true });
     b.chat().send('hi');
@@ -672,7 +672,7 @@ async function main() {
     await settle();
     await s.timers.advance(TOOL_TIMEOUT_MS);
     await s.timers.advance(60);
-    check('60 s tool timeout: answered "That took too long." and the turn goes on', s.calls.run[0].ctx.signal.aborted && toolMsg(lastReqMsgs(s.fetch), 'k1').content.includes('That took too long.') && s.chat().items.at(-1).text === 'I could not finish that search.', toolMsg(lastReqMsgs(s.fetch), 'k1'));
+    check('60 s tool timeout: answered "That took too long." and the turn goes on', s.calls.run[0].ctx.signal.aborted && toolMsg(lastReqMsgs(s.fetch), 'k1').content.includes('خیلی طول کشید.') && s.chat().items.at(-1).text === 'I could not finish that search.', toolMsg(lastReqMsgs(s.fetch), 'k1'));
   }
   {
     // Review fix: one call finishes, the other times out. The turn must go on with both answers.
@@ -692,7 +692,7 @@ async function main() {
     await s.timers.advance(60);
     const msgs = lastReqMsgs(s.fetch);
     check('one call done + one timed out: second request carries both answers and the turn ends',
-      s.fetch.requests.length === 2 && toolMsg(msgs, 'k1')?.content.includes('"ok":true') && toolMsg(msgs, 'k2')?.content.includes('That took too long.') && !s.chat().busy,
+      s.fetch.requests.length === 2 && toolMsg(msgs, 'k1')?.content.includes('"ok":true') && toolMsg(msgs, 'k2')?.content.includes('خیلی طول کشید.') && !s.chat().busy,
       { reqs: s.fetch.requests.length, busy: s.chat().busy });
   }
 
@@ -730,7 +730,7 @@ async function main() {
     c.chat().send('hi');
     await settle();
     const err = c.chat().items[0];
-    check('send without a key: no request, error item with action settings', c.fetch.requests.length === 0 && err.kind === 'error' && err.message === 'Add an API key in Settings → Assistant.' && err.action === 'settings', c.chat().items);
+    check('send without a key: no request, error item with action settings', c.fetch.requests.length === 0 && err.kind === 'error' && err.message === 'در تنظیمات ← دستیار یک کلید API بیفزایید.' && err.action === 'settings', c.chat().items);
     check('providerName comes from the preset', d.chat().providerName === 'OpenRouter');
   }
   {
@@ -784,7 +784,7 @@ async function main() {
     finish({ ok: false, code: 'DISK_FULL', message: 'Storage full.' });
     await settle();
     const old = cards().find((c) => c.id === c1.id).state;
-    check('the superseded card that fails ends as expired with the plain caption', old.kind === 'expired' && old.caption === 'A newer card replaced this one.', old);
+    check('the superseded card that fails ends as expired with the plain caption', old.kind === 'expired' && old.caption === 'کارت تازه‌تری جای این را گرفت.', old);
     s.chat().dismiss(c2.id);
     await settle();
     check('the newer card still works', cards().find((c) => c.id === c2.id).state.kind === 'dismissed');
@@ -840,7 +840,7 @@ async function main() {
     await bad(['data: {not json}\n\n'], 'a bad response', 'retry');
     await bad([chunk({ tool_calls: [{ index: 0, id: 'k', function: { name: 'search_torrents', arguments: '{"query":' } }] }, 'tool_calls') + 'data: [DONE]\n\n'], 'unreadable tool arguments', 'retry');
     const long = await bad(['data: ' + JSON.stringify({ choices: [{ delta: { content: 'x'.repeat(40 * 1024) } }] }) + '\n\n'], 'an over-long answer', undefined);
-    check('an over-long answer says what to do', /narrower|shorter/i.test(long.chat().items.at(-1).message), long.chat().items.at(-1).message);
+    check('an over-long answer says what to do', /محدودتری|کوتاه‌تری/.test(long.chat().items.at(-1).message), long.chat().items.at(-1).message);
     const s = setup();
     s.chat().send('x'.repeat(5000));
     await settle();
@@ -861,7 +861,7 @@ async function main() {
     await s.timers.advance(20_000);
     await settle();
     await s.timers.advance(60);
-    check('prepareCard timeout: no card, the model hears why, the turn finishes', !s.chat().items.some((i) => i.kind === 'card') && /too long/i.test(toolMsg(lastReqMsgs(s.fetch), 'k1').content) && !s.chat().busy, [s.chat().busy, toolMsg(lastReqMsgs(s.fetch), 'k1')]);
+    check('prepareCard timeout: no card, the model hears why, the turn finishes', !s.chat().items.some((i) => i.kind === 'card') && /خیلی طول کشید/.test(toolMsg(lastReqMsgs(s.fetch), 'k1').content) && !s.chat().busy, [s.chat().busy, toolMsg(lastReqMsgs(s.fetch), 'k1')]);
   }
   {
     const s = setup();
@@ -873,7 +873,7 @@ async function main() {
     await s.timers.advance(20_000);
     await settle();
     const st = s.chat().items.find((i) => i.kind === 'card').state;
-    check('revalidate timeout: back to proposed with plain copy', st.kind === 'proposed' && /too long/i.test(st.reason), st);
+    check('revalidate timeout: back to proposed with plain copy', st.kind === 'proposed' && /خیلی طول کشید/.test(st.reason), st);
     s.runner.handlers.revalidate = async () => ({ ok: true });
     s.chat().confirm(card.id);
     await settle();
@@ -891,7 +891,7 @@ async function main() {
     await s.timers.advance(1_500);
     await settle();
     const st = s.chat().items.find((i) => i.kind === 'card').state;
-    check('execute timeout: failed with plain copy and a way to retry', st.kind === 'failed' && /too long/i.test(st.error), st);
+    check('execute timeout: failed with plain copy and a way to retry', st.kind === 'failed' && /خیلی طول می‌کشد/.test(st.error), st);
     s.fetch.queue.push({ chunks: sseText(['Ok.']) });
     s.chat().send('what now');
     await settle();
@@ -952,7 +952,7 @@ async function main() {
     s.chat().askAbout('r1');
     await settle();
     const bubble = s.chat().items.filter((i) => i.kind === 'user').at(-1);
-    check('askAbout: the bubble shows the result title', bubble.text === 'Tell me about The Last Harbor (2023)', bubble.text);
+    check('askAbout: the bubble shows the result title', bubble.text === 'دربارهٔ The Last Harbor (2023) بگو', bubble.text);
     check('askAbout: the model is told the handle', /\br1\b/.test(lastReqMsgs(s.fetch).at(-1).content), lastReqMsgs(s.fetch).at(-1).content);
     check('askAbout: no bubble shows a bare handle', !s.chat().items.some((i) => i.kind === 'user' && /\b[rt]\d+\b/.test(i.text)));
   }

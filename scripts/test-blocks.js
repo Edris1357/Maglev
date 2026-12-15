@@ -44,27 +44,27 @@ async function main() {
   // 2. The contract's wording.
   const ctx = (b, q) => ({ blocks: b, queueLimit: q });
   const wm = R.reasonFor('wifi_only', ctx([{ tag: 'wifi_only', cause: 'metered', sinceMs: 1 }]));
-  check('wifi metered copy', wm.title === 'Waiting for Wi-Fi' && wm.body === 'Wi-Fi only is on, and this connection is metered.');
+  check('wifi metered copy', wm.title === 'منتظر Wi-Fi است' && wm.body === '«فقط Wi-Fi» روشن است و این اتصال محدود (متری) است.');
   const ws = R.reasonFor('wifi_only', ctx([{ tag: 'wifi_only', cause: 'ssid', sinceMs: 1 }]));
-  check('wifi ssid copy', ws.title === 'Waiting for an allowed Wi-Fi' && ws.body === "This Wi-Fi isn't in your allowed networks." && ws.override === false);
+  check('wifi ssid copy', ws.title === 'منتظر Wi-Fi مجاز است' && ws.body === "این Wi-Fi در شبکه‌های مجاز شما نیست." && ws.override === false);
   const bat = R.reasonFor('battery', ctx([{ tag: 'battery', thresholdPct: 20, levelPct: 17, sinceMs: 1 }]));
-  check('battery copy fills the numbers', bat.title === 'Battery below 20%' && bat.body === "Transfers pause when the battery is under 20% and not charging. It's at 17%.");
-  check('charging copy', R.reasonFor('charging_only').title === 'Waiting for the charger' && R.reasonFor('charging_only').body === 'Charging only is on.');
-  check('unvalidated copy', R.reasonFor('network_unvalidated').title === 'Waiting for internet' && R.reasonFor('network_unvalidated').body === "This network can't reach the internet. If it has a sign-in page, open it.");
-  check('vpn copy', R.reasonFor('vpn_required').title === 'Waiting for VPN' && R.reasonFor('vpn_required').body === 'VPN only is on, and no VPN is connected.');
-  check('offline copy', R.reasonFor('offline').title === 'No internet connection' && R.reasonFor('offline').body === "Transfers continue when you're back online.");
+  check('battery copy fills the numbers', bat.title === 'باتری زیر ۲۰٪' && bat.body === "وقتی باتری زیر ۲۰٪ است و شارژ نمی‌شود، انتقال‌ها متوقف می‌شوند. الان ۱۷٪ است.");
+  check('charging copy', R.reasonFor('charging_only').title === 'منتظر شارژر است' && R.reasonFor('charging_only').body === '«فقط هنگام شارژ» روشن است.');
+  check('unvalidated copy', R.reasonFor('network_unvalidated').title === 'منتظر اینترنت است' && R.reasonFor('network_unvalidated').body === "این شبکه به اینترنت نمی‌رسد. اگر صفحهٔ ورود دارد، آن را باز کنید.");
+  check('vpn copy', R.reasonFor('vpn_required').title === 'منتظر VPN است' && R.reasonFor('vpn_required').body === '«فقط VPN» روشن است و هیچ VPNای وصل نیست.');
+  check('offline copy', R.reasonFor('offline').title === 'اتصال اینترنت نیست' && R.reasonFor('offline').body === "وقتی دوباره آنلاین شدید انتقال‌ها ادامه پیدا می‌کنند.");
   const at = new Date(2026, 0, 1, 7, 5).getTime();
   const sch = R.reasonFor('schedule', { ...ctx([{ tag: 'schedule', resumesAtMs: at, sinceMs: 1 }]), nowMs: at - 60_000 });
-  check('schedule copy with a time', sch.title === 'Paused by your schedule' && sch.body === 'Resumes at 07:05.', sch.body);
+  check('schedule copy with a time', sch.title === 'با زمان‌بندی شما متوقف شد' && sch.body === 'در ساعت ۰۷:۰۵ ادامه پیدا می‌کند.', sch.body);
   const past = R.reasonFor('schedule', { ...ctx([{ tag: 'schedule', resumesAtMs: at, sinceMs: 1 }]), nowMs: at + 60_000 });
-  check('schedule copy drops a time that has passed', past.body === "Your schedule doesn't allow transfers now.", past.body);
-  check('schedule copy drops a time that is exactly now', R.reasonFor('schedule', { ...ctx([{ tag: 'schedule', resumesAtMs: at, sinceMs: 1 }]), nowMs: at }).body === "Your schedule doesn't allow transfers now.");
-  check('schedule copy without a time', R.reasonFor('schedule').body === "Your schedule doesn't allow transfers now.");
-  check('storage copy', R.reasonFor('storage_full').title === 'Storage almost full' && R.reasonFor('storage_full').body === 'Maglev keeps some space free on your phone. Free up space to continue.');
-  check('seed_metered copy', R.reasonFor('seed_metered').title === 'Sharing waits for Wi-Fi' && R.reasonFor('seed_metered').body === 'Seeding on mobile data is off.');
-  check('fgs_timeout copy', R.reasonFor('fgs_timeout').title === 'Stopped in the background' && R.reasonFor('fgs_timeout').body === 'Android stopped Maglev after running a long time in the background. Tap Resume.');
+  check('schedule copy drops a time that has passed', past.body === "زمان‌بندی شما الان انتقال را اجازه نمی‌دهد.", past.body);
+  check('schedule copy drops a time that is exactly now', R.reasonFor('schedule', { ...ctx([{ tag: 'schedule', resumesAtMs: at, sinceMs: 1 }]), nowMs: at }).body === 'زمان‌بندی شما الان انتقال را اجازه نمی‌دهد.');
+  check('schedule copy without a time', R.reasonFor('schedule').body === "زمان‌بندی شما الان انتقال را اجازه نمی‌دهد.");
+  check('storage copy', R.reasonFor('storage_full').title === 'حافظه تقریباً پر است' && R.reasonFor('storage_full').body === 'برنامه کمی فضا در گوشی‌تان خالی نگه می‌دارد. برای ادامه فضا خالی کنید.');
+  check('seed_metered copy', R.reasonFor('seed_metered').title === 'اشتراک‌گذاری منتظر Wi-Fi است' && R.reasonFor('seed_metered').body === 'اشتراک‌گذاری با دادهٔ همراه خاموش است.');
+  check('fgs_timeout copy', R.reasonFor('fgs_timeout').title === 'در پس‌زمینه متوقف شد' && R.reasonFor('fgs_timeout').body === 'اندروید برنامه را پس از کار طولانی در پس‌زمینه متوقف کرد. «ادامه» را بزنید.');
   const q = R.reasonFor('queued', ctx([], 3));
-  check('queued copy', q.title === 'Queued' && q.body === '3 downloads run at a time. This one starts when one finishes.' && q.short === 'Queued · 3 at a time');
+  check('queued copy', q.title === 'در صف' && q.body === '۳ دانلود هم‌زمان اجرا می‌شوند. این یکی وقتی یکی تمام شد شروع می‌شود.' && q.short === 'در صف · ۳ دانلود هم‌زمان');
   check('no jargon or dots in copy', keys.every((k) => { const r = R.reasonFor(k); return !/[●•]|\bpaused_by\b|\bgovernance\b/i.test(`${r.short}${r.title}${r.body}`); }));
 
   // 3. Settings routes.
@@ -101,7 +101,7 @@ async function main() {
   check('canResumeAnyway: wifi alone offers it, wifi plus battery does not', model.canResumeAnyway('wifi_only', wctx('wifi_only')) && !model.canResumeAnyway('wifi_only', wctx('wifi_only', 'battery')));
   check('card: wifi plus charging_only points at the setting, not mobile data', model.torrentCardAction({ state: 'PAUSED', pausedBy: 'wifi_only' }, wctx('wifi_only', 'charging_only')).kind === 'setting');
   const dlw = { id: 'd', name: 'd', state: 'paused', pausedBy: 'wifi_only', size: 1, downloaded: 0 };
-  check('link: mobile-data button only when wifi is the only hold', copy.downloadActions(dlw, wctx('wifi_only')).some((a) => a.label === 'Download now on mobile data') && !copy.downloadActions(dlw, wctx('wifi_only', 'battery')).some((a) => a.label === 'Download now on mobile data'));
+  check('link: mobile-data button only when wifi is the only hold', copy.downloadActions(dlw, wctx('wifi_only')).some((a) => a.label === 'همین حالا با دادهٔ همراه دانلود کن') && !copy.downloadActions(dlw, wctx('wifi_only', 'battery')).some((a) => a.label === 'همین حالا با دادهٔ همراه دانلود کن'));
 
   // 6. Per item.
   const item = (o) => ({ finished: false, paused: false, queued: false, downloading: false, pausedBy: null, ...o });
@@ -115,10 +115,10 @@ async function main() {
 
   const t = (state, pausedBy = null) => ({ id: 'a', name: 'a', state, pausedBy, downloadSpeedBytes: 0, uploadSpeedBytes: 0, downloadedBytes: 0, totalSizeBytes: 1000, includedBytes: 0, progressPercent: 0, etaSeconds: -1, error: null });
   const off = model.torrentStatus(t('DOWNLOADING'), '—', { blocks: [B('offline')] });
-  check('downloading with offline shows "No internet connection"', off.lead === 'No internet connection' && off.value === '1000 B' && off.slot === 'size', JSON.stringify(off));
-  check('downloading without offline is unchanged (a Wi-Fi block does not hide Connecting)', model.torrentStatus(t('DOWNLOADING'), '—', { blocks: [B('wifi_only')] }).lead === 'Connecting to peers');
-  check('queued torrent says how many run at a time', model.torrentStatus(t('QUEUED'), '—', { queueLimit: 3 }).lead === 'Queued · 3 at a time', model.torrentStatus(t('QUEUED'), '—', { queueLimit: 3 }).lead);
-  check('queued without a limit says Queued', model.torrentStatus(t('QUEUED'), '—').lead === 'Queued');
+  check('downloading with offline shows "No internet connection"', off.lead === 'اتصال اینترنت نیست' && off.value === '۱۰۰۰ بایت' && off.slot === 'size', JSON.stringify(off));
+  check('downloading without offline is unchanged (a Wi-Fi block does not hide Connecting)', model.torrentStatus(t('DOWNLOADING'), '—', { blocks: [B('wifi_only')] }).lead === 'در حال اتصال به همتاها');
+  check('queued torrent says how many run at a time', model.torrentStatus(t('QUEUED'), '—', { queueLimit: 3 }).lead === 'در صف · ۳ دانلود هم‌زمان', model.torrentStatus(t('QUEUED'), '—', { queueLimit: 3 }).lead);
+  check('queued without a limit says Queued', model.torrentStatus(t('QUEUED'), '—').lead === 'در صف');
 
   // 7. One copy: card, detail and link cards agree.
   for (const k of ['wifi_only', 'battery', 'charging_only', 'schedule', 'network_unvalidated', 'vpn_required', 'fgs_timeout']) {
@@ -127,10 +127,10 @@ async function main() {
     const link = copy.downloadStatus({ id: 'd', name: 'd', state: 'paused', pausedBy: k, size: 1000, downloaded: 0, downBps: 0, eta: -1 });
     check(`link line for ${k} is the table's short`, link.lead === short, link.lead);
   }
-  check('charging never reads "Paused to save battery"', !/save battery/i.test(read('components/detail/torrentLabels.ts')) && R.reasonFor('charging_only').short === 'Waiting for the charger');
+  check('charging never reads "Paused to save battery"', !/برای ذخیرهٔ باتری/.test(read('components/detail/torrentLabels.ts')) && R.reasonFor('charging_only').short === 'منتظر شارژر است');
   check('detail label reads the table', /reasonFor/.test(read('components/detail/torrentLabels.ts')) && /utils\/blocks\/reasons/.test(read('components/detail/torrentLabels.ts')));
-  check('offline link says No internet connection', copy.downloadStatus({ id: 'd', name: 'd', state: 'paused', pausedBy: 'offline', size: 1, downloaded: 0, downBps: 0, eta: -1 }).lead === 'No internet connection');
-  check('queued link says how many run at a time', copy.downloadStatus({ id: 'd', name: 'd', state: 'queued', size: 1, downloaded: 0, downBps: 0, eta: -1 }, undefined, { queueLimit: 3 }).lead === 'Queued · 3 at a time');
+  check('offline link says No internet connection', copy.downloadStatus({ id: 'd', name: 'd', state: 'paused', pausedBy: 'offline', size: 1, downloaded: 0, downBps: 0, eta: -1 }).lead === 'اتصال اینترنت نیست');
+  check('queued link says how many run at a time', copy.downloadStatus({ id: 'd', name: 'd', state: 'queued', size: 1, downloaded: 0, downBps: 0, eta: -1 }, undefined, { queueLimit: 3 }).lead === 'در صف · ۳ دانلود هم‌زمان');
 
   // 8. Actions follow the override table.
   const kinds = (by, c) => model.torrentCardAction(t('PAUSED', by), c)?.kind ?? null;
@@ -165,7 +165,7 @@ async function main() {
   check('Transfers tab shows the block banner', /<BlockBanner/.test(idx));
   check('Transfers tab has one banner for holds (low space merged in)', !/<Banner[^>]*lowSpace/.test(idx) && !/title=\{lowSpace\.title\}/.test(idx));
   const why = read('components/transfers/WhyHeld.tsx');
-  check('"Why it\'s paused" lists reasons, each with its setting button', /Why it's paused/.test(why) && /reasonsForItem/.test(why) && /router\.push/.test(why));
+  check('"Why it\'s paused" lists reasons, each with its setting button', /چرا متوقف شده است/.test(why) && /reasonsForItem/.test(why) && /router\.push/.test(why));
   check('torrent detail shows "Why it\'s paused"', /<WhyHeld/.test(read('app/torrent/[id].tsx')));
   const sheet = read('app/download/[id].tsx');
   check('link detail shows "Why it\'s paused"', /<WhyHeld/.test(sheet));

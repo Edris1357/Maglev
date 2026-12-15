@@ -52,7 +52,7 @@ fn invalid(message: &str) -> EngineError {
 
 /// Reads `[{"index":0,"priority":"first"}, ...]`.
 pub fn parse_priorities(json: &str) -> Result<Vec<FilePriorityEntry>, EngineError> {
-    serde_json::from_str(json).map_err(|_| invalid("The file choices couldn't be read"))
+    serde_json::from_str(json).map_err(|_| invalid("انتخاب‌های فایل خوانده نشد"))
 }
 
 /// The download order for a set of `first` files: those first (by index), then every other
@@ -87,10 +87,10 @@ pub fn plan_priorities(
     for e in entries {
         let idx = e.index as usize;
         if !valid_set.contains(&idx) {
-            return Err(invalid("One of those files isn't in the torrent"));
+            return Err(invalid("یکی از آن فایل‌ها در تورنت نیست"));
         }
         if chosen.insert(idx, e.priority).is_some() {
-            return Err(invalid("A file was listed twice"));
+            return Err(invalid("فایلی دو بار فهرست شده بود"));
         }
     }
     let priority_of = |i: usize| chosen.get(&i).copied().unwrap_or(FilePriority::Normal);
@@ -101,7 +101,7 @@ pub fn plan_priorities(
         .filter(|i| priority_of(*i) != FilePriority::Skip)
         .collect();
     if included.is_empty() {
-        return Err(invalid("Pick at least one file to download"));
+        return Err(invalid("دست‌کم یک فایل برای دانلود انتخاب کنید"));
     }
     let mut first: Vec<u32> = valid
         .iter()
@@ -153,14 +153,14 @@ pub fn include_set_changed(
 /// stays with nothing selected and the user can tick a file again later.
 pub fn plan_removal(indices: &[u32], valid: &[usize]) -> Result<HashSet<usize>, EngineError> {
     if indices.is_empty() {
-        return Err(invalid("Pick at least one file to remove"));
+        return Err(invalid("دست‌کم یک فایل برای حذف انتخاب کنید"));
     }
     let valid_set: HashSet<usize> = valid.iter().copied().collect();
     let mut remove: HashSet<usize> = HashSet::with_capacity(indices.len());
     for i in indices {
         let idx = *i as usize;
         if !valid_set.contains(&idx) {
-            return Err(invalid("One of those files isn't in the torrent"));
+            return Err(invalid("یکی از آن فایل‌ها در تورنت نیست"));
         }
         remove.insert(idx);
     }

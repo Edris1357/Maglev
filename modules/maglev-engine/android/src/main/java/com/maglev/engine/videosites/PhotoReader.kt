@@ -129,7 +129,7 @@ object PhotoReader {
         }
         if (images.length() == 0) return null
         val out = JSONObject()
-            .put("title", title.trim().ifEmpty { "Post on $site" })
+            .put("title", title.trim().ifEmpty { "پست در $site" })
             .put("extractor_key", site)
             .put("webpage_url", page)
             .put("formats", JSONArray())
@@ -292,7 +292,7 @@ object PhotoReader {
             }
         }
         val user = t.optJSONObject("user")?.optString("screen_name", "") ?: ""
-        val title = titleOf(t.optString("text", ""), if (user.isNotEmpty()) "Post by @$user" else "Post on X")
+        val title = titleOf(t.optString("text", ""), if (user.isNotEmpty()) "پست از @$user" else "پست در X")
         return answer("X", title, url, items)
     }
 
@@ -337,7 +337,7 @@ object PhotoReader {
         }
         val handle = post.optJSONObject("author")?.optString("handle", "") ?: ""
         val text = post.optJSONObject("record")?.optString("text", "")
-        return answer("Bluesky", titleOf(text, if (handle.isNotEmpty()) "Post by @$handle" else "Post on Bluesky"), url, items)
+        return answer("Bluesky", titleOf(text, if (handle.isNotEmpty()) "پست از @$handle" else "پست در Bluesky"), url, items)
     }
 
     /** The author's server (`AtprotoPersonalDataServer` in the DID document), https only, or null. */
@@ -425,7 +425,7 @@ object PhotoReader {
         if (isVideoPage(html)) return null
         // A post's pictures are its photos; the blog's avatar never is.
         val photos = ogImages(html).filter { !it.contains("avatar", ignoreCase = true) }.map { biggestTumblr(it) }
-        return answer("Tumblr", ogTitle(html).ifEmpty { "Post by $blog" }, url, photos.map { Item(listOf(Size(it, 0, 0))) })
+        return answer("Tumblr", ogTitle(html).ifEmpty { "پست از $blog" }, url, photos.map { Item(listOf(Size(it, 0, 0))) })
     }
 
     /** True when the page says the post is a video (`og:type` of video, or an `og:video` tag). */
@@ -446,7 +446,7 @@ object PhotoReader {
         val o = JSONObject(body)
         if (o.optString("type") != "photo") return null
         val link = o.optString("url")
-        return answer("Flickr", o.optString("title").ifEmpty { "Photo on Flickr" }, url, listOf(Item(listOf(Size(link, o.optInt("width"), o.optInt("height"))))))
+        return answer("Flickr", o.optString("title").ifEmpty { "عکس در Flickr" }, url, listOf(Item(listOf(Size(link, o.optInt("width"), o.optInt("height"))))))
     }
 
     // endregion

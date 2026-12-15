@@ -15,11 +15,11 @@ impl Downloads {
         // The sound of a stream is taken out of its one saved track, so a stream may extract. Two plain files may not:
         // they are joined, which is a different post-step.
         if opts.extract_audio && two_files.is_some() {
-            return Err(EngineError::new(ErrorCode::InvalidArgument, "Those download options aren't valid"));
+            return Err(EngineError::new(ErrorCode::InvalidArgument, "آن گزینه‌های دانلود معتبر نیستند"));
         }
         if let Some(p) = two_files.as_ref() {
             if opts.stream.is_some() {
-                return Err(EngineError::new(ErrorCode::InvalidArgument, "Those download options aren't valid"));
+                return Err(EngineError::new(ErrorCode::InvalidArgument, "آن گزینه‌های دانلود معتبر نیستند"));
             }
             parse_http_url(&p.audio.url)?;
             opts.stream = Some(StreamSpec { kind: StreamKind::Parts, variant_id: "parts".to_string(), audio_id: None });
@@ -47,7 +47,7 @@ impl Downloads {
         if let (Some(v), Some(n), false) = (opts.video.as_ref(), requested_name.as_deref(), should_sort) {
             if v.skip_existing && final_path(Path::new(&folder), n).is_file() {
                 let mut e = EngineError::duplicate(String::new());
-                e.message = "Already here".to_string();
+                e.message = "از قبل اینجاست".to_string();
                 return Err(e);
             }
         }
@@ -68,7 +68,7 @@ impl Downloads {
                     && r.audio_convert.as_ref().map(|c| c.format.as_str()) == opts.audio_format.as_deref().filter(|_| convert_ext.is_some())
             }) {
                 let mut e = EngineError::duplicate(existing.id.clone());
-                e.message = "This link is already in your downloads".to_string();
+                e.message = "این لینک از قبل در دانلودهای شماست".to_string();
                 return Err(e);
             }
             let id = self.new_id(&inner);
@@ -241,7 +241,7 @@ impl Downloads {
             return self.redownload(id);
         }
         let State::Error(e) = s else {
-            return Err(EngineError::new(ErrorCode::InvalidState, "Only a failed download can be retried"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "فقط دانلود ناموفق دوباره تلاش می‌شود"));
         };
         // A failed join runs the join again; nothing is fetched.
         if e == DlError::MuxFailed {
@@ -284,7 +284,7 @@ impl Downloads {
             .update(id, |r, _| !r.name.is_empty() && final_path(Path::new(&r.folder), &r.name).exists())
             .ok_or_else(EngineError::not_found)?;
         if present {
-            return Err(EngineError::new(ErrorCode::InvalidState, "The file is still there"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "فایل هنوز آنجاست"));
         }
         self.update(id, |rec, live| {
             delete_partial(rec);
@@ -331,7 +331,7 @@ impl Downloads {
             (!finished).then_some(Event::Remove { delete_files: true })
         });
         if finished {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This download has finished"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "این دانلود تمام شده است"));
         }
         done.map(|_| ()).ok_or_else(EngineError::not_found)
     }
@@ -343,7 +343,7 @@ impl Downloads {
             down_limit_bps: Option<u64>,
         }
         let l: L = serde_json::from_str(json)
-            .map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "Those limits aren't valid"))?;
+            .map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "آن محدودیت‌ها معتبر نیستند"))?;
         let v = l.down_limit_bps.unwrap_or(0);
         self.update(id, |rec, _| rec.down_limit_bps = v).ok_or_else(EngineError::not_found)?;
         self.save();
@@ -391,14 +391,14 @@ impl Downloads {
         let paused = matches!(state, State::Paused(_));
         if state != State::NeedsLink && !paused {
             let msg = if matches!(state, State::Downloading | State::Queued | State::Resolving) {
-                "Pause the download first, then give it a new link"
+                "اول دانلود را متوقف کنید، بعد لینک تازه‌ای به آن بدهید"
             } else {
-                "This download doesn't need a new link"
+                "این دانلود لینک تازه لازم ندارد"
             };
             return Err(EngineError::new(ErrorCode::InvalidState, msg));
         }
         if opts.restart && !paused {
-            return Err(EngineError::new(ErrorCode::InvalidState, "Only a paused download can start over with a new link"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "فقط دانلود متوقف‌شده با لینک تازه از اول شروع می‌شود"));
         }
         if self.network_blocked() {
             return Err(EngineError::new(ErrorCode::Blocked, BLOCKED_MSG));
@@ -406,7 +406,7 @@ impl Downloads {
         if is_stream {
             // A stream's segment list can't be compared while paused; it takes a new link when it needs one.
             if paused {
-                return Err(EngineError::new(ErrorCode::InvalidState, "A video stream takes a new link only when it needs one"));
+                return Err(EngineError::new(ErrorCode::InvalidState, "پخش ویدیویی فقط وقتی لازم دارد لینک تازه می‌گیرد"));
             }
             return self.refresh_stream_url(id, clean, auth, opts).await;
         }

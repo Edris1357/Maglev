@@ -24,7 +24,7 @@ export function useStatusOpts(
   const [, tick] = useState(0);
   const now = Date.now();
   const quiet = quietMs(feedFlow(id, { downloading, speedBytes }, now), now);
-  // Wake once the quiet run reaches QUIET_MS, so "Downloading" turns into "Waiting for peers" with no new telemetry.
+  // Wake once the quiet run reaches QUIET_MS, so "در حال دانلود" turns into "در انتظار همتاها" with no new telemetry.
   const quietWake = downloading && speedBytes <= 0 && quiet < QUIET_MS ? QUIET_MS - quiet + 20 : 0;
   useEffect(() => {
     if (quietWake <= 0) return undefined;

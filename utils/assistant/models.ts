@@ -7,6 +7,7 @@
  *
  * Pure TypeScript: no React, no expo. fetch, the key-value store and the clock are injected so Node tests run it.
  */
+import { faDigits } from '../faDigits.ts';
 import { presetById, type PresetId } from '../prefs/assistant.ts';
 
 export const OPENROUTER_MODELS_URL = 'https://openrouter.ai/api/v1/models';
@@ -22,9 +23,9 @@ export interface ModelEntry {
 }
 
 /** The router that picks any free model. Always the first option. */
-export const AUTO_MODEL: ModelEntry & { name: 'Auto (any free model)' } = {
+export const AUTO_MODEL: ModelEntry & { name: 'خودکار (هر مدل رایگان)' } = {
   id: 'openrouter/free',
-  name: 'Auto (any free model)',
+  name: 'خودکار (هر مدل رایگان)',
   contextLength: null,
 };
 
@@ -94,7 +95,7 @@ export function paidToolModels(all: Parsed[]): ModelEntry[] {
 export function contextLabel(tokens: number | null | undefined): string {
   if (!tokens || tokens <= 0) return '';
   const short = tokens >= 1_000_000 ? `${Math.round((tokens / 1_000_000) * 10) / 10}M` : `${Math.round(tokens / 1000)}K`;
-  return tokens >= 200_000 ? `Long memory · ${short}` : short;
+  return tokens >= 200_000 ? `حافظهٔ بلند · ${faDigits(short)}` : faDigits(short);
 }
 
 /** "Google: Gemma 4 31B (free)" -> "Gemma 4 31B". */

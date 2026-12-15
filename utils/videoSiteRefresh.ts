@@ -54,7 +54,7 @@ export function pickSameOption(info: VideoSiteInfo, name: string, bytes?: number
     const legacy = info.options.find((o) => o.ext === 'm4a' && o.height === null) ?? null;
     const keepPlaylist = kind?.format === 'mp3' && stream !== false && Boolean(legacy?.stream);
     const source = kind && !keepPlaylist && info.audioSources?.length ? sourceOfName(info.audioSources, kind.codec, bytes) : null;
-    if (kind && source) return audioOptionFor(info, source, audioSaveOf(source, kind.format, 'variable'), 'Audio only');
+    if (kind && source) return audioOptionFor(info, source, audioSaveOf(source, kind.format, 'variable'), 'فقط صدا');
     return legacy;
   }
   // An HDR download is refreshed to its HDR row only: a silent drop to SDR would save a different file under the same name.

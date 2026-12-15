@@ -189,7 +189,7 @@ export function reduceOpenSubtitles(state: OpenSubtitlesState, event: OpenSubtit
         allowance: 'unknown',
         remaining: null,
         resetAt: null,
-        lastError: event.error ?? "OpenSubtitles didn't accept this key.",
+        lastError: event.error ?? "OpenSubtitles این کلید را قبول نکرد.",
       };
 
     case 'KEY_CHECK_NET_ERROR':

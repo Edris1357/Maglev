@@ -587,12 +587,12 @@ fn session_start_error(raw: &str) -> EngineError {
     if is_addr_in_use(raw) {
         EngineError::new(
             ErrorCode::EngineUnavailable,
-            "The connection port is already in use. Pick another port in Settings.",
+            "درگاه اتصال از قبل در حال استفاده است. در تنظیمات درگاه دیگری انتخاب کنید.",
         )
     } else {
         EngineError::new(
             ErrorCode::EngineUnavailable,
-            "The download engine couldn't start",
+            "موتور دانلود شروع نشد",
         )
     }
 }
@@ -607,7 +607,8 @@ fn free_port_config(cfg: &NativeConfig) -> NativeConfig {
 /// Shown when the saved port is busy and the engine picked a free one (issue #76).
 fn busy_port_warning(port: u16) -> String {
     format!(
-        "Port {port} is used by another app, so Maglev picked a free port for now. Change it in Settings > Network > Incoming port if you need a fixed one."
+        "درگاه {} را برنامهٔ دیگری به کار می‌برد، پس دانلودر ادریس فعلاً درگاه آزادی برگزید. اگر درگاه ثابت لازم دارید در تنظیمات ‹ شبکه ‹ درگاه ورودی تغییرش دهید.",
+        crate::error::fa_digits(port)
     )
 }
 
@@ -856,7 +857,7 @@ fn picked_dir(dir: &str) -> Result<PathBuf, EngineError> {
     let d = dir.trim();
     let p = PathBuf::from(d);
     if d.is_empty() || !p.is_absolute() {
-        return Err(EngineError::new(ErrorCode::InvalidArgument, "Pick a folder"));
+        return Err(EngineError::new(ErrorCode::InvalidArgument, "پوشه‌ای انتخاب کنید"));
     }
     Ok(p)
 }
@@ -865,7 +866,7 @@ fn picked_dir(dir: &str) -> Result<PathBuf, EngineError> {
 fn foreign_folder_error() -> EngineError {
     EngineError::new(
         ErrorCode::Permission,
-        "Files from an earlier install are in that folder. Maglev can't write to them.",
+        "فایل‌های نصب قبلی در آن پوشه‌اند. دانلودر ادریس روی آن‌ها نمی‌نویسد.",
     )
 }
 
@@ -873,7 +874,7 @@ fn foreign_folder_error() -> EngineError {
 /// `.torrent`. "Included" is worked out as `add_resolved` does: per-file choices win over `only_files`, so files
 /// the user skipped are never counted (they are never opened, so they can't make a folder unusable).
 fn torrent_files(bytes: &[u8], pending: &PendingAdd) -> Result<(String, usize, Vec<(String, u64)>), EngineError> {
-    let bad = || EngineError::internal("This torrent's info couldn't be read. Remove it and add it again.");
+    let bad = || EngineError::internal("اطلاعات این تورنت خوانده نشد. حذفش کنید و دوباره اضافه‌اش کنید.");
     let t = librqbit::torrent_from_bytes(bytes).map_err(|_| bad())?;
     let info = t.info.data.validate().map_err(|_| bad())?;
     let name = info.name().map(|n| n.into_owned()).unwrap_or_default();
@@ -921,7 +922,7 @@ fn mismatch_of(m: &TorrentMeta) -> Vec<u32> {
 fn longer_folder_error() -> EngineError {
     EngineError::new(
         ErrorCode::Permission,
-        "A file with the same name is in that folder and is bigger than this one. Pick another folder.",
+        "فایلی با همین نام در آن پوشه هست و از این بزرگ‌تر است. پوشهٔ دیگری انتخاب کنید.",
     )
 }
 
@@ -941,7 +942,7 @@ impl MaglevEngine {
         std::fs::create_dir_all(&session_dir).map_err(|_| {
             EngineError::new(
                 ErrorCode::EngineUnavailable,
-                "Maglev can't use its data folder",
+                "دانلودر ادریس از پوشهٔ داده‌اش استفاده نمی‌کند",
             )
         })?;
         // The default folder may be unavailable (permission not granted yet); torrents carry their own folder.
@@ -969,7 +970,7 @@ impl MaglevEngine {
                 Err(e) => {
                     // A bad config must never leave the engine unavailable.
                     config_warning = Some(format!(
-                        "{}. Using your last saved settings instead.",
+                        "{}. به‌جای آن از آخرین تنظیمات ذخیره‌شده‌تان استفاده می‌شود.",
                         e.message.trim_end_matches('.')
                     ));
                     meta.data.config.clone().unwrap_or_default()
@@ -1017,7 +1018,7 @@ impl MaglevEngine {
             .map_err(|_| {
                 EngineError::new(
                     ErrorCode::EngineUnavailable,
-                    "The download engine couldn't start",
+                    "موتور دانلود شروع نشد",
                 )
             })?;
         let handle = runtime.handle().clone();
@@ -1079,7 +1080,7 @@ impl MaglevEngine {
             .map_err(|_| {
                 EngineError::new(
                     ErrorCode::EngineUnavailable,
-                    "The video streaming helper couldn't start",
+                    "یاور پخش ویدیو شروع نشد",
                 )
             })?;
 
@@ -1096,7 +1097,7 @@ impl MaglevEngine {
 
         let debrid_host = Arc::new(EngineHost::new(downloads.clone()));
         let debrid_client = Arc::new(DebridClient::new(Arc::new(ReqwestTransport::new().map_err(|_| {
-            EngineError::new(ErrorCode::EngineUnavailable, "The download engine couldn't start")
+            EngineError::new(ErrorCode::EngineUnavailable, "موتور دانلود شروع نشد")
         })?)));
         let debrid = DebridJobs::load(
             &session_dir,
@@ -1176,7 +1177,7 @@ impl MaglevEngine {
         }
         self.handle
             .block_on(async { tokio::time::timeout(limit, fut).await })
-            .map_err(|_| EngineError::internal("That took too long. Try again."))
+            .map_err(|_| EngineError::internal("زیادی طول کشید. دوباره تلاش کنید."))
     }
 
     fn handles(&self) -> Vec<Handle20> {

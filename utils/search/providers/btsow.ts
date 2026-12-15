@@ -14,7 +14,7 @@ function cleanName(s: string): string {
 /** Parses the JSON from POST /bts/data/api/search. A DHT index: every row has an info hash and no counts. */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
-  if (!json || typeof json !== 'object' || !Array.isArray(json.data)) throw new ProviderError('parse', 'Unexpected response');
+  if (!json || typeof json !== 'object' || !Array.isArray(json.data)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const out: SearchResult[] = [];
   for (const row of json.data) {
@@ -43,7 +43,7 @@ export const btsow: SearchProvider = {
   mirrors: ['https://btsow.live'],
   categories: ['other'],
   nsfw: false,
-  unsafeReason: 'A search over the public DHT. Nobody checks what gets listed, so fake and harmful files turn up. Check the name and size before opening anything.',
+  unsafeReason: 'جست‌وجو در DHT عمومی است. کسی فهرست را بررسی نمی‌کند، پس فایل‌های جعلی و زیان‌بار پیدا می‌شوند. پیش از باز کردن هر چیز نام و حجم را بررسی کنید.',
   enabledByDefault: false,
   method: 'json',
   canPage: false,

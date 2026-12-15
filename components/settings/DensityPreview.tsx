@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { TelemetryDensity } from 'maglev-engine';
 import { useTheme } from '../../context/ThemeContext';
@@ -89,7 +89,7 @@ export function DensityPreview({ kind, density }: { kind: PreviewKind; density: 
           ]}
         >
           <View style={s.header}>
-            <PixelIcon name="back" size={24} color={colors.text} />
+            <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}><PixelIcon name="back" size={24} color={colors.text} /></View>
             <Text style={s.name} numberOfLines={1}>
               {link ? 'ubuntu-24.04.1.iso' : 'Sintel'}
             </Text>
@@ -97,19 +97,19 @@ export function DensityPreview({ kind, density }: { kind: PreviewKind; density: 
           </View>
           <View style={s.body}>
             {link ? (
-              <ProgressCard badge={<ProgressBadge label="Downloading" tint={colors.download} />} percent={`${Math.round(LINK_PROGRESS * 100)}%`} progress={LINK_PROGRESS} tone="download" barLabel="Download progress">
+              <ProgressCard badge={<ProgressBadge label="در حال دانلود" tint={colors.download} />} percent={`${Math.round(LINK_PROGRESS * 100)}%`} progress={LINK_PROGRESS} tone="download" barLabel="پیشرفت دانلود">
                 {compact ? <CompactLine down={LINK_SAMPLE.downBps} etaSecs={LINK_SAMPLE.eta} /> : null}
               </ProgressCard>
             ) : (
-              <ProgressCard badge={<StateBadge state="DOWNLOADING" />} percent={formatProgressPercent(TORRENT_PROGRESS)} progress={TORRENT_PROGRESS} tone="download" barLabel="Download progress">
+              <ProgressCard badge={<StateBadge state="DOWNLOADING" />} percent={formatProgressPercent(TORRENT_PROGRESS)} progress={TORRENT_PROGRESS} tone="download" barLabel="پیشرفت دانلود">
                 {compact ? <CompactLine down={TORRENT_SAMPLE.downBps} up={TORRENT_SAMPLE.upBps} etaSecs={TORRENT_SAMPLE.etaSecs} /> : null}
               </ProgressCard>
             )}
             <View style={s.block}>
-              <Button label="Open folder" icon="folder" variant="secondary" fullWidth onPress={noop} />
+              <Button label="باز کردن پوشه" icon="folder" variant="secondary" fullWidth onPress={noop} />
             </View>
             {!compact ? <View style={s.block}>{link ? <DownloadStats download={LINK_SAMPLE} /> : <TorrentStats {...TORRENT_SAMPLE} />}</View> : null}
-            <ListRow title="Saved to" value={link ? 'Download/Maglev' : 'Download/Maglev/Sintel'} icon="folder" />
+            <ListRow title="ذخیره‌شده در" value={link ? 'Download/Maglev' : 'Download/Maglev/Sintel'} icon="folder" />
           </View>
         </View>
       ) : null}

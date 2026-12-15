@@ -11,7 +11,7 @@ fn address_in_use_is_detected_case_insensitively() {
 fn busy_port_warning_matches_the_contract() {
     assert_eq!(
         busy_port_warning(6881),
-        "Port 6881 is used by another app, so Maglev picked a free port for now. Change it in Settings > Network > Incoming port if you need a fixed one."
+        "درگاه ۶۸۸۱ را برنامهٔ دیگری به کار می‌برد، پس دانلودر ادریس فعلاً درگاه آزادی برگزید. اگر درگاه ثابت لازم دارید در تنظیمات ‹ شبکه ‹ درگاه ورودی تغییرش دهید."
     );
 }
 
@@ -673,7 +673,7 @@ fn a_name_with_spaces_is_written_where_it_was_checked() {
     let added = engine.add_torrent(&upath.to_string_lossy(), &serde_json::json!({ "sort": false }).to_string()).unwrap();
     assert!(added.needs_choice.is_none());
     let h = wait_added(&engine, MaglevEngine::parse_id(&added.id).unwrap().1).expect("added");
-    assert_eq!(h.output_folder(), dl.join("Unnamed torrent").as_path());
+    assert_eq!(h.output_folder(), dl.join("تورنت بی‌نام").as_path());
     let _ = engine.shutdown();
     let _ = std::fs::remove_dir_all(&base);
 }
@@ -704,7 +704,7 @@ fn a_second_folder_answer_says_the_torrent_already_has_one() {
         .insert(&id, TorrentMeta { added_at: now_secs(), pending: Some(pending), ..Default::default() });
     let err = engine.resolve_files(&id, "folder", "[]", &base.to_string_lossy()).unwrap_err();
     assert_eq!(err.code, ErrorCode::InvalidState);
-    assert_eq!(err.message, "This torrent already has a folder.");
+    assert_eq!(err.message, "این تورنت از قبل پوشه دارد.");
     let _ = engine.shutdown();
     let _ = std::fs::remove_dir_all(&base);
 }

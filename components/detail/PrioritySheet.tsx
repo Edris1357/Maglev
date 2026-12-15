@@ -20,12 +20,12 @@ interface Props {
   skipBytes?: number;
   /** Free space on the download volume in bytes, from getFreeSpace(). Omit when unknown. */
   freeBytes?: number;
-  /** Shows a danger "Remove file" row below the cards (single file only). The caller confirms. */
+  /** Shows a danger "حذف فایل" row below the cards (single file only). The caller confirms. */
   onRemove?: () => void;
 }
 
 /**
- * Option-card sheet for file priority. "Download first" reorders downloading; it
+ * Option-card sheet for file priority. "دانلود اول" reorders downloading; it
  * does not change bandwidth, so the copy never says "faster".
  */
 export function PrioritySheet({ visible, onClose, title, subtitle, current, onSelect, error, skipBytes, freeBytes, onRemove }: Props) {
@@ -34,38 +34,38 @@ export function PrioritySheet({ visible, onClose, title, subtitle, current, onSe
   const hasSize = typeof skipBytes === 'number' && Number.isFinite(skipBytes) && skipBytes > 0;
   const hasFree = typeof freeBytes === 'number' && Number.isFinite(freeBytes) && freeBytes >= 0;
   const skipDesc = !hasSize
-    ? 'Not downloaded.'
+    ? 'دانلود نشده است.'
     : hasFree
-      ? `Not downloaded. Saves ${formatBytes(skipBytes as number)}, leaves ${formatBytes(freeBytes as number)} free.`
-      : `Not downloaded. Saves ${formatBytes(skipBytes as number)}.`;
+      ? `دانلود نشده است. ${formatBytes(skipBytes as number)} ذخیره می‌شود، ${formatBytes(freeBytes as number)} آزاد می‌ماند.`
+      : `دانلود نشده است. ${formatBytes(skipBytes as number)} ذخیره می‌شود.`;
 
   return (
     <Sheet visible={visible} onClose={onClose} title={title} subtitle={subtitle}>
       {error ? <Banner tone="warning" title={error} /> : null}
       <View style={styles.cards} accessibilityRole="radiogroup">
         <RadioCard
-          title="Download first"
-          description="Fetched before the other files. Same speed, earlier turn."
+          title="دانلود اول"
+          description="پیش از فایل‌های دیگر گرفته می‌شود. سرعت یکسان، نوبت زودتر."
           icon="priority-first"
           iconColor={colors.accentText}
           titleAccessory={
             <View style={styles.chip}>
               <PixelIcon name="priority-first" size={16} color={colors.firstFg} />
-              <Text style={styles.chipText}>First</Text>
+              <Text style={styles.chipText}>اول</Text>
             </View>
           }
           selected={current === 'first'}
           onPress={() => onSelect('first')}
         />
         <RadioCard
-          title="Normal"
-          description="In torrent order with the rest."
+          title="عادی"
+          description="به ترتیب تورنت با بقیه."
           icon="file"
           selected={current === 'normal'}
           onPress={() => onSelect('normal')}
         />
         <RadioCard
-          title="Skip"
+          title="ردکردن"
           description={skipDesc}
           icon="file"
           iconColor={colors.textFaint}
@@ -76,10 +76,10 @@ export function PrioritySheet({ visible, onClose, title, subtitle, current, onSe
       </View>
       {onRemove ? (
         <View style={styles.remove}>
-          <Button label="Remove file" icon="trash" variant="danger" fullWidth onPress={onRemove} />
+          <Button label="حذف فایل" icon="trash" variant="danger" fullWidth onPress={onRemove} />
         </View>
       ) : null}
-      <Text style={styles.foot}>Changes apply at once. You can change it again any time.</Text>
+      <Text style={styles.foot}>تغییرها فوری اعمال می‌شوند. هر وقت می‌توانید دوباره تغییر دهید.</Text>
     </Sheet>
   );
 }

@@ -33,9 +33,9 @@ export interface AssistantChatViewProps {
 }
 
 const GATE_LINE: Record<Exclude<ChatGate, 'ready'>, string> = {
-  noKey: 'Add an API key in Settings → Assistant.',
-  disabled: 'The Assistant is turned off. Turn it on in Settings → Assistant.',
-  notAccepted: 'Read and accept the Assistant notice in Settings → Assistant to start.',
+  noKey: 'در تنظیمات ← دستیار یک کلید API اضافه کنید.',
+  disabled: 'دستیار خاموش است. آن را در تنظیمات ← دستیار روشن کنید.',
+  notAccepted: 'برای شروع، اطلاعیهٔ دستیار را در تنظیمات ← دستیار بخوانید و بپذیرید.',
 };
 
 /** The chat screen. Renders an AssistantChat and calls its methods; never talks to the model, the engine or search. */
@@ -135,7 +135,7 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
         onPress={() => setCapsOpen(true)}
         style={styles.iconBtn}
         accessibilityRole="button"
-        accessibilityLabel="What the Assistant can do"
+        accessibilityLabel="دستیار چه کاری می‌تواند بکند"
       >
         <PixelIcon name="about" size={20} color={colors.textMuted} />
       </Pressable>
@@ -144,9 +144,9 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
           onPress={() => setConfirmClear(true)}
           style={styles.clear}
           accessibilityRole="button"
-          accessibilityLabel="Clear chat"
+          accessibilityLabel="پاک کردن گفت‌وگو"
         >
-          <Text style={styles.clearText}>Clear</Text>
+          <Text style={styles.clearText}>پاک کردن</Text>
         </Pressable>
       ) : null}
     </View>
@@ -162,17 +162,17 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
       <EmptyBlock
         icon="assistant"
         title={gateLine}
-        primary={{ label: 'Open settings', onPress: onOpenSettings }}
+        primary={{ label: 'باز کردن تنظیمات', onPress: onOpenSettings }}
       />
     );
   } else if (items.length === 0) {
     body = (
       <ScrollView contentContainerStyle={styles.empty} keyboardShouldPersistTaps="handled">
         <Suggestions onPick={send} />
-        <Text style={styles.privacy}>Your messages and the names of your downloads go to {chat.providerName}.</Text>
-        <Text style={styles.privacy}>This chat is saved on your phone until you tap Clear.</Text>
+        <Text style={styles.privacy}>پیام‌های شما و نام دانلودهایتان به {chat.providerName} می‌روند.</Text>
+        <Text style={styles.privacy}>این گفت‌وگو روی گوشی شما ذخیره می‌شود تا وقتی «پاک کردن» را بزنید.</Text>
         <View style={styles.link}>
-          <Button label="What can it do?" variant="ghost" onPress={() => setCapsOpen(true)} />
+          <Button label="چه کاری می‌تواند بکند؟" variant="ghost" onPress={() => setCapsOpen(true)} />
         </View>
       </ScrollView>
     );
@@ -195,7 +195,7 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
   }
 
   return (
-    <Screen title="ASSISTANT" actions={clearAction}>
+    <Screen title="دستیار" actions={clearAction}>
       <View ref={kb.ref} style={[styles.fill, { paddingBottom: kb.inset }]} collapsable={false}>
         {body}
         {ready ? (
@@ -210,14 +210,14 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
         ) : items.length > 0 ? (
           <View style={styles.gate}>
             <Text style={styles.gateText}>{gateLine}</Text>
-            <Button label="Open settings" variant="secondary" onPress={onOpenSettings} />
+            <Button label="باز کردن تنظیمات" variant="secondary" onPress={onOpenSettings} />
           </View>
         ) : null}
       </View>
-      <Sheet visible={confirmClear} onClose={() => setConfirmClear(false)} title="Clear this chat?" subtitle="Messages and cards go. Downloads stay.">
+      <Sheet visible={confirmClear} onClose={() => setConfirmClear(false)} title="این گفت‌وگو پاک شود؟" subtitle="پیام‌ها و کارت‌ها می‌روند. دانلودها می‌مانند.">
         <View style={styles.sheetActions}>
           <Button
-            label="Clear"
+            label="پاک کردن"
             variant="danger"
             fullWidth
             onPress={() => {
@@ -225,7 +225,7 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
               chat.clear();
             }}
           />
-          <Button label="Cancel" variant="secondary" fullWidth onPress={() => setConfirmClear(false)} />
+          <Button label="لغو" variant="secondary" fullWidth onPress={() => setConfirmClear(false)} />
         </View>
       </Sheet>
       <CapabilitiesSheet visible={capsOpen} onClose={closeCaps} modelName={chat.modelName} providerName={chat.providerName} />

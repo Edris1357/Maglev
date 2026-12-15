@@ -63,7 +63,7 @@ interface DebridView {
 }
 
 const RESOLVE_TIMEOUT_MS = 60_000;
-const INVALID_TEXT = "That isn't a link, magnet link or torrent file.";
+const INVALID_TEXT = "این لینک، لینک مگنت یا فایل تورنت نیست.";
 /** Android hands VIEW intents over as file:// or content:// URIs; Kotlin reads both. */
 const LOCAL_SOURCE = /^(file|content):\/\//i;
 /** The same file with its scheme stripped on the way in: an absolute path ending in .torrent. */
@@ -467,7 +467,7 @@ export default function AddTorrentScreen() {
         return;
       }
       // A plain web link (not a .torrent) is a download from a link: hand it to that flow. The marker lets that
-      // screen run Get info at once, so the user doesn't tap it twice (an outside edrisdownloader:// link can't send it).
+      // screen run گرفتن اطلاعات at once, so the user doesn't tap it twice (an outside edrisdownloader:// link can't send it).
       if (isDownloadLink(input)) {
         router.replace({ pathname: '/add-download', params: { url: input, from: 'add-torrent' } });
         return;
@@ -586,7 +586,7 @@ export default function AddTorrentScreen() {
     }
   };
 
-  // Two or more different links in the field turn Get info into Review. One link keeps today's flow.
+  // Two or more different links in the field turn گرفتن اطلاعات into Review. One link keeps today's flow.
   const deferredText = useDeferredValue(text);
   const [fileNote, setFileNote] = useState<string | null>(null);
   const found = useMemo(() => (deferredText.length > MAX_TEXT_BYTES ? [] : extractLinks(deferredText)), [deferredText]);
@@ -1042,11 +1042,11 @@ export default function AddTorrentScreen() {
       <View style={styles.footer}>
         <View style={styles.destRow}>
           <View style={styles.destText}>
-            <Text style={styles.meta}>Save to</Text>
-            <Text style={styles.dest} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`Save to ${savePreview.destination}`}>{savePreview.destination}</Text>
+            <Text style={styles.meta}>ذخیره در</Text>
+            <Text style={styles.dest} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`ذخیره در ${savePreview.destination}`}>{savePreview.destination}</Text>
             {savePreview.note ? <Text style={styles.meta}>{savePreview.note}</Text> : null}
           </View>
-          <Button label="Change" variant="secondary" disabled={adding} onPress={handleChangeFolder} />
+          <Button label="تغییر" variant="secondary" disabled={adding} onPress={handleChangeFolder} />
         </View>
         {canSaveRaw ? <Button label={torrentLinkCopy.saveFile} icon="download" variant="secondary" fullWidth loading={savingRaw} disabled={adding} onPress={() => void saveRawTorrent()} /> : null}
         {subs.show && !debridOn ? <SubtitlesAutoRow on={subs.on} onChange={subs.setOn} disabled={adding} /> : null}
@@ -1064,7 +1064,7 @@ export default function AddTorrentScreen() {
     );
 
     return (
-      <Screen title="Add torrent" onBack={close}>
+      <Screen title="افزودن تورنت" onBack={close}>
         <View ref={kbRef} style={{ flex: 1, paddingBottom: kbInset }}>
         <FlatList
           data={visibleFiles}
@@ -1104,14 +1104,14 @@ export default function AddTorrentScreen() {
             morphed={adding}
             label={
               selected.size === 0
-                ? 'Select a file to start'
+                ? 'برای شروع فایلی انتخاب کنید'
                 : debridOn
                   ? sizesKnown
                     ? debridCopy.startDownload(formatBytes(selectedBytes))
                     : debridCopy.download
                   : doesntFit
-                    ? 'Add paused'
-                    : `Start download · ${formatBytes(selectedBytes)}`
+                    ? 'افزودن به‌صورت متوقف'
+                    : `شروع دانلود · ${formatBytes(selectedBytes)}`
             }
             disabled={selected.size === 0}
             onPress={() =>
@@ -1125,7 +1125,7 @@ export default function AddTorrentScreen() {
         <PrioritySheet
           visible={!!prioFile}
           onClose={() => setPrioIndex(null)}
-          title="File priority"
+          title="اولویت فایل"
           subtitle={prioFile?.path.split('/').pop()}
           current={prioFile ? (!selected.has(prioFile.index) ? 'skip' : firsts.has(prioFile.index) ? 'first' : 'normal') : null}
           skipBytes={prioFile?.length}
@@ -1143,10 +1143,10 @@ export default function AddTorrentScreen() {
     const waitingAccount = accounts.find((a) => a.service === view.service);
     const freePlan = view.state === 'blocked' && waitingAccount && isFreeTorBox(waitingAccount) ? debridErrorCopy('DEBRID_PLAN_NO_APPS', view.service) : null;
     return (
-      <Screen title="Add torrent" onBack={close} scroll contentStyle={styles.inputContent}>
+      <Screen title="افزودن تورنت" onBack={close} scroll contentStyle={styles.inputContent}>
         {riskyBanner}
         <Text style={styles.name} numberOfLines={3}>
-          {view.state === 'fileOnly' ? text || 'Torrent file' : magnetName(sourceRef.current)}
+          {view.state === 'fileOnly' ? text || 'فایل تورنت' : magnetName(sourceRef.current)}
         </Text>
         {choiceNode}
         {view.state === 'fileOnly' ? (
@@ -1203,7 +1203,7 @@ export default function AddTorrentScreen() {
   // ---------- Resolving ----------
   if (phase === 'resolving' || phase === 'validating') {
     return (
-      <Screen title="Add torrent" onBack={close}>
+      <Screen title="افزودن تورنت" onBack={close}>
         {riskyBanner ? <View style={styles.riskTop}>{riskyBanner}</View> : null}
         <ResolveProgress
           infoHash={isMagnetSource ? parseSource(sourceRef.current)?.infoHash ?? null : null}
@@ -1222,20 +1222,20 @@ export default function AddTorrentScreen() {
   // ---------- Terminal states with their own block ----------
   if (phase === 'duplicate') {
     return (
-      <Screen title="Add torrent" onBack={close}>
+      <Screen title="افزودن تورنت" onBack={close}>
         <EmptyBlock
           icon="check"
           title={empty.addTorrent.duplicate.title}
           body={empty.addTorrent.duplicate.body}
           primary={{
-            label: 'Open it',
+            label: 'بازش کن',
             // A copy already sent to a service is not a torrent here: its row is in Transfers.
             onPress: () =>
               dupId && !dupIsJob
                 ? router.replace({ pathname: '/torrent/[id]', params: { id: dupId } })
                 : router.replace('/'),
           }}
-          secondary={{ label: 'Back', onPress: () => setPhase('input') }}
+          secondary={{ label: 'برگشت', onPress: () => setPhase('input') }}
         />
       </Screen>
     );
@@ -1243,7 +1243,7 @@ export default function AddTorrentScreen() {
 
   if (phase === 'timeout') {
     return (
-      <Screen title="Add torrent" onBack={close}>
+      <Screen title="افزودن تورنت" onBack={close}>
         {riskyBanner ? <View style={styles.riskTop}>{riskyBanner}</View> : null}
         <EmptyBlock
           icon="clock"
@@ -1257,9 +1257,9 @@ export default function AddTorrentScreen() {
           primary={
             addStopped
               ? { label: START_ENGINE_LABEL, onPress: () => void startEngineAndRetry() }
-              : { label: 'Retry', onPress: () => resolve(sourceRef.current) }
+              : { label: 'تلاش دوباره', onPress: () => resolve(sourceRef.current) }
           }
-          secondary={isMagnetSource ? { label: 'Add anyway', onPress: () => doAdd(true) } : { label: 'Back', onPress: () => setPhase('input') }}
+          secondary={isMagnetSource ? { label: 'با این حال اضافه کن', onPress: () => doAdd(true) } : { label: 'برگشت', onPress: () => setPhase('input') }}
         />
       </Screen>
     );
@@ -1267,7 +1267,7 @@ export default function AddTorrentScreen() {
 
   if (phase === 'error') {
     return (
-      <Screen title="Add torrent" onBack={close}>
+      <Screen title="افزودن تورنت" onBack={close}>
         <EmptyBlock
           icon="warning"
           error
@@ -1276,9 +1276,9 @@ export default function AddTorrentScreen() {
           primary={
             addStopped
               ? { label: START_ENGINE_LABEL, onPress: async () => { if (await restartEngine()) { setAddStopped(false); resolve(sourceRef.current); } } }
-              : { label: 'Retry', onPress: () => resolve(sourceRef.current) }
+              : { label: 'تلاش دوباره', onPress: () => resolve(sourceRef.current) }
           }
-          secondary={{ label: 'Back', onPress: () => setPhase('input') }}
+          secondary={{ label: 'برگشت', onPress: () => setPhase('input') }}
         />
       </Screen>
     );
@@ -1288,26 +1288,26 @@ export default function AddTorrentScreen() {
   const canSubmit = text.trim().length > 0 && phase !== 'added';
   const recognised = recognisedLink(text);
   return (
-    <Screen title={params.multiple ? addMenu.multipleTitle : 'Add a link'} onBack={close} scroll contentStyle={styles.inputContent}>
+    <Screen title={params.multiple ? addMenu.multipleTitle : 'افزودن لینک'} onBack={close} scroll contentStyle={styles.inputContent}>
       <TextField
         ref={linkRef}
-        label="Link"
+        label="لینک"
         value={text}
         onChangeText={onChangeText}
-        placeholder="Paste a link"
+        placeholder="لینکی بچسبانید"
         mono
         multiline
         minLines={3}
         returnKeyType="go"
         onSubmitEditing={() => canSubmit && !manyLinks && submit(text)}
-        help={params.multiple ? 'One link on each line, or a block of text with links in it' : recognised ? recognisedCopy.line(recognised) : 'A video, web page, file, magnet or .torrent link'}
+        help={params.multiple ? 'در هر خط یک لینک، یا بلوکی از متن که لینک دارد' : recognised ? recognisedCopy.line(recognised) : 'ویدیو، صفحهٔ وب، فایل، مگنت یا لینک .torrent'}
         error={phase === 'invalid' && message ? message : undefined}
-        accessibilityLabel="Link"
+        accessibilityLabel="لینک"
       />
 
       <View style={styles.actions}>
-        <Button label="Paste" icon="clipboard" variant="secondary" onPress={handlePaste} />
-        <Button label="Open .torrent file" icon="file" variant="secondary" onPress={handlePickFile} />
+        <Button label="چسباندن" icon="clipboard" variant="secondary" onPress={handlePaste} />
+        <Button label="بازکردن فایل .torrent" icon="file" variant="secondary" onPress={handlePickFile} />
         <Button label={linkBatchCopy.importTxt} icon="file" variant="secondary" onPress={() => void handleImportTxt()} />
       </View>
       {manyLinks || fileNote ? (
@@ -1322,7 +1322,7 @@ export default function AddTorrentScreen() {
         {manyLinks ? (
           <Button label={linkBatchCopy.review(found.length)} size="lg" fullWidth onPress={() => review()} />
         ) : (
-          <Button label="Get info" size="lg" fullWidth disabled={!canSubmit} onPress={() => submit(text)} />
+          <Button label="گرفتن اطلاعات" size="lg" fullWidth disabled={!canSubmit} onPress={() => submit(text)} />
         )}
       </View>
     </Screen>

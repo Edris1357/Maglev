@@ -12,12 +12,12 @@ import {
 } from './SettingsParts';
 
 const PRESETS = [
-  { value: 'UNLIMITED', label: 'Unlimited' },
+  { value: 'UNLIMITED', label: 'نامحدود' },
   { value: '1MB', label: '1 MB/s' },
   { value: '2MB', label: '2 MB/s' },
   { value: '5MB', label: '5 MB/s' },
   { value: '10MB', label: '10 MB/s' },
-  { value: 'CUSTOM', label: 'Custom' },
+  { value: 'CUSTOM', label: 'دلخواه' },
 ] as const;
 
 /** Download and upload limits and connections per torrent. Rendered on Settings > Speed and sharing. */
@@ -34,20 +34,20 @@ export function SpeedSection() {
     setSpeedPreset(dir, p);
   };
   const customLabel = (preset: SpeedPreset, bps: number) =>
-    preset === 'CUSTOM' ? `Custom: ${formatLimit(bps)}` : undefined;
+    preset === 'CUSTOM' ? `دلخواه: ${formatLimit(bps)}` : undefined;
 
   return (
     <>
       <Card>
         <ChipGroup
-          label="Download limit"
+          label="محدودیت دانلود"
           caption={customLabel(b.downloadPreset, b.downloadLimitBytesPerSec)}
           options={PRESETS}
           value={b.downloadPreset}
           onChange={(p) => pick('download', p)}
         />
         <ChipGroup
-          label="Upload limit"
+          label="محدودیت بارگذاری"
           caption={customLabel(b.uploadPreset, b.uploadLimitBytesPerSec)}
           options={PRESETS}
           value={b.uploadPreset}
@@ -56,7 +56,7 @@ export function SpeedSection() {
       </Card>
       <Card>
         <ListRow
-          title="Connections per torrent"
+          title="اتصال‌های هر تورنت"
           value={String(b.maxConnectionsPerTorrent)}
           onPress={() => setSheet('conns')}
         />
@@ -64,8 +64,8 @@ export function SpeedSection() {
 
       <InputSheet
         visible={sheet === 'download' || sheet === 'upload'}
-        title={sheet === 'upload' ? 'Custom upload limit' : 'Custom download limit'}
-        subtitle="Enter a speed from 0.1 to 1000 MB/s."
+        title={sheet === 'upload' ? 'محدودیت دلخواه بارگذاری' : 'محدودیت دلخواه دانلود'}
+        subtitle="سرعتی از ۰٫۱ تا ۱۰۰۰ MB/s وارد کنید."
         initial={String(
           Math.round(((sheet === 'upload' ? b.uploadLimitBytesPerSec : b.downloadLimitBytesPerSec) / BYTES_PER_MB) * 10) / 10 || '',
         )}
@@ -74,7 +74,7 @@ export function SpeedSection() {
         decimal
         validate={(raw) => {
           const n = Number(raw);
-          return raw !== '' && Number.isFinite(n) && n >= 0.1 && n <= 1000 ? null : 'Enter a number from 0.1 to 1000.';
+          return raw !== '' && Number.isFinite(n) && n >= 0.1 && n <= 1000 ? null : 'عددی از ۰٫۱ تا ۱۰۰۰ وارد کنید.';
         }}
         onClose={() => setSheet(null)}
         onSubmit={(raw) => {
@@ -84,11 +84,11 @@ export function SpeedSection() {
       />
       <InputSheet
         visible={sheet === 'conns'}
-        title="Connections per torrent"
-        subtitle="Enter a number from 10 to 500."
+        title="اتصال‌های هر تورنت"
+        subtitle="عددی از ۱۰ تا ۵۰۰ وارد کنید."
         initial={String(b.maxConnectionsPerTorrent)}
         numeric
-        validate={(raw) => (parseIntIn(raw, 10, 500) === null ? 'Enter a whole number from 10 to 500.' : null)}
+        validate={(raw) => (parseIntIn(raw, 10, 500) === null ? 'یک عدد صحیح از ۱۰ تا ۵۰۰ وارد کنید.' : null)}
         onClose={() => setSheet(null)}
         onSubmit={(raw) => {
           const n = parseIntIn(raw, 10, 500);

@@ -2,6 +2,7 @@
  * Backup file format: one JSON file with a `format` tag and a version. Pure TypeScript, no React or expo imports,
  * so node tests run it directly.
  */
+import { faDigits } from '../faDigits.ts';
 import type { MaglevSettings } from '../../modules/maglev-engine/src/MaglevSettings.types.ts';
 import type { StatsSection } from '../stats/store.ts';
 
@@ -293,16 +294,16 @@ export function previewCounts(b: Backup): BackupPreview {
 /** "This backup has 12 torrents, 3 downloads, your settings and 28 search sources." */
 export function previewSentence(p: BackupPreview): string {
   const parts: string[] = [];
-  const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-  if (p.torrents) parts.push(n(p.torrents, 'torrent', 'torrents'));
-  if (p.downloads) parts.push(n(p.downloads, 'download', 'downloads'));
-  if (p.hasSettings) parts.push('your settings');
-  if (p.searchSources) parts.push(n(p.searchSources, 'search source', 'search sources'));
-  if (p.feeds) parts.push(n(p.feeds, 'feed', 'feeds'));
-  if (p.bookmarks) parts.push(n(p.bookmarks, 'bookmark', 'bookmarks'));
-  if (parts.length === 0) return 'This backup is empty.';
+  const n = (count: number, one: string, many: string) => `${faDigits(count)} ${many}`;
+  if (p.torrents) parts.push(n(p.torrents, 'تورنت', 'تورنت'));
+  if (p.downloads) parts.push(n(p.downloads, 'دانلود', 'دانلود'));
+  if (p.hasSettings) parts.push('تنظیمات شما');
+  if (p.searchSources) parts.push(n(p.searchSources, 'منبع جست‌وجو', 'منبع جست‌وجو'));
+  if (p.feeds) parts.push(n(p.feeds, 'خوراک', 'خوراک'));
+  if (p.bookmarks) parts.push(n(p.bookmarks, 'نشانک', 'نشانک'));
+  if (parts.length === 0) return 'این پشتیبان خالی است.';
   const last = parts.pop() as string;
-  return `This backup has ${parts.length ? `${parts.join(', ')} and ${last}` : last}.`;
+  return `این پشتیبان دارد: ${parts.length ? `${parts.join('، ')} و ${last}` : last}.`;
 }
 
 

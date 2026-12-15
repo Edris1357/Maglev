@@ -34,7 +34,7 @@ const MAX_CALL_EXTRA_CHARS = 16 * 1024;
 export const MAX_DETAIL_CHARS = 500;
 
 /** Message of an error the provider sent inside the stream, with no status. */
-export const PROVIDER_STOPPED = 'The provider stopped mid-answer.';
+export const PROVIDER_STOPPED = 'ارائه‌دهنده وسط پاسخ متوقف شد.';
 
 /** A short single-line snippet of provider text for matching. Control characters go, spaces collapse. */
 export function sanitizeSnippet(raw: unknown, max: number = MAX_DETAIL_CHARS): string {
@@ -149,10 +149,10 @@ function mergeExtra(dst: Record<string, unknown>, src: Record<string, unknown>, 
 
 /** Messages of the stream failures. The chat controller offers Retry for the ones where trying again can help. */
 export const STREAM_COPY = {
-  cutOff: 'The answer was cut off.',
-  badResponse: 'Bad response from the provider.',
-  badArgs: 'The assistant sent a tool request I could not read.',
-  tooLong: 'The answer was too long to handle. Ask a narrower question.',
+  cutOff: 'پاسخ قطع شد.',
+  badResponse: 'پاسخ بدی از ارائه‌دهنده آمد.',
+  badArgs: 'دستیار درخواست ابزاری فرستاد که نتوانستم بخوانم.',
+  tooLong: 'پاسخ برای پردازش خیلی طولانی بود. پرسش محدودتری بپرسید.',
 } as const;
 
 const BAD_RESPONSE: StreamFailure = {
@@ -162,7 +162,7 @@ const BAD_RESPONSE: StreamFailure = {
 
 const TRUNCATED: StreamFailure = {
   code: 'truncated',
-  message: 'The answer hit the length limit before it was finished.',
+  message: 'پاسخ پیش از تمام شدن به سقف طول رسید.',
 };
 
 const TOO_LONG: StreamFailure = {
@@ -178,9 +178,9 @@ const BAD_ARGS: StreamFailure = {
 /** Maps a provider error status to plain English. */
 function providerFailure(status: number | undefined, err?: Record<string, unknown>): StreamFailure {
   let message = PROVIDER_STOPPED;
-  if (status === 401 || status === 403) message = 'Check your key.';
-  else if (status === 402) message = 'Out of credits.';
-  else if (status === 429) message = 'Rate limited. Try again in a minute.';
+  if (status === 401 || status === 403) message = 'کلیدتان را بررسی کنید.';
+  else if (status === 402) message = 'اعتبار تمام شده است.';
+  else if (status === 429) message = 'محدودیت نرخ. یک دقیقهٔ دیگر دوباره تلاش کنید.';
   const f: StreamFailure = status === undefined ? { code: 'provider', message } : { code: 'provider', message, status };
   if (err) {
     if (typeof err.code === 'string' && status === undefined) {

@@ -31,7 +31,7 @@ check('refused and crashed pages are never recorded', /!skipRecord\) \{[^}]*reco
 check('recordVisit is called nowhere else', (browser.match(/recordVisit\(/g) || []).length === 1);
 
 console.log('browser menu and suggestions');
-check('the menu has a History row that opens the screen', /title=\{historyCopy\.menuRow\}/.test(browser) && /router\.push\('\/browser-history'\)/.test(browser) && /menuRow: 'History'/.test(copy));
+check('the menu has a History row that opens the screen', /title=\{historyCopy\.menuRow\}/.test(browser) && /router\.push\('\/browser-history'\)/.test(browser) && /menuRow: 'تاریخچه'/.test(copy));
 check('suggestions show only while editing', /\{editing \? \(\s*<HistorySuggestions/.test(browser));
 check('suggestions are gated by suggestFromHistory', /prefs\.suggestFromHistory/.test(sugg));
 check('suggestions are capped at 6 and ask the store', /suggestHistory\(query, 6\)/.test(sugg));
@@ -48,7 +48,7 @@ check('the copied row reuses toBrowserUrl', /toBrowserUrl\(clip,/.test(sugg));
 console.log('settings');
 check('three history toggles', /prefs\.saveHistory/.test(settings) && /prefs\.suggestFromHistory/.test(settings) && /prefs\.clearHistoryOnClose/.test(settings));
 check('toggles write their prefs', /setPrefs\(\{ saveHistory \}\)/.test(settings) && /setPrefs\(\{ suggestFromHistory \}\)/.test(settings) && /setPrefs\(\{ clearHistoryOnClose \}\)/.test(settings));
-check('clear-on-close subtitle is exact', copy.includes("clearOnCloseSubtitle: 'Clears history when you close Maglev, and again when it next starts.'") && /historyCopy\.settings\.clearOnCloseSubtitle/.test(settings));
+check('clear-on-close subtitle is exact', copy.includes("clearOnCloseSubtitle: 'تاریخچه را هنگام بستن دانلودر ادریس و دوباره هنگام شروع بعدی پاک می‌کند.'") && /historyCopy\.settings\.clearOnCloseSubtitle/.test(settings));
 check('History row opens the screen', /router\.push\('\/browser-history'\)/.test(settings));
 check('Clear history row opens the range sheet', /setClearMode\('range'\)/.test(settings));
 check('Clear browsing data uses the shared sheet in browsing-data mode', /setClearMode\('browsing-data'\)/.test(settings) && /<ClearHistorySheet/.test(settings));
@@ -62,7 +62,7 @@ check('range mode has four ranges and starts with none chosen', /RANGES: ClearRa
 check('History clears with clearHistoryRange(all)', /clearHistoryRange\('all'\)/.test(sheet));
 check('cookies and cache go through the bridge', /clearBrowserData\(\{ cookies: data\.cookies, cache: data\.cache \}\)/.test(sheet));
 check('Done shows a notice, Failed offers Retry', /notices\.browser\.historyCleared/.test(sheet) && /notices\.browser\.dataCleared/.test(sheet) && /phase === 'failed' \? copy\.retry/.test(sheet));
-check('copy has both notices', /historyCleared: 'History cleared\.'/.test(copy) && /dataCleared: 'Browsing data cleared\.'/.test(copy));
+check('copy has both notices', /historyCleared: 'تاریخچه پاک شد\.'/.test(copy) && /dataCleared: 'داده‌های مرور پاک شد\.'/.test(copy));
 
 console.log('history screen');
 check('screen is registered', /<Stack\.Screen name="browser-history" \/>/.test(layout));
@@ -70,7 +70,7 @@ check('initHistory is called in _layout', /import \{ initHistory \} from '\.\.\/
 check('rows page 100 at a time', /const PAGE = 100/.test(screen) && /before: last\.lastVisited/.test(screen));
 check('groups Today, Yesterday, weekday-date', /historyCopy\.today/.test(screen) && /historyCopy\.yesterday/.test(screen) && /weekday: 'long'/.test(screen));
 check('tapping a row opens /browser with url', /openBrowser\(router, \{ url \}, 'dismissTo'\)/.test(screen));
-check('row menu has Remove and Remove all from host, with a 5 s Undo through restorePages', /historyCopy\.remove\b/.test(screen) && /historyCopy\.removeHost/.test(screen) && /UNDO_MS = 5000/.test(screen) && /restorePages\(removed\)/.test(screen) && /actionLabel: 'Undo'/.test(screen));
+check('row menu has Remove and Remove all from host, with a 5 s Undo through restorePages', /historyCopy\.remove\b/.test(screen) && /historyCopy\.removeHost/.test(screen) && /UNDO_MS = 5000/.test(screen) && /restorePages\(removed\)/.test(screen) && /actionLabel: 'واگرد'/.test(screen));
 check('Clear opens the range sheet', /<ClearHistorySheet visible=\{clearOpen\} mode="range"/.test(screen));
 check('Empty, NoResults and Failed(Retry) states', /historyEmpty/.test(screen) && /historyNoResults/.test(screen) && /historyFailed/.test(screen) && /setAttempt/.test(screen));
 check('the screen waits for initHistory (Loading until it ends)', /await initHistory\(\)/.test(screen));

@@ -672,8 +672,8 @@ mod tests {
     #[test]
     fn stream_errors_carry_the_contract_copy() {
         assert_eq!(StreamError::Protected.code(), ErrorCode::StreamProtected);
-        assert_eq!(StreamError::Live.message(), "This is a live stream. Maglev can only save videos that have an end.");
-        assert_eq!(StreamError::Unsupported.message(), "Maglev can't save this kind of stream yet.");
+        assert_eq!(StreamError::Live.message(), "این پخش زنده است. دانلودر ادریس فقط ویدیوهایی را ذخیره می‌کند که پایان دارند.");
+        assert_eq!(StreamError::Unsupported.message(), "دانلودر ادریس هنوز این گونه پخش را ذخیره نمی‌کند.");
     }
 
     #[test]

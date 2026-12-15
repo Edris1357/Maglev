@@ -21,7 +21,7 @@ function magnetParam(magnet: string, key: string): string | undefined {
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
-  if (!json || typeof json !== 'object') throw new ProviderError('parse', 'Unexpected response');
+  if (!json || typeof json !== 'object') throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const entry of Array.isArray(json) ? [] : Object.values<any>(json)) {
     if (!entry || !Array.isArray(entry.downloads)) continue;

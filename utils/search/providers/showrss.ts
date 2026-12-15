@@ -37,7 +37,7 @@ interface FeedRow extends SearchResult {
 
 /** Every item of the feed, unfiltered and unlimited. */
 export function parseFeed(body: string): FeedRow[] {
-  if (!/<rss[\s>]/i.test(body) && !/<channel[\s>]/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<rss[\s>]/i.test(body) && !/<channel[\s>]/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: FeedRow[] = [];
   for (const item of extractBlocks(body, 'item')) {
     const name = tagText(item, 'tv:raw_title') || tagText(item, 'title');

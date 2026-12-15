@@ -14,7 +14,7 @@ export const ID = 'epublibre';
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
   const html = typeof json?.contenido === 'string' ? json.contenido : null;
-  if (html === null) throw new ProviderError('parse', 'Unexpected response');
+  if (html === null) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const block of html.split(/<div class="span2\b/i).slice(1)) {
     const href = /<a id="stk" href="([^"]+)"/i.exec(block)?.[1];
@@ -56,7 +56,7 @@ export const epublibre: SearchProvider = {
   async resolveMagnet(result, signal) {
     if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
     const found = firstMagnet(await httpText(result.detailUrl, { signal, accept: 'text/html' }));
-    if (!found) throw new ProviderError('parse', 'No magnet link on the page');
+    if (!found) throw new ProviderError('parse', 'پیوند مگنتی در صفحه نیست');
     return found;
   },
 };

@@ -31,7 +31,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                 // Kept so a check that sees this release pulled can abandon the waiting session.
                 val session = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
                 if (session >= 0 && now != null) UpdateStore.setSession(app, session, now.versionCode)
-                val confirm = confirmIntent(intent) ?: return emit(app, sessionOf(intent), failure("INSTALL_FAILED", "Android didn't install the update."))
+                val confirm = confirmIntent(intent) ?: return emit(app, sessionOf(intent), failure("INSTALL_FAILED", "اندروید به‌روزرسانی را نصب نکرد."))
                 if (AppUpdater.inForeground) {
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     try {
@@ -52,17 +52,17 @@ class UpdateInstallReceiver : BroadcastReceiver() {
             // You cancelled: the file stays and the card offers Install again. Never remembered.
             PackageInstaller.STATUS_FAILURE_ABORTED -> {
                 AppUpdater.clearInstalling(app)
-                emit(app, sessionOf(intent), failure("INSTALL_CANCELLED", "The update wasn't installed."))
+                emit(app, sessionOf(intent), failure("INSTALL_CANCELLED", "به‌روزرسانی نصب نشد."))
             }
             PackageInstaller.STATUS_FAILURE_STORAGE -> {
                 AppUpdater.clearInstalling(app)
-                emit(app, sessionOf(intent), failure("STORAGE_FULL", "There isn't enough space to install the update."))
+                emit(app, sessionOf(intent), failure("STORAGE_FULL", "برای نصب به‌روزرسانی فضای کافی نیست."))
             }
             // A scan or a policy said no, for now. The file stays; automatic installs stop after a few of these.
             PackageInstaller.STATUS_FAILURE_BLOCKED -> {
                 AppUpdater.clearInstalling(app)
                 if (now != null && now.mode == UpdatePicker.MODE_SIGNED) UpdateStore.addBlocked(app, now.versionCode)
-                emit(app, sessionOf(intent), failure("INSTALL_BLOCKED", "Android blocked the update. Tap to try again."))
+                emit(app, sessionOf(intent), failure("INSTALL_BLOCKED", "اندروید به‌روزرسانی را مسدود کرد. برای تلاش دوباره لمس کنید."))
             }
             // Refused for good. The bytes were the signed release's (verify ran right before the commit), so this
             // phone remembers it and the next check picks something else. Unsigned finds are never remembered.
@@ -72,15 +72,15 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                     UpdateStore.rememberCantInstall(app, now.versionCode, "android refused: $status")
                     AppUpdater.deleteRelease(app, now.sha256)
                     UpdateStore.setInstalling(app, null)
-                    emit(app, sessionOf(intent), failure("CANT_INSTALL_HERE", "This update can't install on this phone."), recordCleared = true)
+                    emit(app, sessionOf(intent), failure("CANT_INSTALL_HERE", "این به‌روزرسانی روی این گوشی نصب نمی‌شود."), recordCleared = true)
                 } else {
-                    emit(app, sessionOf(intent), failure("INSTALL_FAILED", "Android didn't install the update."))
+                    emit(app, sessionOf(intent), failure("INSTALL_FAILED", "اندروید به‌روزرسانی را نصب نکرد."))
                 }
             }
             // FAILURE_CONFLICT, FAILURE_TIMEOUT, FAILURE: keep the file and try again later.
             else -> {
                 AppUpdater.clearInstalling(app)
-                emit(app, sessionOf(intent), failure("INSTALL_FAILED", "Android didn't install the update."))
+                emit(app, sessionOf(intent), failure("INSTALL_FAILED", "اندروید به‌روزرسانی را نصب نکرد."))
             }
         }
     }

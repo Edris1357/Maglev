@@ -57,7 +57,7 @@ fn invalid(msg: &str) -> EngineError {
 pub fn parse_source(raw: &str) -> Result<Source, EngineError> {
     let s = raw.trim();
     if s.is_empty() {
-        return Err(invalid("Paste a magnet link, a web address or pick a .torrent file"));
+        return Err(invalid("لینک مگنت یا نشانی وب بچسبانید یا فایل .torrent انتخاب کنید"));
     }
     let lower = s.to_ascii_lowercase();
     if lower.starts_with("magnet:") {
@@ -66,7 +66,7 @@ pub fn parse_source(raw: &str) -> Result<Source, EngineError> {
     if lower.starts_with("http://") || lower.starts_with("https://") {
         let after = &s[s.find("://").map(|i| i + 3).unwrap_or(0)..];
         if after.is_empty() || after.starts_with('/') {
-            return Err(invalid("That web address isn't complete"));
+            return Err(invalid("آن نشانی وب کامل نیست"));
         }
         return Ok(Source::Url(s.to_string()));
     }
@@ -84,7 +84,7 @@ pub fn parse_source(raw: &str) -> Result<Source, EngineError> {
         return Ok(Source::File(s.to_string()));
     }
     Err(invalid(
-        "That isn't a magnet link, a web address or a .torrent file",
+        "این لینک مگنت، نشانی وب یا فایل .torrent نیست",
     ))
 }
 
@@ -98,7 +98,7 @@ pub fn check_supported(src: &Source) -> Result<(), EngineError> {
         if !HTTPS_SUPPORTED && u.to_ascii_lowercase().starts_with("https://") {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "Secure (https) torrent links aren't supported yet. Download the .torrent file and open it instead.",
+                "لینک‌های امن تورنت (https) هنوز پشتیبانی نمی‌شوند. به‌جای آن فایل .torrent را دانلود و باز کنید.",
             ));
         }
     }
@@ -112,7 +112,7 @@ fn is_hex40(s: &str) -> bool {
 fn parse_magnet(s: &str) -> Result<MagnetInfo, EngineError> {
     let query = match s.split_once('?') {
         Some((_, q)) => q,
-        None => return Err(invalid("This magnet link has no info hash")),
+        None => return Err(invalid("این لینک مگنت هش اطلاعات ندارد")),
     };
     let mut info_hash: Option<String> = None;
     let mut saw_v2_only = false;
@@ -131,7 +131,7 @@ fn parse_magnet(s: &str) -> Result<MagnetInfo, EngineError> {
             let lv = value.to_ascii_lowercase();
             if let Some(h) = lv.strip_prefix("urn:btih:") {
                 let hash = normalize_btih(h).ok_or_else(|| {
-                    invalid("This magnet link has an info hash that isn't valid")
+                    invalid("هش اطلاعات این لینک مگنت معتبر نیست")
                 })?;
                 if info_hash.is_none() {
                     info_hash = Some(hash);
@@ -158,9 +158,9 @@ fn parse_magnet(s: &str) -> Result<MagnetInfo, EngineError> {
     match info_hash {
         Some(info_hash) => Ok(MagnetInfo { info_hash, name, trackers, exact_sources, web_seeds }),
         None if saw_v2_only => Err(invalid(
-            "This magnet link only has a BitTorrent v2 hash, which isn't supported yet",
+            "این لینک مگنت فقط هش BitTorrent v2 دارد که هنوز پشتیبانی نمی‌شود",
         )),
-        None => Err(invalid("This magnet link has no info hash")),
+        None => Err(invalid("این لینک مگنت هش اطلاعات ندارد")),
     }
 }
 

@@ -77,10 +77,10 @@ export const regielive: SubtitleProvider = {
   },
   async download(c: SubtitleCandidate, ctx: SubtitleContext) {
     const url = downloadUrl(c.id);
-    if (!url) throw new ProviderError('parse', 'Bad subtitle id');
+    if (!url) throw new ProviderError('parse', 'شناسهٔ زیرنویس معتبر نیست');
     const { bytes } = await httpBytes(url, { signal: ctx.signal });
     // The site answers a failed download with the text "500".
-    if (bytes.length < 16) throw new ProviderError('http', 'Not answering right now', 500);
+    if (bytes.length < 16) throw new ProviderError('http', 'فعلاً جواب نمی‌دهد', 500);
     return toPayload(bytes, 'ro');
   },
 };

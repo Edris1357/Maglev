@@ -5,172 +5,180 @@ import { sizeLabel } from './format.ts';
  * shows lives here, grouped by screen, so scripts/test-copy-voice.js can lint them all.
  * (Native error messages, assistant output and the assistant system prompt are out of scope.)
  *
- * Voice
- *   - Plain, calm, second person. Sentence case. No "!", "Successfully", "Oops", "Uh oh",
- *     "Error:", emoji, ALL CAPS words (acronyms such as VPN, URL, RSS are fine) or ellipses.
- *   - Contractions: "Couldn't", "Can't". Never "Could not", "Cannot", "Please", or a sentence that starts "Unable to" or "Failed to".
+ * Voice (Persian; scripts/test-copy-voice.js lints these rules)
+ *   - Plain, calm, second person (شما). No "!", no «با موفقیت», no «اوه»/«ای وای», no «خطا:» at the
+ *     start, no emoji, no ALL CAPS Latin words (acronyms such as VPN, URL, RSS are fine), no ellipses.
+ *   - No «لطفاً», no heavy «قادر به … نیستید» / «امکان … وجود ندارد»; say «نمی‌توانید» / «ممکن نیست».
+ *   - Persian digits (۰۱۲۳۴۵۶۷۸۹) and Persian ی/ک, never Arabic ي/ك; no space before . ، ؟
+ *   - A string starts with a Persian letter, a Persian digit, «, or a capital Latin letter.
+ *   - Leftover English voice words (successfully, oops, please, could not, cannot) never appear.
  *
  * Notices (toasts)
- *   - Say what happened in the past tense, or what is true now. At most 12 words. Ends with a period.
+ *   - Say what happened in the past tense, or what is true now. At most 15 words (Persian particles
+ *     را/به/از and compound verbs make the same sentence longer than the old 12). Ends with a period.
  *   - An error names the cause in plain words. When the user can do something, the notice carries an
- *     action (Undo, Retry, Open settings), matching AGENTS.md rule 8 (errors) and components/detail/errorActions.ts.
+ *     action (بازگردانی, تلاش دوباره, بازکردن تنظیمات), matching AGENTS.md rule 8 (errors) and components/detail/errorActions.ts.
  *     Do not repeat that mapping here.
  *
  * Banners
- *   - A title of at most 8 words with no period, then an optional body of at most 16 words that ends
+ *   - A title of at most 10 words with no period, then an optional body of at most 20 words that ends
  *     with a period. At most one action.
  *
  * Empty states
- *   - A title saying what is empty: at most 5 words, no period.
- *   - One line saying how to fill it: at most 16 words, ends with a period.
+ *   - A title saying what is empty: at most 7 words, no period.
+ *   - One line saying how to fill it: at most 20 words, ends with a period.
  *   - At most one primary action. The same structure on every screen.
  *   - A body that comes from the engine at run time (an error message) is passed in by the screen.
  *
  * Glossary: the same word for the same thing everywhere.
- *   - transfer: any item in the Transfers list. The tab, filters and bulk actions say "transfers".
- *   - torrent: an item added from a magnet link or a .torrent file ("Add torrent", the torrent screen).
- *   - download: an item added from a web link ("Add download"), and the act of downloading.
- *   - magnet link: never "magnet URL". folder: never "directory" or "path".
- *   - source: a place Search looks in. Never "provider" or "indexer" on screen.
+ *   - دانلودها: any item in the downloads list. The tab, filters and bulk actions say «دانلودها»,
+ *     never «فهرست شما» or «صف دانلود».
+ *   - تورنت: an item added from a magnet link or a .torrent file («افزودن تورنت», the تورنت screen).
+ *   - دانلود: an item added from a web link, and the act of downloading.
+ *   - لینک مگنت: never «نشانی مگنت». پوشه: never «دایرکتوری» or «مسیر فایل».
+ *   - منبع: a place جستجو looks in. Never "provider", "indexer" or «ایندکسر» on screen.
  *   Known outliers left alone because they come from outside this file: native error messages
  *   ("already in your list") and the assistant ("Already in your downloads").
  */
 
 export const glossary = {
-  transfer: { use: 'transfer', avoid: [/\byour list\b/i, /\bqueue item\b/i] },
-  torrent: { use: 'torrent', avoid: [/\btorrent url\b/i] },
-  magnet: { use: 'magnet link', avoid: [/\bmagnet url\b/i] },
-  folder: { use: 'folder', avoid: [/\bdirectory\b/i, /\bfile path\b/i] },
-  source: { use: 'source', avoid: [/\bprovider\b/i, /\bindexer\b/i] },
+  transfer: { use: 'دانلودها', avoid: [/فهرست شما/, /صف دانلود/, /\bqueue item\b/i] },
+  torrent: { use: 'تورنت', avoid: [/نشانی تورنت/, /\btorrent url\b/i] },
+  magnet: { use: 'لینک مگنت', avoid: [/نشانی مگنت/, /\bmagnet url\b/i] },
+  folder: { use: 'پوشه', avoid: [/دایرکتوری/, /مسیر فایل/, /\bdirectory\b/i, /\bfile path\b/i] },
+  source: { use: 'منبع', avoid: [/\bprovider\b/i, /\bindexer\b/i, /ایندکسر/] },
 } as const;
 
 /** Words that may be written in capitals. */
 export const ACRONYMS = ['VPN', 'URL', 'RSS', 'SD', 'DHT', 'IP', 'ID', 'USB', 'UI', 'OK', 'API', 'VLC', 'HTTP', 'HTTPS', 'UPnP'] as const;
 
 /** Capitalised words that may appear mid-sentence. */
-export const PROPER_WORDS = ['Maglev', "Maglev's", 'Android', 'Transfers', 'Wi-Fi', 'Atom', 'Settings', 'Search', 'Feeds', 'Undo', 'Retry', 'Install', 'Remove'] as const;
+export const PROPER_WORDS = ['Edris', 'Downloader', 'Maglev', "Maglev's", 'Android', 'Wi-Fi', 'TorBox', 'YouTube', 'Instagram', 'Debrid', 'Inter', 'Atom'] as const;
 
-const toName = (s: string | number) => String(s);
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+/** Persian digits for a plain number; names, file names and links pass through unchanged. */
+export const faNum = (s: string | number): string => String(s).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+const toName = (s: string | number) => (/^[0-9][0-9.,]*$/.test(String(s)) ? faNum(s) : String(s));
 
 // ---------------------------------------------------------------------------------------------
 // Notices
 // ---------------------------------------------------------------------------------------------
 export const notices = {
-  statsForgotten: 'Stats history forgotten.',
-  statsForgetFailed: "Stats history couldn't be forgotten. Try again.",
-  statsTicketFailed: "The ticket couldn't be shared. Try again.",
+  statsForgotten: 'تاریخچهٔ آمار فراموش شد.',
+  statsForgetFailed: "تاریخچهٔ آمار فراموش نشد. دوباره تلاش کنید.",
+  statsTicketFailed: "بلیت به اشتراک گذاشته نشد. دوباره تلاش کنید.",
   /** Used by more than one screen. */
   common: {
-    retryFailed: "Couldn't try again.",
+    retryFailed: "تلاش دوباره ممکن نشد.",
   },
   /** Inline errors set by a screen and shown in a banner or sheet. */
   inline: {
-    notTorrentFile: "That isn't a .torrent file.",
-    openFileFailed: "Couldn't open that file.",
-    clipboardEmpty: 'Your clipboard is empty.',
-    startDownloadFailed: "Couldn't start this download.",
-    folderPickerFailed: "Couldn't open the folder picker. Try again.",
-    folderNotDirect: "Maglev can't save straight into that folder. Pick another one.",
-    storageRefused: 'Storage access was refused. Files are saved in app storage instead.',
-    readFileFailed: "Couldn't read that file. Pick another one.",
-    removeTorrentFailed: "Couldn't remove this torrent. Try again.",
-    shareFailed: "Couldn't share. Try again.",
-    resumeFailed: "Couldn't resume the torrent.",
-    streamFailed: "Couldn't start the stream.",
-    noPlayer: 'No video player found. Install VLC or another player.',
-    readInfoFailed: "Couldn't read torrent info.",
-    apiKeyFailed: "Couldn't save the API key on this device. Try again.",
+    notTorrentFile: "این فایل .torrent نیست.",
+    openFileFailed: "آن فایل باز نشد.",
+    clipboardEmpty: 'حافظهٔ موقت شما خالی است.',
+    startDownloadFailed: "این دانلود شروع نشد.",
+    folderPickerFailed: "انتخابگر پوشه باز نشد. دوباره تلاش کنید.",
+    folderNotDirect: "دانلودر ادریس نمی‌تواند مستقیم در آن پوشه ذخیره کند. پوشهٔ دیگری انتخاب کنید.",
+    storageRefused: 'دسترسی به حافظه رد شد. فایل‌ها به‌جای آن در حافظهٔ برنامه ذخیره می‌شوند.',
+    readFileFailed: "آن فایل خوانده نشد. فایل دیگری انتخاب کنید.",
+    removeTorrentFailed: "این تورنت حذف نشد. دوباره تلاش کنید.",
+    shareFailed: "اشتراک‌گذاری ممکن نشد. دوباره تلاش کنید.",
+    resumeFailed: "ادامهٔ تورنت ممکن نشد.",
+    streamFailed: "پخش جریانی شروع نشد.",
+    noPlayer: 'پخش‌کنندهٔ ویدیو پیدا نشد. VLC یا پخش‌کنندهٔ دیگری نصب کنید.',
+    readInfoFailed: "اطلاعات تورنت خوانده نشد.",
+    apiKeyFailed: "کلید API روی این دستگاه ذخیره نشد. دوباره تلاش کنید.",
   },
   /** context/EngineContext.tsx */
   engine: {
-    removed: (name: string | number) => `Removed ${toName(name)}.`,
-    removedMany: (count: string | number) => `Removed ${toName(count)} transfers.`,
-    removeFailed: (name: string | number) => `Couldn't remove ${toName(name)}. Try again.`,
-    removeFailedMany: (count: string | number) => `Couldn't remove ${toName(count)} transfers. Try again.`,
+    removed: (name: string | number) => `«${toName(name)}» حذف شد.`,
+    removedMany: (count: string | number) => `${toName(count)} دانلود حذف شد.`,
+    removeFailed: (name: string | number) => `«${toName(name)}» حذف نشد. دوباره تلاش کنید.`,
+    removeFailedMany: (count: string | number) => `${toName(count)} دانلود حذف نشد. دوباره تلاش کنید.`,
     /** A finished file couldn't be moved into the chosen folder (deleted, say). It stays in app storage. */
-    copyFailed: "Can't save to your download folder. Pick it again in storage settings.",
-    pauseFailed: (label: string | number) => `Couldn't pause ${toName(label)}. Try again.`,
-    resumeFailed: (label: string | number) => `Couldn't resume ${toName(label)}. Try again.`,
-    pauseAllFailed: "Couldn't pause all. Try again.",
-    resumeAllFailed: "Couldn't resume all. Try again.",
-    downloadActionFailed: (verb: string | number) => `Couldn't ${toName(verb)}. Try again.`,
+    copyFailed: "ذخیره در پوشهٔ دانلود ممکن نیست. آن را در تنظیمات حافظه دوباره انتخاب کنید.",
+    pauseFailed: (label: string | number) => `«${toName(label)}» متوقف نشد. دوباره تلاش کنید.`,
+    resumeFailed: (label: string | number) => `ادامهٔ «${toName(label)}» ممکن نشد. دوباره تلاش کنید.`,
+    pauseAllFailed: "همه متوقف نشدند. دوباره تلاش کنید.",
+    resumeAllFailed: "ادامهٔ همه ممکن نشد. دوباره تلاش کنید.",
+    downloadActionFailed: (verb: string | number) => `انجام نشد. دوباره تلاش کنید.`,
   },
-  /** Multi-select actions on Transfers. */
+  /** Multi-select actions on دانلودها. */
   bulk: {
     someFailed: (done: string | number, failed: string | number, verb: string | number) =>
-      `${toName(verb)} ${toName(done)}. Couldn't finish ${toName(failed)}.`,
-    allFailed: (failed: string | number, verb: string | number) => `Couldn't ${toName(verb)} ${toName(failed)}.`,
+      `${toName(done)} انجام شد. ${toName(failed)} تمام نشد.`,
+    allFailed: (failed: string | number, verb: string | number) => `${toName(failed)} انجام نشد.`,
   },
   browser: {
-    popup: 'Blocked a pop-up.',
-    scheme: 'Blocked a link that opens another app.',
-    permission: 'Blocked a request for your camera, mic or location.',
-    notFound: "Couldn't find this site. Check the address.",
-    redirectNotFound: "This site sent you to a missing page. Go back or retry.",
-    drm: "This video is protected. Maglev can't save it.",
-    blob: "This player streams in a way Maglev can't save.",
-    /** Copying a file the page built itself (a Download or Export button). */
-    fileBusy: 'Getting the file from the page.',
-    fileFailed: "Couldn't save this file from this page.",
-    fileTooBig: 'This file is too big to save from a page.',
-    fileNoSpace: "There isn't enough space to save this file.",
-    linkCopied: 'Link copied.',
-    linkCopyFailed: "Couldn't copy the link.",
-    addedToTransfers: 'Added to Transfers.',
-    /** The summary after a batch. `duplicate` is files already in Transfers. */
+    popup: 'یک پنجرهٔ بازشو مسدود شد.',
+    scheme: 'لینکی که برنامهٔ دیگری را باز می‌کند مسدود شد.',
+    permission: 'درخواست دوربین، میکروفون یا موقعیت شما مسدود شد.',
+    notFound: "این سایت پیدا نشد. نشانی را بررسی کنید.",
+    redirectNotFound: "این سایت شما را به صفحه‌ای ناموجود فرستاد. برگردید یا دوباره تلاش کنید.",
+    drm: "این ویدیو محافظت‌شده است. دانلودر ادریس نمی‌تواند آن را ذخیره کند.",
+    blob: "این پخش‌کننده به روشی پخش می‌کند که دانلودر ادریس نمی‌تواند ذخیره کند.",
+    /** Copying a file the page built itself (a دانلود or Export button). */
+    fileBusy: 'در حال گرفتن فایل از صفحه.',
+    fileFailed: "این فایل از این صفحه ذخیره نشد.",
+    fileTooBig: 'این فایل برای ذخیره از صفحه بیش از حد بزرگ است.',
+    fileNoSpace: "برای ذخیرهٔ این فایل فضای کافی نیست.",
+    linkCopied: 'لینک کپی شد.',
+    linkCopyFailed: "لینک کپی نشد.",
+    addedToTransfers: 'به دانلودها اضافه شد.',
+    /** The summary after a batch. `duplicate` is files already in دانلودها. */
     batchDone: (added: string | number, duplicate: string | number, failed: string | number) => {
       const a = Number(added);
       const d = Number(duplicate);
       const f = Number(failed);
-      if (a === 0 && d === 0) return `Couldn't add ${f} ${f === 1 ? 'file' : 'files'}.`;
-      return [a > 0 ? `Added ${a}.` : '', d > 0 ? `${d} already in Transfers.` : '', f > 0 ? `${f} failed.` : ''].filter(Boolean).join(' ');
+      if (a === 0 && d === 0) return `${toName(f)} فایل اضافه نشد.`;
+      return [a > 0 ? `${toName(a)} اضافه شد.` : '', d > 0 ? `${toName(d)} از قبل در دانلودها بود.` : '', f > 0 ? `${toName(f)} ناموفق بود.` : ''].filter(Boolean).join(' ');
     },
-    adsAllowed: (site: string | number) => `Blocking off on ${toName(site)}.`,
-    adsBlocked: (site: string | number) => `Blocking on for ${toName(site)}.`,
-    listAddressAdded: 'List address added.',
-    dataCleared: 'Browsing data cleared.',
-    dataClearFailed: "Couldn't clear browsing data.",
-    historyCleared: 'History cleared.',
-    historyClearFailed: "Couldn't clear history.",
-    historyRemoved: 'Removed from history.',
+    adsAllowed: (site: string | number) => `مسدودسازی در ${toName(site)} خاموش شد.`,
+    adsBlocked: (site: string | number) => `مسدودسازی برای ${toName(site)} روشن شد.`,
+    listAddressAdded: 'نشانی فهرست اضافه شد.',
+    dataCleared: 'داده‌های مرور پاک شد.',
+    dataClearFailed: "داده‌های مرور پاک نشد.",
+    historyCleared: 'تاریخچه پاک شد.',
+    historyClearFailed: "تاریخچه پاک نشد.",
+    historyRemoved: 'از تاریخچه حذف شد.',
     historyHostRemoved: (count: string | number, host: string | number) =>
-      `Removed ${toName(count)} ${Number(count) === 1 ? 'page' : 'pages'} from ${toName(host)}.`,
-    historyRemoveFailed: "Couldn't remove that page.",
-    historyRestoreFailed: "Couldn't bring it back.",
+      `${toName(count)} صفحه از ${toName(host)} حذف شد.`,
+    historyRemoveFailed: "آن صفحه حذف نشد.",
+    historyRestoreFailed: "بازگردانی ممکن نشد.",
     /** Filter list update errors, keyed by the native error code. Blocking always keeps the lists in use. */
     listError: {
-      BLOCKED: 'Blocked by your network settings.',
-      INVALID_STATE: 'Blocking is busy. Try again in a moment.',
-      OTHER: "Couldn't update the lists. Blocking still uses the copies on your phone.",
+      BLOCKED: 'توسط تنظیمات شبکهٔ شما مسدود شد.',
+      INVALID_STATE: 'مسدودسازی مشغول است. کمی بعد دوباره تلاش کنید.',
+      OTHER: "فهرست‌ها به‌روز نشدند. مسدودسازی هنوز از نسخه‌های روی گوشی شما استفاده می‌کند.",
     },
   },
   addDownload: {
-    duplicate: 'This link is already in Transfers.',
-    /** Shown on Add a link above the name of the finished download that has the same link. */
-    alreadyDownloaded: 'You already downloaded this.',
+    duplicate: 'این لینک از قبل در دانلودها است.',
+    /** Shown on افزودن a link above the name of the finished download that has the same link. */
+    alreadyDownloaded: 'این را قبلاً دانلود کرده‌اید.',
   },
   addTorrent: {
-    addedWaiting: 'Added. You can choose files once its details arrive.',
-    addFailed: 'Something went wrong. Try again.',
+    addedWaiting: 'اضافه شد. وقتی جزئیاتش برسد می‌توانید فایل‌ها را انتخاب کنید.',
+    addFailed: 'مشکلی پیش آمد. دوباره تلاش کنید.',
   },
   detail: {
-    keepOneFile: 'Keep at least one file.',
-    skippedSome: (n: number | string) => `Skipped ${n} ${Number(n) === 1 ? 'file' : 'files'}. Finished files can't be skipped. Use Remove.`,
-    finishedCantSkip: "Finished files can't be skipped. Use Remove to delete them.",
-    priorityFailed: "Couldn't change the file priority.",
-    lookingForPeers: 'Looking for more peers.',
-    retryIn: (seconds: string | number) => `Try again in ${toName(seconds)} s.`,
-    peersFailed: "Couldn't ask for more peers.",
-    magnetCopied: 'Magnet link copied.',
-    magnetCopyFailed: "Couldn't copy the magnet link.",
-    magnetShareFailed: "Couldn't share the magnet link.",
-    torrentSaveFailed: "Couldn't save the .torrent file.",
-    limitFailed: "Couldn't change the speed limit.",
-    moving: 'Moving files.',
-    checking: 'Checking files.',
-    openFolderFailed: "Couldn't open the folder.",
-    stateFailed: "Couldn't change the torrent state.",
-    resumedToStream: 'Resumed to stream.',
+    keepOneFile: 'دست‌کم یک فایل را نگه دارید.',
+    skippedSome: (n: number | string) => `${toName(n)} فایل رد شد. فایل‌های تمام‌شده را نمی‌توان رد کرد. از حذف استفاده کنید.`,
+    finishedCantSkip: "فایل‌های تمام‌شده را نمی‌توان رد کرد. برای پاک‌کردنشان از حذف استفاده کنید.",
+    priorityFailed: "اولویت فایل تغییر نکرد.",
+    lookingForPeers: 'در حال جستجوی همتاهای بیشتر.',
+    retryIn: (seconds: string | number) => `${toName(seconds)} ثانیهٔ دیگر دوباره تلاش کنید.`,
+    peersFailed: "درخواست همتاهای بیشتر ممکن نشد.",
+    magnetCopied: 'لینک مگنت کپی شد.',
+    magnetCopyFailed: "لینک مگنت کپی نشد.",
+    magnetShareFailed: "لینک مگنت به اشتراک گذاشته نشد.",
+    torrentSaveFailed: "فایل .torrent ذخیره نشد.",
+    limitFailed: "محدودیت سرعت تغییر نکرد.",
+    moving: 'در حال جابه‌جایی فایل‌ها.',
+    checking: 'در حال بررسی فایل‌ها.',
+    openFolderFailed: "پوشه باز نشد.",
+    stateFailed: "وضعیت تورنت تغییر نکرد.",
+    resumedToStream: 'برای پخش جریانی ادامه یافت.',
   },
 } as const;
 
@@ -179,55 +187,55 @@ export const notices = {
 // ---------------------------------------------------------------------------------------------
 export const banners = {
   settings: {
-    notificationsOff: { title: 'Notifications are off', body: 'Downloads may stop in the background.' },
-    batteryRestricted: { title: 'Android may stop downloads to save battery' },
-    legacyStorageDenied: { title: 'Storage access denied', body: 'Files are saved in app storage instead.' },
+    notificationsOff: { title: 'اعلان‌ها خاموش‌اند', body: 'دانلودها ممکن است در پس‌زمینه متوقف شوند.' },
+    batteryRestricted: { title: 'اندروید ممکن است دانلودها را برای باتری متوقف کند' },
+    legacyStorageDenied: { title: 'دسترسی به حافظه رد شد', body: 'فایل‌ها به‌جای آن در حافظهٔ برنامه ذخیره می‌شوند.' },
   },
   storage: {
-    folderAccessLost: { title: 'Folder access lost', body: 'Maglev can no longer write to your chosen folder.' },
-    appStorageFallback: { title: 'Files are saved in app storage', body: "The download folder isn't available right now." },
+    folderAccessLost: { title: 'دسترسی به پوشه از دست رفت', body: 'دانلودر ادریس دیگر نمی‌تواند در پوشهٔ انتخابی شما بنویسد.' },
+    appStorageFallback: { title: 'فایل‌ها در حافظهٔ برنامه ذخیره می‌شوند', body: "پوشهٔ دانلود در حال حاضر در دسترس نیست." },
   },
   browser: {
-    installer: { title: 'This is an app installer', body: 'Only download it if you trust the site.' },
-    sslRefused: { title: "Couldn't open this page securely", body: "The site's certificate isn't trusted, so Maglev stopped." },
-    localRefused: { title: 'Blocked a device on your network', body: "Pages can't send you there. Type the address yourself if you trust it." },
-    streamProtected: { title: 'This video is protected' },
-    streamLive: { title: 'This is a live stream' },
-    streamUnsupported: { title: "Maglev can't save this kind of stream" },
-    streamFailed: { title: "Couldn't read this stream" },
+    installer: { title: 'این یک نصب‌کنندهٔ برنامه است', body: 'فقط اگر به سایت اعتماد دارید دانلودش کنید.' },
+    sslRefused: { title: "این صفحه به‌صورت امن باز نشد", body: "گواهی سایت مورد اعتماد نیست، پس دانلودر ادریس متوقف شد." },
+    localRefused: { title: 'دستگاهی در شبکهٔ شما مسدود شد', body: "صفحه‌ها نمی‌توانند شما را به آنجا بفرستند. اگر اعتماد دارید نشانی را خودتان بنویسید." },
+    streamProtected: { title: 'این ویدیو محافظت‌شده است' },
+    streamLive: { title: 'این پخش زنده است' },
+    streamUnsupported: { title: "دانلودر ادریس این نوع پخش جریانی را نمی‌تواند ذخیره کند" },
+    streamFailed: { title: "این پخش جریانی خوانده نشد" },
   },
   addDownload: {
-    notEnoughSpace: { title: 'Not enough space', body: 'Free up some storage, then try again.' },
+    notEnoughSpace: { title: 'فضای کافی نیست', body: 'کمی حافظه آزاد کنید، بعد دوباره تلاش کنید.' },
   },
   addTorrent: {
-    addFailed: { title: "Couldn't add this torrent" },
+    addFailed: { title: "این تورنت اضافه نشد" },
   },
   feeds: {
-    loadFailed: (name: string | number) => ({ title: `Couldn't load ${toName(name)}` }),
+    loadFailed: (name: string | number) => ({ title: `«${toName(name)}» بارگذاری نشد` }),
   },
   transfers: {
-    magnetInClipboard: { title: 'Add the magnet you copied?' },
-    torrentLinkInClipboard: { title: 'Add the torrent link you copied?' },
-    linkInClipboard: { title: 'Add the link you copied?' },
+    magnetInClipboard: { title: 'مگنتی را که کپی کردید اضافه کنم؟' },
+    torrentLinkInClipboard: { title: 'لینک تورنتی را که کپی کردید اضافه کنم؟' },
+    linkInClipboard: { title: 'لینکی را که کپی کردید اضافه کنم؟' },
   },
   detail: {
-    updatesPaused: { title: 'Updates paused' },
+    updatesPaused: { title: 'به‌روزرسانی‌ها متوقف شده‌اند' },
     // A magnet that has found no one to ask for its file list after a couple of minutes.
     noMetadata: {
-      title: 'No one has sent the file list yet',
-      body: "Some listings aren't shared any more. The site's page or .torrent file may still work.",
-      openPage: 'Open page',
-      tryTorrent: 'Try the .torrent',
+      title: 'هنوز کسی فهرست فایل‌ها را نفرستاده است',
+      body: "برخی فهرست‌ها دیگر به اشتراک گذاشته نمی‌شوند. صفحهٔ سایت یا فایل .torrent شاید هنوز کار کند.",
+      openPage: 'باز کردن صفحه',
+      tryTorrent: 'امتحان .torrent',
     },
-    torrentProblem: { title: 'This torrent has a problem' },
-    deleteFailed: { title: "Couldn't delete" },
-    removeFailed: { title: "Couldn't remove" },
-    shareFailed: { title: "Couldn't share" },
-    actionFailed: { title: "Couldn't do that" },
-    moveFailed: { title: "Couldn't move" },
+    torrentProblem: { title: 'این تورنت مشکلی دارد' },
+    deleteFailed: { title: "پاک نشد" },
+    removeFailed: { title: "حذف نشد" },
+    shareFailed: { title: "به اشتراک گذاشته نشد" },
+    actionFailed: { title: "انجام نشد" },
+    moveFailed: { title: "جابه‌جا نشد" },
   },
   sources: {
-    unsafe: { title: 'Unsafe source' },
+    unsafe: { title: 'منبع ناامن' },
   },
 } as const;
 
@@ -235,320 +243,320 @@ export const banners = {
 // Empty states: a title (what is empty) and a body (how to fill it)
 // ---------------------------------------------------------------------------------------------
 /** Prompt shown when switched-off sources could have answered. */
-export const SEARCH_TURN_ON_MORE = 'Turn on more sources';
-export const offSourcesSentence = (k: number): string => (k === 1 ? '1 more source is off.' : `${k} more sources are off.`);
+export const SEARCH_TURN_ON_MORE = 'منابع بیشتری را روشن کنید';
+export const offSourcesSentence = (k: number): string => (k === 1 ? '۱ منبع دیگر خاموش است.' : `${toName(k)} منبع دیگر خاموش است.`);
 
 export const empty = {
-  statsCargo: { title: 'Nothing finished here', body: 'Finished downloads in this range show up here, by where they came from.' },
-  statsSites: { title: 'No sites yet', body: 'Downloads from video sites, links and the browser show their site here. Torrents have none.' },
-  statsQuality: { title: 'No site downloads yet', body: 'Pick a quality when you download from a video site and it shows up here.' },
-  statsSpeed: { title: 'Not enough downloads yet', body: 'After 5 finished downloads, your busiest day and hour show up here.' },
-  statsBlocker: { title: 'Nothing blocked yet', body: 'Open a page in the browser and blocked ads and trackers show up here.' },
-  statsStreak: { title: 'No streak yet', body: 'Finish a download today to start one.' },
-  statsAll: { title: 'Nothing downloaded yet', body: 'Download something and your first building appears here.' },
+  statsCargo: { title: 'اینجا چیزی تمام نشده است', body: 'دانلودهای تمام‌شده در این بازه اینجا بر اساس منشأشان نشان داده می‌شوند.' },
+  statsSites: { title: 'هنوز سایتی نیست', body: 'دانلودها از سایت‌های ویدیویی، لینک‌ها و مرورگر سایتشان را اینجا نشان می‌دهند. تورنت‌ها سایت ندارند.' },
+  statsQuality: { title: 'هنوز دانلودی از سایت نیست', body: 'هنگام دانلود از سایت ویدیویی کیفیتی انتخاب کنید تا اینجا نشان داده شود.' },
+  statsSpeed: { title: 'هنوز دانلود کافی نیست', body: 'پس از ۵ دانلود تمام‌شده، شلوغ‌ترین روز و ساعت شما اینجا نشان داده می‌شود.' },
+  statsBlocker: { title: 'هنوز چیزی مسدود نشده است', body: 'صفحه‌ای در مرورگر باز کنید تا تبلیغات و ردیاب‌های مسدودشده اینجا نشان داده شوند.' },
+  statsStreak: { title: 'هنوز رشته‌ای نیست', body: 'امروز یک دانلود را تمام کنید تا رشته شروع شود.' },
+  statsAll: { title: 'هنوز چیزی دانلود نشده است', body: 'چیزی دانلود کنید تا نخستین ساختمانتان اینجا پدیدار شود.' },
   transfers: {
-    none: { title: 'Nothing downloading', body: 'Paste a link to a video, file, magnet or torrent, or find something.' },
-    /** Under the finder tiles: the Share route, which the screen's buttons don't cover. */
-    shareHint: 'In another app, tap "Share", then Maglev.',
-    noMatch: { title: 'No matching transfers', body: 'Try a different search.' },
+    none: { title: 'چیزی در حال دانلود نیست', body: 'لینک ویدیو، فایل، مگنت یا تورنت را بچسبانید، یا چیزی پیدا کنید.' },
+    /** Under the finder tiles: the اشتراک‌گذاری route, which the screen's buttons don't cover. */
+    shareHint: 'در برنامهٔ دیگر روی «اشتراک‌گذاری» بزنید، بعد دانلودر ادریس.',
+    noMatch: { title: 'دانلود همخوانی نیست', body: 'جستجوی دیگری را امتحان کنید.' },
     noneInFilter: (filter: string | number) => ({
-      title: `No ${toName(filter).toLowerCase()} transfers`,
-      body: 'Pick another filter to see more.',
+      title: `دانلودی در این بخش نیست`,
+      body: 'برای دیدن موارد بیشتر فیلتر دیگری انتخاب کنید.',
     }),
   },
   search: {
-    unavailable: { title: 'Search is unavailable right now', body: 'Check your connection and try again.' },
-    noSource: { title: 'No source covers this category', body: 'Turn on a source that searches it.' },
-    /** Every source is off, so no category (including All) can be searched. */
-    noneOn: { title: 'No sources are on', body: 'Turn on a source in Settings → Search sources.' },
+    unavailable: { title: 'جستجو در حال حاضر در دسترس نیست', body: 'اتصال خود را بررسی و دوباره تلاش کنید.' },
+    noSource: { title: 'هیچ منبعی این دسته را پوشش نمی‌دهد', body: 'منبعی را که آن را جستجو می‌کند روشن کنید.' },
+    /** Every source is off, so no category (including همه) can be searched. */
+    noneOn: { title: 'هیچ منبعی روشن نیست', body: 'در تنظیمات ← منابع جستجو یک منبع را روشن کنید.' },
     idle: (sources: number | string) => ({
-      title: `Search ${toName(sources)} ${Number(sources) === 1 ? 'source' : 'sources'} at once`,
-      body: 'Tap the box to see your recent searches.',
+      title: `جستجوی هم‌زمان در ${toName(sources)} منبع`,
+      body: 'برای دیدن جستجوهای اخیر روی کادر بزنید.',
     }),
-    noAnswer: { title: 'No source answered', body: 'Check your connection or try other sources.' },
+    noAnswer: { title: 'هیچ منبعی پاسخ نداد', body: 'اتصال خود را بررسی کنید یا منابع دیگر را امتحان کنید.' },
     /** `off`: the sources that are switched off and could have answered. */
     noResults: (query: string | number, off = 0) => ({
-      title: 'No results',
-      body: `Nothing matches "${toName(query)}". Try fewer words or another category.${off > 0 ? ` ${offSourcesSentence(off)}` : ''}`,
+      title: 'نتیجه‌ای نیست',
+      body: `چیزی با «${toName(query)}» همخوان نیست. واژه‌های کمتر یا دستهٔ دیگری را امتحان کنید.${off > 0 ? ` ${offSourcesSentence(off)}` : ''}`,
     }),
   },
   feeds: {
-    none: { title: 'No feeds yet', body: 'Follow a feed to see new releases here.' },
-    nothingNew: { title: 'Nothing new yet', body: 'Pull down to check for new releases.' },
+    none: { title: 'هنوز خوراکی نیست', body: 'خوراکی را دنبال کنید تا انتشارهای تازه اینجا دیده شوند.' },
+    nothingNew: { title: 'هنوز چیز تازه‌ای نیست', body: 'برای بررسی انتشارهای تازه به پایین بکشید.' },
   },
   addTorrent: {
-    noFiles: { title: 'No files listed', body: 'This torrent has no files to choose from.' },
-    noMatchingFiles: { title: 'No files match', body: 'Try a different search or clear the filter.' },
-    duplicate: { title: 'Already in Transfers', body: 'This torrent is already added.' },
-    timedOut: { title: "Couldn't find torrent info" },
-    timedOutMagnet: 'No peers answered in time. Retry, or add it anyway and Maglev keeps looking.',
-    timedOutFile: 'No peers answered in time.',
-    readFailed: { title: "Couldn't read this torrent" },
+    noFiles: { title: 'فایلی فهرست نشده است', body: 'این تورنت فایلی برای انتخاب ندارد.' },
+    noMatchingFiles: { title: 'فایل همخوانی نیست', body: 'جستجوی دیگری را امتحان کنید یا فیلتر را پاک کنید.' },
+    duplicate: { title: 'از قبل در دانلودها است', body: 'این تورنت از قبل اضافه شده است.' },
+    timedOut: { title: "اطلاعات تورنت پیدا نشد" },
+    timedOutMagnet: 'هیچ همتایی به‌موقع پاسخ نداد. دوباره تلاش کنید، یا به هر حال اضافه‌اش کنید تا جستجو ادامه یابد.',
+    timedOutFile: 'هیچ همتایی به‌موقع پاسخ نداد.',
+    readFailed: { title: "این تورنت خوانده نشد" },
   },
   addDownload: {
-    waitingForNetwork: { title: 'Waiting for Wi-Fi' },
-    deviceOnNetwork: { title: 'A device on your network' },
-    badLink: { title: "Couldn't use this link" },
+    waitingForNetwork: { title: 'در انتظار Wi-Fi' },
+    deviceOnNetwork: { title: 'دستگاهی در شبکهٔ شما' },
+    badLink: { title: "از این لینک نمی‌شد استفاده کرد" },
   },
   detail: {
-    notFound: { title: 'Torrent not found', body: 'It may have been removed.' },
+    notFound: { title: 'تورنت پیدا نشد', body: 'شاید حذف شده باشد.' },
     /** The page of a link download whose id is not in the list (removed, or a stale link). */
-    downloadNotFound: { title: 'Download not found', body: 'It may have been removed.' },
-    loadFailed: { title: "Couldn't load this torrent" },
-    noFiles: { title: 'No files yet', body: 'File info appears once the torrent has its metadata.' },
-    noMatchingFiles: { title: 'No files match', body: 'Try a different search or clear the filter.' },
+    downloadNotFound: { title: 'دانلود پیدا نشد', body: 'شاید حذف شده باشد.' },
+    loadFailed: { title: "این تورنت بارگذاری نشد" },
+    noFiles: { title: 'هنوز فایلی نیست', body: 'وقتی فرادادهٔ تورنت برسد، اطلاعات فایل پدیدار می‌شود.' },
+    noMatchingFiles: { title: 'فایل همخوانی نیست', body: 'جستجوی دیگری را امتحان کنید یا فیلتر را پاک کنید.' },
     peersUnavailable: (connected: string | number) => ({
-      title: "Peer details aren't available yet",
-      body: `${toName(connected)} connected. The list fills in shortly.`,
+      title: "جزئیات همتاها هنوز در دسترس نیست",
+      body: `${toName(connected)} متصل‌اند. فهرست به‌زودی کامل می‌شود.`,
     }),
-    noPeers: { title: 'No peers connected', body: 'Peers show up while the torrent is running.' },
-    noTrackers: { title: 'No trackers', body: 'Peers can still be found without one. Add a tracker to look for more.' },
+    noPeers: { title: 'همتایی متصل نیست', body: 'همتاها هنگام اجرای تورنت پدیدار می‌شوند.' },
+    noTrackers: { title: 'ردیابی نیست', body: 'بدون ردیاب هم می‌توان همتا پیدا کرد. برای جستجوی بیشتر ردیابی اضافه کنید.' },
   },
   browser: {
-    start: { title: 'Nothing open yet', body: 'Type an address or search for something above.' },
-    crashed: { title: 'This page stopped working', body: 'Reload to try it again.' },
-    noFiles: { title: 'No files found yet', body: 'Play a video or open a page with files. Maglev lists what it finds here.' },
-    noAllowedSites: { title: 'No allowed sites', body: 'Sites where you turn blocking off show up here.' },
-    historyEmpty: { title: 'No history yet', body: 'Pages you open in the browser show up here.' },
-    historyOff: { title: 'History is off', body: 'Turn it on in the browser settings to keep pages you open.' },
-    historyNoResults: { title: 'No matches', body: 'Try another word or part of an address.' },
-    historyFailed: { title: "History isn't available", body: "Maglev couldn't open it. Try again." },
+    start: { title: 'هنوز چیزی باز نیست', body: 'بالا نشانی بنویسید یا چیزی را جستجو کنید.' },
+    crashed: { title: 'این صفحه از کار افتاد', body: 'برای تلاش دوباره بازبارگذاری کنید.' },
+    noFiles: { title: 'هنوز فایلی پیدا نشده است', body: 'ویدیویی پخش کنید یا صفحه‌ای با فایل باز کنید. دانلودر ادریس یافته‌ها را اینجا فهرست می‌کند.' },
+    noAllowedSites: { title: 'سایت مجاز نیست', body: 'سایت‌هایی که مسدودسازی را در آن‌ها خاموش می‌کنید اینجا نشان داده می‌شوند.' },
+    historyEmpty: { title: 'هنوز تاریخچه‌ای نیست', body: 'صفحه‌هایی که در مرورگر باز می‌کنید اینجا نشان داده می‌شوند.' },
+    historyOff: { title: 'تاریخچه خاموش است', body: 'برای نگه‌داشتن صفحه‌های بازشده، آن را در تنظیمات مرورگر روشن کنید.' },
+    historyNoResults: { title: 'همخوانی نیست', body: 'واژهٔ دیگر یا بخشی از نشانی را امتحان کنید.' },
+    historyFailed: { title: "تاریخچه در دسترس نیست", body: "دانلودر ادریس نتوانست آن را باز کند. دوباره تلاش کنید." },
   },
   engineError: {
-    title: "The downloader didn't start",
+    title: "دانلودکننده شروع نشد",
   },
-  /** utils/addErrorNotice.ts, app/add-torrent.tsx, app/engine-error.tsx */
+  /** utils/addErrorNotice.ts, app/add-تورنت.tsx, app/engine-error.tsx */
   engineStopped: {
-    title: 'The downloader stopped',
-    noReason: "It couldn't be started again.",
+    title: 'دانلودکننده متوقف شد',
+    noReason: "دوباره شروع نشد.",
   },
 } as const;
 
 /**
- * The Filter files box on Add torrent and on a torrent's Files tab, and the buttons that act on the files that match.
+ * The پالایش فایل‌ها box on افزودن تورنت and on a تورنت's فایل‌ها tab, and the buttons that act on the files that match.
  * Short labels and button names, not sentences.
  */
 export const addTorrentFilterCopy = {
-  placeholder: 'Filter files',
-  clear: 'Clear file filter',
-  label: 'Filter files by name',
-  clearButton: 'Clear filter',
-  match: 'match',
-  matches: 'matches',
-  selectAllMatching: 'Select all matching files',
-  selectAll: 'Select all files',
-  deselectAllMatching: 'Deselect all matching files',
-  deselectAll: 'Deselect all files',
-  /** Files tab: starts selecting with every matching file ticked, so First, Normal, Skip or Remove act on them. */
-  selectThese: 'Select these',
+  placeholder: 'پالایش فایل‌ها',
+  clear: 'پاک‌کردن فیلتر فایل',
+  label: 'پالایش فایل‌ها بر اساس نام',
+  clearButton: 'پاک‌کردن فیلتر',
+  match: 'همخوان',
+  matches: 'همخوان',
+  selectAllMatching: 'انتخاب همهٔ فایل‌های همخوان',
+  selectAll: 'انتخاب همهٔ فایل‌ها',
+  deselectAllMatching: 'لغو انتخاب همهٔ فایل‌های همخوان',
+  deselectAll: 'لغو انتخاب همهٔ فایل‌ها',
+  /** فایل‌ها tab: starts selecting with every matching file ticked, so First, Normal, Skip or حذف act on them. */
+  selectThese: 'انتخاب این‌ها',
 } as const;
 
-/** The selection card on Add torrent: how many files are ticked and whether they fit on the phone. */
+/** The selection card on افزودن تورنت: how many files are ticked and whether they fit on the phone. */
 export const addTorrentSpaceCopy = {
-  selected: (n: number, of: number) => `${n} of ${of} selected`,
-  fits: (leaves: string, afterOthers: boolean) => `Fits. Leaves ${leaves} free${afterOthers ? ' after your other downloads finish' : ''}.`,
-  tight: (leaves: string, afterOthers: boolean) => `Tight fit. Leaves ${leaves} free${afterOthers ? ' after your other downloads finish' : ''}.`,
+  selected: (n: number, of: number) => `${toName(n)} از ${toName(of)} انتخاب شده`,
+  fits: (leaves: string, afterOthers: boolean) => `جا می‌شود. ${leaves} آزاد می‌ماند${afterOthers ? ' پس از تمام‌شدن دانلودهای دیگرتان' : ''}.`,
+  tight: (leaves: string, afterOthers: boolean) => `به‌سختی جا می‌شود. ${leaves} آزاد می‌ماند${afterOthers ? ' پس از تمام‌شدن دانلودهای دیگرتان' : ''}.`,
   over: (over: string, othersUseRest: boolean) =>
-    `${over} over the line. Untick files to fit.${othersUseRest ? ' Your other downloads are using the rest.' : ''}`,
-  picked: (size: string) => `${size} picked`,
-  roomFor: (size: string) => `Room for ${size}`,
-  biggestFirst: 'Biggest first',
-  biggestFirstHint: 'Untick the largest files until the rest fits',
-  skipToFit: 'Untick this and it fits',
-  stagingMaglev: 'Maglev storage',
-  stagingTarget: 'Target folder',
-  stagingFree: (size: string) => `${size} free`,
-  stagingNote: 'Files wait in Maglev storage before they move, so room there counts twice.',
+    `${over} بیش از حد مجاز است. برای جا شدن تیک فایل‌ها را بردارید.${othersUseRest ? ' دانلودهای دیگرتان بقیه را استفاده می‌کنند.' : ''}`,
+  picked: (size: string) => `${size} انتخاب شده`,
+  roomFor: (size: string) => `جا برای ${size}`,
+  biggestFirst: 'بزرگ‌ترین‌ها اول',
+  biggestFirstHint: 'تیک بزرگ‌ترین فایل‌ها را بردارید تا بقیه جا شود',
+  skipToFit: 'تیک این را بردارید تا جا شود',
+  stagingMaglev: 'حافظهٔ دانلودر ادریس',
+  stagingTarget: 'پوشهٔ مقصد',
+  stagingFree: (size: string) => `${size} آزاد`,
+  stagingNote: 'فایل‌ها پیش از جابه‌جایی در حافظهٔ دانلودر ادریس می‌مانند، پس فضای آنجا دو بار حساب می‌شود.',
   barLabel: (picked: string, room: string, over: boolean) =>
-    `${picked} picked. Room for ${room}.${over ? ' Over the room.' : ''}`,
+    `${picked} انتخاب شده. جا برای ${room}.${over ? ' بیش از فضای موجود.' : ''}`,
 } as const;
 
-/** Labels for browser history: the screen, the suggestions, the clear sheet and its settings. */
+/** Labels for مرورگر history: the screen, the suggestions, the clear sheet and its settings. */
 /** The full-screen address surface while the address bar is being edited. */
 export const addressCopy = {
-  back: 'Back',
-  clear: 'Clear',
-  thisPage: 'This page',
-  copyLink: 'Copy link',
-  share: 'Share',
-  edit: 'Edit address',
-  bookmarks: 'Bookmarks',
-  recent: 'Recent',
-  surfaceLabel: 'Address suggestions',
-  searchFor: (engine: string, text: string) => `Search ${engine} for \u201c${text}\u201d`,
-  goTo: (address: string) => `Go to ${address}`,
-  addMagnet: 'Add this magnet link',
-  copiedLink: 'Link you copied',
-  copiedMagnet: 'Magnet link you copied',
-  copiedText: 'Search for text you copied',
-  fill: (title: string) => `Put ${title} in the address bar`,
+  back: 'برگشت',
+  clear: 'پاک‌کردن',
+  thisPage: 'این صفحه',
+  copyLink: 'کپی لینک',
+  share: 'اشتراک‌گذاری',
+  edit: 'ویرایش نشانی',
+  bookmarks: 'نشانک‌ها',
+  recent: 'اخیر',
+  surfaceLabel: 'پیشنهادهای نشانی',
+  searchFor: (engine: string, text: string) => `جستجوی «${text}» در ${engine}`,
+  goTo: (address: string) => `رفتن به ${address}`,
+  addMagnet: 'افزودن این لینک مگنت',
+  copiedLink: 'لینکی که کپی کردید',
+  copiedMagnet: 'لینک مگنِتی که کپی کردید',
+  copiedText: 'جستجوی متنی که کپی کردید',
+  fill: (title: string) => `گذاشتن «${title}» در نوار نشانی`,
 } as const;
 
 export const historyCopy = {
-  title: 'History',
-  menuRow: 'History',
-  searchPlaceholder: 'Search history',
-  searchLabel: 'Search history',
-  clear: 'Clear history',
-  clearLabel: 'Clear history',
-  today: 'Today',
-  yesterday: 'Yesterday',
-  rowMenuLabel: (title: string | number) => `Options for ${title}`,
-  remove: 'Remove',
-  removeHost: (host: string | number) => `Remove all from ${host}`,
-  loadMore: 'Loading more',
-  retry: 'Retry',
-  suggestionsLabel: 'Suggestions from history',
-  bookmarkHint: 'Bookmark',
+  title: 'تاریخچه',
+  menuRow: 'تاریخچه',
+  searchPlaceholder: 'جستجوی تاریخچه',
+  searchLabel: 'جستجوی تاریخچه',
+  clear: 'پاک‌کردن تاریخچه',
+  clearLabel: 'پاک‌کردن تاریخچه',
+  today: 'امروز',
+  yesterday: 'دیروز',
+  rowMenuLabel: (title: string | number) => `گزینه‌های «${title}»`,
+  remove: 'حذف',
+  removeHost: (host: string | number) => `حذف همه از ${host}`,
+  loadMore: 'در حال بارگذاری بیشتر',
+  retry: 'تلاش دوباره',
+  suggestionsLabel: 'پیشنهادها از تاریخچه',
+  bookmarkHint: 'نشانک',
   /** The ⋮ sheet title: with a page open, and on a blank tab. */
-  menuTitlePage: 'This page',
-  menuTitleBlank: 'Browser',
-  /** "Recent" on the new-tab page. */
-  recent: { title: 'Recent', label: 'Recent pages', seeAll: 'See all', seeAllLabel: 'See all history' },
+  menuTitlePage: 'این صفحه',
+  menuTitleBlank: 'مرورگر',
+  /** "اخیر" on the new-tab page. */
+  recent: { title: 'اخیر', label: 'صفحه‌های اخیر', seeAll: 'مشاهدهٔ همه', seeAllLabel: 'مشاهدهٔ همهٔ تاریخچه' },
   settings: {
-    section: 'History',
-    private: 'Private browsing',
-    privateSubtitle: "Don't keep history or open tabs, and clear cookies and cached pages from sites you visit when you leave the browser. Site storage and third-party cookies can stay.",
-    privateIndicator: 'Private browsing is on',
-    keepSiteChoices: 'Keep pop-up and ad choices from private tabs',
+    section: 'تاریخچه',
+    private: 'مرور خصوصی',
+    privateSubtitle: "تاریخچه یا زبانه‌های باز نگه داشته نمی‌شوند و هنگام خروج از مرورگر، کوکی‌ها و صفحه‌های نهان سایت‌های بازدیدشده پاک می‌شوند. حافظهٔ سایت و کوکی‌های شخص ثالث ممکن است بمانند.",
+    privateIndicator: 'مرور خصوصی روشن است',
+    keepSiteChoices: 'نگه‌داشتن انتخاب‌های پنجرهٔ بازشو و تبلیغات زبانه‌های خصوصی',
     keepSiteChoicesSubtitle:
-      'Off: sites you allow or block in a private tab go back to normal when you leave private browsing.',
-    save: 'Save history',
-    saveSubtitle: 'Keeps the pages you open on this phone.',
-    suggest: 'Suggest from history',
-    suggestSubtitle: 'Shows matching pages while you type an address.',
-    clearOnClose: 'Clear history when Maglev closes',
-    clearOnCloseSubtitle: 'Clears history when you close Maglev, and again when it next starts.',
-    open: 'History',
-    clear: 'Clear history',
+      'خاموش: سایت‌هایی که در زبانهٔ خصوصی مجاز یا مسدود می‌کنید، هنگام خروج از مرور خصوصی به حالت عادی برمی‌گردند.',
+    save: 'ذخیرهٔ تاریخچه',
+    saveSubtitle: 'صفحه‌هایی را که باز می‌کنید روی این گوشی نگه می‌دارد.',
+    suggest: 'پیشنهاد از تاریخچه',
+    suggestSubtitle: 'هنگام نوشتن نشانی، صفحه‌های همخوان را نشان می‌دهد.',
+    clearOnClose: 'پاک‌کردن تاریخچه هنگام بسته‌شدن دانلودر ادریس',
+    clearOnCloseSubtitle: 'تاریخچه را هنگام بستن دانلودر ادریس و دوباره هنگام شروع بعدی پاک می‌کند.',
+    open: 'تاریخچه',
+    clear: 'پاک‌کردن تاریخچه',
   },
   sheet: {
-    rangeTitle: 'Clear history',
-    rangeSubtitle: 'Removes pages you opened in the browser.',
-    dataTitle: 'Clear browsing data',
-    dataSubtitle: 'Cookies sign you out of sites. Clearing them also resets the checks Search passed with Cloudflare.',
-    ranges: { hour: 'Last hour', today: 'Today', week: 'Last 7 days', all: 'All time' },
-    history: 'History',
-    cookies: 'Cookies and site data',
-    cache: 'Cache',
-    clear: 'Clear',
-    cancel: 'Cancel',
-    retry: 'Retry',
-    clearing: 'Clearing',
+    rangeTitle: 'پاک‌کردن تاریخچه',
+    rangeSubtitle: 'صفحه‌هایی را که در مرورگر باز کرده‌اید حذف می‌کند.',
+    dataTitle: 'پاک‌کردن داده‌های مرور',
+    dataSubtitle: 'کوکی‌ها شما را از سایت‌ها خارج می‌کنند. پاک‌کردنشان بررسی‌هایی را هم که جستجو با Cloudflare گذرانده بازنشانی می‌کند.',
+    ranges: { hour: 'ساعت گذشته', today: 'امروز', week: '۷ روز گذشته', all: 'همهٔ زمان‌ها' },
+    history: 'تاریخچه',
+    cookies: 'کوکی‌ها و داده‌های سایت',
+    cache: 'حافظهٔ نهان',
+    clear: 'پاک‌کردن',
+    cancel: 'لغو',
+    retry: 'تلاش دوباره',
+    clearing: 'در حال پاک‌کردن',
   },
 } as const;
 
-/** Labels for browser tabs, the link menu and pop-ups. */
+/** Labels for مرورگر tabs, the link menu and pop-ups. */
 export const browserTabs = {
-  tabButtonLabel: (count: number | string) => `Tabs, ${count} open`,
+  tabButtonLabel: (count: number | string) => `زبانه‌ها، ${toName(count)} باز`,
   /** Shown in the tab button above 99. */
   tabButtonMany: ':D',
   switcher: {
-    title: 'Tabs',
-    newTab: 'New tab',
-    menuLabel: 'Tab options',
-    closeAll: 'Close all tabs',
-    closeTabLabel: (title: string | number) => `Close ${title}`,
-    blankTitle: 'New tab',
+    title: 'زبانه‌ها',
+    newTab: 'زبانهٔ تازه',
+    menuLabel: 'گزینه‌های زبانه',
+    closeAll: 'بستن همهٔ زبانه‌ها',
+    closeTabLabel: (title: string | number) => `بستن «${title}»`,
+    blankTitle: 'زبانهٔ تازه',
   },
-  closedTab: 'Tab closed.',
-  closedAll: 'All tabs closed.',
-  undo: 'Undo',
-  capNotice: 'You have 50 tabs open. Close some to open more.',
+  closedTab: 'زبانه بسته شد.',
+  closedAll: 'همهٔ زبانه‌ها بسته شدند.',
+  undo: 'بازگردانی',
+  capNotice: '۵۰ زبانه باز دارید. برای بازکردن بیشتر چندتا را ببندید.',
   longPress: {
-    openNewTab: 'Open in new tab',
-    openBackground: 'Open in background tab',
-    copyLink: 'Copy link',
-    downloadLink: 'Download link',
-    shareLink: 'Share link',
-    openImageNewTab: 'Open image in new tab',
-    downloadImage: 'Download image',
-    copyImageLink: 'Copy image link',
-    shareImageLink: 'Share image link',
-    addTorrent: 'Add torrent',
+    openNewTab: 'بازکردن در زبانهٔ تازه',
+    openBackground: 'بازکردن در زبانهٔ پس‌زمینه',
+    copyLink: 'کپی لینک',
+    downloadLink: 'دانلود لینک',
+    shareLink: 'اشتراک‌گذاری لینک',
+    openImageNewTab: 'بازکردن تصویر در زبانهٔ تازه',
+    downloadImage: 'دانلود تصویر',
+    copyImageLink: 'کپی لینک تصویر',
+    shareImageLink: 'اشتراک‌گذاری لینک تصویر',
+    addTorrent: 'افزودن تورنت',
   },
-  openedInNewTab: 'Opened in a new tab.',
-  switchTo: 'Switch',
+  openedInNewTab: 'در زبانهٔ تازه باز شد.',
+  switchTo: 'تعویض',
   popup: {
-    windowTitle: 'This page wants to open a pop-up',
-    redirectTitle: 'This page wants to take you to another site',
-    appTitle: 'This link wants to open another app',
-    open: 'Open',
-    block: 'Block',
-    alwaysAllow: (host: string | number) => `Always allow on ${host}`,
-    moreBlocked: (n: number | string) => `and ${n} more blocked`,
-    noApp: 'No app can open this link.',
+    windowTitle: 'این صفحه می‌خواهد پنجرهٔ بازشو باز کند',
+    redirectTitle: 'این صفحه می‌خواهد شما را به سایت دیگری ببرد',
+    appTitle: 'این لینک می‌خواهد برنامهٔ دیگری را باز کند',
+    open: 'باز کردن',
+    block: 'مسدود کردن',
+    alwaysAllow: (host: string | number) => `همیشه در ${host} مجاز باشد`,
+    moreBlocked: (n: number | string) => `و ${toName(n)} مورد دیگر مسدود شد`,
+    noApp: 'هیچ برنامه‌ای نمی‌تواند این لینک را باز کند.',
   },
   thisPage: {
-    popupsRow: 'Pop-ups',
-    blockedOnPage: (n: number | string) => `${n} blocked on this page`,
-    clearSiteRow: "Clear this site's data",
-    clearSiteTitle: "Clear this site's data?",
-    clearSiteBody: (host: string) => `You'll be signed out of ${host}.`,
-    clearSiteAction: 'Clear',
-    clearSiteDone: "Cleared this site's data",
+    popupsRow: 'پنجره‌های بازشو',
+    blockedOnPage: (n: number | string) => `${toName(n)} مورد در این صفحه مسدود شد`,
+    clearSiteRow: "پاک‌کردن داده‌های این سایت",
+    clearSiteTitle: "داده‌های این سایت پاک شود؟",
+    clearSiteBody: (host: string) => `از ${host} خارج می‌شوید.`,
+    clearSiteAction: 'پاک‌کردن',
+    clearSiteDone: "داده‌های این سایت پاک شد",
   },
   settings: {
-    section: 'Pop-ups and redirects',
-    ask: 'Ask me',
-    block: 'Always block',
-    allow: 'Always allow',
-    allowedSites: 'Sites allowed to open pop-ups',
-    remove: 'Remove',
-    darkPages: 'Dark pages',
-    darkPagesSubtitle: 'Darken pages that only have a light look, when Maglev is dark.',
+    section: 'پنجره‌های بازشو و تغییرمسیرها',
+    ask: 'از من بپرس',
+    block: 'همیشه مسدود کن',
+    allow: 'همیشه مجاز کن',
+    allowedSites: 'سایت‌های مجاز به بازکردن پنجرهٔ بازشو',
+    remove: 'حذف',
+    darkPages: 'صفحه‌های تیره',
+    darkPagesSubtitle: 'صفحه‌هایی را که فقط ظاهر روشن دارند، وقتی دانلودر ادریس تیره است تیره کن.',
   },
 } as const;
 
-/** Labels on the browser's found-files list. Short field names, not notices. */
+/** Labels on the مرورگر's found-files list. Short field names, not notices. */
 export const foundTray = {
-  title: 'Files',
-  count: (n: string | number) => `${n} found on this page`,
-  clear: 'Clear',
-  clearLabel: 'Clear the list of found files',
-  remove: (name: string | number) => `Remove ${name} from the list`,
-  hideSmall: 'Hide small files',
-  hidden: (n: string | number) => `${n} hidden`,
-  showHidden: (n: string | number) => `Show ${n} hidden small files`,
-  hideAgain: 'Hide small files again',
-  inTransfers: 'In Transfers',
-  view: 'View',
-  downloading: (n: string | number) => `${n} downloading`,
-  downloadingLabel: (text: string) => `${text}. Open Transfers`,
-  selectAll: 'Select all',
-  selectNone: 'Select none',
-  cancelSelect: 'Cancel',
-  downloadN: (n: string | number) => `Download (${n})`,
-  copyLink: 'Copy link',
-  selectedLabel: (n: string | number) => `${n} selected`,
-  capNote: (n: string | number) => `Up to ${n} files at once.`,
-  batchTitle: (n: string | number) => `Download ${n} files`,
-  batchKnown: (size: string) => `${size} in total`,
-  unknownSizes: (n: string | number) => (Number(n) === 1 ? '1 file has no known size, so it is not counted.' : `${n} files have no known size, so they are not counted.`),
-  scanAgain: 'Scan again',
-  scanAgainLabel: 'Forget this list and scan the page again',
-  undo: 'Undo',
-  removed: (name: string | number) => `Removed ${name}.`,
-  cleared: (n: string | number) => `Cleared ${n} files.`,
+  title: 'فایل‌ها',
+  count: (n: string | number) => `${toName(n)} مورد در این صفحه پیدا شد`,
+  clear: 'پاک‌کردن',
+  clearLabel: 'پاک‌کردن فهرست فایل‌های پیدا شده',
+  remove: (name: string | number) => `حذف «${name}» از فهرست`,
+  hideSmall: 'پنهان‌کردن فایل‌های کوچک',
+  hidden: (n: string | number) => `${toName(n)} مورد پنهان`,
+  showHidden: (n: string | number) => `نمایش ${toName(n)} فایل کوچک پنهان`,
+  hideAgain: 'پنهان‌کردن دوبارهٔ فایل‌های کوچک',
+  inTransfers: 'در دانلودها',
+  view: 'مشاهده',
+  downloading: (n: string | number) => `${toName(n)} در حال دانلود`,
+  downloadingLabel: (text: string) => `${text}. بازکردن دانلودها`,
+  selectAll: 'انتخاب همه',
+  selectNone: 'انتخاب هیچ‌کدام',
+  cancelSelect: 'لغو',
+  downloadN: (n: string | number) => `دانلود (${toName(n)})`,
+  copyLink: 'کپی لینک',
+  selectedLabel: (n: string | number) => `${toName(n)} انتخاب شده`,
+  capNote: (n: string | number) => `حداکثر ${toName(n)} فایل هم‌زمان.`,
+  batchTitle: (n: string | number) => `دانلود ${toName(n)} فایل`,
+  batchKnown: (size: string) => `در مجموع ${size}`,
+  unknownSizes: (n: string | number) => (Number(n) === 1 ? '۱ فایل اندازهٔ مشخصی ندارد، پس حساب نمی‌شود.' : `${toName(n)} فایل اندازهٔ مشخصی ندارند، پس حساب نمی‌شوند.`),
+  scanAgain: 'اسکن دوباره',
+  scanAgainLabel: 'فراموش‌کردن این فهرست و اسکن دوبارهٔ صفحه',
+  undo: 'بازگردانی',
+  removed: (name: string | number) => `«${name}» حذف شد.`,
+  cleared: (n: string | number) => `${toName(n)} فایل پاک شد.`,
 } as const;
 
-/** Labels for the one-download folder choice in the browser's download sheet. Short field names. */
+/** Labels for the one-download folder choice in the مرورگر's download sheet. Short field names. */
 export const saveTo = {
-  title: 'Save to',
-  defaultFolder: 'Default folder',
-  subfolder: 'Subfolder',
-  namePlaceholder: 'Folder name',
-  onlyThis: 'Only for this download.',
-  nameNeeded: 'Type a folder name to continue.',
+  title: 'ذخیره در',
+  defaultFolder: 'پوشهٔ پیش‌فرض',
+  subfolder: 'زیرپوشه',
+  namePlaceholder: 'نام پوشه',
+  onlyThis: 'فقط برای این دانلود.',
+  nameNeeded: 'برای ادامه نام پوشه را بنویسید.',
 } as const;
 
-/** Labels on the browser's stream sheet. Not linted as notices; they are short field names. */
+/** Labels on the مرورگر's stream sheet. Not linted as notices; they are short field names. */
 export const streamSheet = {
-  title: 'Video stream',
-  reading: 'Reading the stream',
-  quality: 'Quality',
-  audio: 'Audio',
-  name: 'Name',
+  title: 'پخش جریانی ویدیو',
+  reading: 'در حال خواندن پخش جریانی',
+  quality: 'کیفیت',
+  audio: 'صدا',
+  name: 'نام',
 } as const;
 
 // ---------------------------------------------------------------------------------------------
@@ -556,997 +564,997 @@ export const streamSheet = {
 // ---------------------------------------------------------------------------------------------
 export const onboarding = {
   welcome: {
-    title: 'Download almost any link',
-    body: 'Share it to Maglev, or paste it here. Torrents work too.',
-    detail: 'Search many sources at once, find videos in the browser, and follow feeds for new releases.',
+    title: 'تقریباً هر لینکی را دانلود کنید',
+    body: 'آن را به دانلودر ادریس بفرستید یا اینجا بچسبانید. تورنت‌ها هم کار می‌کنند.',
+    detail: 'هم‌زمان در منابع زیادی جستجو کنید، در مرورگر ویدیو پیدا کنید و برای انتشارهای تازه خوراک‌ها را دنبال کنید.',
   },
   notifications: {
-    title: 'Know when it is done',
-    body: 'Maglev tells you when a download finishes, and shows progress while it runs in the background.',
+    title: 'بدانید کی تمام می‌شود',
+    body: 'دانلودر ادریس وقتی دانلودی تمام شود خبرتان می‌کند و هنگام اجرا در پس‌زمینه پیشرفت را نشان می‌دهد.',
   },
   folder: {
-    title: 'Download folder',
-    body: 'Finished files are saved here. You can change it later in Settings.',
+    title: 'پوشهٔ دانلود',
+    body: 'فایل‌های تمام‌شده اینجا ذخیره می‌شوند. بعداً در تنظیمات می‌توانید تغییرش دهید.',
   },
   background: {
-    title: 'Keep running',
-    body: 'Android may stop downloads to save battery. Allow Maglev to keep running?',
+    title: 'ادامهٔ اجرا',
+    body: 'اندروید ممکن است برای صرفه‌جویی در باتری دانلودها را متوقف کند. به دانلودر ادریس اجازه می‌دهید به اجرا ادامه دهد؟',
   },
   mobileData: {
-    title: 'Download on mobile data?',
-    body: 'Large downloads can use a lot of your data plan.',
+    title: 'دانلود با دادهٔ موبایل؟',
+    body: 'دانلودهای بزرگ می‌توانند بخش زیادی از بستهٔ دادهٔ شما را مصرف کنند.',
   },
 };
 /** The + button's menu (components/add/AddMenuSheet.tsx). */
 export const addMenu = {
-  title: 'Add',
-  magnet: 'Magnet link',
-  copyFirst: 'Copy a link first',
-  typeHint: 'Enter any link, including a magnet link',
-  fileHint: 'Pick one from your phone',
-  searchHint: 'Look in your sources',
-  browseHint: 'Find a file or video on a web page',
-  multipleTitle: 'Add multiple links',
-  multipleHint: 'Paste a list or import a .txt file',
+  title: 'افزودن',
+  magnet: 'لینک مگنت',
+  copyFirst: 'اول لینکی کپی کنید',
+  typeHint: 'هر لینکی، از جمله لینک مگنت، وارد کنید',
+  fileHint: 'یکی را از گوشی‌تان انتخاب کنید',
+  searchHint: 'در منابع‌تان بگردید',
+  browseHint: 'فایل یا ویدیویی در صفحهٔ وب پیدا کنید',
+  multipleTitle: 'افزودن چند لینک',
+  multipleHint: 'فهرستی بچسبانید یا فایل .txt وارد کنید',
 } as const;
 
-/** Add multiple links: the Add a link field's count, the review screen, and what Add says. */
+/** افزودن چند لینک: the افزودن a link field's count, the review screen, and what افزودن says. */
 export const linkBatchCopy = {
-  title: 'Review links',
-  fieldLabel: 'Links',
-  found: (n: number) => `Found ${n} ${n === 1 ? 'link' : 'links'}`,
-  foundInFile: (file: string, n: number) => `${file}: found ${n} ${n === 1 ? 'link' : 'links'}`,
-  noneFound: 'No links found in this text.',
-  review: (n: number) => `Review ${n} ${n === 1 ? 'link' : 'links'}`,
-  importTxt: 'Import a .txt file',
-  fileTooBig: 'This file is too big to read. Split it and try again.',
-  fileUnreadable: "Couldn't read this file.",
+  title: 'بازبینی لینک‌ها',
+  fieldLabel: 'لینک‌ها',
+  found: (n: number) => `${toName(n)} لینک پیدا شد`,
+  foundInFile: (file: string, n: number) => `${file}: ${toName(n)} لینک پیدا شد`,
+  noneFound: 'در این متن لینکی پیدا نشد.',
+  review: (n: number) => `بازبینی ${toName(n)} لینک`,
+  importTxt: 'واردکردن فایل .txt',
+  fileTooBig: 'این فایل برای خواندن بیش از حد بزرگ است. تقسیمش کنید و دوباره تلاش کنید.',
+  fileUnreadable: "این فایل خوانده نشد.",
   counts: {
-    found: (n: number) => `${n} found`,
-    ticked: (n: number) => `${n} ticked`,
-    inTransfers: (n: number) => `${n} already in Transfers`,
-    cantAdd: (n: number) => `${n} can't be added`,
+    found: (n: number) => `${toName(n)} پیدا شد`,
+    ticked: (n: number) => `${toName(n)} تیک خورده`,
+    inTransfers: (n: number) => `${toName(n)} از قبل در دانلودها`,
+    cantAdd: (n: number) => `${toName(n)} اضافه نمی‌شود`,
   },
-  filters: { all: 'All', ticked: 'Ticked', notTicked: 'Not ticked', selectAll: 'Select all', clear: 'Clear' },
-  add: (n: number) => `Add ${n} ${n === 1 ? 'link' : 'links'}`,
-  addNone: 'Tick at least one link',
-  capNote: (n: number) => `Only the first ${n} are added`,
+  filters: { all: 'همه', ticked: 'تیک‌خورده', notTicked: 'تیک‌نخورده', selectAll: 'انتخاب همه', clear: 'پاک‌کردن' },
+  add: (n: number) => `افزودن ${toName(n)} لینک`,
+  addNone: 'دست‌کم یک لینک را تیک بزنید',
+  capNote: (n: number) => `فقط ${toName(n)} مورد اول اضافه می‌شود`,
   lines: {
-    torrent: 'Magnet link',
-    hash: 'Info hash. Tick it to add it as a torrent.',
-    hashName: 'Torrent by info hash',
-    serviceOn: 'Your saved service is on. Add this on its own.',
-    torrentFile: (host: string) => `Torrent file · ${host}`,
-    video: (host: string) => `Video page · ${host}`,
-    stream: (host: string) => `Stream · ${host}`,
-    file: (host: string) => `File · ${host}`,
-    link: (host: string) => `Link · ${host}`,
-    playlist: 'A playlist. Add it on its own to pick videos.',
-    ownNetwork: 'On your own network. Add it on its own.',
-    unsupported: "Not a web link. Maglev can't add it.",
-    inTransfers: 'Already in Transfers',
-    overCap: 'Over the limit for one add',
-    later: 'Link · checked when added',
+    torrent: 'لینک مگنت',
+    hash: 'هش اطلاعات. برای افزودن به‌صورت تورنت تیکش بزنید.',
+    hashName: 'تورنت با هش اطلاعات',
+    serviceOn: 'سرویس ذخیره‌شدهٔ شما روشن است. این را جداگانه اضافه کنید.',
+    torrentFile: (host: string) => `فایل تورنت · ${host}`,
+    video: (host: string) => `صفحهٔ ویدیو · ${host}`,
+    stream: (host: string) => `پخش جریانی · ${host}`,
+    file: (host: string) => `فایل · ${host}`,
+    link: (host: string) => `لینک · ${host}`,
+    playlist: 'فهرست پخش است. برای انتخاب ویدیوها جداگانه اضافه‌اش کنید.',
+    ownNetwork: 'در شبکهٔ خودتان است. جداگانه اضافه‌اش کنید.',
+    unsupported: "لینک وب نیست. دانلودر ادریس نمی‌تواند اضافه‌اش کند.",
+    inTransfers: 'از قبل در دانلودها است',
+    overCap: 'بیش از حد مجاز یک افزودن',
+    later: 'لینک · هنگام افزودن بررسی می‌شود',
   },
   notices: {
-    adding: (n: number) => `Queued ${n} ${n === 1 ? 'link' : 'links'}.`,
-    added: (ok: number, total: number) => `Added ${ok} of ${total} links.`,
-    someFailed: (n: number) => `${n} couldn't be added.`,
+    adding: (n: number) => `${toName(n)} لینک در صف قرار گرفت.`,
+    added: (ok: number, total: number) => `${toName(ok)} از ${toName(total)} لینک اضافه شد.`,
+    someFailed: (n: number) => `${toName(n)} مورد اضافه نشد.`,
   },
-  undo: 'Undo',
-  /** The options row above Add: folder, video quality (only when a video page is ticked) and when it starts. */
+  undo: 'بازگردانی',
+  /** The options row above افزودن: folder, video quality (only when a video page is ticked) and when it starts. */
   options: {
     row: (folder: string, videos: string | null, paused: boolean) =>
-      ['Options', folder, videos, paused ? 'Add paused' : 'Start now'].filter(Boolean).join(' · '),
-    title: 'Options for these links',
-    saveTo: 'Save to',
-    change: 'Change',
-    videoPages: 'Video pages',
-    videoNote: (q: string) => `Each video gets the tallest picture up to ${q}. Sound follows your Audio settings.`,
-    audioNote: 'Each video is saved as sound only, in your Audio settings format.',
-    whenAdded: 'When added',
-    startNow: 'Start now',
-    addPaused: 'Add paused',
-    network: 'Follows Settings › Network. With Wi-Fi only on, these wait for Wi-Fi.',
-    done: 'Done',
+      ['گزینه‌ها', folder, videos, paused ? 'افزودن به‌صورت متوقف' : 'شروع فوری'].filter(Boolean).join(' · '),
+    title: 'گزینه‌های این لینک‌ها',
+    saveTo: 'ذخیره در',
+    change: 'تغییر',
+    videoPages: 'صفحه‌های ویدیو',
+    videoNote: (q: string) => `هر ویدیو بلندترین تصویر تا ${q} را می‌گیرد. صدا از تنظیمات صدای شما پیروی می‌کند.`,
+    audioNote: 'هر ویدیو فقط به‌صورت صدا، با قالب تنظیمات صدای شما ذخیره می‌شود.',
+    whenAdded: 'هنگام افزودن',
+    startNow: 'شروع فوری',
+    addPaused: 'افزودن به‌صورت متوقف',
+    network: 'از تنظیمات › شبکه پیروی می‌کند. با روشن‌بودن «فقط Wi-Fi» این‌ها منتظر Wi-Fi می‌مانند.',
+    done: 'تمام',
   },
-  saveFailed: "Couldn't save the list of links. Try again.",
-  /** The Transfers line for a batch. */
+  saveFailed: "فهرست لینک‌ها ذخیره نشد. دوباره تلاش کنید.",
+  /** The دانلودها line for a batch. */
   line: {
-    adding: (at: number, total: number) => `Adding links: ${at} of ${total}`,
-    videos: (n: number) => `${n} video ${n === 1 ? 'page is' : 'pages are'} read one at a time.`,
-    waitingWifi: 'Waiting for Wi-Fi',
-    waitingTurn: 'Waiting for the list before it',
-    removing: 'Removing the links you added',
+    adding: (at: number, total: number) => `در حال افزودن لینک‌ها: ${toName(at)} از ${toName(total)}`,
+    videos: (n: number) => `${toName(n)} صفحهٔ ویدیو یکی‌یکی خوانده می‌شود.`,
+    waitingWifi: 'در انتظار Wi-Fi',
+    waitingTurn: 'در انتظار فهرست پیش از آن',
+    removing: 'در حال حذف لینک‌هایی که اضافه کردید',
   },
   /** Words for an entry's result on the details screen. `failed` entries use the one-link messages. */
   results: {
-    added: 'Added',
-    duplicate: 'Already in Transfers',
-    no_space: 'Not added: storage full',
-    stopped: 'Not added: you stopped',
-    listStopped: 'Not added: the site stopped these',
-    timeout: 'Took too long',
-    removed: 'Removed',
-    waiting: 'Waiting',
-    reading: 'Reading…',
-    adding: 'Adding…',
+    added: 'اضافه شد',
+    duplicate: 'از قبل در دانلودها است',
+    no_space: 'اضافه نشد: حافظه پر است',
+    stopped: 'اضافه نشد: شما متوقف کردید',
+    listStopped: 'اضافه نشد: سایت این‌ها را متوقف کرد',
+    timeout: 'بیش از حد طول کشید',
+    removed: 'حذف شد',
+    waiting: 'در انتظار',
+    reading: 'در حال خواندن…',
+    adding: 'در حال افزودن…',
   },
-  /** `failed` counts only real failures: already in Transfers and stopped by you are not failures. */
+  /** `failed` counts only real failures: already in دانلودها and stopped by you are not failures. */
   summary: (added: number, total: number, failed: number) =>
-    failed > 0 ? `Added ${added} of ${total}. ${failed} couldn't be added.` : `Added ${added} of ${total}.`,
-  summaryUndone: 'Removed the links you added.',
-  detailsTitle: 'Links',
-  notAFile: 'Not a file, and no video on the page.',
-  siteStopped: (site: string) => `${site} stopped these. The rest carried on.`,
-  shareGone: "This shared list isn't here any more.",
+    failed > 0 ? `${toName(added)} از ${toName(total)} اضافه شد. ${toName(failed)} مورد اضافه نشد.` : `${toName(added)} از ${toName(total)} اضافه شد.`,
+  summaryUndone: 'لینک‌هایی که اضافه کرده بودید حذف شدند.',
+  detailsTitle: 'لینک‌ها',
+  notAFile: 'فایل نیست و ویدیویی هم در صفحه نیست.',
+  siteStopped: (site: string) => `${site} این‌ها را متوقف کرد. بقیه ادامه دادند.`,
+  shareGone: "این فهرست اشتراکی دیگر اینجا نیست.",
 } as const;
 
 // ---------------------------------------------------------------------------------------------
-// Mobile data note on the add screens (one quiet line; the size is formatted at run time)
+// موبایل data note on the add screens (one quiet line; the size is formatted at run time)
 // ---------------------------------------------------------------------------------------------
 /**
- * The one line the add screens show under the size. Null when there is nothing to say: not on mobile data,
- * or on mobile data with Wi-Fi only off and no known size. With Wi-Fi only on the download waits, so the
+ * The one line the add screens show under the size. Null when there is nothing to say: not روی دادهٔ موبایل,
+ * or روی دادهٔ موبایل with Wi-Fi only off and no known size. With Wi-Fi only on the download waits, so the
  * size doesn't matter.
  */
 export function mobileDataLine(onMetered: boolean, wifiOnly: boolean, sizeBytes: number | null, exact = true): string | null {
   if (!onMetered) return null;
-  if (wifiOnly) return 'This waits for Wi-Fi.';
+  if (wifiOnly) return 'این منتظر Wi-Fi می‌ماند.';
   if (sizeBytes == null || !(sizeBytes > 0)) return null;
-  return `You're on mobile data. This is ${sizeLabel(sizeBytes, exact)}.`;
+  return `روی دادهٔ موبایل هستید. حجم این ${sizeLabel(sizeBytes, exact)} است.`;
 }
-/** The count form of `mobileDataLine` for a list: sizes aren't known before Add, so it says how many links and when sizes arrive. */
+/** The count form of `mobileDataLine` for a list: sizes aren't known before افزودن, so it says how many links and when sizes arrive. */
 export function mobileDataCountLine(onMetered: boolean, wifiOnly: boolean, n: number): string | null {
   if (!onMetered) return null;
-  if (wifiOnly) return 'This waits for Wi-Fi.';
+  if (wifiOnly) return 'این منتظر Wi-Fi می‌ماند.';
   if (!(n > 0)) return null;
-  return `You're on mobile data. ${n} ${n === 1 ? 'link' : 'links'}. Each size is known once it's checked.`;
+  return `روی دادهٔ موبایل هستید. ${toName(n)} لینک. حجم هرکدام پس از بررسی مشخص می‌شود.`;
 }
 /**
- * Settings > Interface > Font. Each description is linted by scripts/test-copy-voice.js like a
+ * تنظیمات > Interface > فونت. Each description is linted by scripts/test-copy-voice.js like a
  * banner body: at most 16 words, ends with a period. The sample is a made-up file shown in each style.
  */
 export const fontStyleCopy = {
-  label: 'Font',
-  hint: 'Applies as soon as you pick it.',
+  label: 'فونت',
+  hint: 'به‌محض انتخاب اعمال می‌شود.',
   sampleName: 'Big Buck Bunny 1080p',
-  sampleSize: '691 MB',
+  sampleSize: '۶۹۱ مگابایت',
   options: [
-    { value: 'clean', title: 'Clean', description: 'Easy to read. Inter for titles, names and numbers.' },
-    { value: 'retro', title: 'Retro', description: 'Pixel titles and fixed-width numbers, like an old terminal.' },
-    { value: 'mono', title: 'Mono', description: 'Fixed-width titles, names and numbers. Labels and text stay easy to read.' },
+    { value: 'clean', title: 'ساده', description: 'وزیرمتن برای عنوان‌ها و متن. Inter برای نام‌ها و عددها.' },
+    { value: 'retro', title: 'قدیمی', description: 'وزیرمتن برای عنوان‌ها و متن. عددهای هم‌عرض، مثل پایانه‌های قدیمی.' },
+    { value: 'mono', title: 'تک‌عرض', description: 'نام‌ها و عددهای هم‌عرض. عنوان‌ها و متن با وزیرمتن خوانا می‌مانند.' },
   ],
 } as const;
 
-/** Settings > Interface > Tabs. */
+/** تنظیمات > Interface > زبانه‌ها. */
 export const tabsCopy = {
-  label: 'Tabs',
-  hint: 'Choose which tabs show and their order. Applies as soon as you change it.',
-  reorderHint: 'Hold a tab and drag to reorder.',
-  alwaysShown: 'Always shown',
-  assistantNote: 'Turn the Assistant on in Settings to add its tab here.',
+  label: 'زبانه‌ها',
+  hint: 'انتخاب کنید کدام زبانه‌ها و با چه ترتیبی نشان داده شوند. به‌محض تغییر اعمال می‌شود.',
+  reorderHint: 'زبانه‌ای را نگه دارید و بکشید تا ترتیب عوض شود.',
+  alwaysShown: 'همیشه نشان داده می‌شود',
+  assistantNote: 'دستیار را در تنظیمات روشن کنید تا زبانه‌اش اینجا اضافه شود.',
   names: {
-    index: 'Transfers',
-    search: 'Search',
-    feeds: 'Feeds',
-    assistant: 'Assistant',
-    browse: 'Browser',
-    settings: 'Settings',
+    index: 'دانلودها',
+    search: 'جستجو',
+    feeds: 'خوراک‌ها',
+    assistant: 'دستیار',
+    browse: 'مرورگر',
+    settings: 'تنظیمات',
   },
 } as const;
 
-/** Settings > Appearance > App icon. The hint is linted like a banner body: at most 16 words, ends with a period. */
+/** تنظیمات > Appearance > آیکن برنامه. The hint is linted like a banner body: at most 16 words, ends with a period. */
 export const appIconCopy = {
-  label: 'App icon',
-  hint: 'Changes when you leave Maglev. Your home screen may take a moment to update.',
+  label: 'آیکن برنامه',
+  hint: 'وقتی از دانلودر ادریس بیرون بروید تغییر می‌کند. صفحهٔ اصلی ممکن است کمی طول بکشد تا به‌روز شود.',
   /** "Teal app icon, selected" */
-  a11y: (name: string, selected: boolean) => `${name} app icon${selected ? ', selected' : ''}`,
+  a11y: (name: string, selected: boolean) => `آیکن برنامهٔ ${name}${selected ? '، انتخاب‌شده' : ''}`,
 } as const;
 
-/** The screen shown when a screen crashes, and the crash log row in Settings > About. */
+/** The screen shown when a screen crashes, and the crash log row in تنظیمات > About. */
 export const errorScreenCopy = {
-  title: 'Something went wrong',
-  body: 'Maglev hit a problem on this screen. Reload to try again.',
-  reload: 'Reload',
-  copy: 'Copy crash report',
-  copied: 'Report copied',
-  copyFailed: 'Couldn\'t copy the report',
+  title: 'مشکلی پیش آمد',
+  body: 'دانلودر ادریس در این صفحه به مشکلی خورد. برای تلاش دوباره بازبارگذاری کنید.',
+  reload: 'بازبارگذاری',
+  copy: 'کپی گزارش خرابی',
+  copied: 'گزارش کپی شد',
+  copyFailed: 'گزارش کپی نشد',
   about: {
-    title: 'Crash report',
-    subtitle: 'Saved on this phone only. Nothing is sent.',
-    clear: 'Clear crash log',
+    title: 'گزارش خرابی',
+    subtitle: 'فقط روی همین گوشی ذخیره می‌شود. چیزی فرستاده نمی‌شود.',
+    clear: 'پاک‌کردن گزارش خرابی',
   },
 } as const;
 
 // ---------------------------------------------------------------------------------------------
-// play (0.19: Play while downloading)
+// play (0.19: پخش هنگام دانلود)
 // ---------------------------------------------------------------------------------------------
 export const playCopy = {
-  label: 'Play',
-  a11y: (name: string) => `Play ${name}`,
-  needsResume: 'Resume the download first.',
-  storageFull: 'Phone storage is full. Free up space to keep downloading.',
-  noFile: "There's nothing to play in this torrent yet.",
-  failed: "Couldn't start playing.",
-  resumedToPlay: 'Resumed so it can play.',
+  label: 'پخش',
+  a11y: (name: string) => `پخش «${name}»`,
+  needsResume: 'اول دانلود را ادامه دهید.',
+  storageFull: 'حافظهٔ گوشی پر است. برای ادامهٔ دانلود فضا آزاد کنید.',
+  noFile: "هنوز چیزی برای پخش در این تورنت نیست.",
+  failed: "پخش شروع نشد.",
+  resumedToPlay: 'ادامه یافت تا پخش شود.',
 } as const;
 
 // ---------------------------------------------------------------------------------------------
-// storage (0.19: low-storage protection and the Free up space screen)
+// storage (0.19: low-storage protection and the آزادکردن فضا screen)
 // ---------------------------------------------------------------------------------------------
 export const storageCopy = {
   /** Same words as the notification: StorageGuard.PAUSED_TITLE / PAUSED_TEXT. */
-  pausedTitle: 'Paused: phone storage is almost full',
-  freeUp: 'Free up space',
-  screenTitle: 'Free up space',
-  freeLabel: 'Free now',
-  reserveLabel: 'Kept free for your phone',
+  pausedTitle: 'متوقف شد: حافظهٔ گوشی تقریباً پر است',
+  freeUp: 'آزادکردن فضا',
+  screenTitle: 'آزادکردن فضا',
+  freeLabel: 'آزاد در حال حاضر',
+  reserveLabel: 'آزاد نگه داشته‌شده برای گوشی‌تان',
   unknown: '—',
-  listTitle: 'Finished downloads, largest first',
-  emptyTitle: 'Nothing finished to remove',
-  emptyBody: 'Finished torrents and downloads show up here, largest first.',
-  removeAction: 'Remove and delete files',
-  removeSelected: (n: number) => `Remove and delete ${n} ${n === 1 ? 'item' : 'items'}`,
-  confirmTitle: 'Delete files from your phone?',
+  listTitle: 'دانلودهای تمام‌شده، بزرگ‌ترین‌ها اول',
+  emptyTitle: 'چیز تمام‌شده‌ای برای حذف نیست',
+  emptyBody: 'تورنت‌ها و دانلودهای تمام‌شده اینجا، بزرگ‌ترین‌ها اول، نشان داده می‌شوند.',
+  removeAction: 'حذف و پاک‌کردن فایل‌ها',
+  removeSelected: (n: number) => `حذف و پاک‌کردن ${toName(n)} مورد`,
+  confirmTitle: 'فایل‌ها از گوشی‌تان پاک شوند؟',
   confirmBody: (count: number, size: string) =>
-    `This removes ${count} ${count === 1 ? 'item' : 'items'} and deletes ${size} from your phone. There is no undo.`,
-  removed: (count: number) => `Removed ${count} ${count === 1 ? 'item' : 'items'}.`,
-  removeFailed: "Couldn't remove everything. Try again.",
-  selectNone: 'Select none',
-  selectAll: 'Select all',
+    `این کار ${toName(count)} مورد را حذف و ${size} را از گوشی‌تان پاک می‌کند. بازگردانی ندارد.`,
+  removed: (count: number) => `${toName(count)} مورد حذف شد.`,
+  removeFailed: "همه‌چیز حذف نشد. دوباره تلاش کنید.",
+  selectNone: 'انتخاب هیچ‌کدام',
+  selectAll: 'انتخاب همه',
 } as const;
 
 export const sortByTypeCopy = {
   toggle: {
-    title: 'Sort by type',
-    subtitle: 'New downloads go into a folder for their type, like Videos or Music.',
+    title: 'مرتب‌سازی بر اساس نوع',
+    subtitle: 'دانلودهای تازه به پوشهٔ نوع خودشان می‌روند، مثل ویدیوها یا موسیقی.',
   },
   section: {
-    title: 'Type folders',
-    caption: 'Only new downloads are sorted. Files you already have stay where they are. A folder you pick for one download is used as it is.',
-    captionOff: 'Turn on Sort by type to rename these.',
+    title: 'پوشه‌های نوع',
+    caption: 'فقط دانلودهای تازه مرتب می‌شوند. فایل‌هایی که از قبل دارید سر جایشان می‌مانند. پوشه‌ای که برای یک دانلود انتخاب می‌کنید همان‌طور استفاده می‌شود.',
+    captionOff: 'برای تغییر نام این‌ها «مرتب‌سازی بر اساس نوع» را روشن کنید.',
   },
   subtitles: {
-    videos: 'Films, episodes, clips and subtitles',
-    music: 'Songs, albums, audio-only downloads',
-    documents: 'PDFs, books, text and office files',
-    archives: 'Zip, RAR, 7z and disc images',
-    apps: 'APK files',
-    images: 'Photos and pictures',
-    other: 'Anything else',
+    videos: 'فیلم‌ها، قسمت‌ها، کلیپ‌ها و زیرنویس‌ها',
+    music: 'ترانه‌ها، آلبوم‌ها، دانلودهای فقط صدا',
+    documents: 'PDFها، کتاب‌ها، فایل‌های متنی و اداری',
+    archives: 'Zip و RAR و 7z و تصویر دیسک‌ها',
+    apps: 'فایل‌های APK',
+    images: 'عکس‌ها و تصویرها',
+    other: 'هر چیز دیگر',
   },
   examples: {
-    videos: 'Goes here: mp4, mkv, avi, mov and more.',
-    music: 'Goes here: mp3, flac, m4a, opus and more.',
-    documents: 'Goes here: pdf, epub, docx, txt and more.',
-    archives: 'Goes here: zip, rar, 7z, iso and more.',
-    apps: 'Goes here: apk, xapk, apks, aab and more.',
-    images: 'Goes here: jpg, png, webp, heic and more.',
-    other: 'Goes here: bin, cue and anything else.',
+    videos: 'اینجا می‌رود: mp4 و mkv و avi و mov و بیشتر.',
+    music: 'اینجا می‌رود: mp3 و flac و m4a و opus و بیشتر.',
+    documents: 'اینجا می‌رود: pdf و epub و docx و txt و بیشتر.',
+    archives: 'اینجا می‌رود: zip و rar و 7z و iso و بیشتر.',
+    apps: 'اینجا می‌رود: apk و xapk و apks و aab و بیشتر.',
+    images: 'اینجا می‌رود: jpg و png و webp و heic و بیشتر.',
+    other: 'اینجا می‌رود: bin و cue و هر چیز دیگر.',
   },
   unwritableBanner: {
-    title: (folderName: string) => `${folderName} folder can't be used`,
+    title: (folderName: string) => `از پوشهٔ ${folderName} نمی‌توان استفاده کرد`,
     body: (rootName: string) =>
-      `New downloads for this type go straight into ${rootName} instead. Rename the folder or check it in Files.`,
-    action: 'Rename',
+      `دانلودهای تازهٔ این نوع به‌جای آن مستقیم به ${rootName} می‌روند. نام پوشه را عوض کنید یا آن را در فایل‌ها بررسی کنید.`,
+    action: 'تغییر نام',
   },
   renameSheet: {
-    title: (folderName: string) => `Rename the ${folderName} folder`,
-    label: 'Folder name',
-    help: 'Files already in the old folder stay there.',
-    rename: 'Rename',
-    useDefault: (def: string) => `Use "${def}"`,
-    cancel: 'Cancel',
-    emptyError: 'Enter a folder name.',
-    takenError: (otherName: string) => `${otherName} already uses this name.`,
+    title: (folderName: string) => `تغییر نام پوشهٔ ${folderName}`,
+    label: 'نام پوشه',
+    help: 'فایل‌های موجود در پوشهٔ قدیمی همان‌جا می‌مانند.',
+    rename: 'تغییر نام',
+    useDefault: (def: string) => `استفاده از «${def}»`,
+    cancel: 'لغو',
+    emptyError: 'نام پوشه را وارد کنید.',
+    takenError: (otherName: string) => `${otherName} از قبل از این نام استفاده می‌کند.`,
   },
   preview: {
-    sortedByType: 'Sorted by type',
-    pickedAsIs: 'A folder you pick is used as it is.',
-    sortedCopiedWhenDone: 'Sorted by type. Copied here when the download finishes.',
-    torrentLargestDecides: (fileName: string) => `Sorted by type. The largest file you ticked decides: ${fileName}.`,
-    pickedWhenItStarts: 'Folder: picked when it starts',
-    batchSaveTo: (root: string) => `Save to ${root}, each file in its type folder.`,
+    sortedByType: 'مرتب‌شده بر اساس نوع',
+    pickedAsIs: 'پوشه‌ای که انتخاب می‌کنید همان‌طور استفاده می‌شود.',
+    sortedCopiedWhenDone: 'مرتب‌شده بر اساس نوع. وقتی دانلود تمام شود اینجا کپی می‌شود.',
+    torrentLargestDecides: (fileName: string) => `مرتب‌شده بر اساس نوع. بزرگ‌ترین فایل تیک‌خورده تعیین می‌کند: ${fileName}.`,
+    pickedWhenItStarts: 'پوشه: هنگام شروع انتخاب می‌شود',
+    batchSaveTo: (root: string) => `ذخیره در ${root}، هر فایل در پوشهٔ نوع خودش.`,
     unwritableFallback: (folderName: string, rootName: string) =>
-      `The ${folderName} folder can't be used, so this goes to ${rootName}.`,
+      `از پوشهٔ ${folderName} نمی‌توان استفاده کرد، پس این به ${rootName} می‌رود.`,
   },
   transferRow: {
-    savedToRoot: (rootName: string) => `Done · Saved to the ${rootName} folder`,
+    savedToRoot: (rootName: string) => `تمام · در پوشهٔ ${rootName} ذخیره شد`,
   },
   detailBanner: {
-    title: (rootName: string) => `Saved to the ${rootName} folder`,
-    body: (folderName: string) => `Maglev couldn't write to ${folderName}, so it saved here.`,
+    title: (rootName: string) => `در پوشهٔ ${rootName} ذخیره شد`,
+    body: (folderName: string) => `دانلودر ادریس نتوانست در ${folderName} بنویسد، پس اینجا ذخیره کرد.`,
   },
 } as const;
 
-// ---- backup (Settings > Backup and restore) ----
+// ---- backup (تنظیمات > پشتیبان‌گیری و بازیابی) ----
 export const backupCopy = {
-  title: 'Backup and restore',
+  title: 'پشتیبان‌گیری و بازیابی',
   /** The name of the queue a restore hands its video downloads to. */
-  restoredQueueTitle: 'Restored downloads',
-  export: { title: 'Export backup', subtitle: 'Save your settings, bookmarks and lists to one file.' },
-  restore: { title: 'Restore from backup', subtitle: 'Pick a backup file from this phone.' },
-  includeStats: { title: 'Include stats', restore: 'Stats', note: 'Stats include the names of what you downloaded and the sites they came from.' },
-  last: (when: string) => `Last backup ${when}`,
-  never: 'No backup yet',
-  secrets: 'Passwords, API keys and tokens are never saved in a backup.',
-  notIncluded: 'Downloaded files, browsing history, chat history and the crash log are not included.',
-  exportDone: 'Backup saved',
+  restoredQueueTitle: 'دانلودهای بازیابی‌شده',
+  export: { title: 'برون‌بری پشتیبان', subtitle: 'تنظیمات، نشانک‌ها و فهرست‌هایتان را در یک فایل ذخیره کنید.' },
+  restore: { title: 'بازیابی از پشتیبان', subtitle: 'فایل پشتیبانی از این گوشی انتخاب کنید.' },
+  includeStats: { title: 'شامل آمار باشد', restore: 'آمار', note: 'آمار شامل نام دانلودهایتان و سایت‌های منشأشان است.' },
+  last: (when: string) => `آخرین پشتیبان ${when}`,
+  never: 'هنوز پشتیبانی نیست',
+  secrets: 'گذرواژه‌ها، کلیدهای API و توکن‌ها هرگز در پشتیبان ذخیره نمی‌شوند.',
+  notIncluded: 'فایل‌های دانلودشده، تاریخچهٔ مرور، تاریخچهٔ گفتگو و گزارش خرابی شامل نمی‌شوند.',
+  exportDone: 'پشتیبان ذخیره شد',
   /** The file name goes in the body with break points after each dash and dot, so a narrow screen wraps it between words, not inside one. */
   exportDoneName: (name: string) => name.replace(/([-.])/g, '$1\u{200b}'),
-  exportFailed: "Couldn't save the backup",
-  exportFailedFolder: "That folder isn't there any more. Pick another one.",
-  exportFailedOther: 'Try again, or pick another folder.',
-  readFailed: "Couldn't read that file",
-  previewTitle: 'Restore this backup',
-  partsHeader: 'What to restore',
+  exportFailed: "پشتیبان ذخیره نشد",
+  exportFailedFolder: "آن پوشه دیگر آنجا نیست. پوشهٔ دیگری انتخاب کنید.",
+  exportFailedOther: 'دوباره تلاش کنید یا پوشهٔ دیگری انتخاب کنید.',
+  readFailed: "آن فایل خوانده نشد",
+  previewTitle: 'بازیابی این پشتیبان',
+  partsHeader: 'چه چیزی بازیابی شود',
   parts: {
-    settings: 'Settings',
-    search: 'Search sources',
-    feeds: 'Feeds, rules and watched titles',
-    schedule: 'Schedule',
-    assistant: 'Assistant',
-    torrents: 'Torrents',
-    downloads: 'Downloads',
+    settings: 'تنظیمات',
+    search: 'منابع جستجو',
+    feeds: 'خوراک‌ها، قاعده‌ها و عنوان‌های زیر نظر',
+    schedule: 'زمان‌بندی',
+    assistant: 'دستیار',
+    torrents: 'تورنت‌ها',
+    downloads: 'دانلودها',
   },
-  torrentsNote: 'Torrents and downloads are added paused. Files are not in the backup, so Maglev checks the saved folder first.',
+  torrentsNote: 'تورنت‌ها و دانلودها به‌صورت متوقف اضافه می‌شوند. فایل‌ها در پشتیبان نیستند، پس دانلودر ادریس اول پوشهٔ ذخیره‌شده را بررسی می‌کند.',
   settingsConfirm: {
-    title: 'Replace your settings?',
-    body: 'The settings in this backup replace the ones on this phone. Bookmarks are added to yours.',
-    action: 'Replace and restore',
+    title: 'تنظیمات‌تان جایگزین شود؟',
+    body: 'تنظیمات این پشتیبان جایگزین تنظیمات این گوشی می‌شود. نشانک‌ها به نشانک‌های شما اضافه می‌شوند.',
+    action: 'جایگزینی و بازیابی',
   },
-  restoreAction: 'Restore',
-  restoring: 'Restoring',
-  doneTitle: 'Restore finished',
-  added: (n: number) => `${n} added`,
-  skipped: (n: number) => `${n} already here, skipped`,
-  failed: (n: number) => `${n} couldn't be added`,
-  queued: (n: number) => (n === 1 ? '1 video download is being read and will show in Downloads when it is ready' : `${n} video downloads are being read and will show in Downloads when they are ready`),
-  expired: (n: number) => (n === 1 ? "1 download couldn't be restored because its link expired" : `${n} downloads couldn't be restored because their links expired`),
-  signInAgain: (name: string) => `Sign in again to ${name}`,
-  openDebrid: 'Open Debrid services',
-  defaultFolder: (n: number) => `${n} saved to the default folder, because the old folder isn't on this phone`,
+  restoreAction: 'بازیابی',
+  restoring: 'در حال بازیابی',
+  doneTitle: 'بازیابی تمام شد',
+  added: (n: number) => `${toName(n)} اضافه شد`,
+  skipped: (n: number) => `${toName(n)} از قبل اینجا بود، رد شد`,
+  failed: (n: number) => `${toName(n)} مورد اضافه نشد`,
+  queued: (n: number) => (n === 1 ? '۱ دانلود ویدیو در حال خواندن است و وقتی آماده شد در دانلودها نشان داده می‌شود' : `${toName(n)} دانلود ویدیو در حال خواندن است و وقتی آماده شدند در دانلودها نشان داده می‌شوند`),
+  expired: (n: number) => (n === 1 ? "۱ دانلود بازیابی نشد چون لینکش منقضی شده بود" : `${toName(n)} دانلود بازیابی نشد چون لینک‌هایشان منقضی شده بود`),
+  signInAgain: (name: string) => `دوباره وارد ${name} شوید`,
+  openDebrid: 'بازکردن سرویس‌های Debrid',
+  defaultFolder: (n: number) => `${toName(n)} در پوشهٔ پیش‌فرض ذخیره شد، چون پوشهٔ قدیمی روی این گوشی نیست`,
   sortFoldersReset: (defaults: string[]) =>
     defaults.length === 1
-      ? `Restored. One folder name wasn't valid, so ${defaults[0]} went back to its default.`
-      : `Restored. Some folder names weren't valid, so ${defaults.join(', ')} went back to their defaults.`,
-  restartNote: 'Some changes show after you restart Maglev.',
-  startAll: 'Start all',
-  started: (n: number) => `Started ${n}`,
-  done: 'Done',
+      ? `بازیابی شد. نام یک پوشه معتبر نبود، پس ${defaults[0]} به پیش‌فرض برگشت.`
+      : `بازیابی شد. نام برخی پوشه‌ها معتبر نبود، پس ${defaults.join('، ')} به پیش‌فرض برگشتند.`,
+  restartNote: 'برخی تغییرها پس از راه‌اندازی دوبارهٔ دانلودر ادریس نشان داده می‌شوند.',
+  startAll: 'شروع همه',
+  started: (n: number) => `${toName(n)} شروع شد`,
+  done: 'تمام',
 } as const;
 
-// ---- stats (Stats screen) ----
+// ---- stats (آمار screen) ----
 export const statsCopy = {
-  title: 'Stats',
-  ranges: { week: 'Week', month: 'Month', year: 'Year', all: 'All' },
-  allTitle: 'All time',
-  sections: { overview: 'Overview', cargo: 'Cargo', saved: 'Saved', speed: 'Speed', blocker: 'Blocker', records: 'Records' },
-  sectionBarLabel: 'Stats sections',
+  title: 'آمار',
+  ranges: { week: 'هفته', month: 'ماه', year: 'سال', all: 'همه' },
+  allTitle: 'همهٔ زمان‌ها',
+  sections: { overview: 'نمای کلی', cargo: 'بار', saved: 'ذخیره‌شده', speed: 'سرعت', blocker: 'مسدودکننده', records: 'رکوردها' },
+  sectionBarLabel: 'بخش‌های آمار',
   hero: {
-    week: 'downloaded this week', weekOpen: 'downloaded this week so far',
-    month: (m: string) => `downloaded in ${m}`, monthOpen: (m: string) => `downloaded in ${m} so far`,
-    year: (y: string) => `downloaded in ${y}`, yearOpen: (y: string) => `downloaded in ${y} so far`,
-    all: 'downloaded with Maglev',
-    vs: (size: string, more: boolean, what: string, soFar: boolean) => `${size} ${more ? 'more' : 'less'} than ${what}${soFar ? ' so far' : ''}`,
-    same: (what: string) => `Same as ${what}`,
-    since: (d: string) => `Since ${d}`,
+    week: 'دانلودشده در این هفته', weekOpen: 'دانلودشده در این هفته تا کنون',
+    month: (m: string) => `دانلودشده در ${m}`, monthOpen: (m: string) => `دانلودشده در ${m} تا کنون`,
+    year: (y: string) => `دانلودشده در ${y}`, yearOpen: (y: string) => `دانلودشده در ${y} تا کنون`,
+    all: 'دانلودشده با دانلودر ادریس',
+    vs: (size: string, more: boolean, what: string, soFar: boolean) => `${size} ${more ? 'بیشتر' : 'کمتر'} از ${what}${soFar ? ' تا کنون' : ''}`,
+    same: (what: string) => `همانند ${what}`,
+    since: (d: string) => `از ${d}`,
   },
   tiles: {
-    finished: 'Finished', failed: (n: string) => `${n} failed`, noneFailed: 'none failed',
-    time: 'Time spent', timeSub: 'while downloading',
-    topSource: 'Top place', ofBytes: (p: number) => `${p}% of finished bytes`, notEnough: 'Not enough yet',
-    blocked: 'Blocked', blockedSub: 'ads and trackers', countingFromToday: 'Counting from today',
+    finished: 'تمام‌شده', failed: (n: string) => `${n} ناموفق`, noneFailed: 'هیچ‌کدام ناموفق نبود',
+    time: 'زمان صرف‌شده', timeSub: 'هنگام دانلود',
+    topSource: 'مکان برتر', ofBytes: (p: number) => `${toName(p)}٪ از بایت‌های تمام‌شده`, notEnough: 'هنوز کافی نیست',
+    blocked: 'مسدودشده', blockedSub: 'تبلیغات و ردیاب‌ها', countingFromToday: 'شمارش از امروز',
   },
-  vias: { torrent: 'Torrents', video: 'Video sites', link: 'File links', browser: 'Browser', debrid: 'Debrid', share: 'Shared to Maglev', unknown: 'Unknown (before the update)' },
-  viaShort: { torrent: 'torrent', video: 'video site', link: 'file link', browser: 'browser', debrid: 'debrid', share: 'shared' },
+  vias: { torrent: 'تورنت‌ها', video: 'سایت‌های ویدیویی', link: 'لینک‌های فایل', browser: 'مرورگر', debrid: 'Debrid', share: 'فرستاده‌شده به دانلودر ادریس', unknown: 'نامشخص (پیش از به‌روزرسانی)' },
+  viaShort: { torrent: 'تورنت', video: 'سایت ویدیویی', link: 'لینک فایل', browser: 'مرورگر', debrid: 'debrid', share: 'اشتراکی' },
   cargo: {
-    title: 'Where it came from', size: 'Size', count: 'Count', measureLabel: 'Measure by',
-    biggest: 'Biggest share', selected: 'Selected', ofDownloads: 'of all downloads',
-    items: (n: string) => `${n} items`,
-    olderLeftOut: "Some older downloads aren't counted here",
-    ofFinishedBytes: 'of finished bytes',
+    title: 'از کجا آمده است', size: 'حجم', count: 'تعداد', measureLabel: 'سنجش بر اساس',
+    biggest: 'بزرگ‌ترین سهم', selected: 'انتخاب‌شده', ofDownloads: 'از همهٔ دانلودها',
+    items: (n: string) => `${n} مورد`,
+    olderLeftOut: "برخی دانلودهای قدیمی‌تر اینجا حساب نمی‌شوند",
+    ofFinishedBytes: 'از بایت‌های تمام‌شده',
   },
   sites: {
-    title: 'Top stations', rankLabel: 'Rank sites by', lead: 'Where your cargo was loaded. Torrents have no site and are left out.',
-    debridTag: 'debrid service', mainTag: 'main station',
+    title: 'ایستگاه‌های برتر', rankLabel: 'رتبه‌بندی سایت‌ها بر اساس', lead: 'جایی که بارتان بارگیری شد. تورنت‌ها سایت ندارند و کنار گذاشته می‌شوند.',
+    debridTag: 'سرویس debrid', mainTag: 'ایستگاه اصلی',
   },
   saved: {
-    title: 'What you saved',
-    video: 'Video', videoSub: 'of watching saved', videoOnly: 'Video sites only',
-    songs: 'Songs', albums: (n: string, count: number) => `in ${n} ${count === 1 ? 'album or playlist' : 'albums or playlists'}`,
-    photos: 'Photos', photosSub: 'pictures and posts',
-    files: 'Other files', filesSub: 'apps, archives, documents',
-    records: 'Records', noNames: 'No names shown',
-    biggest: 'Biggest', longestVideo: 'Longest video', longestWait: 'Longest wait',
+    title: 'آنچه ذخیره کردید',
+    video: 'ویدیو', videoSub: 'تماشای ذخیره‌شده', videoOnly: 'فقط سایت‌های ویدیویی',
+    songs: 'ترانه‌ها', albums: (n: string, count: number) => `در ${n} آلبوم یا فهرست پخش`,
+    photos: 'عکس‌ها', photosSub: 'تصویرها و پست‌ها',
+    files: 'فایل‌های دیگر', filesSub: 'برنامه‌ها، بایگانی‌ها، سندها',
+    records: 'رکوردها', noNames: 'نامی نشان داده نمی‌شود',
+    biggest: 'بزرگ‌ترین', longestVideo: 'طولانی‌ترین ویدیو', longestWait: 'طولانی‌ترین انتظار',
   },
   quality: {
-    title: 'Quality and format',
-    mostly: (q: string) => `Mostly ${q}.`, picked4k: (n: string) => ` You picked 4K ${n} times.`,
-    video: 'Video', audio: 'Audio only', photo: 'Photos',
-    videos: (n: number) => (n === 1 ? 'video' : 'videos'), tracks: (n: number) => (n === 1 ? 'track' : 'tracks'), photosUnit: (n: number) => (n === 1 ? 'photo' : 'photos'),
-    lowest: '480p or less', original: 'Original',
-    favouriteNote: 'Teal squares are your favourite in each group.',
+    title: 'کیفیت و قالب',
+    mostly: (q: string) => `بیشتر ${q}.`, picked4k: (n: string) => ` ${n} بار 4K انتخاب کردید.`,
+    video: 'ویدیو', audio: 'فقط صدا', photo: 'عکس‌ها',
+    videos: (n: number) => (n === 1 ? 'ویدیو' : 'ویدیو'), tracks: (n: number) => (n === 1 ? 'قطعه' : 'قطعه'), photosUnit: (n: number) => (n === 1 ? 'عکس' : 'عکس'),
+    lowest: '480p یا کمتر', original: 'اصلی',
+    favouriteNote: 'مربع‌های فیروزه‌ای محبوب شما در هر گروه‌اند.',
   },
   speed: {
-    title: 'Speed corner', scope: 'for the nerds',
-    fastest: 'Fastest download', bySource: 'Average speed by where it came from',
-    debridFaster: (x: string) => `Debrid ran ${x}× faster than your torrents.`,
-    boostFaster: (x: string) => `Boosted downloads ran ${x}× faster than your others from the same site.`,
-    boost: 'Boost mode', boosted: 'downloads boosted', boostOf: 'Of the bytes in boosted downloads.',
-    wifi: 'Wi-Fi', mobile: 'Mobile',
-    busiest: 'Busiest day and hour', usually: (h: string) => `Downloads usually finish around ${h}`,
-    heatHint: 'Tap or drag across the squares to read them.', heatLabel: 'Downloads finished by weekday and hour',
-    heatRead: (d: string, from: string, to: string, n: string, busiest: boolean) => `${d} ${from}–${to} · ${n} finished${busiest ? ' · busiest' : ''}`,
-    histTitle: 'How fast your downloads ran, in MB/s',
-    histMost: (a: string, b: string) => `Most ran at ${a} to ${b} MB/s. Tap a bar to read it.`,
-    histTop: (a: string) => `Most ran at ${a} MB/s or more. Tap a bar to read it.`,
-    histRead: (k: string, n: string) => `${k} MB/s · ${n} downloads`,
+    title: 'گوشهٔ سرعت', scope: 'برای خوره‌ها',
+    fastest: 'سریع‌ترین دانلود', bySource: 'سرعت میانگین بر اساس منشأ',
+    debridFaster: (x: string) => `Debrid ‏${x} برابر سریع‌تر از تورنت‌هایتان بود.`,
+    boostFaster: (x: string) => `دانلودهای تقویت‌شده ${x} برابر سریع‌تر از بقیهٔ دانلودهایتان از همان سایت بودند.`,
+    boost: 'حالت تقویت', boosted: 'دانلود تقویت‌شده', boostOf: 'از بایت‌های دانلودهای تقویت‌شده.',
+    wifi: 'Wi-Fi', mobile: 'موبایل',
+    busiest: 'شلوغ‌ترین روز و ساعت', usually: (h: string) => `دانلودها معمولاً حدود ${h} تمام می‌شوند`,
+    heatHint: 'برای خواندن مربع‌ها روی آن‌ها بزنید یا بکشید.', heatLabel: 'دانلودهای تمام‌شده بر اساس روز هفته و ساعت',
+    heatRead: (d: string, from: string, to: string, n: string, busiest: boolean) => `${d} ${from} تا ${to} · ${n} تمام‌شده${busiest ? ' · شلوغ‌ترین' : ''}`,
+    histTitle: 'دانلودهایتان چقدر سریع بودند، بر حسب مگابایت/ثانیه',
+    histMost: (a: string, b: string) => `بیشترشان با ${a} تا ${b} مگابایت/ثانیه بودند. برای خواندن روی میله بزنید.`,
+    histTop: (a: string) => `بیشترشان با ${a} مگابایت/ثانیه یا بیشتر بودند. برای خواندن روی میله بزنید.`,
+    histRead: (k: string, n: string) => `${k} مگابایت/ثانیه · ${n} دانلود`,
   },
   blocker: {
-    title: 'Ad blocker', lead: 'Blocked in the browser', sub: 'ads, trackers and cookie notices',
-    ads: 'Ads', trackers: 'Trackers', cookies: 'Cookie notices', adsAndTrackers: 'Ads and trackers',
-    dataSaved: 'Data not loaded', timeSaved: 'Time not waited', estimate: 'Estimate', about: 'about',
-    howTitle: 'How the estimates work',
-    how: 'Each blocked request counts as about 24 KB and 0.3 seconds, the average for ad and tracker requests. Hidden cookie notices are not counted. Real numbers vary a lot per site, so these are rounded and always say "about".',
-    since: (d: string) => `Counting since ${d}`,
+    title: 'مسدودکنندهٔ تبلیغات', lead: 'مسدودشده در مرورگر', sub: 'تبلیغات، ردیاب‌ها و اطلاعیه‌های کوکی',
+    ads: 'تبلیغات', trackers: 'ردیاب‌ها', cookies: 'اطلاعیه‌های کوکی', adsAndTrackers: 'تبلیغات و ردیاب‌ها',
+    dataSaved: 'دادهٔ بارگذاری‌نشده', timeSaved: 'زمان انتظارنکشیده', estimate: 'برآورد', about: 'حدود',
+    howTitle: 'برآوردها چطور کار می‌کنند',
+    how: 'هر درخواست مسدودشده حدود ۲۴ کیلوبایت و ۰٫۳ ثانیه حساب می‌شود، میانگین درخواست‌های تبلیغات و ردیاب. اطلاعیه‌های کوکی پنهان حساب نمی‌شوند. عددهای واقعی در هر سایت بسیار فرق می‌کند، پس این‌ها گرد شده‌اند و همیشه می‌گویند «حدود».',
+    since: (d: string) => `شمارش از ${d}`,
   },
   streak: {
-    title: 'Streaks and milestones', scope: 'all time',
-    inARow: 'Days in a row', longest: (n: string, span: string) => `Longest: ${n}, ${span}`,
-    stripLabel: 'Last 28 days, a filled square is a day something finished',
-    today: 'Today',
-    quiet: 'A new ticket is stamped quietly here. No bursts, no pop-ups.',
-    notYet: 'Not yet', fresh: 'New', ticketsLabel: 'Milestone tickets',
+    title: 'رشته‌ها و نقطه‌های عطف', scope: 'همهٔ زمان‌ها',
+    inARow: 'روزهای پیاپی', longest: (n: string, span: string) => `طولانی‌ترین: ${n}، ${span}`,
+    stripLabel: '۲۸ روز گذشته، مربع پر یعنی روزی که چیزی تمام شده است',
+    today: 'امروز',
+    quiet: 'بلیت تازه بی‌سروصدا اینجا مهر می‌شود. بدون انفجار و پنجرهٔ بازشو.',
+    notYet: 'هنوز نه', fresh: 'تازه', ticketsLabel: 'بلیت‌های نقطهٔ عطف',
     milestones: {
-      gb100: 'First 100 GB', dl1000: '1,000 downloads', first4k: 'First 4K video', streak: 'Longest streak',
-      firstDebrid: 'First debrid download', night50: '50 downloads after midnight',
-      tb1: (gb: string) => `${gb} of 1,024 GB`, dl5000: (n: string) => `${n} of 5,000`,
+      gb100: 'نخستین ۱۰۰ گیگابایت', dl1000: '۱٬۰۰۰ دانلود', first4k: 'نخستین ویدیوی 4K', streak: 'طولانی‌ترین رشته',
+      firstDebrid: 'نخستین دانلود debrid', night50: '۵۰ دانلود پس از نیمه‌شب',
+      tb1: (gb: string) => `${gb} از ۱٬۰۲۴ گیگابایت`, dl5000: (n: string) => `${n} از ۵٬۰۰۰`,
     },
   },
   year: {
-    title: 'Year in review',
-    band: (y: string) => `MAGLEV · ${y}`, noSites: 'Not enough sites yet',
-    teaser: (y: string) => `Your ${y} ticket arrives on 1 December`, teaserSub: 'It stays here until 31 January.',
-    here: (y: string) => `Your ${y} ticket is here until 31 January. Pick what it shows, then share it.`,
-    shareTicket: 'Share ticket', shareLabel: 'Share year ticket', nothing: 'Nothing to put on a ticket yet',
-    sheetTitle: (y: string) => `Your ${y} ticket`,
-    sheetLead: 'Made on this phone. Nothing leaves it until you share the image.',
-    show: 'Show on the ticket',
-    options: { total: 'Total, downloads, hours and songs', sites: 'Top 3 sites', hour: 'Usual hour', streak: 'Longest streak', quality: 'Favourite quality', ads: 'Ads blocked' },
-    privacyNote: 'Counts and site names only. Never titles, file names, page addresses or search words.',
-    shareImage: 'Share image', close: 'Close',
-    admit: (from: string, to: string) => `Admit one · ${from} to ${to}`,
-    rows: { sites: 'Top stations', hour: 'Usually departs', nightTrain: ', a night train', streak: 'Longest run', streakValue: (n: string) => `${n} days in a row`, quality: 'Favourite quality', ads: 'Ads blocked' },
-    stub: { year: 'Year', no: (n: string) => `No. ${n}` },
+    title: 'مرور سال',
+    band: (y: string) => `دانلودر ادریس · ${y}`, noSites: 'هنوز سایت کافی نیست',
+    teaser: (y: string) => `بلیت ${y} شما ۱ دسامبر می‌رسد`, teaserSub: 'تا ۳۱ ژانویه اینجا می‌ماند.',
+    here: (y: string) => `بلیت ${y} شما تا ۳۱ ژانویه اینجاست. انتخاب کنید چه نشان دهد، بعد به اشتراکش بگذارید.`,
+    shareTicket: 'اشتراک‌گذاری بلیت', shareLabel: 'اشتراک‌گذاری بلیت سال', nothing: 'هنوز چیزی برای گذاشتن روی بلیت نیست',
+    sheetTitle: (y: string) => `بلیت ${y} شما`,
+    sheetLead: 'روی همین گوشی ساخته شده است. تا تصویر را به اشتراک نگذارید چیزی از آن بیرون نمی‌رود.',
+    show: 'نمایش روی بلیت',
+    options: { total: 'مجموع، دانلودها، ساعت‌ها و ترانه‌ها', sites: '۳ سایت برتر', hour: 'ساعت معمول', streak: 'طولانی‌ترین رشته', quality: 'کیفیت محبوب', ads: 'تبلیغات مسدودشده' },
+    privacyNote: 'فقط شمارش‌ها و نام سایت‌ها. هرگز عنوان‌ها، نام فایل‌ها، نشانی صفحه‌ها یا واژه‌های جستجو نه.',
+    shareImage: 'اشتراک‌گذاری تصویر', close: 'بستن',
+    admit: (from: string, to: string) => `ورود یک نفر · ${from} تا ${to}`,
+    rows: { sites: 'ایستگاه‌های برتر', hour: 'معمولاً حرکت می‌کند', nightTrain: '، قطار شبانه', streak: 'طولانی‌ترین مسیر', streakValue: (n: string) => `${n} روز پیاپی`, quality: 'کیفیت محبوب', ads: 'تبلیغات مسدودشده' },
+    stub: { year: 'سال', no: (n: string) => `شمارهٔ ${n}` },
   },
   board: {
-    title: 'Nerd details', button: 'Departure board', sub: 'Raw numbers for this range',
-    head: { platform: 'Platform', number: 'Number' },
-    p1: 'Platform 1 · Torrents', p2: 'Platform 2 · Network', p3: 'Platform 3 · Reliability', p4: 'Platform 4 · Time',
-    downloaded: 'Downloaded', uploaded: 'Uploaded', ratio: 'Share ratio',
-    wifi: 'Over Wi-Fi', mobile: 'Over mobile data', boost: 'Boost mode mobile bytes', debrid: 'Through debrid',
-    firstTry: 'Finished first try', retried: 'Retried', failed: 'Failed', cancelled: 'Cancelled',
-    downloading: 'Downloading', avgWait: 'Average wait to finish', kept: 'Records kept',
+    title: 'جزئیات خوره‌ها', button: 'تابلوی حرکت', sub: 'عددهای خام این بازه',
+    head: { platform: 'سکو', number: 'شماره' },
+    p1: 'سکوی ۱ · تورنت‌ها', p2: 'سکوی ۲ · شبکه', p3: 'سکوی ۳ · قابلیت اطمینان', p4: 'سکوی ۴ · زمان',
+    downloaded: 'دانلودشده', uploaded: 'بارگذاری‌شده', ratio: 'نسبت اشتراک‌گذاری',
+    wifi: 'روی Wi-Fi', mobile: 'روی دادهٔ موبایل', boost: 'بایت‌های موبایل حالت تقویت', debrid: 'از راه debrid',
+    firstTry: 'تمام‌شده در تلاش اول', retried: 'تلاش دوباره‌شده', failed: 'ناموفق', cancelled: 'لغوشده',
+    downloading: 'در حال دانلود', avgWait: 'میانگین انتظار تا پایان', kept: 'رکوردهای نگه‌داشته‌شده',
   },
-  tabsLabel: 'Range', prev: (k: string) => `Previous ${k}`, next: (k: string) => `Next ${k}`,
-  footer: 'Stats stay on this phone.', privacyLink: 'Privacy',
+  tabsLabel: 'بازه', prev: (k: string) => `${k} قبلی`, next: (k: string) => `${k} بعدی`,
+  footer: 'آمار روی همین گوشی می‌ماند.', privacyLink: 'حریم خصوصی',
   privacy: {
-    title: 'What Stats keeps',
-    rows: { title: 'One row per finished download', keep: '1 year', what: 'Size, time, Wi-Fi and mobile bytes, retries, kind, file name, where it came from, site name (host only), format, length.' },
-    days: { title: 'Daily totals', keep: 'Until you forget them', what: 'Bytes, finished, failed, time spent, ads and trackers blocked (overall only).' },
-    months: { title: 'Monthly totals', keep: 'Until you forget them', what: 'Rows older than 1 year are folded in here.' },
-    names: 'File names stay on this phone. They never go on the shared ticket.',
-    never: 'Never kept: page addresses, page titles, search words.',
-    backup: 'Stats, new data included, go in a backup when you tick them.',
-    forget: 'Forget history', close: 'Close',
+    title: 'آمار چه نگه می‌دارد',
+    rows: { title: 'یک ردیف برای هر دانلود تمام‌شده', keep: '۱ سال', what: 'حجم، زمان، بایت‌های Wi-Fi و موبایل، تلاش‌های دوباره، نوع، نام فایل، منشأ، نام سایت (فقط میزبان)، قالب، مدت.' },
+    days: { title: 'مجموع‌های روزانه', keep: 'تا وقتی فراموششان کنید', what: 'بایت‌ها، تمام‌شده، ناموفق، زمان صرف‌شده، تبلیغات و ردیاب‌های مسدودشده (فقط کلی).' },
+    months: { title: 'مجموع‌های ماهانه', keep: 'تا وقتی فراموششان کنید', what: 'ردیف‌های قدیمی‌تر از ۱ سال اینجا ادغام می‌شوند.' },
+    names: 'نام فایل‌ها روی همین گوشی می‌ماند. هرگز روی بلیت اشتراکی نمی‌رود.',
+    never: 'هرگز نگه داشته نمی‌شود: نشانی صفحه‌ها، عنوان صفحه‌ها، واژه‌های جستجو.',
+    backup: 'آمار، با داده‌های تازه، وقتی تیکشان بزنید در پشتیبان می‌رود.',
+    forget: 'فراموش‌کردن تاریخچه', close: 'بستن',
   },
   forget: {
-    title: 'Forget Stats history?',
-    body: "This removes every recorded download, day and month. Your downloaded files stay. This can't be undone.",
-    confirm: 'Forget history', cancel: 'Cancel',
+    title: 'تاریخچهٔ آمار فراموش شود؟',
+    body: "این کار همهٔ دانلودها، روزها و ماه‌های ثبت‌شده را حذف می‌کند. فایل‌های دانلودشده‌تان می‌مانند. قابل بازگردانی نیست.",
+    confirm: 'فراموش‌کردن تاریخچه', cancel: 'لغو',
   },
-  off: { title: 'Stats are off', body: "Maglev isn't keeping stats right now.", turnOn: 'Turn on stats', card: 'Turn on stats to see your downloads here. Nothing is recorded while they are off.' },
-  failedRead: { title: "Stats couldn't be read", body: 'Try again later.' },
+  off: { title: 'آمار خاموش است', body: "دانلودر ادریس در حال حاضر آمار نگه نمی‌دارد.", turnOn: 'روشن‌کردن آمار', card: 'آمار را روشن کنید تا دانلودهایتان را اینجا ببینید. وقتی خاموش است چیزی ثبت نمی‌شود.' },
+  failedRead: { title: "آمار خوانده نشد", body: 'بعداً دوباره تلاش کنید.' },
 } as const;
 
 // region photos
 /**
- * Photo, the third choice beside Video and Audio for a post with photos (Instagram): on Download options, and on the
+ * عکس, the third choice beside ویدیو and صدا for a post with photos (Instagram): on دانلود options, and on the
  * Quick card (share/QuickShareText.kt holds the card's words; scripts/test-video-sites.js keeps them equal).
  */
 export const photoCopy = {
-  label: 'Photo',
-  listLabel: 'Photos',
-  row: (position: number) => `Photo ${position}`,
-  size: (width: number | null, height: number | null) => (width && height ? `${width} × ${height}` : 'Full size'),
-  one: (width: number | null, height: number | null) => (width && height ? `Photo · ${width} × ${height}` : 'Photo'),
-  youllGetOne: (width: number | null, height: number | null) => (width && height ? `You'll get the photo · ${width} × ${height}` : "You'll get the photo"),
-  youllGetSome: (n: number) => (n === 1 ? "You'll get 1 photo" : `You'll get ${n} photos`),
-  cardAll: (n: number) => `You'll get all ${n} photos`,
-  oneByOne: 'Full size, saved one after another.',
-  picked: (k: number, n: number) => `${k} of ${n} picked`,
-  pickAll: 'Pick all',
-  clearAll: 'Clear all',
-  pickOne: 'Pick at least one photo.',
+  label: 'عکس',
+  listLabel: 'عکس‌ها',
+  row: (position: number) => `عکس ${toName(position)}`,
+  size: (width: number | null, height: number | null) => (width && height ? `${width} × ${height}` : 'اندازهٔ کامل'),
+  one: (width: number | null, height: number | null) => (width && height ? `عکس · ${toName(width)} × ${toName(height)}` : 'عکس'),
+  youllGetOne: (width: number | null, height: number | null) => (width && height ? `عکس را می‌گیرید · ${toName(width)} × ${toName(height)}` : "عکس را می‌گیرید"),
+  youllGetSome: (n: number) => (n === 1 ? "۱ عکس می‌گیرید" : `${toName(n)} عکس می‌گیرید`),
+  cardAll: (n: number) => `همهٔ ${toName(n)} عکس را می‌گیرید`,
+  oneByOne: 'اندازهٔ کامل، یکی پس از دیگری ذخیره می‌شود.',
+  picked: (k: number, n: number) => `${toName(k)} از ${toName(n)} انتخاب شده`,
+  pickAll: 'انتخاب همه',
+  clearAll: 'پاک‌کردن همه',
+  pickOne: 'دست‌کم یک عکس انتخاب کنید.',
   /** The file names of a carousel: the name you type, then each photo's place in the post. */
-  namesHint: (ext: string) => `Each photo gets its number: 2.${ext}, 3.${ext}…`,
-  /** All: a post with photos and videos, every item saved, photos as photos and videos as video. Where such a post opens. */
-  allLabel: 'All',
-  itemsLabel: 'Photos and videos',
-  videoRow: (position: number) => `Video ${position}`,
+  namesHint: (ext: string) => `هر عکس شماره‌اش را می‌گیرد: ۲.${ext} و ۳.${ext}…`,
+  /** همه: a post with photos and videos, every item saved, photos as photos and videos as video. Where such a post opens. */
+  allLabel: 'همه',
+  itemsLabel: 'عکس‌ها و ویدیوها',
+  videoRow: (position: number) => `ویدیو ${toName(position)}`,
   youllGetItems: (photos: number, videos: number) =>
     photos === 0
-      ? `You'll get ${videos === 1 ? '1 video' : `${videos} videos`}`
+      ? `${videos === 1 ? '۱ ویدیو' : `${toName(videos)} ویدیو`} می‌گیرید`
       : videos === 0
-        ? `You'll get ${photos === 1 ? '1 photo' : `${photos} photos`}`
-        : `You'll get ${photos === 1 ? '1 photo' : `${photos} photos`} and ${videos === 1 ? '1 video' : `${videos} videos`}`,
+        ? `${photos === 1 ? '۱ عکس' : `${toName(photos)} عکس`} می‌گیرید`
+        : `${photos === 1 ? '۱ عکس' : `${toName(photos)} عکس`} و ${videos === 1 ? '۱ ویدیو' : `${toName(videos)} ویدیو`} می‌گیرید`,
   allOneByOne: (quality: string) =>
-    quality === 'best' ? 'Photos full size, videos at their best, saved one after another.' : `Photos full size, videos up to ${quality}, saved one after another.`,
-  itemNamesHint: 'Each photo and video gets its place in the post as its number.',
-  pickOneItem: 'Pick at least one photo or video.',
+    quality === 'best' ? 'عکس‌ها اندازهٔ کامل، ویدیوها با بهترین کیفیت، یکی پس از دیگری ذخیره می‌شوند.' : `عکس‌ها اندازهٔ کامل، ویدیوها تا ${quality}، یکی پس از دیگری ذخیره می‌شوند.`,
+  itemNamesHint: 'هر عکس و ویدیو جای خود در پست را به‌عنوان شماره می‌گیرد.',
+  pickOneItem: 'دست‌کم یک عکس یا ویدیو انتخاب کنید.',
 } as const;
 // endregion photos
 // region snapchat
 /**
  * Snapchat's read errors. Its reader breaks whenever Snapchat changes its pages and catches up when the video reader
- * updates itself, so the message says to come back later rather than to try again or open the browser. Kotlin's
+ * updates itself, so the message says to come back later rather than to try again or open the مرورگر. Kotlin's
  * `VideoSites` and `QuickShareText` hold the same words; scripts/test-video-sites.js keeps them equal.
  */
 export const snapchatCopy = {
-  downTitle: 'Try Snapchat again later',
-  down: "Snapchat isn't working right now. Maglev updates its video reader on its own, so try again later.",
-  storyTitle: "Maglev can't save this from Snapchat",
-  story: "Snapchat stories and profiles can't be saved.",
+  downTitle: 'بعداً دوباره Snapchat را امتحان کنید',
+  down: "Snapchat در حال حاضر کار نمی‌کند. دانلودر ادریس خوانندهٔ ویدیوی خود را خودش به‌روز می‌کند، پس بعداً دوباره تلاش کنید.",
+  storyTitle: "دانلودر ادریس نمی‌تواند این را از Snapchat ذخیره کند",
+  story: "استوری‌ها و نمایه‌های Snapchat ذخیره نمی‌شوند.",
 } as const;
 // endregion snapchat
 
 // region quick share
-/** The card that floats over the app you shared from. Mirrored in share/QuickShareText.kt; scripts/test-quick-share.js keeps them equal. */
+/** The card that floats over the app you اشتراکی from. Mirrored in share/QuickShareText.kt; scripts/test-quick-share.js keeps them equal. */
 export const quickShareCopy = {
   setting: {
-    title: 'Add without asking',
-    subtitle: 'Shared magnets, torrent files and file links start at once with all their files. A torrent file opened from a file manager still asks which files, and web pages still show the card.',
+    title: 'افزودن بدون پرسش',
+    subtitle: 'مگنت‌ها، فایل‌های تورنت و لینک‌های فایل اشتراکی با همهٔ فایل‌هایشان فوری شروع می‌شوند. فایل تورنتی که از فایل‌منیجر باز شود هنوز می‌پرسد کدام فایل‌ها، و صفحه‌های وب هنوز کارت را نشان می‌دهند.',
   },
-  gettingDetails: 'Getting details…',
-  magnetName: 'Magnet link',
-  torrentName: 'Torrent file',
-  adding: 'Adding…',
-  sizeUnknown: 'Size unknown',
-  savesTo: 'Saves to',
-  download: 'Download',
-  downloadAnyway: 'Download anyway',
-  openInMaglev: 'Open in Maglev',
-  freeUpSpace: 'Free up space',
-  findVideos: 'Find videos on this page',
-  close: 'Close',
-  webPage: 'This is a web page, not a file',
+  gettingDetails: 'در حال گرفتن جزئیات…',
+  magnetName: 'لینک مگنت',
+  torrentName: 'فایل تورنت',
+  adding: 'در حال افزودن…',
+  sizeUnknown: 'حجم نامشخص',
+  savesTo: 'ذخیره می‌شود در',
+  download: 'دانلود',
+  downloadAnyway: 'به هر حال دانلود کن',
+  openInMaglev: 'بازکردن در دانلودر ادریس',
+  freeUpSpace: 'آزادکردن فضا',
+  findVideos: 'پیداکردن ویدیوها در این صفحه',
+  close: 'بستن',
+  webPage: 'این صفحهٔ وب است، نه فایل',
   /** A link whose name doesn't say what it is, while the card asks its server (at most 5 s). */
-  checking: 'Checking the link…',
+  checking: 'در حال بررسی لینک…',
   /** The server answered 429 or 503 when the card asked what the link is. */
-  serverBusy: 'The server is busy',
+  serverBusy: 'سرور مشغول است',
   /** The card got no usable answer (no network, an error, or 5 s passed). It is not a claim that the link is a page. */
-  couldNotCheck: "Couldn't check this link",
-  tryAgain: 'Try again',
-  noLink: 'No link in what you shared',
-  copyDetails: 'Copy details',
-  detailsCopied: 'Copied. Paste it into your bug report.',
-  alreadyIn: 'Already in Maglev',
-  added: 'Added to Maglev',
-  addedServiceLater: 'Added to Maglev. It starts when you open the app.',
-  couldNotAdd: "Couldn't add that. Try again.",
-  /** A magnet sent to the default debrid service without the card. The service gets it a few seconds later, so this
+  couldNotCheck: "این لینک بررسی نشد",
+  tryAgain: 'تلاش دوباره',
+  noLink: 'در آنچه به اشتراک گذاشتید لینکی نیست',
+  copyDetails: 'کپی جزئیات',
+  detailsCopied: 'کپی شد. در گزارش اشکالتان بچسبانید.',
+  alreadyIn: 'از قبل در دانلودر ادریس است',
+  added: 'به دانلودر ادریس اضافه شد',
+  addedServiceLater: 'به دانلودر ادریس اضافه شد. وقتی برنامه را باز کنید شروع می‌شود.',
+  couldNotAdd: "آن اضافه نشد. دوباره تلاش کنید.",
+  /** A magnet sent to the default سرویس debrid without the card. The service gets it a few seconds later, so this
    * says it is on its way, not that it arrived. Mirrored in share/QuickShareText.kt sendingTo. */
-  sendingTo: (service: string) => `Sending to ${service}`,
-  engineFailed: "Maglev couldn't start. Open the app and try again.",
+  sendingTo: (service: string) => `در حال فرستادن به ${service}`,
+  engineFailed: "دانلودر ادریس شروع نشد. برنامه را باز کنید و دوباره تلاش کنید.",
   /** The low-space line. Same wording as freeUpLine in utils/admissionCopy.ts; mirrored in QuickShareText.kt notEnoughSpace. */
   notEnoughSpace: (shortfall: string, othersPending: boolean) =>
-    `Not enough space. Free up ${shortfall} to download this.${othersPending ? ' Your other downloads are using the rest.' : ''}`,
+    `فضای کافی نیست. برای دانلود این ${shortfall} آزاد کنید.${othersPending ? ' دانلودهای دیگرتان بقیه را استفاده می‌کنند.' : ''}`,
   /** Mirrored in share/QuickShareText.kt someKept. */
-  someKept: (kept: number, total: number) => `Added ${kept} of ${total} files. The rest couldn't be read.`,
+  someKept: (kept: number, total: number) => `${toName(kept)} از ${toName(total)} فایل اضافه شد. بقیه خوانده نشدند.`,
   /**
-   * The bar a share shows with Download right away on (share/QuickShareBar.kt): "Adding to Maglev" with Undo and Open,
-   * its muted line is the site and what will be saved (`video.upTo`, the audio format), never a claim about the video.
+   * The bar a share shows with دانلود فوری on (share/QuickShareBar.kt): "در حال افزودن به دانلودر ادریس" with بازگردانی and باز کردن,
+   * its muted line is the site and what will be saved (`video.upTo`, the audio format), never a claim حدود the video.
    */
   bar: {
-    startsLater: 'It starts when you open the app.',
-    already: 'Already adding this video',
-    cancelled: 'Cancelled',
-    undo: 'Undo',
-    open: 'Open',
+    startsLater: 'وقتی برنامه را باز کنید شروع می‌شود.',
+    already: 'در حال افزودن این ویدیو است',
+    cancelled: 'لغوشده',
+    undo: 'بازگردانی',
+    open: 'باز کردن',
   },
   /** The Quick card for a video link (share/QuickVideoFlow.kt) and its background job's notices (VideoJobs.kt). */
   video: {
-    experimental: 'Experimental',
-    readingVideo: 'Reading the video…',
-    lookingForVideo: 'Looking for a video on this page…',
-    readingPlaylist: 'Reading the playlist…',
-    stillReading: 'Still reading. Some sites take a while.',
-    gettingReady: 'Getting video support ready…',
-    moreOptions: 'More options',
-    pickQuality: 'Pick a quality',
-    readThisVideo: 'Read this video',
-    pageLinkTitle: 'A link to a video page',
-    partOfPlaylist: 'Part of a playlist',
-    getPlaylist: 'Get the playlist',
-    chooseVideos: 'Choose videos',
-    openInBrowser: "Open in Maglev's browser",
-    updateNow: 'Update now',
-    addingToMaglev: 'Adding to Maglev',
-    slowTitle: 'This site is taking too long',
-    slowBody: "Maglev keeps trying for a little longer. You can also open it in Maglev's browser.",
-    playlistTitle: 'This link is a playlist',
-    playlistBody: 'Choose which videos to download.',
-    tooLongBody: "Try again, or open it in Maglev's browser.",
-    noSpaceTitle: 'Not enough space for this video',
-    alreadyBody: "It's in Transfers.",
+    experimental: 'آزمایشی',
+    readingVideo: 'در حال خواندن ویدیو…',
+    lookingForVideo: 'در حال جستجوی ویدیو در این صفحه…',
+    readingPlaylist: 'در حال خواندن فهرست پخش…',
+    stillReading: 'هنوز در حال خواندن است. برخی سایت‌ها کمی طول می‌کشند.',
+    gettingReady: 'در حال آماده‌کردن پشتیبانی ویدیو…',
+    moreOptions: 'گزینه‌های بیشتر',
+    pickQuality: 'کیفیتی انتخاب کنید',
+    readThisVideo: 'خواندن این ویدیو',
+    pageLinkTitle: 'لینکی به صفحهٔ ویدیو',
+    partOfPlaylist: 'بخشی از فهرست پخش',
+    getPlaylist: 'گرفتن فهرست پخش',
+    chooseVideos: 'انتخاب ویدیوها',
+    openInBrowser: "بازکردن در مرورگر دانلودر ادریس",
+    updateNow: 'به‌روزرسانی فوری',
+    addingToMaglev: 'در حال افزودن به دانلودر ادریس',
+    slowTitle: 'این سایت بیش از حد طول می‌کشد',
+    slowBody: "دانلودر ادریس کمی بیشتر تلاش می‌کند. می‌توانید آن را در مرورگر دانلودر ادریس هم باز کنید.",
+    playlistTitle: 'این لینک فهرست پخش است',
+    playlistBody: 'انتخاب کنید کدام ویدیوها دانلود شوند.',
+    tooLongBody: "دوباره تلاش کنید یا آن را در مرورگر دانلودر ادریس باز کنید.",
+    noSpaceTitle: 'برای این ویدیو فضای کافی نیست',
+    alreadyBody: "در دانلودها است.",
     /** A background job whose add the engine refused because the download folder can't be written. */
-    storageTitle: "Maglev can't save to your download folder",
-    storageBody: 'Pick the folder again in Storage settings.',
-    openStorage: 'Open storage settings',
-    show: 'Show',
-    /** Under the quality chips when Download right away is on and Video quality is Ask each time; Change opens the setting. */
-    askHint: 'You chose Ask each time for video quality. To download without this card, pick a quality in Settings › Video sites.',
-    change: 'Change',
-    /** Under the title when Download right away is on but notifications are off, so the card opened. */
-    needsNotifications: 'Download right away needs notifications. Turn them on in Settings.',
-    upTo: (quality: string) => `Up to ${quality === '720p' ? '720p' : '1080p'}`,
-    postVideos: (n: number) => `This post has ${n} videos. Maglev saves the first.`,
-    tooLong: (host: string) => `${host} took too long to answer`,
-    freeUp: (size: string) => `Free up ${size} to download it.`,
+    storageTitle: "دانلودر ادریس نمی‌تواند در پوشهٔ دانلود شما ذخیره کند",
+    storageBody: 'پوشه را در تنظیمات حافظه دوباره انتخاب کنید.',
+    openStorage: 'بازکردن تنظیمات حافظه',
+    show: 'نمایش',
+    /** Under the quality chips when دانلود فوری is on and ویدیو quality is بپرس each time; تغییر opens the setting. */
+    askHint: 'برای کیفیت ویدیو «هر بار بپرس» را انتخاب کردید. برای دانلود بدون این کارت، در تنظیمات › سایت‌های ویدیویی کیفیتی انتخاب کنید.',
+    change: 'تغییر',
+    /** Under the title when دانلود فوری is on but notifications are off, so the card opened. */
+    needsNotifications: '«دانلود فوری» به اعلان نیاز دارد. آن‌ها را در تنظیمات روشن کنید.',
+    upTo: (quality: string) => `تا ${quality === '720p' ? '720p' : '1080p'}`,
+    postVideos: (n: number) => `این پست ${toName(n)} ویدیو دارد. دانلودر ادریس اولی را ذخیره می‌کند.`,
+    tooLong: (host: string) => `${host} برای پاسخ بیش از حد طول کشید`,
+    freeUp: (size: string) => `برای دانلودش ${size} آزاد کنید.`,
     /** Error titles, banner style. The bodies are VIDEO_SITE_MESSAGES' wording. */
     errorTitles: {
-      SITE_NOT_SUPPORTED: 'No video Maglev can read here',
-      SITE_STREAM_ONLY: "Save this one from Maglev's browser",
-      SITE_NO_FORMAT: "Maglev can't save this video",
-      SITE_PROTECTED: 'This video is locked',
-      SITE_UNAVAILABLE: "This video isn't available",
-      SITE_NEEDS_LOGIN: 'Needs your account',
-      SITE_SIGN_IN_REFUSED: "Your account can't watch this",
-      SITE_BLOCKED_WITH_SIGN_IN: 'YouTube blocked it',
-      SITE_RATE_LIMITED: 'Too many videos for now',
-      SIGN_IN_PRIVATE: 'Private browsing is on',
-      SIGN_IN_BROWSER_UNSUPPORTED: "Can't use Maglev's browser",
-      SIGN_IN_MISSING: 'Needs your account',
+      SITE_NOT_SUPPORTED: 'اینجا ویدیویی که دانلودر ادریس بخواند نیست',
+      SITE_STREAM_ONLY: "این را از مرورگر دانلودر ادریس ذخیره کنید",
+      SITE_NO_FORMAT: "دانلودر ادریس نمی‌تواند این ویدیو را ذخیره کند",
+      SITE_PROTECTED: 'این ویدیو قفل است',
+      SITE_UNAVAILABLE: "این ویدیو در دسترس نیست",
+      SITE_NEEDS_LOGIN: 'به حساب شما نیاز دارد',
+      SITE_SIGN_IN_REFUSED: "حساب شما نمی‌تواند این را تماشا کند",
+      SITE_BLOCKED_WITH_SIGN_IN: 'YouTube آن را مسدود کرد',
+      SITE_RATE_LIMITED: 'فعلاً ویدیوهای زیادی است',
+      SIGN_IN_PRIVATE: 'مرور خصوصی روشن است',
+      SIGN_IN_BROWSER_UNSUPPORTED: "از مرورگر دانلودر ادریس نمی‌توان استفاده کرد",
+      SIGN_IN_MISSING: 'به حساب شما نیاز دارد',
       /** `SIGN_IN_MISSING` from your cookies file. */
-      SIGN_IN_MISSING_FILE: 'Not in your cookies file',
-      SIGN_IN_FILE_UNREADABLE: 'Import your cookies file again',
-      SIGN_IN_UNAVAILABLE: "Couldn't use your account",
-      SITE_NO_VIDEO: 'No video in this post',
+      SIGN_IN_MISSING_FILE: 'در فایل کوکی‌های شما نیست',
+      SIGN_IN_FILE_UNREADABLE: 'فایل کوکی‌هایتان را دوباره وارد کنید',
+      SIGN_IN_UNAVAILABLE: "از حساب شما نمی‌شد استفاده کرد",
+      SITE_NO_VIDEO: 'در این پست ویدیویی نیست',
       SITE_SNAPCHAT_DOWN: snapchatCopy.downTitle,
       SITE_SNAPCHAT_STORY: snapchatCopy.storyTitle,
-      STREAM_LIVE: 'This is a live stream',
-      SITE_UPCOMING: "This video hasn't started yet",
-      NETWORK: "You're offline",
-      VIDEO_SITES_OUTDATED: 'Video support needs an update',
-      PLAYLIST_EMPTY: 'Nothing to download in this playlist',
-      LAN_ADDRESS: 'This address is on your own network',
-      SITE_FAILED: "Couldn't read this video",
+      STREAM_LIVE: 'این پخش زنده است',
+      SITE_UPCOMING: "این ویدیو هنوز شروع نشده است",
+      NETWORK: "آفلاین هستید",
+      VIDEO_SITES_OUTDATED: 'پشتیبانی ویدیو به به‌روزرسانی نیاز دارد',
+      PLAYLIST_EMPTY: 'در این فهرست پخش چیزی برای دانلود نیست',
+      LAN_ADDRESS: 'این نشانی در شبکهٔ خودتان است',
+      SITE_FAILED: "این ویدیو خوانده نشد",
     },
   },
 } as const;
 // endregion quick share
 
 // region watch
-/** Watch for a title. Screens: Settings > Watches, the Watch button on Search. */
+/** زیر نظر بگیر for a title. Screens: تنظیمات > زیرنظرها, the زیر نظر بگیر button on جستجو. */
 export const watchCopy = {
-  title: 'Watches',
-  rowTitle: 'Watches',
-  rowValue: (n: number) => (n === 0 ? 'None' : n === 1 ? '1 title' : `${n} titles`),
-  intro: 'Maglev checks for new copies of a title in the background and tells you when one shows up.',
-  empty: 'You are not watching anything yet. Search for a title and tap Watch.',
-  watchButton: 'Watch',
-  watchHint: 'Watch this search',
-  watching: (q: string) => `Watching "${q}"`,
-  watchingBody: 'You will get a notification when a new copy shows up. Change it in Settings, Watches.',
-  capNotice: 'You can watch up to 20 titles. Delete one first.',
-  alreadyNotice: 'You are already watching that.',
-  mobileData: 'Use mobile data',
-  mobileDataHint: 'Off means Wi-Fi only.',
-  pause: 'Pause',
-  resume: 'Resume',
-  paused: 'Paused',
-  delete: 'Delete',
-  deleteTitle: 'Delete this watch?',
-  deleteBody: 'You will stop getting notifications for it.',
-  lastNew: (name: string) => `Last new: ${name}`,
-  noneNew: 'Nothing new yet',
-  every: 'Check every',
-  backgroundNote: 'Android decides the exact time, so a check can come later than you chose. It does not run after you force-stop Maglev, until you open it again.',
-  riskyRow: 'Download from risky sources',
-  riskyHint: 'Off: a new copy only on a source known for fakes or malware opens Search, where you see the warning.',
-  riskyHintNoWarnings: 'Turn on "Warn about risky sources" in Settings, Search sources first.',
-  /** The Add screen banner for a copy a watch found only on risky sources. Same words as the Search row. */
-  riskyBanner: (names: string) => `Risky source: ${names}`,
+  title: 'زیرنظرها',
+  rowTitle: 'زیرنظرها',
+  rowValue: (n: number) => (n === 0 ? 'هیچ‌کدام' : n === 1 ? '۱ عنوان' : `${toName(n)} عنوان`),
+  intro: 'دانلودر ادریس در پس‌زمینه نسخه‌های تازهٔ یک عنوان را بررسی می‌کند و وقتی یکی پدیدار شد خبرتان می‌کند.',
+  empty: 'هنوز چیزی را زیر نظر ندارید. عنوانی جستجو کنید و روی «زیر نظر بگیر» بزنید.',
+  watchButton: 'زیر نظر بگیر',
+  watchHint: 'زیرنظرگرفتن این جستجو',
+  watching: (q: string) => `در حال تماشای «${q}»`,
+  watchingBody: 'وقتی نسخهٔ تازه‌ای پدیدار شود اعلان می‌گیرید. در تنظیمات، زیرنظرها تغییرش دهید.',
+  capNotice: 'می‌توانید تا ۲۰ عنوان را زیر نظر بگیرید. اول یکی را پاک کنید.',
+  alreadyNotice: 'آن را از قبل زیر نظر دارید.',
+  mobileData: 'استفاده از دادهٔ موبایل',
+  mobileDataHint: 'خاموش یعنی فقط Wi-Fi.',
+  pause: 'توقف موقت',
+  resume: 'ادامه',
+  paused: 'متوقف‌شده',
+  delete: 'پاک‌کردن',
+  deleteTitle: 'این زیرنظر پاک شود؟',
+  deleteBody: 'دیگر برای آن اعلان نمی‌گیرید.',
+  lastNew: (name: string) => `آخرین تازه: ${name}`,
+  noneNew: 'هنوز چیز تازه‌ای نیست',
+  every: 'بررسی در هر',
+  backgroundNote: 'اندروید زمان دقیق را تعیین می‌کند، پس بررسی ممکن است دیرتر از انتخاب شما بیاید. پس از توقف اجباری دانلودر ادریس اجرا نمی‌شود تا دوباره بازش کنید.',
+  riskyRow: 'دانلود از منابع پرخطر',
+  riskyHint: 'خاموش: نسخهٔ تازه‌ای که فقط در منبعی شناخته‌شده برای جعلی یا بدافزار است جستجو را باز می‌کند، جایی که هشدار را می‌بینید.',
+  riskyHintNoWarnings: 'اول «هشدار دربارهٔ منابع پرخطر» را در تنظیمات، منابع جستجو روشن کنید.',
+  /** The افزودن screen banner for a copy a watch found only on risky sources. Same words as the جستجو row. */
+  riskyBanner: (names: string) => `منبع پرخطر: ${names}`,
 } as const;
 // endregion watch
 
 // region updates
-/** In-app updates and Report a bug. Screens: Settings > About. */
+/** In-app updates and گزارش اشکال. Screens: تنظیمات > About. */
 export const updateCopy = {
-  versionBadge: 'Update available',
+  versionBadge: 'به‌روزرسانی موجود است',
   check: {
-    title: 'Check for updates',
-    checking: 'Checking…',
-    upToDate: "You're up to date",
-    failed: "Couldn't check. Try again.",
+    title: 'بررسی به‌روزرسانی',
+    checking: 'در حال بررسی…',
+    upToDate: "به‌روز هستید",
+    failed: "بررسی ممکن نشد. دوباره تلاش کنید.",
     /** GitHub's rate limit, and github.com's own address couldn't answer either. `time` is local, like 14:20. */
-    busy: (time: string | null) => (time ? `GitHub is busy right now. Try again after ${time}.` : 'GitHub is busy right now. Try again later.'),
-    unverified: "Couldn't verify the update information",
-    noKey: "This build can't check for updates",
+    busy: (time: string | null) => (time ? `GitHub در حال حاضر مشغول است. پس از ${time} دوباره تلاش کنید.` : 'GitHub در حال حاضر مشغول است. بعداً دوباره تلاش کنید.'),
+    unverified: "اطلاعات به‌روزرسانی تأیید نشد",
+    noKey: "این نسخه نمی‌تواند به‌روزرسانی بررسی کند",
   },
   /** The newest release needs a newer Android than this phone has. */
   newerAndroid: (version: string, needs: string, stays: string, here: string) =>
-    `Maglev ${version} needs Android ${needs}. This phone stays on ${stays}, the last version for Android ${here}.`,
-  /** Settings > Updates: the manual check that reads GitHub's tags and digests, not the signed update information. */
+    `دانلودر ادریس ${version} به اندروید ${needs} نیاز دارد. این گوشی روی ${stays} می‌ماند، آخرین نسخه برای اندروید ${here}.`,
+  /** تنظیمات > به‌روزرسانی‌ها: the manual check that reads GitHub's tags and digests, not the signed update information. */
   unsigned: {
-    title: 'Check for updates another way',
-    subtitle: 'Use this only if the usual check fails. Maglev will ask first.',
-    dialogTitle: 'Check without the signature?',
+    title: 'بررسی به‌روزرسانی به روشی دیگر',
+    subtitle: 'فقط وقتی بررسی معمول ناموفق بود از این استفاده کنید. دانلودر ادریس اول می‌پرسد.',
+    dialogTitle: 'بررسی بدون امضا؟',
     dialogBody:
-      "Maglev normally offers only releases whose update information is signed. This check reads GitHub's release list instead. Maglev and Android still check that the file is ours and newer before it installs. It won't install on its own, and nothing it finds is remembered.",
-    confirm: 'Check GitHub',
-    cancel: 'Cancel',
+      "دانلودر ادریس معمولاً فقط انتشارهایی را عرضه می‌کند که اطلاعات به‌روزرسانی‌شان امضا شده است. این بررسی به‌جای آن فهرست انتشار GitHub را می‌خواند. دانلودر ادریس و اندروید هنوز پیش از نصب بررسی می‌کنند فایل از ماست و تازه‌تر است. خودش نصب نمی‌شود و چیزی که پیدا کند به یاد نمی‌ماند.",
+    confirm: 'بررسی GitHub',
+    cancel: 'لغو',
   },
-  available: (version: string) => `Maglev ${version} is available`,
+  available: (version: string) => `دانلودر ادریس ${version} موجود است`,
   managedBy: (by: 'fdroid' | 'obtainium' | 'play' | 'accrescent' | 'store') =>
     by === 'accrescent'
-      ? 'Updates come from Accrescent.'
+      ? 'به‌روزرسانی‌ها از Accrescent می‌آید.'
       : by === 'store'
-        ? 'Updates come from the app store you installed Maglev from.'
-        : `Updates come from ${by === 'fdroid' ? 'F-Droid' : by === 'obtainium' ? 'Obtainium' : 'Google Play'}.`,
-  updatesRow: { title: 'Updates', autoCheck: 'Check automatically', autoCheckHint: 'Once a day, Maglev asks GitHub for the latest version.' },
+        ? 'به‌روزرسانی‌ها از فروشگاه برنامه‌ای می‌آید که دانلودر ادریس را از آن نصب کردید.'
+        : `به‌روزرسانی‌ها از ${by === 'fdroid' ? 'F-Droid' : by === 'obtainium' ? 'Obtainium' : 'Google Play'}.`,
+  updatesRow: { title: 'به‌روزرسانی‌ها', autoCheck: 'بررسی خودکار', autoCheckHint: 'روزی یک بار، دانلودر ادریس آخرین نسخه را از GitHub می‌پرسد.' },
   modes: [
-    { value: 'ask', title: 'Tell me', description: 'Get a notification when a new version is out.' },
-    { value: 'download', title: 'Download on Wi-Fi, then ask', description: 'The file downloads on Wi-Fi. You choose when to install.' },
-    { value: 'auto', title: 'Install automatically', description: 'Downloads on Wi-Fi, then installs when nothing is transferring.' },
+    { value: 'ask', title: 'به من بگو', description: 'وقتی نسخهٔ تازه‌ای آمد اعلان بگیرید.' },
+    { value: 'download', title: 'دانلود روی Wi-Fi، بعد بپرس', description: 'فایل روی Wi-Fi دانلود می‌شود. شما انتخاب می‌کنید کی نصب شود.' },
+    { value: 'auto', title: 'نصب خودکار', description: 'روی Wi-Fi دانلود می‌کند، بعد وقتی چیزی در حال انتقال نیست نصب می‌کند.' },
   ],
   card: {
-    title: (version: string) => `Maglev ${version}`,
-    whatsNew: "What's new",
-    noNotes: 'No release notes.',
-    download: 'Download',
-    downloadSize: (size: string) => `Download · ${size}`,
-    unsigned: "Found without the update signature. Maglev still checks the file before it installs, and you'll confirm the install.",
-    later: 'Later',
-    openNetwork: 'Open network settings',
-    skip: 'Skip this version',
-    checkAgain: 'Check again',
-    stillNewest: 'This is still the newest version.',
-    checkAgainFailed: "Couldn't check. Try again later.",
-    install: 'Install',
-    retry: 'Try again',
-    allowInstalls: 'Allow installs',
-    downloading: 'Downloading',
-    waitingForWifi: 'Waiting for Wi-Fi',
-    /** A tapped Download while Wi-Fi only is on and the phone is on mobile data. */
-    waitingForWifiRule: 'Waiting for Wi-Fi. Wi-Fi only is on in Settings → Network.',
-    installing: 'Installing',
-    confirm: 'Confirm on the screen Android shows.',
-    ready: (version: string) => `Maglev ${version} is ready`,
+    title: (version: string) => `دانلودر ادریس ${version}`,
+    whatsNew: "چه چیز تازه‌ای است",
+    noNotes: 'یادداشت انتشار نیست.',
+    download: 'دانلود',
+    downloadSize: (size: string) => `دانلود · ${size}`,
+    unsigned: "بدون امضای به‌روزرسانی پیدا شد. دانلودر ادریس هنوز پیش از نصب فایل را بررسی می‌کند و شما نصب را تأیید می‌کنید.",
+    later: 'بعداً',
+    openNetwork: 'بازکردن تنظیمات شبکه',
+    skip: 'ردکردن این نسخه',
+    checkAgain: 'بررسی دوباره',
+    stillNewest: 'این هنوز تازه‌ترین نسخه است.',
+    checkAgainFailed: "بررسی ممکن نشد. بعداً دوباره تلاش کنید.",
+    install: 'نصب',
+    retry: 'تلاش دوباره',
+    allowInstalls: 'اجازهٔ نصب‌ها',
+    downloading: 'در حال دانلود',
+    waitingForWifi: 'در انتظار Wi-Fi',
+    /** A tapped دانلود while Wi-Fi only is on and the phone is روی دادهٔ موبایل. */
+    waitingForWifiRule: 'در انتظار Wi-Fi. «فقط Wi-Fi» در تنظیمات ← شبکه روشن است.',
+    installing: 'در حال نصب',
+    confirm: 'روی صفحه‌ای که اندروید نشان می‌دهد تأیید کنید.',
+    ready: (version: string) => `دانلودر ادریس ${version} آماده است`,
   },
   /** Two-sentence status lines on the card; they name the setting and the way out, so they run past the notice length. */
   blockedBy: {
-    wifi: 'Wi-Fi only is on, so this waits for Wi-Fi. Connect to Wi-Fi, or change it in Settings → Network.',
-    vpn: 'VPN only is on, so this waits for a VPN. Turn on your VPN, or change it in Settings → Network.',
+    wifi: '«فقط Wi-Fi» روشن است، پس این منتظر Wi-Fi می‌ماند. به Wi-Fi وصل شوید یا آن را در تنظیمات ← شبکه تغییر دهید.',
+    vpn: '«فقط VPN» روشن است، پس این منتظر VPN می‌ماند. VPN خود را روشن کنید یا آن را در تنظیمات ← شبکه تغییر دهید.',
   },
   /** Why a file failed its checks, one short line under the notice. The keys are the engine's reason strings. */
   refusals: {
-    'missing file': 'The download was damaged.',
-    'size mismatch': 'The download was damaged.',
-    'sha256 mismatch': 'The download was damaged.',
-    'unreadable package': 'The download was damaged.',
-    'installed app unreadable': "Maglev couldn't read the installed app.",
-    'installed signer unreadable': "Maglev couldn't read the installed app.",
-    'not a release copy': "This copy of Maglev can't update itself. Install the release from GitHub.",
-    'wrong package': "It isn't a Maglev update.",
-    'different signer': "It wasn't signed by Maglev.",
-    'signer unreadable': "It wasn't signed by Maglev.",
-    "versionCode not the manifest's": "It doesn't match the release that was announced.",
-    "versionCode not the tag's": "It doesn't match the release that was announced.",
-    pulled: 'This release was withdrawn.',
-    'not newer': "It isn't newer than this version.",
-    'needs a newer Android': 'It needs a newer version of Android.',
-    "no code for this phone's ABI": "It isn't built for this phone.",
-    'too large': "It's too large.",
-    'unexpected address': 'It came from an unexpected address.',
+    'missing file': 'دانلود آسیب دیده بود.',
+    'size mismatch': 'دانلود آسیب دیده بود.',
+    'sha256 mismatch': 'دانلود آسیب دیده بود.',
+    'unreadable package': 'دانلود آسیب دیده بود.',
+    'installed app unreadable': "دانلودر ادریس نتوانست برنامهٔ نصب‌شده را بخواند.",
+    'installed signer unreadable': "دانلودر ادریس نتوانست برنامهٔ نصب‌شده را بخواند.",
+    'not a release copy': "این نسخهٔ دانلودر ادریس نمی‌تواند خودش را به‌روز کند. انتشار را از GitHub نصب کنید.",
+    'wrong package': "به‌روزرسانی دانلودر ادریس نیست.",
+    'different signer': "توسط دانلودر ادریس امضا نشده بود.",
+    'signer unreadable': "توسط دانلودر ادریس امضا نشده بود.",
+    "versionCode not the manifest's": "با انتشار اعلام‌شده همخوان نیست.",
+    "versionCode not the tag's": "با انتشار اعلام‌شده همخوان نیست.",
+    pulled: 'این انتشار پس گرفته شد.',
+    'not newer': "از این نسخه تازه‌تر نیست.",
+    'needs a newer Android': 'به نسخهٔ تازه‌تری از اندروید نیاز دارد.',
+    "no code for this phone's ABI": "برای این گوشی ساخته نشده است.",
+    'too large': "بیش از حد بزرگ است.",
+    'unexpected address': 'از نشانی غیرمنتظره‌ای آمد.',
   } as Record<string, string>,
   notices: {
-    invalid: "This update didn't pass Maglev's checks, so it wasn't installed.",
-    needsPermission: 'To install updates, allow Maglev to install apps.',
-    restartWarning: 'Maglev restarts to finish. Downloads pick up where they left off.',
-    downloadFailed: "Couldn't download the update. Try again.",
-    blocked: "Can't download right now. Check your connection, then try again.",
-    storageFull: "There isn't enough space for the update.",
-    installFailed: "Android didn't install the update. Try again.",
-    cantInstallHere: "This update can't install on this phone.",
-    notOffered: 'This update is no longer offered. Checking again.',
-    androidBlocked: 'Android blocked the update. Tap to try again.',
-    checkFirst: "Couldn't check the update again. Try again later.",
-    checkFirstAt: (time: string) => `Couldn't check the update again. Try again after ${time}.`,
-    /** The install never reported back, so the file is still here and Install tries again. */
-    installDidntFinish: "The install didn't finish. Tap Install to try again.",
+    invalid: "این به‌روزرسانی از بررسی‌های دانلودر ادریس نگذشت، پس نصب نشد.",
+    needsPermission: 'برای نصب به‌روزرسانی‌ها، به دانلودر ادریس اجازهٔ نصب برنامه بدهید.',
+    restartWarning: 'دانلودر ادریس برای تمام‌کردن دوباره راه می‌افتد. دانلودها از جایی که مانده بودند ادامه می‌دهند.',
+    downloadFailed: "به‌روزرسانی دانلود نشد. دوباره تلاش کنید.",
+    blocked: "در حال حاضر دانلود ممکن نیست. اتصال خود را بررسی و دوباره تلاش کنید.",
+    storageFull: "برای به‌روزرسانی فضای کافی نیست.",
+    installFailed: "اندروید به‌روزرسانی را نصب نکرد. دوباره تلاش کنید.",
+    cantInstallHere: "این به‌روزرسانی روی این گوشی نصب نمی‌شود.",
+    notOffered: 'این به‌روزرسانی دیگر عرضه نمی‌شود. در حال بررسی دوباره.',
+    androidBlocked: 'اندروید به‌روزرسانی را مسدود کرد. برای تلاش دوباره بزنید.',
+    checkFirst: "به‌روزرسانی دوباره بررسی نشد. بعداً دوباره تلاش کنید.",
+    checkFirstAt: (time: string) => `به‌روزرسانی دوباره بررسی نشد. پس از ${time} دوباره تلاش کنید.`,
+    /** The install never reported back, so the file is still here and نصب tries again. */
+    installDidntFinish: "نصب تمام نشد. برای تلاش دوباره روی نصب بزنید.",
   },
   hints: {
-    firstUpdate: 'Android asks you to confirm the first update. After that, updates can install on their own.',
+    firstUpdate: 'اندروید می‌خواهد نخستین به‌روزرسانی را تأیید کنید. پس از آن، به‌روزرسانی‌ها می‌توانند خودشان نصب شوند.',
   },
   /** A copy signed with another key than the releases: Android refuses every update over it. */
   foreign: {
-    body: "This copy of Maglev was built by someone else, so it can't update itself. Install the version from GitHub once, and updates work from then on.",
-    button: 'Open GitHub',
-    devBuild: "This is a debug build, so it doesn't update itself.",
+    body: "این نسخهٔ دانلودر ادریس را شخص دیگری ساخته است، پس نمی‌تواند خودش را به‌روز کند. نسخهٔ GitHub را یک بار نصب کنید تا از آن پس به‌روزرسانی‌ها کار کنند.",
+    button: 'بازکردن GitHub',
+    devBuild: "این نسخهٔ اشکال‌زدایی است، پس خودش را به‌روز نمی‌کند.",
   },
   report: {
-    title: 'Report a bug',
-    subtitle: 'Opens GitHub',
+    title: 'گزارش اشکال',
+    subtitle: 'GitHub را باز می‌کند',
   },
 } as const;
 // endregion updates
 
 // region self-updating lists
 export const listsCopy = {
-  autoUpdate: 'Update lists automatically',
-  checkNow: 'Check now',
-  checking: 'Checking',
+  autoUpdate: 'به‌روزرسانی خودکار فهرست‌ها',
+  checkNow: 'بررسی فوری',
+  checking: 'در حال بررسی',
   adList: {
-    title: 'Filter lists',
-    updated: (when: string) => `Updated ${when}`,
+    title: 'فهرست‌های پالایش',
+    updated: (when: string) => `به‌روزرسانی‌شده ${when}`,
   },
   sources: {
-    title: 'Search sources and trackers',
-    updated: (when: string) => `Updated ${when}`,
+    title: 'منابع جستجو و ردیاب‌ها',
+    updated: (when: string) => `به‌روزرسانی‌شده ${when}`,
     /** After a check that found the list current or applied a new one. */
-    checked: (when: string) => `Checked ${when}`,
-    builtIn: 'Built in',
+    checked: (when: string) => `بررسی‌شده ${when}`,
+    builtIn: 'توکار',
   },
   /** Short results shown in the row value. */
   values: {
-    upToDate: 'Up to date',
-    updated: 'Updated',
-    updatedSources: (n: number | string) => `Updated. ${n} sources changed`,
-    failed: "Couldn't check. Try again.",
+    upToDate: 'به‌روز',
+    updated: 'به‌روزرسانی شد',
+    updatedSources: (n: number | string) => `به‌روزرسانی شد. ${toName(n)} منبع تغییر کرد`,
+    failed: "بررسی ممکن نشد. دوباره تلاش کنید.",
   },
   /** Sentences shown under a row. */
   hints: {
-    autoUpdateSubtitle: 'Filter lists, search sources and trackers, once a day.',
-    rejected: "The list didn't pass Maglev's checks, so it wasn't used.",
-    blocked: 'Your network settings block this download right now.',
+    autoUpdateSubtitle: 'فهرست‌های پالایش، منابع جستجو و ردیاب‌ها، روزی یک بار.',
+    rejected: "فهرست از بررسی‌های دانلودر ادریس نگذشت، پس استفاده نشد.",
+    blocked: 'تنظیمات شبکهٔ شما در حال حاضر این دانلود را مسدود می‌کند.',
   },
   providers: {
-    turnedOff: 'Turned off by Maglev',
-    turnedOffWithNote: (note: string) => `Turned off by Maglev. ${note}`,
+    turnedOff: 'توسط دانلودر ادریس خاموش شد',
+    turnedOffWithNote: (note: string) => `توسط دانلودر ادریس خاموش شد. ${note}`,
   },
   browser: {
-    upToDate: 'The block list is already up to date.',
+    upToDate: 'فهرست مسدودسازی از قبل به‌روز است.',
   },
 } as const;
 // endregion self-updating lists
 
-// region browser find and text size
+// region مرورگر find and text size
 export const findCopy = {
-  menuRow: 'Find in page',
-  placeholder: 'Find in page',
-  noMatches: 'No matches',
-  count: (n: number | string, total: number | string) => `${n}/${total}`,
-  matchLabel: (n: number | string, total: number | string) => `Match ${n} of ${total}`,
-  previous: 'Previous match',
-  next: 'Next match',
-  close: 'Close find',
+  menuRow: 'یافتن در صفحه',
+  placeholder: 'یافتن در صفحه',
+  noMatches: 'همخوانی نیست',
+  count: (n: number | string, total: number | string) => `${toName(n)}/${toName(total)}`,
+  matchLabel: (n: number | string, total: number | string) => `همخوان ${toName(n)} از ${toName(total)}`,
+  previous: 'همخوان قبلی',
+  next: 'همخوان بعدی',
+  close: 'بستن جستجو',
 } as const;
 
 export const textSizeCopy = {
-  menuRow: 'Text size',
-  title: 'Text size',
-  settingsLabel: 'Text size',
-  value: (percent: number | string) => `${percent}%`,
-  smaller: 'Smaller text',
-  larger: 'Larger text',
-  reset: 'Reset',
+  menuRow: 'اندازهٔ متن',
+  title: 'اندازهٔ متن',
+  settingsLabel: 'اندازهٔ متن',
+  value: (percent: number | string) => `${toName(percent)}٪`,
+  smaller: 'متن کوچک‌تر',
+  larger: 'متن بزرگ‌تر',
+  reset: 'بازنشانی',
 } as const;
-// endregion browser find and text size
+// endregion مرورگر find and text size
 
 // region long names: a transfer's whole name on its detail screen and above the selection bar
 export const longNameCopy = {
-  more: 'Show more',
-  less: 'Show less',
+  more: 'نمایش بیشتر',
+  less: 'نمایش کمتر',
 } as const;
 // endregion long names
 
 // region star prompt
 export const starCopy = {
-  title: 'Enjoying Maglev?',
-  body: 'A star on GitHub helps other people find it.',
-  star: 'Star on GitHub',
-  notNow: 'Not now',
-  never: "Don't ask again",
+  title: 'از دانلودر ادریس لذت می‌برید؟',
+  body: 'ستاره در GitHub کمک می‌کند دیگران پیدایش کنند.',
+  star: 'ستاره در GitHub',
+  notNow: 'الآن نه',
+  never: "دوباره نپرس",
 } as const;
 // endregion star prompt
 
-// region subtitle settings. Strings shared with the sheet live in utils/subtitles/copy.ts.
+// region subtitle settings. Strings اشتراکی with the sheet live in utils/subtitles/copy.ts.
 export const subtitleSettingsCopy = {
   languages: {
-    title: 'Languages',
-    caption: 'Maglev looks for the first language on the list, then the next. Leave it empty to follow your phone.',
-    yours: 'Your languages',
-    all: 'All languages',
-    search: 'Search languages',
-    followsPhone: 'Follows your phone until you pick a language.',
-    noMatch: (query: string) => `No language matches "${query}".`,
-    moveUp: (name: string) => `Move ${name} up`,
-    moveDown: (name: string) => `Move ${name} down`,
-    remove: (name: string) => `Remove ${name}`,
+    title: 'زبان‌ها',
+    caption: 'دانلودر ادریس اول زبان اول فهرست را می‌جوید، بعد بعدی را. برای پیروی از گوشی‌تان خالی بگذارید.',
+    yours: 'زبان‌های شما',
+    all: 'همهٔ زبان‌ها',
+    search: 'جستجوی زبان‌ها',
+    followsPhone: 'تا وقتی زبانی انتخاب کنید از گوشی‌تان پیروی می‌کند.',
+    noMatch: (query: string) => `زبانی همخوان نیست با "${query}".`,
+    moveUp: (name: string) => `بالابردن ${name}`,
+    moveDown: (name: string) => `پایین‌بردن ${name}`,
+    remove: (name: string) => `حذف ${name}`,
   },
   hearing: {
-    title: 'Hearing impaired',
-    caption: 'Subtitles that also describe sounds. Show both lists them next to the others.',
+    title: 'کم‌شنوا',
+    caption: 'زیرنویس‌هایی که صداها را هم توصیف می‌کنند. «نمایش هر دو» آن‌ها را کنار بقیه فهرست می‌کند.',
   },
   sources: {
-    title: 'Subtitle sources',
-    pageTitle: 'Subtitle sources',
-    caption: 'Maglev asks the sources you turn on when you tap Find subtitles.',
-    empty: 'No sources yet',
-    emptyBody: 'Sources arrive with app and list updates.',
-    on: (n: number) => `On · ${n}`,
-    off: 'Off',
-    nothingOn: 'Nothing is on. Turn on a source below.',
-    footer: "Maglev doesn't host any subtitles. Sources are third-party websites.",
-    listLine: (when: string) => `Source list: ${when}`,
-    toggle: (name: string) => `Use ${name} for subtitles`,
-    matchesBy: 'Finds subtitles',
-    spokenLanguages: 'Languages',
-    website: 'Website',
+    title: 'منابع زیرنویس',
+    pageTitle: 'منابع زیرنویس',
+    caption: 'دانلودر ادریس وقتی روی «یافتن زیرنویس» بزنید از منابعی که روشن کرده‌اید می‌پرسد.',
+    empty: 'هنوز منبعی نیست',
+    emptyBody: 'منابع با به‌روزرسانی برنامه و فهرست می‌رسند.',
+    on: (n: number) => `روشن · ${toName(n)}`,
+    off: 'خاموش',
+    nothingOn: 'چیزی روشن نیست. منبعی را در پایین روشن کنید.',
+    footer: "دانلودر ادریس هیچ زیرنویسی میزبانی نمی‌کند. منابع وب‌سایت‌های شخص ثالث‌اند.",
+    listLine: (when: string) => `فهرست منابع: ${when}`,
+    toggle: (name: string) => `استفاده از ${name} برای زیرنویس`,
+    matchesBy: 'زیرنویس پیدا می‌کند',
+    spokenLanguages: 'زبان‌ها',
+    website: 'وب‌سایت',
   },
   account: {
-    title: 'OpenSubtitles account',
-    subtitle: 'Sign in to raise your daily limit',
+    title: 'حساب OpenSubtitles',
+    subtitle: 'برای افزایش حد روزانه‌تان وارد شوید',
   },
   opensubtitles: {
-    addTitle: 'Add OpenSubtitles',
-    addSubtitle: 'Needs a free API key',
+    addTitle: 'افزودن OpenSubtitles',
+    addSubtitle: 'به کلید API رایگان نیاز دارد',
     title: 'OpenSubtitles',
     pageTitle: 'OpenSubtitles',
-    enableTitle: 'Use OpenSubtitles',
-    enableSubtitle: 'Searches by file fingerprint and title',
-    enableNeedKey: 'Add an API key below first',
-    keySection: 'API key',
-    keyHelp: 'Create a free key under API Consumers on opensubtitles.com. Kept in secure storage.',
-    testAndSave: 'Test & save key',
-    recheck: 'Re-check',
-    removeKey: 'Remove key',
-    testing: 'Testing',
-    accountSection: 'Account',
-    modeKeyOnly: 'Key only · 5/day',
-    modeAccount: 'Free account · 20/day',
-    anonNote: 'Without signing in, OpenSubtitles allows 5 downloads every 24 hours per IP.',
-    passwordNote: 'Exchanged once for a 24-hour token. Your password is never saved.',
-    signIn: 'Sign in',
-    signingIn: 'Signing in',
-    signOut: 'Sign out',
-    quotaSection: "Today's allowance",
-    useForAutoTitle: 'Use for automatic subtitles',
-    useForAutoSubtitle: 'Downloads exact matches up to your daily limit.',
+    enableTitle: 'استفاده از OpenSubtitles',
+    enableSubtitle: 'بر اساس اثر انگشت فایل و عنوان جستجو می‌کند',
+    enableNeedKey: 'اول در پایین کلید API اضافه کنید',
+    keySection: 'کلید API',
+    keyHelp: 'در opensubtitles.com زیر API Consumers کلید رایگان بسازید. در حافظهٔ امن نگه داشته می‌شود.',
+    testAndSave: 'آزمایش و ذخیرهٔ کلید',
+    recheck: 'بررسی دوباره',
+    removeKey: 'حذف کلید',
+    testing: 'در حال آزمایش',
+    accountSection: 'حساب',
+    modeKeyOnly: 'فقط کلید · ۵/روز',
+    modeAccount: 'حساب رایگان · ۲۰/روز',
+    anonNote: 'بدون ورود، OpenSubtitles هر ۲۴ ساعت برای هر IP ‏۵ دانلود اجازه می‌دهد.',
+    passwordNote: 'یک بار با توکن ۲۴ ساعته عوض می‌شود. گذرواژه‌تان هرگز ذخیره نمی‌شود.',
+    signIn: 'ورود',
+    signingIn: 'در حال ورود',
+    signOut: 'خروج',
+    quotaSection: "سهمیهٔ امروز",
+    useForAutoTitle: 'استفاده برای زیرنویس خودکار',
+    useForAutoSubtitle: 'همخوان‌های دقیق را تا حد روزانه‌تان دانلود می‌کند.',
     privacyCaption:
-      'Searching sends file names and a 64 KB fingerprint of finished videos to OpenSubtitles. Typed names never send a fingerprint.',
+      'جستجو نام فایل‌ها و اثر انگشت ۶۴ کیلوبایتی ویدیوهای تمام‌شده را به OpenSubtitles می‌فرستد. نام‌های تایپ‌شده هرگز اثر انگشت نمی‌فرستند.',
     banners: {
-      rejectedTitle: "OpenSubtitles didn't accept this key",
-      rejectedBody: 'Paste it again or make a new consumer key on opensubtitles.com.',
-      badCredentialsTitle: "Couldn't sign in",
-      badCredentialsBody: 'Check your OpenSubtitles username and password and try again.',
-      exhaustedTitle: "You've used today's OpenSubtitles downloads",
-      exhaustedBody: (time: string) => `More at ${time}. Search still works without downloading.`,
-      offlineTitle: "Couldn't reach OpenSubtitles",
-      offlineBody: 'Check your connection, then test again.',
-      tokenExpiredTitle: 'OpenSubtitles sign-in expired',
-      tokenExpiredBody: 'Sign in again to use your 20 daily downloads.',
-      saveFailedTitle: "Couldn't save the key on this phone",
-      saveFailedBody: 'Try again.',
+      rejectedTitle: "OpenSubtitles این کلید را نپذیرفت",
+      rejectedBody: 'دوباره بچسبانید یا در opensubtitles.com کلید مصرف‌کنندهٔ تازه بسازید.',
+      badCredentialsTitle: "ورود ممکن نشد",
+      badCredentialsBody: 'نام کاربری و گذرواژهٔ OpenSubtitles را بررسی و دوباره تلاش کنید.',
+      exhaustedTitle: "دانلودهای امروز OpenSubtitles را استفاده کرده‌اید",
+      exhaustedBody: (time: string) => `بیشتر در ${time}. جستجو بدون دانلود هنوز کار می‌کند.`,
+      offlineTitle: "به OpenSubtitles نمی‌شد رسید",
+      offlineBody: 'اتصال خود را بررسی کنید، بعد دوباره آزمایش کنید.',
+      tokenExpiredTitle: 'ورود OpenSubtitles منقضی شد',
+      tokenExpiredBody: 'برای استفاده از ۲۰ دانلود روزانه‌تان دوباره وارد شوید.',
+      saveFailedTitle: "کلید روی این گوشی ذخیره نشد",
+      saveFailedBody: 'تلاش دوباره.',
     },
     sheet: {
-      rejectedTitle: "OpenSubtitles didn't accept this key",
-      quotaUsedUp: (time: string) => `You've used today's OpenSubtitles downloads. More at ${time}.`,
-      openSettings: 'Open settings',
-      quotaLeft: (remaining: number, limit: number) => `OpenSubtitles · ${remaining} of ${limit} left today`,
+      rejectedTitle: "OpenSubtitles این کلید را نپذیرفت",
+      quotaUsedUp: (time: string) => `دانلودهای امروز OpenSubtitles را استفاده کرده‌اید. بیشتر در ${time}.`,
+      openSettings: 'بازکردن تنظیمات',
+      quotaLeft: (remaining: number, limit: number) => `OpenSubtitles · ${toName(remaining)} از ${toName(limit)} امروز مانده`,
     },
   },
 } as const;
@@ -1554,38 +1562,38 @@ export const subtitleSettingsCopy = {
 
 // region new-feature highlight
 export const highlightCopy = {
-  notNow: 'Not now',
-  allNotes: 'All release notes',
-  footer: 'You can turn these off in Settings → Updates',
-  settingTitle: 'Show new features after updates',
-  settingSubtitle: 'A short card after an update, when it has a headline feature.',
+  notNow: 'الآن نه',
+  allNotes: 'همهٔ یادداشت‌های انتشار',
+  footer: 'می‌توانید این‌ها را در تنظیمات ← به‌روزرسانی‌ها خاموش کنید',
+  settingTitle: 'نمایش ویژگی‌های تازه پس از به‌روزرسانی',
+  settingSubtitle: 'کارت کوتاهی پس از به‌روزرسانی، وقتی ویژگی برجسته‌ای دارد.',
 } as const;
 // endregion new-feature highlight
 
 // region network advanced
 /** app/settings/network.tsx, app/settings/network-advanced.tsx, components/settings/NetworkRestartBanner.tsx, utils/networkStatus.ts */
 export const networkAdvancedCopy = {
-  rowTitle: 'Advanced',
-  rowSubtitle: 'Port, encryption, peer finding, proxy and block list.',
-  pageTitle: 'Advanced network',
-  restartTitle: 'Restart the downloader to apply these changes',
-  restartAction: 'Restart',
-  restarting: 'Restarting\u2026',
-  restarted: 'The downloader restarted.',
-  restartFailed: "Couldn't restart the downloader. Try again.",
-  noFile: 'No file chosen',
-  unreadable: "Couldn't read the block list",
-  rules: (count: number) => (count === 1 ? '1 rule' : `${toName(count)} rules`),
+  rowTitle: 'پیشرفته',
+  rowSubtitle: 'درگاه، رمزگذاری، یافتن همتا، پروکسی و فهرست مسدودسازی.',
+  pageTitle: 'شبکهٔ پیشرفته',
+  restartTitle: 'برای اعمال این تغییرها دانلودکننده را دوباره راه بیندازید',
+  restartAction: 'راه‌اندازی دوباره',
+  restarting: 'در حال راه‌اندازی دوباره…',
+  restarted: 'دانلودکننده دوباره راه افتاد.',
+  restartFailed: "دانلودکننده دوباره راه نیفتاد. دوباره تلاش کنید.",
+  noFile: 'فایلی انتخاب نشده است',
+  unreadable: "فهرست مسدودسازی خوانده نشد",
+  rules: (count: number) => (count === 1 ? '۱ قاعده' : `${toName(count)} قاعده`),
   // Peer connection encryption. Each choice says what it costs; the note is true for all three.
-  encryptionTitle: 'Encrypt peer connections',
-  encryptionPrefer: 'When possible',
-  encryptionPreferDetail: "Encrypts when the other side can, so your provider can't spot torrent traffic as easily. Falls back to a normal connection when it can't, and those can be spotted.",
-  encryptionRequire: 'Always',
-  encryptionRequireDetail: "Skips peers that don't support encryption. Harder for your provider to spot, but some torrents may find no peers. Switch to When possible to reach them.",
-  encryptionOff: 'Off',
-  encryptionOffDetail: "Never encrypts. Peers that insist on it won't connect.",
-  encryptionCaption: 'Makes torrent traffic harder for your provider to spot.',
-  encryptionNote: "Encryption doesn't hide what you download or your address from other peers. Use a VPN for that.",
+  encryptionTitle: 'رمزگذاری اتصال‌های همتا',
+  encryptionPrefer: 'وقتی ممکن است',
+  encryptionPreferDetail: "وقتی طرف دیگر بتواند رمزگذاری می‌کند تا ارائه‌دهنده‌تان ترافیک تورنت را به‌راحتی تشخیص ندهد. وقتی نتواند به اتصال عادی برمی‌گردد و آن‌ها قابل تشخیص‌اند.",
+  encryptionRequire: 'همیشه',
+  encryptionRequireDetail: "همتاهایی را که از رمزگذاری پشتیبانی نمی‌کنند رد می‌کند. تشخیص برای ارائه‌دهنده‌تان سخت‌تر است، اما برخی تورنت‌ها شاید همتایی پیدا نکنند. برای رسیدن به آن‌ها به «وقتی ممکن است» عوض کنید.",
+  encryptionOff: 'خاموش',
+  encryptionOffDetail: "هرگز رمزگذاری نمی‌کند. همتاهایی که بر آن پافشاری کنند وصل نمی‌شوند.",
+  encryptionCaption: 'تشخیص ترافیک تورنت را برای ارائه‌دهنده‌تان سخت‌تر می‌کند.',
+  encryptionNote: "رمزگذاری آنچه دانلود می‌کنید یا نشانی‌تان را از همتاهای دیگر پنهان نمی‌کند. برای آن از VPN استفاده کنید.",
 } as const;
 // endregion network advanced
 
@@ -1593,354 +1601,354 @@ export const networkAdvancedCopy = {
 /** components/settings/BoostCard.tsx, components/transfers/BoostStrip.tsx, components/transfers/DownloadStats.tsx. The notification's words live in Kotlin. */
 export const networkCopy = {
   boost: {
-    header: 'Boost mode',
-    title: 'Boost mode',
-    subtitle: 'Use Wi-Fi and mobile data together for faster downloads.',
-    caption: 'Some parts of each download come over mobile data. It uses more battery, and stops at your limit if you set one, while roaming and while a VPN is on.',
-    limitLabel: 'Mobile data limit',
-    noLimit: 'No limit',
-    limitRange: 'Pick between 50 MB and 1 TB.',
-    limitAmountLabel: 'Mobile data limit amount',
-    limitUnitLabel: (unit: string) => `Unit: ${unit}. Tap to change.`,
-    periodLabel: 'Count data used',
-    perDay: 'Per day',
-    perMonth: 'Per month',
-    monthStartTitle: 'Month starts on',
-    monthStartSheetTitle: 'Month starts on',
-    monthStartSheetBody: 'Enter the day of the month your plan renews, from 1 to 31. A day past the end of a short month means its last day.',
-    monthStartInvalid: 'Enter a whole number from 1 to 31.',
-    chargingTitle: 'Only while charging',
-    chargingSubtitle: 'Boost mode pauses when the phone is not charging.',
-    usedDay: 'Used today',
-    usedMonth: 'Used this month',
-    reset: 'Reset count',
-    disabledVpnOnly: "Boost mode can't run while Only download over a VPN is on.",
-    disabledProxy: "Boost mode can't run while a proxy is set.",
-    disabledWifiOnly: "Boost mode can't run while Wi-Fi only is on.",
-    sheetTitle: 'Turn on Boost mode?',
-    sheetBody: 'Boost mode uses your mobile data and more battery while it runs. It stops at your limit if you set one, while roaming, and while a VPN is on.',
-    sheetNote: 'Some sites only work on one connection. Those stay on Wi-Fi.',
-    sheetConfirm: 'Turn on',
-    sheetCancel: 'Cancel',
-    stripOn: 'Boost mode on',
-    stripStarting: 'Boost mode is starting',
-    stripWaiting: 'Waiting for mobile data',
-    stripUnavailable: "Mobile data isn't available",
-    stripUnavailableLine: 'Turn on mobile data for Boost mode.',
-    stripPaused: 'Boost mode paused',
-    stripLimitDay: (size: string) => `You've used today's ${size}. Wi-Fi carries on.`,
-    stripLimitMonth: (size: string) => `You've used this month's ${size}. Wi-Fi carries on.`,
-    stripVpn: 'Boost mode is off while a VPN is on',
-    stripVpnLine: 'Your VPN keeps your address hidden.',
-    stripRoaming: 'Boost mode is off while roaming',
-    stripHot: 'Your phone is warm. Boost mode comes back when it cools.',
-    stripBatterySaver: 'Battery saver is on.',
-    stripCharging: 'Boost mode runs only while charging.',
-    stripDataSaver: 'Boost mode is off',
-    stripDataSaverLine: 'Data Saver is on for Maglev.',
-    stop: 'Stop',
-    changeLimit: 'Change limit',
-    openSettings: 'Open settings',
-    onMobileData: 'on mobile data',
-    connectionsOnMobile: (n: number) => `${n} on mobile data`,
-    oneConnection: 'This site works on one connection, so it stays on Wi-Fi.',
+    header: 'حالت تقویت',
+    title: 'حالت تقویت',
+    subtitle: 'برای دانلود سریع‌تر از Wi-Fi و دادهٔ موبایل با هم استفاده کنید.',
+    caption: 'بخش‌هایی از هر دانلود روی دادهٔ موبایل می‌آید. باتری بیشتری مصرف می‌کند و اگر حدی گذاشته باشید در حد شما، هنگام رومینگ و وقتی VPN روشن است متوقف می‌شود.',
+    limitLabel: 'حد دادهٔ موبایل',
+    noLimit: 'بدون حد',
+    limitRange: 'بین ۵۰ مگابایت و ۱ ترابایت انتخاب کنید.',
+    limitAmountLabel: 'مقدار حد دادهٔ موبایل',
+    limitUnitLabel: (unit: string) => `واحد: ${unit}. برای تغییر بزنید.`,
+    periodLabel: 'شمارش دادهٔ مصرفی',
+    perDay: 'در روز',
+    perMonth: 'در ماه',
+    monthStartTitle: 'ماه شروع می‌شود در',
+    monthStartSheetTitle: 'ماه شروع می‌شود در',
+    monthStartSheetBody: 'روز ماهی را که بسته‌تان تمدید می‌شود وارد کنید، از ۱ تا ۳۱. روزی پس از پایان ماه کوتاه یعنی آخرین روز آن.',
+    monthStartInvalid: 'عدد صحیحی از ۱ تا ۳۱ وارد کنید.',
+    chargingTitle: 'فقط هنگام شارژ',
+    chargingSubtitle: 'حالت تقویت وقتی گوشی در شارژ نیست متوقف می‌شود.',
+    usedDay: 'مصرف امروز',
+    usedMonth: 'مصرف این ماه',
+    reset: 'بازنشانی شمارش',
+    disabledVpnOnly: "حالت تقویت وقتی «فقط دانلود روی VPN» روشن است اجرا نمی‌شود.",
+    disabledProxy: "حالت تقویت وقتی پروکسی تنظیم شده اجرا نمی‌شود.",
+    disabledWifiOnly: "حالت تقویت وقتی «فقط Wi-Fi» روشن است اجرا نمی‌شود.",
+    sheetTitle: 'روشن‌کردن حالت تقویت?',
+    sheetBody: 'حالت تقویت هنگام اجرا از دادهٔ موبایل و باتری بیشتری استفاده می‌کند. اگر حدی گذاشته باشید در حد شما، هنگام رومینگ و وقتی VPN روشن است متوقف می‌شود.',
+    sheetNote: 'برخی سایت‌ها فقط روی یک اتصال کار می‌کنند. آن‌ها روی Wi-Fi می‌مانند.',
+    sheetConfirm: 'روشن‌کردن',
+    sheetCancel: 'لغو',
+    stripOn: 'حالت تقویت روشن است',
+    stripStarting: 'حالت تقویت در حال شروع است',
+    stripWaiting: 'در انتظار دادهٔ موبایل',
+    stripUnavailable: "دادهٔ موبایل در دسترس نیست",
+    stripUnavailableLine: 'برای حالت تقویت دادهٔ موبایل را روشن کنید.',
+    stripPaused: 'حالت تقویت متوقف است',
+    stripLimitDay: (size: string) => `سهم امروزتان (${size}) را استفاده کرده‌اید. Wi-Fi ادامه می‌دهد.`,
+    stripLimitMonth: (size: string) => `سهم این ماهتان (${size}) را استفاده کرده‌اید. Wi-Fi ادامه می‌دهد.`,
+    stripVpn: 'حالت تقویت وقتی VPN روشن است خاموش است',
+    stripVpnLine: 'VPN شما نشانی‌تان را پنهان نگه می‌دارد.',
+    stripRoaming: 'حالت تقویت هنگام رومینگ خاموش است',
+    stripHot: 'گوشی‌تان گرم است. حالت تقویت وقتی خنک شود برمی‌گردد.',
+    stripBatterySaver: 'صرفه‌جویی باتری روشن است.',
+    stripCharging: 'حالت تقویت فقط هنگام شارژ اجرا می‌شود.',
+    stripDataSaver: 'حالت تقویت خاموش است',
+    stripDataSaverLine: 'صرفه‌جویی داده برای دانلودر ادریس روشن است.',
+    stop: 'توقف',
+    changeLimit: 'تغییر محدودیت',
+    openSettings: 'بازکردن تنظیمات',
+    onMobileData: 'روی دادهٔ موبایل',
+    connectionsOnMobile: (n: number) => `${toName(n)} روی دادهٔ موبایل`,
+    oneConnection: 'این سایت روی یک اتصال کار می‌کند، پس روی Wi-Fi می‌ماند.',
   },
 } as const;
 // endregion boost
 
-/** The browser's ⋮ page menu: icon-row labels and the Site settings row. */
+/** The مرورگر's ⋮ page menu: icon-row labels and the تنظیمات سایت row. */
 export const pageMenuCopy = {
-  back: 'Back',
-  forward: 'Forward',
-  reload: 'Reload',
-  stop: 'Stop',
-  bookmark: 'Bookmark',
-  share: 'Share',
-  desktopSite: 'Desktop site',
-  siteSettings: 'Site settings',
-  browserSettings: 'Browser settings',
-  closeBrowser: 'Close browser',
-  adsBlocked: 'Blocking on',
-  adsAllowed: 'Blocking off',
-  /** "Reload without blocking": this visit only. */
-  reloadWithout: 'Reload without blocking',
-  reloadWithoutLine: 'For when this page looks broken.',
-  reloadWith: 'Reload with blocking',
-  reloadWithLine: 'Blocking is off for this visit.',
+  back: 'برگشت',
+  forward: 'جلو',
+  reload: 'بازبارگذاری',
+  stop: 'توقف',
+  bookmark: 'نشانک',
+  share: 'اشتراک‌گذاری',
+  desktopSite: 'سایت دسکتاپ',
+  siteSettings: 'تنظیمات سایت',
+  browserSettings: 'تنظیمات مرورگر',
+  closeBrowser: 'بستن مرورگر',
+  adsBlocked: 'مسدودسازی روشن',
+  adsAllowed: 'مسدودسازی خاموش',
+  /** "بازبارگذاری بدون مسدودسازی": this visit only. */
+  reloadWithout: 'بازبارگذاری بدون مسدودسازی',
+  reloadWithoutLine: 'برای وقتی این صفحه خراب به نظر می‌رسد.',
+  reloadWith: 'بازبارگذاری با مسدودسازی',
+  reloadWithLine: 'مسدودسازی برای این بازدید خاموش است.',
   /** The note at the bottom of an exempt page. */
-  visitOff: 'Blocking is off for this visit',
-  visitOn: 'Turn it back on',
-  popupsSummary: (mode: 'Ask' | 'Allow' | 'Block') => `Pop-ups: ${mode}`,
-  blockedHere: (n: number | string) => `${n} blocked here`,
+  visitOff: 'مسدودسازی برای این بازدید خاموش است',
+  visitOn: 'دوباره روشنش کنید',
+  popupsSummary: (mode: 'بپرس' | 'اجازه بده' | 'مسدود کن') => `پنجره‌های بازشو: ${mode}`,
+  blockedHere: (n: number | string) => `${toName(n)} مورد اینجا مسدود شد`,
 } as const;
 
-/** The Site settings sheet: opens from the ⋮ menu and from the padlock in the address bar. */
+/** The تنظیمات سایت sheet: opens from the ⋮ menu and from the padlock in the address bar. */
 export const siteSheetCopy = {
-  title: 'Site settings',
-  secure: 'Secure connection',
-  notSecure: 'Not secure',
-  adsSection: 'Ads and trackers',
-  adsToggle: 'Blocking on this site',
-  adsOff: 'Off. Ads and trackers load here.',
-  popupsSection: 'Pop-ups and redirects',
-  blockedOnPage: (n: number | string) => `${n} blocked on this page`,
-  ask: 'Ask',
-  allow: 'Allow',
-  block: 'Block',
-  askHint: 'A card asks before a pop-up opens.',
-  allowHint: 'Pop-ups from this site open in a new tab.',
-  blockHint: 'Pop-ups from this site never open.',
-  redirectToggle: 'Block automatic redirects',
-  redirectHint: 'Stops this site from moving you to another site by itself.',
-  redirectBlocked: 'Redirect blocked',
-  redirectChoices: 'Blocked redirects',
-  redirectUnavailable: 'Opening again is unavailable',
-  redirectFrom: (host: string) => `From ${host}`,
-  redirectOpenOnce: 'Open once',
-  redirectApp: 'Another app',
-  clear: 'Clear data for this site',
-  padlockLabel: 'Site settings',
+  title: 'تنظیمات سایت',
+  secure: 'اتصال امن',
+  notSecure: 'امن نیست',
+  adsSection: 'تبلیغات و ردیاب‌ها',
+  adsToggle: 'مسدودسازی در این سایت',
+  adsOff: 'خاموش. تبلیغات و ردیاب‌ها اینجا بارگذاری می‌شوند.',
+  popupsSection: 'پنجره‌های بازشو و تغییرمسیرها',
+  blockedOnPage: (n: number | string) => `${toName(n)} مورد در این صفحه مسدود شد`,
+  ask: 'بپرس',
+  allow: 'اجازه',
+  block: 'مسدود کردن',
+    askHint: 'برای کیفیت ویدیو «هر بار بپرس» را انتخاب کردید. برای دانلود بدون این کارت، در تنظیمات › سایت‌های ویدیویی کیفیتی انتخاب کنید.',
+  allowHint: 'پنجره‌های بازشوی این سایت در زبانهٔ تازه باز می‌شوند.',
+  blockHint: 'پنجره‌های بازشوی این سایت هرگز باز نمی‌شوند.',
+  redirectToggle: 'مسدودکردن تغییرمسیرهای خودکار',
+  redirectHint: 'جلوی این سایت را می‌گیرد که خودش شما را به سایت دیگری ببرد.',
+  redirectBlocked: 'تغییرمسیر مسدود شد',
+  redirectChoices: 'تغییرمسیرهای مسدودشده',
+  redirectUnavailable: 'بازکردن دوباره در دسترس نیست',
+  redirectFrom: (host: string) => `از ${host}`,
+  redirectOpenOnce: 'بازکردن یک بار',
+  redirectApp: 'برنامهٔ دیگر',
+  clear: 'پاک‌کردن داده‌های این سایت',
+  padlockLabel: 'تنظیمات سایت',
 } as const;
 
 /**
- * The browser's blocked page: a filter list blocks the whole address (a scam site, a tracking redirect), or the first
+ * The مرورگر's blocked page: a filter list blocks the whole address (a scam site, a tracking redirect), or the first
  * filter engine never came. What was stopped, why in one plain sentence, and two ways out.
  */
 export const blockedPageCopy = {
-  siteTitle: 'Maglev stopped this site',
-  linkTitle: 'Maglev stopped this link',
+  siteTitle: 'دانلودر ادریس این سایت را متوقف کرد',
+  linkTitle: 'دانلودر ادریس این لینک را متوقف کرد',
   /** Lists of trackers: the page is a tracking link on the way somewhere else. */
-  trackerBody: (host: string, list: string) => `This link goes through ${host}, which is on ${list}, a list of sites that track you.`,
-  scamBody: (host: string, list: string) => `${host} is on ${list}, a list of sites known for scams and malware.`,
-  adBody: (host: string, list: string) => `${host} is on ${list}, a list of ad and tracker addresses.`,
-  unknownBody: (host: string) => `${host} is on one of your filter lists.`,
-  openOnce: "If you know it's safe, you can open it this once.",
-  goBack: 'Go back',
-  openAnyway: 'Open anyway',
-  couldntStartTitle: "Blocking couldn't start",
-  couldntStartBody: "Maglev couldn't get ad blocking ready, so it didn't open this page without it.",
-  tryAgain: 'Try again',
+  trackerBody: (host: string, list: string) => `این لینک از ${host} می‌گذرد که در ${list} است، فهرست سایت‌هایی که شما را ردیابی می‌کنند.`,
+  scamBody: (host: string, list: string) => `${host} در ${list} است، فهرست سایت‌های شناخته‌شده برای کلاهبرداری و بدافزار.`,
+  adBody: (host: string, list: string) => `${host} در ${list} است، فهرست نشانی‌های تبلیغات و ردیاب.`,
+  unknownBody: (host: string) => `${host} در یکی از فهرست‌های پالایش شماست.`,
+  openOnce: "اگر می‌دانید امن است، می‌توانید این بار بازش کنید.",
+  goBack: 'برگشت',
+  openAnyway: 'به هر حال باز کن',
+  couldntStartTitle: "مسدودسازی شروع نشد",
+  couldntStartBody: "دانلودر ادریس نتوانست مسدودسازی تبلیغات را آماده کند، پس این صفحه را بدون آن باز نکرد.",
+  tryAgain: 'تلاش دوباره',
 } as const;
 
 /** Detail screens: when a download was added and when it finished. Unknown times hide their row. */
 export const timeRowsCopy = {
-  started: 'Started',
-  finished: 'Finished',
+  started: 'شروع‌شده',
+  finished: 'تمام‌شده',
 } as const;
 
-/** Search: the Custom size sheet under the size slider. */
+/** جستجو: the حجم سفارشی sheet under the size slider. */
 export const customSizeCopy = {
-  button: 'Custom size',
-  title: 'Custom size',
-  subtitle: 'Files of unknown size always show.',
-  smallest: 'Smallest',
-  largest: 'Largest',
-  noMinimum: 'No minimum',
-  noMaximum: 'No maximum',
-  clearSmallest: 'Clear smallest',
-  clearLargest: 'Clear largest',
-  smallestUnit: 'Smallest unit',
-  largestUnit: 'Largest unit',
-  apply: 'Apply',
-  cancel: 'Cancel',
-  removeChip: 'Remove size filter',
+  button: 'حجم سفارشی',
+  title: 'حجم سفارشی',
+  subtitle: 'فایل‌های با حجم نامشخص همیشه نشان داده می‌شوند.',
+  smallest: 'کوچک‌ترین',
+  largest: 'بزرگ‌ترین',
+  noMinimum: 'بدون کمینه',
+  noMaximum: 'بدون بیشینه',
+  clearSmallest: 'پاک‌کردن کوچک‌ترین',
+  clearLargest: 'پاک‌کردن بزرگ‌ترین',
+  smallestUnit: 'کوچک‌ترین واحد',
+  largestUnit: 'بزرگ‌ترین واحد',
+  apply: 'اعمال',
+  cancel: 'لغو',
+  removeChip: 'حذف فیلتر حجم',
   errors: {
-    bad: 'Enter a number, like 1.5',
-    over: "That's more than 1024 TB",
-    zero: 'Largest must be more than 0',
-    order: 'Smallest must be less than largest',
+    bad: 'عددی وارد کنید، مثل ۱٫۵',
+    over: "این بیش از ۱۰۲۴ ترابایت است",
+    zero: 'بزرگ‌ترین باید بیش از ۰ باشد',
+    order: 'کوچک‌ترین باید کمتر از بزرگ‌ترین باشد',
   },
 } as const;
 
-/** Playlists: the Choose videos screen, its result list and the lines on Transfers. */
+/** Playlists: the انتخاب ویدیوها screen, its result list and the lines on دانلودها. */
 export const PLAYLIST_COPY = {
-  title: 'Choose videos',
-  reading: 'Reading the playlist…',
-  readFailedTitle: "Couldn't read this playlist",
-  tryAgain: 'Try again',
-  back: 'Back',
-  picked: (n: number, total: number) => `${n} of ${total} picked`,
-  showingFirst: (shown: number, total: number) => `Showing the first ${shown} of ${total}`,
-  selectAll: 'Select all',
-  clear: 'Clear',
-  pickRange: 'Pick a range',
-  rangeTitle: 'Pick a range',
-  from: 'From',
-  to: 'To',
-  pickThese: 'Pick these',
-  rangeHelper: "Adds to what's already picked.",
-  rangeError: (total: number) => `Use numbers from 1 to ${total}, with From first.`,
-  loadMore: 'Load 100 more',
-  loadingMore: 'Loading…',
-  qualityLabel: 'Quality for all',
-  qualities: { best: 'Best', '720p': '720p', '480p': '480p', audio: 'Audio only' },
-  unavailable: "Can't be downloaded",
-  pickAtLeastOne: 'Pick at least one video',
-  download: (n: number) => `Download ${n} ${n === 1 ? 'video' : 'videos'}`,
+  title: 'انتخاب ویدیوها',
+  reading: 'در حال خواندن فهرست پخش…',
+  readFailedTitle: "این فهرست پخش خوانده نشد",
+  tryAgain: 'تلاش دوباره',
+  back: 'برگشت',
+  picked: (n: number, total: number) => `${toName(n)} از ${toName(total)} انتخاب شده`,
+  showingFirst: (shown: number, total: number) => `نمایش ${toName(shown)} مورد اول از ${toName(total)}`,
+  selectAll: 'انتخاب همه',
+  clear: 'پاک‌کردن',
+  pickRange: 'انتخاب بازه',
+  rangeTitle: 'انتخاب بازه',
+  from: 'از',
+  to: 'تا',
+  pickThese: 'انتخاب این‌ها',
+  rangeHelper: "به انتخاب‌های قبلی اضافه می‌شود.",
+  rangeError: (total: number) => `از عددهای ۱ تا ${toName(total)} استفاده کنید، با «از» اول.`,
+  loadMore: 'بارگذاری ۱۰۰ مورد دیگر',
+  loadingMore: 'در حال بارگذاری…',
+  qualityLabel: 'کیفیت برای همه',
+  qualities: { best: 'بهترین', '720p': '720p', '480p': '480p', audio: 'فقط صدا' },
+  unavailable: "دانلود نمی‌شود",
+  pickAtLeastOne: 'دست‌کم یک ویدیو انتخاب کنید',
+  download: (n: number) => `دانلود ${n} ${n === 1 ? 'ویدیو' : 'ویدیو'}`,
   /** One add takes this many videos (the engine keeps the same cap), so a long playlist goes in several adds. */
   addLimit: 500,
   /** Shown under the picks when more than `addLimit` are picked: the first ones go in, the rest wait for another add. */
   capNote: (limit: number, picked: number) =>
-    `Only the first ${limit.toLocaleString('en-US')} of ${picked.toLocaleString('en-US')} videos are added at once. Pick the rest again afterwards.`,
-  starting: 'Starting…',
-  startFailed: "Couldn't start the list. Try again.",
+    `فقط ${toName(limit.toLocaleString('en-US'))} ویدیوی اول از ${toName(picked.toLocaleString('en-US'))} ویدیو هم‌زمان اضافه می‌شود. بقیه را بعداً دوباره انتخاب کنید.`,
+  starting: 'در حال شروع…',
+  startFailed: "فهرست شروع نشد. دوباره تلاش کنید.",
   /** A queue that is running: `at` is the video being added. */
-  adding: (at: number, total: number) => `Adding ${at} of ${total}…`,
-  stopAdding: 'Stop adding',
-  stopping: 'Stopping…',
-  resultsTitle: 'Results',
-  done: 'Done',
-  gone: "This list isn't here any more.",
+  adding: (at: number, total: number) => `در حال افزودن ${toName(at)} از ${toName(total)}…`,
+  stopAdding: 'توقف افزودن',
+  stopping: 'در حال توقف…',
+  resultsTitle: 'نتیجه‌ها',
+  done: 'تمام',
+  gone: "این فهرست دیگر اینجا نیست.",
   results: {
-    added: 'Added',
-    duplicate: 'Already in Maglev',
-    timeout: 'Took too long',
-    no_space: 'Not added: storage full',
-    stopped: 'Not added: you stopped',
+    added: 'اضافه شد',
+    duplicate: 'از قبل در دانلودر ادریس است',
+    timeout: 'بیش از حد طول کشید',
+    no_space: 'اضافه نشد: حافظه پر است',
+    stopped: 'اضافه نشد: شما متوقف کردید',
     /** An entry that never ran because the list stopped itself. The queue card's line is `signInCopy.queueListStoppedLine`. */
-    listStopped: 'The list stopped',
-    waiting: 'Waiting',
-    reading: 'Reading…',
-    adding: 'Adding…',
+    listStopped: 'فهرست متوقف شد',
+    waiting: 'در انتظار',
+    reading: 'در حال خواندن…',
+    adding: 'در حال افزودن…',
   },
-  /** The line on Transfers and the top of the result list once a queue has ended. */
+  /** The line on دانلودها and the top of the result list once a queue has ended. */
   summary: {
     done: (added: number, total: number, notAdded: number) =>
       notAdded > 0
-        ? `Added ${added} of ${total}. ${notAdded} couldn't be downloaded.`
-        : `Added ${added} of ${total}.`,
-    full: (added: number, total: number) => `Storage full. Added ${added} of ${total}.`,
-    stopped: (added: number, total: number) => `Stopped. Added ${added} of ${total}.`,
+        ? `${toName(added)} از ${toName(total)} اضافه شد. ${notAdded} مورد دانلود نشد.`
+        : `${toName(added)} از ${toName(total)} اضافه شد.`,
+    full: (added: number, total: number) => `حافظه پر است. ${toName(added)} از ${toName(total)} اضافه شد.`,
+    stopped: (added: number, total: number) => `متوقف شد. ${toName(added)} از ${toName(total)} اضافه شد.`,
   },
-  showDetails: 'Show details',
-  dismiss: 'Dismiss',
-  openJob: 'Open',
-  jobWaiting: 'Waiting to start…',
-  jobReading: 'Reading the video…',
-  jobAdding: 'Adding to Maglev',
-  jobFailedTitle: "Couldn't add the video",
+  showDetails: 'نمایش جزئیات',
+  dismiss: 'ردکردن',
+  openJob: 'باز کردن',
+  jobWaiting: 'در انتظار شروع…',
+  jobReading: 'در حال خواندن ویدیو…',
+  jobAdding: 'در حال افزودن به دانلودر ادریس',
+  jobFailedTitle: "ویدیو اضافه نشد",
   /** On a job's banner while it waits, reads or adds: stops it. */
-  cancelJob: 'Cancel',
+  cancelJob: 'لغو',
 } as const;
 
 // region sign-in
 /**
- * Sign-in for video sites: every word a screen shows about it. Built from codes only (never an engine message or a
+ * Sign-in for video sites: every word a screen shows حدود it. Built from codes only (never an engine message or a
  * code string); the card's and the notifications' copy is `share/QuickShareText.kt`, mirrored in
  * `quickShareCopy.video.errorTitles`. `{site}` in the spec is the `site` argument, `{n}` a count.
  */
 export const signInCopy = {
-  needsTitle: 'This video needs your account',
-  needsTitleShort: 'Needs your account',
-  needsBody: (site: string) => `${site} only shows this video to people who are signed in.`,
-  signInTo: (site: string) => `Sign in to ${site}`,
-  signInToCaption: "Opens Maglev's browser. Come back here when you're done.",
-  tryWithAccount: 'Try again with my account',
-  signedInTo: (site: string) => `Signed in to ${site}`,
-  anotherAccount: 'Sign in with another account',
-  otherWays: 'Use a cookies file',
-  otherWaysCaption: "For sites that won't sign in here",
-  askNextTime: (site: string) => `Use your account on ${site} automatically next time?`,
-  yes: 'Yes',
-  no: 'No',
-  ytRisk: 'Using your account for lots of downloads can get it limited or banned by YouTube.',
-  optionsRow: 'Your account',
-  optionsDontUse: "Don't use",
-  optionsUse: 'Use my account',
-  checkingAgain: 'Checking the video again…',
-  tabBar: 'Signed in? Back to the video',
-  tabNotPrivate: "This tab isn't private, so you stay signed in. Your private tabs stay private.",
-  privateSignInTitle: 'Private browsing is on',
-  privateSignInBody: 'On this phone, signing in only lasts until you leave the browser.',
-  openSettings: 'Open settings',
-  close: 'Close',
-  tryAgain: 'Try again',
-  openCookiesFile: 'Open cookies file',
-  queueUseAccount: (n: number) => `Use my account for these ${n} videos`,
-  queueNextTime: (site: string) => `Also use it on ${site} next time`,
-  queueTryWithAccount: 'Try these with my account',
-  queueListStopped: 'The list stopped',
-  queueListStoppedLine: (reason: string) => `The list stopped. ${reason}`,
-  queueNeedAccount: (n: number) => `${n} need your account`,
-  queueRetryFailed: "Couldn't run these again.",
-  queueStopAccount: 'Stop using my account',
+  needsTitle: 'این ویدیو به حساب شما نیاز دارد',
+  needsTitleShort: 'به حساب شما نیاز دارد',
+  needsBody: (site: string) => `${site} این ویدیو را فقط به واردشده‌ها نشان می‌دهد.`,
+  signInTo: (site: string) => `ورود به ${site}`,
+  signInToCaption: "مرورگر دانلودر ادریس را باز می‌کند. وقتی تمام شد به اینجا برگردید.",
+  tryWithAccount: 'تلاش دوباره با حساب من',
+  signedInTo: (site: string) => `وارد ${site} شده‌اید`,
+  anotherAccount: 'ورود با حساب دیگر',
+  otherWays: 'استفاده از فایل کوکی‌ها',
+  otherWaysCaption: "برای سایت‌هایی که اینجا وارد نمی‌شوند",
+  askNextTime: (site: string) => `دفعهٔ بعد حسابتان در ${site} خودکار استفاده شود؟`,
+  yes: 'بله',
+  no: 'نه',
+  ytRisk: 'استفاده از حسابتان برای دانلودهای زیاد می‌تواند آن را توسط YouTube محدود یا مسدود کند.',
+  optionsRow: 'حساب شما',
+  optionsDontUse: "استفاده نکن",
+  optionsUse: 'استفاده از حساب من',
+  checkingAgain: 'در حال بررسی دوبارهٔ ویدیو…',
+  tabBar: 'وارد شدید؟ برگشت به ویدیو',
+  tabNotPrivate: "این زبانه خصوصی نیست، پس وارد می‌مانید. زبانه‌های خصوصی‌تان خصوصی می‌مانند.",
+  privateSignInTitle: 'مرور خصوصی روشن است',
+  privateSignInBody: 'روی این گوشی، ورود فقط تا وقتی از مرورگر بیرون بروید می‌ماند.',
+  openSettings: 'بازکردن تنظیمات',
+  close: 'بستن',
+  tryAgain: 'تلاش دوباره',
+  openCookiesFile: 'بازکردن فایل کوکی‌ها',
+  queueUseAccount: (n: number) => `استفاده از حساب من برای این ${toName(n)} ویدیو`,
+  queueNextTime: (site: string) => `دفعهٔ بعد در ${site} هم استفاده شود`,
+  queueTryWithAccount: 'امتحان این‌ها با حساب من',
+  queueListStopped: 'فهرست متوقف شد',
+  queueListStoppedLine: (reason: string) => `فهرست متوقف شد. ${reason}`,
+  queueNeedAccount: (n: number) => `${toName(n)} مورد به حساب شما نیاز دارد`,
+  queueRetryFailed: "این‌ها دوباره اجرا نشدند.",
+  queueStopAccount: 'توقف استفاده از حساب من',
   /** Why a queue stopped itself, by the code that stopped it (`VideoQueue.listStoppedBy`). */
   listStoppedReasons: {
-    SITE_RATE_LIMITED: 'YouTube is limiting your account for up to an hour.',
-    SIGN_IN_PRIVATE: 'Private browsing is on.',
-    SIGN_IN_FILE_UNREADABLE: 'Import your cookies file again.',
-    SIGN_IN_BROWSER_UNSUPPORTED: "Maglev's browser can't share its sign-in on this phone.",
+    SITE_RATE_LIMITED: 'YouTube حساب شما را تا یک ساعت محدود می‌کند.',
+    SIGN_IN_PRIVATE: 'مرور خصوصی روشن است.',
+    SIGN_IN_FILE_UNREADABLE: 'فایل کوکی‌هایتان را دوباره وارد کنید.',
+    SIGN_IN_BROWSER_UNSUPPORTED: "مرورگر دانلودر ادریس نمی‌تواند ورودش را روی این گوشی به اشتراک بگذارد.",
   },
-  listStoppedNotSignedIn: (site: string) => `Maglev isn't signed in to ${site}.`,
-  settingsRow: 'Sites that use your account',
-  settingsRowNone: 'None yet',
-  settingsRowMore: (site: string, n: number) => `${site} and ${n} more`,
+  listStoppedNotSignedIn: (site: string) => `دانلودر ادریس وارد ${site} نشده است.`,
+  settingsRow: 'سایت‌هایی که از حسابتان استفاده می‌کنند',
+  settingsRowNone: 'هنوز هیچ‌کدام',
+  settingsRowMore: (site: string, n: number) => `${site} و ${toName(n)} مورد دیگر`,
   pageIntro:
-    "When a video needs it, Maglev uses your account for that site only. It gives the downloader a copy of that site's sign-in for one download, then deletes the copy.",
+    "وقتی ویدیویی به آن نیاز داشته باشد، دانلودر ادریس از حسابتان فقط برای همان سایت استفاده می‌کند. نسخه‌ای از ورود آن سایت را برای یک دانلود به دانلودکننده می‌دهد، بعد نسخه را پاک می‌کند.",
   /** The status word of a site's row (`SignInStatusWord`). */
   status: {
-    signedIn: 'Signed in',
-    notSignedIn: 'Not signed in',
-    signedInHere: 'Signed in here',
-    notSignedInYet: 'Not signed in yet',
-    file: 'Uses your cookies file',
-    private: 'Turn off private browsing to use it',
+    signedIn: 'وارد شده',
+    notSignedIn: 'وارد نشده',
+    signedInHere: 'اینجا وارد شده',
+    notSignedInYet: 'هنوز وارد نشده',
+    file: 'از فایل کوکی‌های شما استفاده می‌کند',
+    private: 'برای استفاده از آن مرور خصوصی را خاموش کنید',
   },
-  addSite: 'Add a site',
-  siteField: 'Site',
-  add: 'Add',
-  siteBad: "That isn't a site Maglev can use your account on. Try something like youtube.com.",
-  stopUsing: 'Stop using my account',
-  removeTitle: (site: string) => `Stop using your account on ${site}?`,
-  removeKeep: 'Stop, stay signed in',
-  removeSignOut: 'Stop and sign out',
-  cancel: 'Cancel',
-  removeSignOutCaption: (site: string) => `Also signs you out of ${site} in Maglev's browser.`,
-  removeSignOutCaptionGoogle: "Also signs you out of YouTube and Google (Gmail too) in Maglev's browser.",
+  addSite: 'افزودن سایت',
+  siteField: 'سایت',
+  add: 'افزودن',
+  siteBad: "آن سایتی نیست که دانلودر ادریس بتواند حسابتان را در آن استفاده کند. چیزی مثل youtube.com امتحان کنید.",
+  stopUsing: 'توقف استفاده از حساب من',
+  removeTitle: (site: string) => `استفاده از حسابتان در ${site} متوقف شود؟`,
+  removeKeep: 'توقف، وارد بمان',
+  removeSignOut: 'توقف و خروج',
+  cancel: 'لغو',
+  removeSignOutCaption: (site: string) => `شما را از ${site} در مرورگر دانلودر ادریس هم خارج می‌کند.`,
+  removeSignOutCaptionGoogle: "شما را از YouTube و Google (Gmail هم) در مرورگر دانلودر ادریس هم خارج می‌کند.",
   otherIntro:
-    "If a site won't let you sign in in Maglev's browser, you can bring your sign-in from a computer as a cookies file.",
-  otherStep1: 'On a computer, sign in to the site in Chrome or Firefox.',
-  otherStep2: 'Use a browser add-on that saves a "cookies.txt" file.',
-  otherStep3: 'Send the file to your phone and tap Import here.',
-  importRow: 'Import a cookies file',
-  importCaption: 'Maglev keeps it encrypted on this phone and never backs it up.',
-  fileRow: 'Cookies file',
+    "اگر سایتی نگذارد در مرورگر دانلودر ادریس وارد شوید، می‌توانید ورودتان را از رایانه به‌صورت فایل کوکی‌ها بیاورید.",
+  otherStep1: 'روی رایانه، در Chrome یا Firefox وارد سایت شوید.',
+  otherStep2: 'از افزونهٔ مرورگری استفاده کنید که فایل «cookies.txt» ذخیره می‌کند.',
+  otherStep3: 'فایل را به گوشی‌تان بفرستید و اینجا روی واردکردن بزنید.',
+  importRow: 'واردکردن فایل کوکی‌ها',
+  importCaption: 'دانلودر ادریس آن را رمزگذاری‌شده روی این گوشی نگه می‌دارد و هرگز پشتیبان نمی‌گیرد.',
+  fileRow: 'فایل کوکی‌ها',
   /** `list` is up to three sites joined with commas and "and", then "and {n} more"; `date` is the short date (2 Dec). */
-  fileCovers: (list: string, date: string) => `Covers ${list}. Imported ${date}.`,
-  fileUnreadable: 'Import your cookies file again',
-  imported: (n: number) => `Imported cookies for ${n} ${n === 1 ? 'site' : 'sites'}.`,
+  fileCovers: (list: string, date: string) => `پوشش می‌دهد: ${list}. واردشده در ${date}.`,
+  fileUnreadable: 'فایل کوکی‌هایتان را دوباره وارد کنید',
+  imported: (n: number) => `کوکی‌های ${toName(n)} سایت وارد شد.`,
   /** The inline line under Import, by the code Kotlin answered. */
   importErrors: {
-    COOKIES_FILE_UNREADABLE: "Maglev couldn't open that file.",
-    COOKIES_FILE_TOO_BIG: 'That file is too big for a cookies file.',
-    COOKIES_FILE_JSON: 'This is a JSON cookies file. Export it as cookies.txt (Netscape format) instead.',
-    COOKIES_FILE_NOT_NETSCAPE: "This isn't a cookies.txt file. Export it in Netscape format.",
-    COOKIES_FILE_EMPTY: 'That file has no cookies Maglev can use. They may have run out.',
+    COOKIES_FILE_UNREADABLE: "دانلودر ادریس نتوانست آن فایل را باز کند.",
+    COOKIES_FILE_TOO_BIG: 'آن فایل برای فایل کوکی‌ها بیش از حد بزرگ است.',
+    COOKIES_FILE_JSON: 'این فایل کوکی‌های JSON است. به‌جای آن به‌صورت cookies.txt (قالب Netscape) برون‌بری کنید.',
+    COOKIES_FILE_NOT_NETSCAPE: "این فایل cookies.txt نیست. آن را با قالب Netscape برون‌بری کنید.",
+    COOKIES_FILE_EMPTY: 'آن فایل کوکی‌ای که دانلودر ادریس استفاده کند ندارد. شاید منقضی شده باشند.',
     /** The engine could not save a good file just now, or answered a code this screen doesn't know. */
-    SAVE_FAILED: "Maglev couldn't save it just now. Try again.",
+    SAVE_FAILED: "دانلودر ادریس در حال حاضر نتوانست ذخیره‌اش کند. دوباره تلاش کنید.",
   },
-  replace: 'Replace',
-  removeFile: 'Remove',
+  replace: 'جایگزینی',
+  removeFile: 'حذف',
   ytRotation:
-    'For YouTube, export from a private window: sign in, go to youtube.com/robots.txt in the same tab, export, then close the window. Otherwise YouTube signs the copy out.',
-  privateOffTitle: 'Turn off private browsing?',
+    'برای YouTube از پنجرهٔ خصوصی برون‌بری کنید: وارد شوید، در همان زبانه به youtube.com/robots.txt بروید، برون‌بری کنید، بعد پنجره را ببندید. وگرنه YouTube نسخه را خارج می‌کند.',
+  privateOffTitle: 'مرور خصوصی خاموش شود؟',
   privateOffBody:
-    "On this phone, turning it off signs you out of every site in Maglev's browser. You'll need to sign in again to use your account.",
-  privateOffYes: 'Turn off and sign out',
-  privateOffNo: 'Keep it on',
+    "روی این گوشی، خاموش‌کردنش شما را از همهٔ سایت‌ها در مرورگر دانلودر ادریس خارج می‌کند. برای استفاده از حسابتان باید دوباره وارد شوید.",
+  privateOffYes: 'خاموش‌کردن و خروج',
+  privateOffNo: 'روشن نگه دار',
   /** A title by code, for the screens (the card's shorter ones are `quickShareCopy.video.errorTitles`). */
   titles: {
-    SITE_NEEDS_LOGIN: 'This video needs your account',
-    SITE_SIGN_IN_REFUSED: "Your account can't watch this",
-    SITE_BLOCKED_WITH_SIGN_IN: 'YouTube blocked it',
-    SITE_RATE_LIMITED: 'Too many videos for now',
-    SIGN_IN_PRIVATE: 'Private browsing is on',
-    SIGN_IN_BROWSER_UNSUPPORTED: "Can't use Maglev's browser",
-    SIGN_IN_MISSING: 'This video needs your account',
-    SIGN_IN_FILE_UNREADABLE: 'Import your cookies file again',
-    SIGN_IN_UNAVAILABLE: "Couldn't use your account",
+    SITE_NEEDS_LOGIN: 'این ویدیو به حساب شما نیاز دارد',
+    SITE_SIGN_IN_REFUSED: "حساب شما نمی‌تواند این را تماشا کند",
+    SITE_BLOCKED_WITH_SIGN_IN: 'YouTube آن را مسدود کرد',
+    SITE_RATE_LIMITED: 'فعلاً ویدیوهای زیادی است',
+    SIGN_IN_PRIVATE: 'مرور خصوصی روشن است',
+    SIGN_IN_BROWSER_UNSUPPORTED: "از مرورگر دانلودر ادریس نمی‌توان استفاده کرد",
+    SIGN_IN_MISSING: 'این ویدیو به حساب شما نیاز دارد',
+    SIGN_IN_FILE_UNREADABLE: 'فایل کوکی‌هایتان را دوباره وارد کنید',
+    SIGN_IN_UNAVAILABLE: "از حساب شما نمی‌شد استفاده کرد",
   },
-  notInCookiesFile: 'Not in your cookies file',
+  notInCookiesFile: 'در فایل کوکی‌های شما نیست',
 } as const;
 // endregion sign-in
 
@@ -1951,9 +1959,9 @@ export const signInCopy = {
 export function videoReadErrorTitle(code: string | null | undefined, post = false): string {
   switch (code) {
     case 'READ_TIMEOUT':
-      return 'The site took too long';
+      return 'سایت بیش از حد طول کشید';
     case 'SITE_UNAVAILABLE':
-      return "This video isn't available";
+      return "این ویدیو در دسترس نیست";
     case 'SITE_NEEDS_LOGIN':
       return signInCopy.needsTitle;
     case 'SITE_SIGN_IN_REFUSED':
@@ -1967,12 +1975,12 @@ export function videoReadErrorTitle(code: string | null | undefined, post = fals
     case 'SIGN_IN_MISSING':
       return signInCopy.needsTitle;
     case 'SITE_PROTECTED':
-      return "Maglev can't save this video";
+      return "دانلودر ادریس نمی‌تواند این ویدیو را ذخیره کند";
     case 'SITE_UPCOMING':
     case 'STREAM_LIVE':
-      return "This video isn't ready yet";
+      return "این ویدیو هنوز آماده نیست";
     case 'SITE_NO_VIDEO':
-      return 'No video here';
+      return 'اینجا ویدیویی نیست';
     case 'SITE_SNAPCHAT_DOWN':
       return snapchatCopy.downTitle;
     case 'SITE_SNAPCHAT_STORY':
@@ -1980,172 +1988,172 @@ export function videoReadErrorTitle(code: string | null | undefined, post = fals
     case 'SITE_NO_FORMAT':
     case 'SITE_STREAM_ONLY':
     case 'SITE_NOT_SUPPORTED':
-      return "Maglev can't save this one yet";
+      return "دانلودر ادریس هنوز نمی‌تواند این را ذخیره کند";
     case 'VIDEO_SITES_OUTDATED':
     case 'OUTDATED':
-      return 'Video support needs an update';
+      return 'پشتیبانی ویدیو به به‌روزرسانی نیاز دارد';
     case 'VIDEO_SITES_UNAVAILABLE':
-      return "Video sites aren't available";
+      return "سایت‌های ویدیویی در دسترس نیستند";
     case 'LAN_ADDRESS':
       return empty.addDownload.badLink.title;
     default:
       // A photo post is not a video: the general title names the post instead.
-      return post ? "Couldn't read this post" : "Couldn't read this video";
+      return post ? "این پست خوانده نشد" : "این ویدیو خوانده نشد";
   }
 }
 
-/** Giving a link download a new link: the row, the Change link sheet, the choice and the browser's hand-off (`specs/link-downloads`). */
+/** Giving a link download a new link: the row, the تغییر link sheet, the choice and the مرورگر's hand-off (`specs/link-downloads`). */
 export const RELINK = {
-  rowTitle: 'Link',
-  change: 'Change',
-  copy: 'Copy',
-  slowHint: 'Slow? Try another link.',
-  sheetTitle: 'Change link',
-  pausedWhile: 'Paused while you change the link',
-  currentLink: 'Current link',
-  copyLink: 'Copy link',
-  newLink: 'New link',
-  checking: 'Checking the link…',
-  use: 'Use this link',
-  openSettings: 'Open settings',
-  fromPage: 'Find it on the page',
-  fieldLabel: 'Paste a new link to the same file',
-  pasteLabel: 'Paste',
-  notALink: "That isn't a link.",
-  clipboardEmpty: 'Your clipboard is empty.',
-  waitingBanner: (name: string) => `Tap the file you want. Maglev will use its link for ${name}.`,
-  useForThis: 'Use this link for this download',
-  heldWifi: 'Waits until Wi-Fi only allows downloads.',
-  heldVpn: 'Waits until VPN only allows downloads.',
-  updated: 'Link updated.',
-  keepOld: 'Keep the old link',
-  startOver: 'Start over with this link',
-  choiceBody: 'Keep the old link, or start over from 0 with this one. Starting over deletes what this download has so far.',
-  differentFile: 'That link is a different file.',
-  failed: "Couldn't use that link.",
-  blocked: "Maglev can't check a link while your Wi-Fi-only or VPN setting blocks downloads. Try again on Wi-Fi, or change it in Settings.",
+  rowTitle: 'لینک',
+  change: 'تغییر',
+  copy: 'کپی',
+  slowHint: 'کند است؟ لینک دیگری امتحان کنید.',
+  sheetTitle: 'تغییر لینک',
+  pausedWhile: 'هنگام تغییر لینک متوقف شده است',
+  currentLink: 'لینک فعلی',
+  copyLink: 'کپی لینک',
+  newLink: 'لینک تازه',
+  checking: 'در حال بررسی لینک…',
+  use: 'استفاده از این لینک',
+  openSettings: 'بازکردن تنظیمات',
+  fromPage: 'پیداکردنش در صفحه',
+  fieldLabel: 'لینک تازه‌ای به همان فایل بچسبانید',
+  pasteLabel: 'چسباندن',
+  notALink: "آن لینک نیست.",
+  clipboardEmpty: 'حافظهٔ موقت شما خالی است.',
+  waitingBanner: (name: string) => `روی فایلی که می‌خواهید بزنید. دانلودر ادریس لینکش را برای «${name}» استفاده می‌کند.`,
+  useForThis: 'استفاده از این لینک برای این دانلود',
+  heldWifi: 'منتظر می‌ماند تا «فقط Wi-Fi» دانلودها را اجازه دهد.',
+  heldVpn: 'منتظر می‌ماند تا «فقط VPN» دانلودها را اجازه دهد.',
+  updated: 'لینک به‌روز شد.',
+  keepOld: 'نگه‌داشتن لینک قدیمی',
+  startOver: 'شروع از نو با این لینک',
+  choiceBody: 'لینک قدیمی را نگه دارید یا با این یکی از ۰ شروع کنید. شروع از نو آنچه این دانلود تا کنون دارد پاک می‌کند.',
+  differentFile: 'آن لینک فایل دیگری است.',
+  failed: "از آن لینک نمی‌شد استفاده کرد.",
+  blocked: "دانلودر ادریس نمی‌تواند لینک را بررسی کند وقتی تنظیم «فقط Wi-Fi» یا «فقط VPN» دانلودها را مسدود می‌کند. روی Wi-Fi دوباره تلاش کنید یا آن را در تنظیمات تغییر دهید.",
 } as const;
 
-/** Settings › Video sites: "When you share a link", the first card on the page. */
+/** تنظیمات › سایت‌های ویدیویی: "وقتی لینکی به اشتراک می‌گذارید", the first card on the page. */
 export const videoSitesCopy = {
   shareAction: {
-    label: 'When you share a link',
-    card: 'Show the card',
-    download: 'Download right away',
-    captionCard: 'The card shows what you shared. Pick a quality or tap Download.',
-    captionDownload: 'Video links start downloading with the settings below. A playlist still opens the card.',
-    captionAsk: 'Video quality is set to Ask each time, so video links still open the card. Pick a quality below to skip it.',
-    captionNoNotifications: "Maglev needs notifications to tell you when a download can't start, so the card still opens.",
-    turnOnNotifications: 'Turn on notifications',
+    label: 'وقتی لینکی به اشتراک می‌گذارید',
+    card: 'نمایش کارت',
+    download: 'دانلود فوری',
+    captionCard: 'کارت آنچه به اشتراک گذاشتید نشان می‌دهد. کیفیتی انتخاب کنید یا روی دانلود بزنید.',
+    captionDownload: 'لینک‌های ویدیو با تنظیمات پایین شروع به دانلود می‌کنند. فهرست پخش هنوز کارت را باز می‌کند.',
+    captionAsk: 'کیفیت ویدیو روی «هر بار بپرس» است، پس لینک‌های ویدیو هنوز کارت را باز می‌کنند. برای ردکردنش در پایین کیفیتی انتخاب کنید.',
+    captionNoNotifications: "دانلودر ادریس به اعلان نیاز دارد تا وقتی دانلودی شروع نمی‌شود خبرتان کند، پس کارت هنوز باز می‌شود.",
+    turnOnNotifications: 'روشن‌کردن اعلان‌ها',
   },
 } as const;
 
-/** Needs your choice when a bigger file with the same name is already in the torrent's folder. Adding it there would cut that file short. */
+/** Needs your choice when a bigger file with the same name is already in the تورنت's folder. Adding it there would cut that file short. */
 export const longerFileCopy = {
-  title: 'A file with the same name is already here and is bigger than this one.',
-  body: "Maglev left it alone, so nothing in it is lost. Pick a different folder for this download.",
+  title: 'فایلی با همین نام از قبل اینجاست و از این بزرگ‌تر است.',
+  body: "دانلودر ادریس آن را دست‌نخورده گذاشت تا چیزی از آن از دست نرود. پوشهٔ دیگری برای این دانلود انتخاب کنید.",
 } as const;
 
 /**
- * The sheets for files that are already in the folder: a torrent's files from another app, files that were there and
+ * The sheets for files that are already in the folder: a تورنت's files from another app, files that were there and
  * don't match, files Maglev can't use, and the file-link and video versions. One idea per sheet: a short title, at most
- * one line, short buttons that say what happens, anything more behind Details. No "provider", "hash", "piece" or "SAF".
+ * one line, short buttons that say what happens, anything more behind جزئیات. نه "provider", "hash", "piece" or "SAF".
  */
 export const existingFilesCopy = {
   // The card's lead for the first minute after files that were already there were counted.
-  readyLead: (ready: number, toGo: number) => `${ready} ready · ${toGo} to go`,
+  readyLead: (ready: number, toGo: number) => `${toName(ready)} آماده · ${toName(toGo)} مانده`,
   filesHere: {
-    title: (n: number) => (n === 1 ? '1 file already here' : `${n} files already here`),
+    title: (n: number) => (n === 1 ? '۱ فایل از قبل اینجاست' : `${toName(n)} فایل از قبل اینجاست`),
     // Both sentences stay true whoever saved the files: nothing differing is ever changed without asking.
-    detailsContinue: 'Another app saved them. Android will ask you to open this folder for Maglev. Files that differ are never changed without asking.',
-    detailsNoAccess: "Another app saved them, so Maglev can't open them. A new folder keeps them as they are.",
-    // The picker gave a folder that doesn't hold the torrent's folder: it opens again, and this says which to pick.
-    pickFolder: (name: string) => `Pick ${name}.`,
-    // Continue couldn't start the copy at all.
-    failed: "Couldn't start checking these files. Try again.",
+    detailsContinue: 'برنامهٔ دیگری آن‌ها را ذخیره کرده است. اندروید از شما می‌خواهد این پوشه را برای دانلودر ادریس باز کنید. فایل‌های متفاوت هرگز بدون پرسش تغییر نمی‌کنند.',
+    detailsNoAccess: "برنامهٔ دیگری آن‌ها را ذخیره کرده است، پس دانلودر ادریس نمی‌تواند بازشان کند. پوشهٔ تازه آن‌ها را همان‌طور نگه می‌دارد.",
+    // The picker gave a folder that doesn't hold the تورنت's folder: it opens again, and this says which to pick.
+    pickFolder: (name: string) => `«${name}» را انتخاب کنید.`,
+    // ادامه couldn't start the copy at all.
+    failed: "بررسی این فایل‌ها شروع نشد. دوباره تلاش کنید.",
   },
   differ: {
-    title: (n: number) => (n === 1 ? '1 file is different' : `${n} files are different`),
-    more: (n: number) => `and ${n} more`,
-    // Another app made the file again while Maglev swapped its copy in, so Maglev's copy was saved under a new name.
-    keptAside: (names: string) => `Maglev's copy is saved as ${names}`,
+    title: (n: number) => (n === 1 ? '۱ فایل متفاوت است' : `${toName(n)} فایل متفاوت است`),
+    more: (n: number) => `و ${toName(n)} مورد دیگر`,
+    // برنامهٔ دیگر made the file again while Maglev swapped its copy in, so Maglev's copy was saved under a new name.
+    keptAside: (names: string) => `نسخهٔ دانلودر ادریس به‌نام ${names} ذخیره شده است`,
   },
   cantUse: {
-    title: "Can't use these files",
-    space: (more: string) => `Not enough space · ${more} more`,
-    access: 'No access to this folder',
-    removed: 'Storage was removed',
+    title: "از این فایل‌ها نمی‌توان استفاده کرد",
+    space: (more: string) => `فضای کافی نیست · ${more} بیشتر`,
+    access: 'دسترسی به این پوشه نیست',
+    removed: 'حافظه برداشته شد',
   },
   buttons: {
-    continue: 'Continue',
-    newFolder: 'New folder',
-    notNow: 'Not now',
-    skip: 'Skip them',
-    replace: 'Replace',
-    keep: 'Keep file',
-    again: 'Download again',
-    startOver: 'Start over',
+    continue: 'ادامه',
+    newFolder: 'پوشهٔ تازه',
+    notNow: 'الآن نه',
+    skip: 'ردکردن آن‌ها',
+    replace: 'جایگزینی',
+    keep: 'نگه‌داشتن فایل',
+    again: 'دانلود دوباره',
+    startOver: 'شروع از نو',
   },
   checking: {
-    title: 'Checking files',
-    bar: (done: string, total: string) => `${done} of ${total} checked`,
-    notHere: (n: number) => (n === 1 ? '1 file' : `${n} files`),
-    ready: 'Ready',
-    different: 'Different',
-    checking: 'Checking',
-    waiting: 'Waiting',
-    toDownload: 'Not here',
-    cancel: 'Cancel',
+    title: 'در حال بررسی فایل‌ها',
+    bar: (done: string, total: string) => `${done} از ${total} بررسی شد`,
+    notHere: (n: number) => (n === 1 ? '۱ فایل' : `${toName(n)} فایل`),
+    ready: 'آماده',
+    different: 'متفاوت',
+    checking: 'در حال بررسی',
+    waiting: 'در انتظار',
+    toDownload: 'اینجا نیست',
+    cancel: 'لغو',
   },
 } as const;
 
-/** Audio defaults (Settings › Video sites) and the Audio section of Download options. Codec names stay; nothing else is jargon. */
+/** صدا defaults (تنظیمات › سایت‌های ویدیویی) and the صدا section of دانلود options. Codec names stay; nothing else is jargon. */
 export const audioCopy = {
-  qualityLabel: 'Audio quality',
-  qualityCaption: 'Maglev takes this bitrate, or the closest one below it.',
+  qualityLabel: 'کیفیت صدا',
+  qualityCaption: 'دانلودر ادریس این نرخ بیت یا نزدیک‌ترین پایین‌تر از آن را می‌گیرد.',
   qualities: {
-    best: 'Best',
-    '160': 'Up to 160 kbps',
-    '128': 'Up to 128 kbps',
-    '96': 'Up to 96 kbps',
-    '64': 'Up to 64 kbps',
-    smallest: 'Smallest',
+    best: 'بهترین',
+    '160': 'تا ۱۶۰ کیلوبیت/ثانیه',
+    '128': 'تا ۱۲۸ کیلوبیت/ثانیه',
+    '96': 'تا ۹۶ کیلوبیت/ثانیه',
+    '64': 'تا ۶۴ کیلوبیت/ثانیه',
+    smallest: 'کوچک‌ترین',
   },
-  formatLabel: 'Audio format',
-  formatCaption: "Best quality takes the best sound the site has and saves it as it is. Original keeps the site's file. Opus is the best sound for its size. M4A and MP3 play everywhere.",
-  formats: { best: 'Best quality', original: 'Original', opus: 'Opus', m4a: 'M4A', mp3: 'MP3' },
-  mp3Label: 'MP3 bitrate',
-  mp3Caption: 'Variable adapts to the sound. A fixed bitrate above the source makes a bigger file, not a better one.',
-  mp3Rates: { variable: 'Variable', '320': '320 kbps', '256': '256 kbps', '192': '192 kbps', '128': '128 kbps', '96': '96 kbps' },
-  /** Download options: the section titles above the ladder, the format chips and the MP3 chips. */
-  soundQuality: 'Sound quality',
-  format: 'Format',
-  mp3Bitrate: 'MP3 bitrate',
-  /** The lead of a Transfers row while the sound is being converted. */
-  makingMp3: 'Making MP3…',
-  makingOpus: 'Making the Opus file…',
+  formatLabel: 'قالب صدا',
+  formatCaption: "بهترین کیفیت بهترین صدای سایت را می‌گیرد و همان‌طور ذخیره می‌کند. اصلی فایل سایت را نگه می‌دارد. Opus برای حجمش بهترین صداست. M4A و MP3 همه‌جا پخش می‌شوند.",
+  formats: { best: 'بهترین کیفیت', original: 'اصلی', opus: 'Opus', m4a: 'M4A', mp3: 'MP3' },
+  mp3Label: 'نرخ بیت MP3',
+  mp3Caption: 'متغیر با صدا سازگار می‌شود. نرخ بیت ثابت بالاتر از منبع فایل بزرگ‌تری می‌سازد، نه بهتر.',
+  mp3Rates: { variable: 'متغیر', '320': '۳۲۰ کیلوبیت/ثانیه', '256': '۲۵۶ کیلوبیت/ثانیه', '192': '۱۹۲ کیلوبیت/ثانیه', '128': '۱۲۸ کیلوبیت/ثانیه', '96': '۹۶ کیلوبیت/ثانیه' },
+  /** دانلود options: the section titles above the ladder, the format chips and the MP3 chips. */
+  soundQuality: 'کیفیت صدا',
+  format: 'قالب',
+  mp3Bitrate: 'نرخ بیت MP3',
+  /** The lead of a دانلودها row while the sound is being converted. */
+  makingMp3: 'در حال ساخت MP3…',
+  makingOpus: 'در حال ساخت فایل Opus…',
   /** The MP3 is set above what the site's sound has, so it only gets bigger. */
-  mp3Above: (kbps: number) => `Higher than the source (${kbps} kbps): bigger, not better`,
+  mp3Above: (kbps: number) => `بالاتر از منبع (${toName(kbps)} کیلوبیت/ثانیه): بزرگ‌تر، نه بهتر`,
 } as const;
 
-/** Download notifications: the menu row that gives one download its own notification, and Stop Maglev (the row in Settings and in the Transfers menu, and its confirmation). */
+/** دانلود notifications: the menu row that gives one download its own notification, and توقف Maglev (the row in تنظیمات and in the دانلودها menu, and its confirmation). */
 export const notificationsCopy = {
-  downloadsTitle: 'Downloads in notifications',
-  summaryTitle: 'One summary',
-  summaryBody: 'One calm notification for everything.',
-  eachTitle: 'One per download',
-  eachBody: 'A notification for each download, up to 5.',
-  bigTitle: 'Own notification for big downloads',
-  bigBody: 'Downloads over 1 GB get their own notification.',
-  followTitle: 'Show in notifications',
-  followBody: "Gets its own notification until it's done.",
-  stopTitle: 'Stop Maglev',
-  stopBody: 'Stops every download and closes Maglev.',
-  stopConfirmTitle: 'Stop Maglev?',
-  stopConfirmBody: 'Downloads stay stopped until you open Maglev again.',
-  stopConfirmAction: 'Stop',
-  stopFailed: "Couldn't stop Maglev. Try again.",
-  stopRetry: 'Try again',
+  downloadsTitle: 'دانلودها در اعلان‌ها',
+  summaryTitle: 'یک خلاصه',
+  summaryBody: 'یک اعلان آرام برای همه‌چیز.',
+  eachTitle: 'یکی برای هر دانلود',
+  eachBody: 'اعلانی برای هر دانلود، تا ۵ تا.',
+  bigTitle: 'اعلان جدا برای دانلودهای بزرگ',
+  bigBody: 'دانلودهای بالای ۱ گیگابایت اعلان جدا می‌گیرند.',
+  followTitle: 'نمایش در اعلان‌ها',
+  followBody: "تا وقتی تمام شود اعلان جدا می‌گیرد.",
+  stopTitle: 'توقف دانلودر ادریس',
+  stopBody: 'همهٔ دانلودها را متوقف و دانلودر ادریس را می‌بندد.',
+  stopConfirmTitle: 'دانلودر ادریس متوقف شود؟',
+  stopConfirmBody: 'دانلودها تا وقتی دانلودر ادریس را دوباره باز کنید متوقف می‌مانند.',
+  stopConfirmAction: 'توقف',
+  stopFailed: "دانلودر ادریس متوقف نشد. دوباره تلاش کنید.",
+  stopRetry: 'تلاش دوباره',
 } as const;
 
 // ---------------------------------------------------------------------------------------------
@@ -2153,70 +2161,70 @@ export const notificationsCopy = {
 // ---------------------------------------------------------------------------------------------
 /** The still version of the refresh train: nothing moves, so one word says it is working. */
 export const refreshCopy = {
-  checking: 'Checking',
+  checking: 'در حال بررسی',
 };
 
 /** Said to screen readers when a copy button turns into a check (nothing is shown as a toast). */
 export const copiedCopy = {
-  link: 'Link copied',
-  code: (word: string) => `${word} copied`,
+  link: 'لینک کپی شد',
+  code: (word: string) => `«${word}» کپی شد`,
 };
 
-/** The line under the Add a link field: what Maglev recognised, before the person taps anything. */
+/** The line under the افزودن a link field: what Maglev recognised, before the person taps anything. */
 export const recognisedCopy = {
-  line: (what: string) => `Recognised: ${what}`,
+  line: (what: string) => `شناخته شد: ${what}`,
   /** A video page: "YouTube video". Posts and songs are named by the site's own word. */
-  video: (site: string) => `${site} video`,
-  post: (site: string) => `${site} post`,
-  song: (site: string) => `${site} song`,
+  video: (site: string) => `ویدیوی ${site}`,
+  post: (site: string) => `پست ${site}`,
+  song: (site: string) => `ترانهٔ ${site}`,
   /** Any other address. */
-  other: (host: string) => `Link to ${host}`,
+  other: (host: string) => `لینک به ${host}`,
 };
 
-/** A .torrent link tapped in the browser opens Add torrent; this is the way to still keep the file itself. */
+/** A .torrent link tapped in the مرورگر opens افزودن تورنت; this is the way to still keep the file itself. */
 export const torrentLinkCopy = {
-  opening: 'Opening the torrent…',
-  saveFile: 'Save the .torrent file',
-  saved: 'Saved the .torrent file to Transfers.',
-  alreadySaved: 'That .torrent file is already in Transfers.',
-  saveFailed: "Couldn't save the .torrent file.",
+  opening: 'در حال بازکردن تورنت…',
+  saveFile: 'ذخیرهٔ فایل .torrent',
+  saved: 'فایل .torrent در دانلودها ذخیره شد.',
+  alreadySaved: 'آن فایل .torrent از قبل در دانلودها است.',
+  saveFailed: "فایل .torrent ذخیره نشد.",
 };
 
 /**
  * A file already in the folder when a link or video is added (the sheet on the download's page). One idea per sheet:
- * a short title, one line, buttons that say what happens. No file-system words.
+ * a short title, one line, buttons that say what happens. نه file-system words.
  */
 export const existingFile = {
   /** The card's status line, and its one button. */
-  status: 'Already here · choose',
-  choose: 'Choose',
-  /** Keep file on a file Maglev can't open adds nothing to Transfers; this says so. */
-  keptNotice: 'Kept the file already there.',
-  failed: "Couldn't do that. Try again.",
-  notNow: 'Not now',
+  status: 'از قبل اینجاست · انتخاب کنید',
+  choose: 'انتخاب',
+  /** نگه‌داشتن فایل on a file Maglev can't open adds nothing to دانلودها; this says so. */
+  keptNotice: 'فایل موجود نگه داشته شد.',
+  failed: "انجام نشد. تلاش دوباره.",
+  notNow: 'الآن نه',
   finished: {
-    titleChecked: 'Already downloaded',
-    titleUnchecked: 'Same name already here',
-    keep: 'Keep file',
-    again: 'Download again',
-    /** What the check found, in the closed Details row. */
-    detailsLink: 'Same size as the link, and samples of it match. Download again saves a copy under a new name.',
-    detailsVideo: 'Same length and picture size as this video. Download again saves a copy under a new name.',
-    detailsOther: "Another app saved it, so Maglev can't check it. Download again saves a copy under a new name.",
-    detailsOwn: "Maglev couldn't check it. Download again saves a copy under a new name.",
+    titleChecked: 'از قبل دانلود شده',
+    titleUnchecked: 'نام یکسان از قبل اینجاست',
+    keep: 'نگه‌داشتن فایل',
+    again: 'دانلود دوباره',
+    /** What the check found, in the closed جزئیات row. */
+    detailsLink: 'هم‌اندازهٔ لینک است و نمونه‌هایش همخوان‌اند. دانلود دوباره نسخه‌ای با نام تازه ذخیره می‌کند.',
+    detailsVideo: 'هم‌مدت و هم‌اندازهٔ تصویر این ویدیو است. دانلود دوباره نسخه‌ای با نام تازه ذخیره می‌کند.',
+    detailsOther: "برنامهٔ دیگری آن را ذخیره کرده است، پس دانلودر ادریس نمی‌تواند بررسی‌اش کند. دانلود دوباره نسخه‌ای با نام تازه ذخیره می‌کند.",
+    detailsOwn: "دانلودر ادریس نتوانست بررسی‌اش کند. دانلود دوباره نسخه‌ای با نام تازه ذخیره می‌کند.",
   },
   part: {
-    title: 'Part already here',
-    continue: 'Continue',
-    startOver: 'Start over',
-    picture: 'Picture',
-    sound: 'Sound',
-    whole: 'Downloaded',
-    details: 'Maglev saved this part earlier. Start over deletes it and downloads again.',
-    // Another downloader's shorter file of the same name: Continue takes it over once the folder is allowed.
-    detailsOther: 'Another app saved it. Android will ask you to open this folder for Maglev. Start over saves a copy under a new name.',
+    title: 'بخشی از قبل اینجاست',
+    continue: 'ادامه',
+    startOver: 'شروع از نو',
+    picture: 'تصویر',
+    sound: 'صدا',
+    whole: 'دانلودشده',
+    details: 'دانلودر ادریس این بخش را پیش‌تر ذخیره کرده است. شروع از نو آن را پاک و دوباره دانلود می‌کند.',
+    // Another downloader's shorter file of the same name: ادامه takes it over once the folder is allowed.
+    detailsOther: 'برنامهٔ دیگری آن را ذخیره کرده است. اندروید از شما می‌خواهد این پوشه را برای دانلودر ادریس باز کنید. شروع از نو نسخه‌ای با نام تازه ذخیره می‌کند.',
   },
-  details: 'Details',
-  percent: (n: number) => `${n}%`,
+  details: 'جزئیات',
+  percent: (n: number) => `${toName(n)}٪`,
   height: (h: number) => `${h}p`,
 };

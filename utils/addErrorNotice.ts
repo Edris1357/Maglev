@@ -1,8 +1,8 @@
 import { empty } from '../constants/copy.ts';
 
 /** Button labels (buttons are not sentences, so they live here and not in the copy voice lint). */
-export const START_ENGINE_LABEL = 'Start the downloader';
-const PICK_FOLDER_LABEL = 'Pick folder again';
+export const START_ENGINE_LABEL = 'شروع دانلودکننده';
+const PICK_FOLDER_LABEL = 'پوشه را دوباره انتخاب کنید';
 
 export interface AddNotice {
   tone: 'info' | 'danger';
@@ -31,7 +31,7 @@ export function engineStoppedBody(e: unknown): string {
 
 /**
  * Maps an engine add failure to plain copy. The Error carries `.code`.
- * `startEngine` (when given) becomes the "Start the downloader" button of the stopped-engine notice.
+ * `startEngine` (when given) becomes the "شروع دانلودکننده" button of the stopped-engine notice.
  */
 export function addErrorNotice(
   e: unknown,
@@ -39,10 +39,10 @@ export function addErrorNotice(
 ): { duplicate: boolean; notice: AddNotice } {
   const code = (e as { code?: string } | null)?.code;
   if (code === 'DUPLICATE') {
-    return { duplicate: true, notice: { tone: 'info', title: 'Already in your list' } };
+    return { duplicate: true, notice: { tone: 'info', title: 'از قبل در فهرست شماست' } };
   }
   if (code === 'INVALID_SOURCE') {
-    return { duplicate: false, notice: { tone: 'danger', title: 'That link is not a valid torrent' } };
+    return { duplicate: false, notice: { tone: 'danger', title: 'آن پیوند تورنت معتبری نیست' } };
   }
   if (isEngineStopped(e)) {
     return {
@@ -55,15 +55,15 @@ export function addErrorNotice(
       },
     };
   }
-  const message = e instanceof Error && e.message ? e.message : 'Try again in a moment.';
-  return { duplicate: false, notice: { tone: 'danger', title: 'Could not add the torrent', body: message } };
+  const message = e instanceof Error && e.message ? e.message : 'کمی بعد دوباره تلاش کنید.';
+  return { duplicate: false, notice: { tone: 'danger', title: 'تورنت اضافه نشد', body: message } };
 }
 
 export type EngineFailureAction = 'startEngine' | 'pickFolder';
 
 /**
  * What the "engine failed to start" screen offers first. A permission or storage failure goes to the folder
- * picker ("Pick folder again"); everything else restarts.
+ * picker ("پوشه را دوباره انتخاب کنید"); everything else restarts.
  */
 export function engineFailureAction(code?: string): { action: EngineFailureAction; label: string } {
   if (code === 'PERMISSION' || code === 'DISK_FULL' || code === 'STORAGE_UNAVAILABLE') {

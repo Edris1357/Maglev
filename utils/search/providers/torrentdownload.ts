@@ -28,7 +28,7 @@ function categoryFromLabel(label: string | undefined): Category | undefined {
  * hash in its links and is skipped.
  */
 export function parse(body: string, ctx: ParseContext, now = Date.now()): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   for (const row of body.split(/<tr[\s>]/i).slice(1)) {

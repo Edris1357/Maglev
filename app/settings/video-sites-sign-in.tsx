@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { I18nManager, StyleSheet, Text, View } from 'react-native';
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import { maglevEngine, type CookiesFileInfo, type SignInSite, type SignInStatusWord } from 'maglev-engine';
@@ -118,7 +118,7 @@ export default function VideoSitesSignIn() {
               </Text>
               <SiteStatusLine label={signInStatusLabel(site.status)} warning={isSignInWarning(site.status)} />
             </View>
-            <PixelIcon name="chevron-right" size={16} color={colors.textFaint} />
+            <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}><PixelIcon name="chevron-right" size={16} color={colors.textFaint} /></View>
           </PressableScale>
         ))}
         <ListRow icon="plus" title={signInCopy.addSite} onPress={() => setAdding(true)} accessory={<View />} />
@@ -134,7 +134,7 @@ export default function VideoSitesSignIn() {
               <PixelIcon name="chevron-down" size={16} color={colors.textFaint} />
             </View>
           }
-          accessibilityHint={expanded ? 'Collapse' : 'Expand'}
+          accessibilityHint={expanded ? 'جمع کردن' : 'باز کردن'}
         />
         {expanded ? (
           <View style={s.other}>

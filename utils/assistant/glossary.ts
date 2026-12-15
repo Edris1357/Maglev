@@ -1,494 +1,496 @@
-// Plain-English glossary for the release-name tokens (BluRay, WEB-DL, x265 and so on).
-// Pure TypeScript: no React, no engine, no network.
-// Every key the parser can emit (TOKEN_KEYS in releaseName.ts) has one entry here.
-// Quality tokens set chip: true and show as chips. Other keys set chip: false so the UI hides them.
-// Copy never explains one term inside brackets of another: the UI links other terms as chips.
+// واژه‌نامهٔ سادهٔ فارسی برای نشانه‌های نام انتشار (BluRay و WEB-DL و x265 و مانند این‌ها).
+// تایپ‌اسکریپت خالص: بدون React و موتور و شبکه.
+// هر کلیدی که تجزیه‌گر می‌سازد (TOKEN_KEYS در releaseName.ts) اینجا یک مدخل دارد.
+// نشانه‌های کیفیت chip: true دارند و به‌صورت برچسب نشان داده می‌شوند؛ بقیه chip: false دارند تا رابط نشانشان ندهد.
+// برچسب‌های فنی همان نامِ داخل نام فایل‌اند و لاتین می‌مانند؛ توضیح‌ها فارسی‌اند و در JargonSheet به کاربر
+// نشان داده می‌شوند. متن plain در نتیجهٔ ابزار parse_release_name هم به مدل می‌رسد و مدل فارسی پاسخ می‌دهد.
+// هیچ متنی اصطلاح دیگری را داخل پرانتز توضیح نمی‌دهد: رابط، اصطلاح‌های دیگر را برچسب می‌کند.
 
 import { TOKEN_KEYS, type ParsedRelease } from './releaseName.ts';
 
 export type TokenKey = (typeof TOKEN_KEYS)[number];
 
 export interface GlossaryEntry {
-  label: string;      // short chip text, e.g. "x265"
-  plain: string;      // under 40 words, everyday English
-  tradeoff?: string;  // one sentence: what you gain and what you lose
-  phoneNote?: string; // one sentence about playback on a phone
-  aka?: string[];     // other names people search for, e.g. "HEVC" for H.265
-  chip: boolean;      // false hides the key from the UI
+  label: string;      // متن کوتاه برچسب، مثل «x265»
+  plain: string;      // زیر ۴۰ واژه، فارسی ساده
+  tradeoff?: string;  // یک جمله: چه به دست می‌آید و چه از دست می‌رود
+  phoneNote?: string; // یک جمله دربارهٔ پخش روی گوشی
+  aka?: string[];     // نام‌های دیگری که مردم جستجو می‌کنند، مثل «HEVC» برای H.265
+  chip: boolean;      // false یعنی کلید از رابط پنهان است
 }
 
 export type Chip = GlossaryEntry & { key: TokenKey };
 
 export const GLOSSARY: Record<TokenKey, GlossaryEntry> = {
-  // Sources: where the picture came from.
+  // منابع: تصویر از کجا آمده است.
   cam: {
     label: 'CAM',
-    plain: 'Filmed by someone in a cinema with a camera. The picture is often shaky or blocked by heads, and the sound is the room microphone with audience noise.',
-    tradeoff: 'Usually the first copy online, but picture and sound are poor.',
-    phoneNote: 'Poor on any screen.',
+    plain: 'کسی در سینما با دوربین فیلمش گرفته است. تصویر اغلب لرزان است یا سر آدم‌ها جلویش را گرفته‌اند و صدا صدای میکروفن سالن با سروصدای تماشاچی‌هاست.',
+    tradeoff: 'معمولاً نخستین نسخه‌ای است که آنلاین می‌آید، ولی تصویر و صدا ضعیف‌اند.',
+    phoneNote: 'روی هر صفحه‌ای ضعیف است.',
     aka: ['HDCAM'],
     chip: true,
   },
   ts: {
     label: 'TS',
-    plain: 'Filmed in a cinema like a CAM, but the sound is taken straight from the cinema\'s system. Picture is still poor.',
-    tradeoff: 'Better sound than a CAM, but the picture is still poor.',
-    phoneNote: 'Poor on any screen.',
+    plain: 'در سینما فیلم‌برداری شده، مثل CAM، ولی صدا مستقیم از دستگاه سینما گرفته شده است. تصویر هنوز ضعیف است.',
+    tradeoff: 'صدایش از CAM بهتر است، ولی تصویر هنوز ضعیف است.',
+    phoneNote: 'روی هر صفحه‌ای ضعیف است.',
     aka: ['TELESYNC'],
     chip: true,
   },
   tc: {
     label: 'TC',
-    plain: 'Copied from a film reel used in cinemas. It is rare now, and the copy quality varies.',
-    tradeoff: 'Can be sharp, but it is rare and the quality varies.',
-    phoneNote: 'Not worth choosing over a streaming copy.',
+    plain: 'از حلقهٔ فیلم سینما کپی شده است. امروزه کمیاب است و کیفیت کپی‌ها فرق می‌کند.',
+    tradeoff: 'می‌تواند شفاف باشد، ولی کمیاب است و کیفیتش معلوم نیست.',
+    phoneNote: 'ارزش انتخاب به‌جای نسخهٔ پخش آنلاین را ندارد.',
     aka: ['TELECINE'],
     chip: true,
   },
   scr: {
     label: 'SCR',
-    plain: 'A review copy sent to critics and award voters, often with a watermark. The picture is usually lower quality than a retail copy.',
-    tradeoff: 'Early access, but the picture is usually lower quality.',
-    phoneNote: 'Prefer a streaming or disc copy.',
+    plain: 'نسخهٔ بازبینی است که برای منتقدان و رأی‌دهندگان جوایز فرستاده می‌شود و اغلب نشانهٔ آب دارد. تصویرش معمولاً از نسخهٔ فروشگاهی ضعیف‌تر است.',
+    tradeoff: 'زودتر به دست می‌رسد، ولی تصویرش معمولاً ضعیف‌تر است.',
+    phoneNote: 'نسخهٔ پخش آنلاین یا دیسک بهتر است.',
     aka: ['SCREENER'],
     chip: true,
   },
   hdtv: {
     label: 'HDTV',
-    plain: 'Recorded from a television broadcast. The quality is fair, but channel logos and adverts can appear in the picture.',
-    tradeoff: 'Often smaller than a disc copy, with logos and adverts.',
-    phoneNote: 'Fine on a phone when space is tight.',
+    plain: 'از پخش تلویزیونی ضبط شده است. کیفیتش بد نیست، ولی لوگوی شبکه و تبلیغ می‌تواند در تصویر باشد.',
+    tradeoff: 'اغلب از نسخهٔ دیسک کوچک‌تر است، با لوگو و تبلیغ.',
+    phoneNote: 'وقتی جا کم است روی گوشی خوب است.',
     chip: true,
   },
   webdl: {
     label: 'WEB-DL',
-    plain: 'Taken from a streaming service exactly as the service sent it, with no re-encoding. Usually clean, with no logos.',
-    tradeoff: 'A clean copy at a moderate size. It is only as sharp as the stream the service sent.',
-    phoneNote: 'A good choice for a phone.',
+    plain: 'از سرویس پخش آنلاین دقیقاً همان‌طور که سرویس فرستاده گرفته شده، بدون کدگذاری دوباره. معمولاً تمیز است و لوگو ندارد.',
+    tradeoff: 'نسخه‌ای تمیز با حجم متوسط. شفافیتش به اندازهٔ همان پخشی است که سرویس فرستاده.',
+    phoneNote: 'برای گوشی انتخاب خوبی است.',
     aka: ['WEBDL'],
     chip: true,
   },
   webrip: {
     label: 'WEBRip',
-    plain: 'Captured from a streaming service while it played, then re-encoded. Usually a little softer than WEB-DL, which is taken exactly as sent.',
-    tradeoff: 'Usually a bit softer than WEB-DL, often at a smaller size.',
-    phoneNote: 'Fine on a phone.',
+    plain: 'هنگام پخش از سرویس آنلاین ضبط و بعد دوباره کدگذاری شده است. معمولاً کمی نرم‌تر از WEB-DL است که دقیقاً همان‌طور که فرستاده شده گرفته می‌شود.',
+    tradeoff: 'معمولاً کمی نرم‌تر از WEB-DL است و اغلب حجمش کوچک‌تر است.',
+    phoneNote: 'روی گوشی خوب است.',
     chip: true,
   },
   web: {
     label: 'WEB',
-    plain: 'A streaming copy, but the name does not say whether it was captured or taken as sent. Treat it like WEBRip until the name says more.',
-    tradeoff: 'Unclear source, so assume the quality is a little lower.',
-    phoneNote: 'Fine on a phone.',
+    plain: 'نسخهٔ پخش آنلاین است، ولی نامش نمی‌گوید ضبط شده یا همان‌طور که فرستاده شده گرفته شده. تا وقتی نام بیشتر نگفته مثل WEBRip حسابش کنید.',
+    tradeoff: 'منبعش روشن نیست، پس کیفیت را کمی پایین‌تر فرض کنید.',
+    phoneNote: 'روی گوشی خوب است.',
     chip: true,
   },
   bluray: {
     label: 'BluRay',
-    plain: 'Re-encoded from a Blu-ray disc. The picture is very good for its size, but a poor re-encode can look worse than a WEB-DL copy.',
-    tradeoff: 'Often sharper than a streaming copy, but usually larger.',
-    phoneNote: 'Good on a phone if the file size fits.',
+    plain: 'از دیسک بلوری دوباره کدگذاری شده است. تصویر برای حجمش خیلی خوب است، ولی کدگذاری بد می‌تواند از نسخهٔ WEB-DL بدتر شود.',
+    tradeoff: 'اغلب از نسخهٔ پخش آنلاین شفاف‌تر است، ولی معمولاً بزرگ‌تر است.',
+    phoneNote: 'اگر حجم فایل جا شود روی گوشی خوب است.',
     aka: ['Blu-ray'],
     chip: true,
   },
   remux: {
     label: 'REMUX',
-    plain: 'The disc video and audio copied untouched into a new file. It has the highest picture quality available, but it is often 20 GB or more.',
-    tradeoff: 'The highest picture quality, but overkill for a phone and very large.',
-    phoneNote: 'Too large for most phones.',
+    plain: 'ویدیو و صدای دیسک دست‌نخورده در فایلی تازه کپی شده‌اند. بالاترین کیفیت تصویر را دارد، ولی اغلب ۲۰ گیگابایت یا بیشتر است.',
+    tradeoff: 'بالاترین کیفیت تصویر را دارد، ولی برای گوشی زیاده‌روی و بسیار بزرگ است.',
+    phoneNote: 'برای بیشتر گوشی‌ها زیادی بزرگ است.',
     chip: true,
   },
   dvdrip: {
     label: 'DVDRip',
-    plain: 'Copied from a DVD, which is standard definition. The picture is softer than HD, but the file is usually small.',
-    tradeoff: 'Small, but noticeably softer than HD.',
-    phoneNote: 'Fine on a small screen if space is very tight.',
+    plain: 'از دی‌وی‌دی کپی شده که کیفیت استاندارد دارد. تصویر از HD نرم‌تر است، ولی فایل معمولاً کوچک است.',
+    tradeoff: 'کوچک است، ولی آشکارا از HD نرم‌تر است.',
+    phoneNote: 'اگر جا خیلی کم است روی صفحهٔ کوچک خوب است.',
     chip: true,
   },
   hdrip: {
     label: 'HDRip',
-    plain: 'Re-encoded from another copy, often a streaming one. Despite the name, HDRip does not mean HDR. The picture is usually fair.',
-    tradeoff: 'Usually fair quality, with no HDR colour.',
-    phoneNote: 'Fine on a phone.',
+    plain: 'از نسخهٔ دیگری، اغلب نسخهٔ پخش آنلاین، دوباره کدگذاری شده است. با وجود نامش، HDRip یعنی HDR نیست. تصویر معمولاً بد نیست.',
+    tradeoff: 'معمولاً کیفیتش بد نیست و رنگ HDR ندارد.',
+    phoneNote: 'روی گوشی خوب است.',
     chip: true,
   },
 
-  // Resolutions: the number of lines of picture.
+  // وضوح‌ها: شمار خط‌های تصویر.
   '480p': {
     label: '480p',
-    plain: 'Standard definition. The file is small and the picture is soft, but it is fine on a small phone screen when space is tight.',
-    tradeoff: 'The smallest file, but clearly softer than 720p.',
-    phoneNote: 'Only if space is very tight.',
+    plain: 'کیفیت استاندارد. فایل کوچک و تصویر نرم است، ولی وقتی جا کم است روی صفحهٔ کوچک گوشی خوب است.',
+    tradeoff: 'کوچک‌ترین فایل است، ولی آشکارا از 720p نرم‌تر است.',
+    phoneNote: 'فقط اگر جا خیلی کم است.',
     aka: ['SD'],
     chip: true,
   },
   '576p': {
     label: '576p',
-    plain: 'Standard definition with a little more detail than 480p. Common for European television.',
-    tradeoff: 'A little sharper than 480p, with a larger file.',
-    phoneNote: 'Fine on a small screen.',
+    plain: 'کیفیت استاندارد با کمی جزئیات بیشتر از 480p. در تلویزیون‌های اروپا رایج است.',
+    tradeoff: 'کمی از 480p شفاف‌تر است و فایلش بزرگ‌تر است.',
+    phoneNote: 'روی صفحهٔ کوچک خوب است.',
     aka: ['SD'],
     chip: true,
   },
   '720p': {
     label: '720p',
-    plain: 'HD, with 720 lines of picture. A cheap way to get a clear picture that still looks good on a phone.',
-    tradeoff: 'Roughly a third smaller than 1080p, with less detail on a large screen.',
-    phoneNote: 'A good choice for a phone.',
+    plain: 'HD با ۷۲۰ خط تصویر. راه ارزانی برای تصویر روشن که روی گوشی هنوز خوب دیده می‌شود.',
+    tradeoff: 'تقریباً یک‌سوم از 1080p کوچک‌تر است و روی صفحهٔ بزرگ جزئیات کمتری دارد.',
+    phoneNote: 'برای گوشی انتخاب خوبی است.',
     aka: ['HD'],
     chip: true,
   },
   '1080p': {
     label: '1080p',
-    plain: 'Full HD, with 1080 lines of picture. This is the usual sweet spot for a phone: sharp, with a file size that stays reasonable.',
-    tradeoff: 'Sharper than 720p on a large screen. On a phone the gain is smaller and the file is bigger.',
-    phoneNote: 'The usual pick for a phone.',
+    plain: 'Full HD با ۱۰۸۰ خط تصویر. برای گوشی معمولاً همان نقطهٔ شیرین است: شفاف، با حجم فایلی که معقول می‌ماند.',
+    tradeoff: 'روی صفحهٔ بزرگ از 720p شفاف‌تر است. روی گوشی سودش کمتر و فایل بزرگ‌تر است.',
+    phoneNote: 'انتخاب معمول برای گوشی است.',
     aka: ['FHD', 'Full HD'],
     chip: true,
   },
   '2160p': {
     label: '2160p',
-    plain: '4K Ultra HD, with four times the pixels of 1080p. It often comes with HDR, and the file is large.',
-    tradeoff: 'The most detail, but the file is large and few phones can show the difference.',
-    phoneNote: 'Few phone screens show the extra detail.',
+    plain: '4K Ultra HD با چهار برابر پیکسل 1080p. اغلب با HDR می‌آید و فایل بزرگ است.',
+    tradeoff: 'بیشترین جزئیات را دارد، ولی فایل بزرگ است و گوشی‌های کمی تفاوتش را نشان می‌دهند.',
+    phoneNote: 'صفحهٔ گوشی‌های کمی جزئیات اضافه را نشان می‌دهد.',
     aka: ['4K', 'UHD'],
     chip: true,
   },
   '4320p': {
     label: '4320p',
-    plain: '8K Ultra HD, four times the pixels of 4K. It is very rare and very large, and almost no phone screen can show that detail.',
-    tradeoff: 'Extra detail that a phone cannot show, at a huge file size.',
-    phoneNote: 'Not useful on a phone.',
+    plain: '8K Ultra HD با چهار برابر پیکسل 4K. بسیار کمیاب و بسیار بزرگ است و تقریباً هیچ صفحهٔ گوشی آن جزئیات را نشان نمی‌دهد.',
+    tradeoff: 'جزئیات اضافه‌ای که گوشی نشان نمی‌دهد، با حجم فایل بسیار بزرگ.',
+    phoneNote: 'روی گوشی سودی ندارد.',
     aka: ['8K'],
     chip: true,
   },
 
-  // Video codecs and encoders.
+  // کدک‌ها و کدگذارهای ویدیو.
   avc: {
     label: 'H.264',
-    plain: 'The older and most widely supported video format. Every Android phone plays it.',
-    tradeoff: 'Plays everywhere, but the file is larger than H.265 for the same picture.',
-    phoneNote: 'Plays smoothly on any phone.',
+    plain: 'قالب ویدیویی قدیمی‌تر و پرپشتیبانی‌ترین قالب. هر گوشی اندرویدی پخشش می‌کند.',
+    tradeoff: 'همه‌جا پخش می‌شود، ولی برای همان تصویر فایلش از H.265 بزرگ‌تر است.',
+    phoneNote: 'روی هر گوشی روان پخش می‌شود.',
     aka: ['AVC'],
     chip: true,
   },
   hevc: {
     label: 'H.265',
-    plain: 'A newer format. Files are about 25 to 40 percent smaller than H.264 at the same quality.',
-    tradeoff: 'Smaller files for the same picture, but some older phones and TVs cannot play it smoothly.',
-    phoneNote: 'Plays smoothly on most phones made in the last several years.',
+    plain: 'قالبی تازه‌تر. فایل‌ها در همان کیفیت حدود ۲۵ تا ۴۰ درصد از H.264 کوچک‌ترند.',
+    tradeoff: 'برای همان تصویر فایل کوچک‌تر است، ولی بعضی گوشی‌ها و تلویزیون‌های قدیمی روان پخشش نمی‌کنند.',
+    phoneNote: 'روی بیشتر گوشی‌های چند سال اخیر روان پخش می‌شود.',
     aka: ['HEVC'],
     chip: true,
   },
   av1: {
     label: 'AV1',
-    plain: 'A newer format that makes small files and has no licence fees. Newer phones play it with their video chip. Older ones use the main processor, which is slower and drains the battery.',
-    tradeoff: 'Small files, but smooth playback only on newer phones.',
-    phoneNote: 'Smooth only on newer phone chips.',
+    plain: 'قالبی تازه‌تر که فایل کوچک می‌سازد و هزینهٔ مجوز ندارد. گوشی‌های تازه با تراشهٔ ویدیو پخشش می‌کنند. قدیمی‌ترها از پردازندهٔ اصلی استفاده می‌کنند که کندتر است و باتری خالی می‌کند.',
+    tradeoff: 'فایل کوچک است، ولی پخش روان فقط روی گوشی‌های تازه است.',
+    phoneNote: 'فقط روی تراشه‌های تازهٔ گوشی روان است.',
     chip: true,
   },
   xvid: {
     label: 'XviD',
-    plain: 'An old video format. It plays almost anywhere, but it gives less picture per megabyte than newer formats.',
-    tradeoff: 'Plays almost anywhere, but at a poor quality for the file size.',
-    phoneNote: 'Prefer a newer format.',
+    plain: 'قالب ویدیویی قدیمی. تقریباً همه‌جا پخش می‌شود، ولی برای هر مگابایت تصویر کمتری از قالب‌های تازه می‌دهد.',
+    tradeoff: 'تقریباً همه‌جا پخش می‌شود، ولی کیفیتش برای حجم فایل ضعیف است.',
+    phoneNote: 'قالب تازه‌تر بهتر است.',
     chip: true,
   },
   vp9: {
     label: 'VP9',
-    plain: 'A video format from Google, used by YouTube and some other sites. Most phones can play it.',
-    tradeoff: 'Good size for its quality, but less common in downloads than H.265.',
-    phoneNote: 'Most phones can play it.',
+    plain: 'قالب ویدیویی گوگل که یوتیوب و بعضی سایت‌های دیگر به کار می‌برند. بیشتر گوشی‌ها پخشش می‌کنند.',
+    tradeoff: 'برای کیفیتش حجم خوبی دارد، ولی در دانلودها از H.265 کم‌یاب‌تر است.',
+    phoneNote: 'بیشتر گوشی‌ها پخشش می‌کنند.',
     chip: true,
   },
   mpeg2: {
     label: 'MPEG-2',
-    plain: 'An old disc and TV format, used on DVDs and broadcast television. Most phones play it through software, which is slower and drains the battery.',
-    tradeoff: 'Common on old discs, but large for its quality.',
-    phoneNote: 'Often slow on a phone.',
+    plain: 'قالب قدیمی دیسک و تلویزیون که روی دی‌وی‌دی و پخش تلویزیونی به کار می‌رود. بیشتر گوشی‌ها با نرم‌افزار پخشش می‌کنند که کندتر است و باتری خالی می‌کند.',
+    tradeoff: 'روی دیسک‌های قدیمی رایج است، ولی برای کیفیتش بزرگ است.',
+    phoneNote: 'روی گوشی اغلب کند است.',
     aka: ['MPEG2', 'H.262'],
     chip: true,
   },
   vc1: {
     label: 'VC-1',
-    plain: 'An old Microsoft disc and TV format, found on some discs and recordings. Most phones play it through software, which is slower and drains the battery.',
-    tradeoff: 'Usable on old discs, but slow to decode on many phones.',
-    phoneNote: 'Often slow on a phone.',
+    plain: 'قالب قدیمی مایکروسافت برای دیسک و تلویزیون که روی بعضی دیسک‌ها و ضبط‌ها پیدا می‌شود. بیشتر گوشی‌ها با نرم‌افزار پخشش می‌کنند که کندتر است و باتری خالی می‌کند.',
+    tradeoff: 'روی دیسک‌های قدیمی به کار می‌آید، ولی روی بسیاری از گوشی‌ها کند باز می‌شود.',
+    phoneNote: 'روی گوشی اغلب کند است.',
     aka: ['VC1', 'WMV9'],
     chip: true,
   },
   x264: {
     label: 'x264',
-    plain: 'The name of a free encoder for H.264. A file tagged x264 was re-encoded by someone, so it is not the original stream.',
-    tradeoff: 'Works everywhere, but a re-encode can lose a little detail compared with the original stream.',
-    phoneNote: 'Plays smoothly on any phone.',
+    plain: 'نام کدگذار رایگان H.264 است. فایلی با نشانهٔ x264 را کسی دوباره کدگذاری کرده، پس پخش اصلی نیست.',
+    tradeoff: 'همه‌جا کار می‌کند، ولی کدگذاری دوباره می‌تواند کمی از جزئیات پخش اصلی کم کند.',
+    phoneNote: 'روی هر گوشی روان پخش می‌شود.',
     chip: true,
   },
   x265: {
     label: 'x265',
-    plain: 'The name of a free encoder for H.265. A file tagged x265 was re-encoded by someone, so its detail depends on their settings.',
-    tradeoff: 'Smaller files for the same picture, but the detail depends on the settings the uploader used.',
-    phoneNote: 'Plays smoothly on most phones made in the last several years.',
+    plain: 'نام کدگذار رایگان H.265 است. فایلی با نشانهٔ x265 را کسی دوباره کدگذاری کرده، پس جزئیاتش به تنظیمات او بستگی دارد.',
+    tradeoff: 'برای همان تصویر فایل کوچک‌تر است، ولی جزئیات به تنظیماتی بستگی دارد که بارگذار به کار برده.',
+    phoneNote: 'روی بیشتر گوشی‌های چند سال اخیر روان پخش می‌شود.',
     chip: true,
   },
 
-  // Bit depth.
+  // عمق بیت.
   '8bit': {
     label: '8-bit',
-    plain: 'Each colour uses 8 bits, the standard depth for most video. Almost every player and screen handles it.',
-    tradeoff: 'Universal, but can show banding in smooth dark areas.',
-    phoneNote: 'Plays on any phone.',
+    plain: 'هر رنگ ۸ بیت دارد، عمق استاندارد بیشتر ویدیوها. تقریباً هر پخش‌کننده و صفحه‌ای از پسش برمی‌آید.',
+    tradeoff: 'همه‌جا کار می‌کند، ولی در بخش‌های تیره و نرم می‌تواند نوارنوار شود.',
+    phoneNote: 'روی هر گوشی پخش می‌شود.',
     chip: true,
   },
   '10bit': {
     label: '10-bit',
-    plain: 'More shades of each colour, so skies and shadows look smoother.',
-    tradeoff: 'Smoother picture, though older phones and TVs may not decode 10-bit H.264.',
-    phoneNote: 'Fine on most phones, especially with H.265.',
+    plain: 'سایه‌های بیشتری از هر رنگ دارد، پس آسمان و سایه‌ها نرم‌تر دیده می‌شوند.',
+    tradeoff: 'تصویر نرم‌تر است، هرچند گوشی‌ها و تلویزیون‌های قدیمی شاید H.264 ده‌بیتی را باز نکنند.',
+    phoneNote: 'روی بیشتر گوشی‌ها خوب است، به‌ویژه با H.265.',
     chip: true,
   },
   hi10p: {
     label: 'Hi10P',
-    plain: 'An H.264 file encoded at 10-bit, common in anime. Many phone video chips cannot play it, so the main processor does the work, which is slower and drains the battery.',
-    tradeoff: 'Smoother colour, but many phones will play it slowly.',
-    phoneNote: 'Often slow on phones. Prefer an 8-bit or H.265 copy.',
+    plain: 'فایل H.264 با کدگذاری ۱۰ بیتی که در انیمه رایج است. تراشهٔ ویدیوی بسیاری از گوشی‌ها پخشش نمی‌کند، پس پردازندهٔ اصلی کار را می‌کند که کندتر است و باتری خالی می‌کند.',
+    tradeoff: 'رنگ نرم‌تر است، ولی بسیاری از گوشی‌ها کند پخشش می‌کنند.',
+    phoneNote: 'روی گوشی‌ها اغلب کند است. نسخهٔ ۸ بیتی یا H.265 بهتر است.',
     aka: ['Hi10'],
     chip: true,
   },
 
-  // HDR formats.
+  // قالب‌های HDR.
   hdr: {
     label: 'HDR',
-    plain: 'Brighter highlights and wider colours. On a screen without HDR, the player converts the picture, which usually looks fine.',
-    tradeoff: 'A richer picture, usually with a larger file.',
-    phoneNote: 'Phone screens that support HDR show it fully.',
+    plain: 'روشنایی‌های درخشان‌تر و رنگ‌های گسترده‌تر. روی صفحهٔ بدون HDR پخش‌کننده تصویر را تبدیل می‌کند که معمولاً خوب دیده می‌شود.',
+    tradeoff: 'تصویر غنی‌تر است و معمولاً فایل بزرگ‌تر است.',
+    phoneNote: 'صفحه‌های گوشی که HDR دارند کامل نشانش می‌دهند.',
     chip: true,
   },
   hdr10: {
     label: 'HDR10',
-    plain: 'The most common HDR format, with one set of brightness settings for the whole film. Android requires phones that advertise high dynamic range to support it.',
-    tradeoff: 'The most widely supported HDR format.',
-    phoneNote: 'Works on phones with HDR.',
+    plain: 'رایج‌ترین قالب HDR با یک دسته تنظیم روشنایی برای همهٔ فیلم. اندروید گوشی‌هایی را که دامنهٔ پویای بالا را تبلیغ می‌کنند ملزم به پشتیبانی از آن می‌کند.',
+    tradeoff: 'پرپشتیبانی‌ترین قالب HDR است.',
+    phoneNote: 'روی گوشی‌های دارای HDR کار می‌کند.',
     chip: true,
   },
   hdr10plus: {
     label: 'HDR10+',
-    plain: 'HDR10 with brightness settings that change scene by scene. It is optional on Android, and players fall back to basic HDR10 when it is not supported.',
-    tradeoff: 'Slightly better picture on supported screens, with no loss elsewhere.',
-    phoneNote: 'Falls back to HDR10 on most phones.',
+    plain: 'HDR10 با تنظیمات روشنایی که صحنه‌به‌صحنه عوض می‌شود. در اندروید اختیاری است و وقتی پشتیبانی نشود پخش‌کننده‌ها به HDR10 ساده برمی‌گردند.',
+    tradeoff: 'روی صفحه‌های پشتیبان تصویر کمی بهتر است و جای دیگر چیزی از دست نمی‌رود.',
+    phoneNote: 'روی بیشتر گوشی‌ها به HDR10 برمی‌گردد.',
     aka: ['HDR10 Plus'],
     chip: true,
   },
   hlg: {
     label: 'HLG',
-    plain: 'A broadcast HDR format, used mainly for live television. Android requires phones that support HDR10 to support this one too.',
-    tradeoff: 'Used mainly for live television.',
-    phoneNote: 'Supported on phones with HDR.',
+    plain: 'قالب HDR پخش تلویزیونی که بیشتر برای تلویزیون زنده به کار می‌رود. اندروید گوشی‌های پشتیبان HDR10 را ملزم به پشتیبانی از این هم می‌کند.',
+    tradeoff: 'بیشتر برای تلویزیون زنده به کار می‌رود.',
+    phoneNote: 'روی گوشی‌های دارای HDR پشتیبانی می‌شود.',
     aka: ['Hybrid Log-Gamma'],
     chip: true,
   },
   sdr: {
     label: 'SDR',
-    plain: 'Standard dynamic range, the normal brightness and colour range. It works on every screen and player.',
-    tradeoff: 'The most compatible choice, with a less vivid picture than HDR.',
-    phoneNote: 'Works on every phone.',
+    plain: 'دامنهٔ پویای استاندارد، همان دامنهٔ معمول روشنایی و رنگ. روی هر صفحه و پخش‌کننده‌ای کار می‌کند.',
+    tradeoff: 'سازگارترین انتخاب است و تصویرش از HDR کم‌جان‌تر است.',
+    phoneNote: 'روی هر گوشی کار می‌کند.',
     chip: true,
   },
   dv: {
     label: 'Dolby Vision',
-    plain: 'Dolby\'s own HDR format, in several versions. Not every phone supports it, and some files have no backup picture, so players without support show green or purple colours.',
-    tradeoff: 'A rich picture on supported screens, but some phones and players cannot show it.',
-    phoneNote: 'Needs a phone and player that support Dolby Vision. Otherwise pick a copy with HDR10.',
+    plain: 'قالب HDR خود دالبی در چند نسخه. هر گوشی پشتیبانی‌اش نمی‌کند و بعضی فایل‌ها تصویر پشتیبان ندارند، پس پخش‌کننده‌های بدون پشتیبانی رنگ سبز یا بنفش نشان می‌دهند.',
+    tradeoff: 'روی صفحه‌های پشتیبان تصویر غنی است، ولی بعضی گوشی‌ها و پخش‌کننده‌ها نشانش نمی‌دهند.',
+    phoneNote: 'گوشی و پخش‌کننده‌ای می‌خواهد که Dolby Vision را پشتیبانی کنند. وگرنه نسخهٔ دارای HDR10 را بگیرید.',
     aka: ['DoVi', 'DV'],
     chip: true,
   },
 
-  // Audio codecs and layouts.
+  // کدک‌ها و چیدمان‌های صدا.
   aac: {
     label: 'AAC',
-    plain: 'A common, efficient audio format. It works on every phone and player.',
-    tradeoff: 'Small and universal, with less detail than lossless audio.',
-    phoneNote: 'Works on every phone.',
+    plain: 'قالب صدای رایج و کارآمد. روی هر گوشی و پخش‌کننده‌ای کار می‌کند.',
+    tradeoff: 'کوچک و همه‌جایی است و جزئیاتش از صدای بی‌اتلاف کمتر است.',
+    phoneNote: 'روی هر گوشی کار می‌کند.',
     chip: true,
   },
   ac3: {
     label: 'AC3',
-    plain: 'Dolby Digital surround sound. Compressed to stay small. VLC and mpv play it; MX Player needs an add-on.',
-    tradeoff: 'Compact surround sound, with less detail than newer formats.',
-    phoneNote: 'Plays in VLC and mpv.',
+    plain: 'صدای فراگیر دالبی دیجیتال. برای کوچک ماندن فشرده شده است. VLC و mpv پخشش می‌کنند؛ MX Player افزونه می‌خواهد.',
+    tradeoff: 'صدای فراگیر جمع‌وجور است و جزئیاتش از قالب‌های تازه کمتر است.',
+    phoneNote: 'در VLC و mpv پخش می‌شود.',
     aka: ['Dolby Digital'],
     chip: true,
   },
   eac3: {
     label: 'DD+',
-    plain: 'Dolby Digital Plus, a newer and more efficient surround format. Streaming services often use it for Atmos.',
-    tradeoff: 'Better than standard Dolby Digital at the same size, but some older players need an extra codec pack.',
-    phoneNote: 'Plays in VLC and mpv.',
+    plain: 'دالبی دیجیتال پلاس، قالب فراگیر تازه‌تر و کارآمدتر. سرویس‌های پخش آنلاین اغلب برای Atmos به کارش می‌برند.',
+    tradeoff: 'در همان حجم از دالبی دیجیتال استاندارد بهتر است، ولی بعضی پخش‌کننده‌های قدیمی بستهٔ کدک اضافه می‌خواهند.',
+    phoneNote: 'در VLC و mpv پخش می‌شود.',
     aka: ['E-AC-3', 'DDP'],
     chip: true,
   },
   dts: {
     label: 'DTS',
-    plain: 'DTS surround sound, used on many discs. Compressed to stay small. Most players handle it, though some need an add-on.',
-    tradeoff: 'Richer surround than stereo, but compressed.',
-    phoneNote: 'Plays in VLC and mpv.',
+    plain: 'صدای فراگیر DTS که روی بسیاری از دیسک‌ها به کار می‌رود. برای کوچک ماندن فشرده شده است. بیشتر پخش‌کننده‌ها از پسش برمی‌آیند، هرچند بعضی افزونه می‌خواهند.',
+    tradeoff: 'از استریو فراگیرتر است، ولی فشرده است.',
+    phoneNote: 'در VLC و mpv پخش می‌شود.',
     chip: true,
   },
   dtshd: {
     label: 'DTS-HD',
-    plain: 'High-quality disc audio, a version of DTS surround sound. It is very large, and phones usually mix it down, so much of the extra data is wasted.',
-    tradeoff: 'The richest sound on a home system, but mostly wasted on a phone.',
-    phoneNote: 'Usually mixed down, so the size is not worth it on a phone.',
+    plain: 'صدای باکیفیت دیسک، نسخه‌ای از صدای فراگیر DTS. بسیار بزرگ است و گوشی‌ها معمولاً پایینش می‌آورند، پس بخش زیادی از دادهٔ اضافه هدر می‌رود.',
+    tradeoff: 'روی دستگاه خانگی غنی‌ترین صداست، ولی روی گوشی بیشترش هدر می‌رود.',
+    phoneNote: 'معمولاً پایین آورده می‌شود، پس حجمش روی گوشی نمی‌ارزد.',
     chip: true,
   },
   truehd: {
     label: 'TrueHD',
-    plain: 'Lossless disc audio from Dolby, often carrying Atmos. It is very large, and phones usually mix it down, so the extra size is mostly wasted.',
-    tradeoff: 'Full quality on a home cinema system, but wasted size on a phone.',
-    phoneNote: 'Usually mixed down, so not worth the size on a phone.',
+    plain: 'صدای بی‌اتلاف دیسک از دالبی که اغلب Atmos را حمل می‌کند. بسیار بزرگ است و گوشی‌ها معمولاً پایینش می‌آورند، پس حجم اضافه بیشترش هدر می‌رود.',
+    tradeoff: 'روی سینمای خانگی کیفیت کامل دارد، ولی روی گوشی حجم هدررفته است.',
+    phoneNote: 'معمولاً پایین آورده می‌شود، پس حجمش روی گوشی نمی‌ارزد.',
     aka: ['Dolby TrueHD'],
     chip: true,
   },
   flac: {
     label: 'FLAC',
-    plain: 'Lossless audio, which keeps the full original sound in a smaller file than raw audio. It plays on almost every phone.',
-    tradeoff: 'Full quality, but a larger file than compressed formats.',
-    phoneNote: 'Plays on almost every phone.',
+    plain: 'صدای بی‌اتلاف که صدای کامل اصلی را در فایلی کوچک‌تر از صدای خام نگه می‌دارد. تقریباً روی هر گوشی پخش می‌شود.',
+    tradeoff: 'کیفیت کامل دارد، ولی فایلش از قالب‌های فشرده بزرگ‌تر است.',
+    phoneNote: 'تقریباً روی هر گوشی پخش می‌شود.',
     chip: true,
   },
   opus: {
     label: 'Opus',
-    plain: 'A modern, efficient audio format that keeps good quality at small sizes. It plays on recent Android phones.',
-    tradeoff: 'Small and clear, but some older players do not know it.',
-    phoneNote: 'Plays on recent Android phones.',
+    plain: 'قالب صدای امروزی و کارآمد که در حجم‌های کوچک کیفیت خوبی نگه می‌دارد. روی گوشی‌های اندرویدی تازه پخش می‌شود.',
+    tradeoff: 'کوچک و روشن است، ولی بعضی پخش‌کننده‌های قدیمی نمی‌شناسندش.',
+    phoneNote: 'روی گوشی‌های اندرویدی تازه پخش می‌شود.',
     chip: true,
   },
   mp3: {
     label: 'MP3',
-    plain: 'An old, widely supported audio format. It is fine for most listening, but it loses a little detail.',
-    tradeoff: 'Universal, but less detail per megabyte than newer formats.',
-    phoneNote: 'Plays on any phone.',
+    plain: 'قالب صدای قدیمی و پرپشتیبانی. برای بیشتر گوش‌دادن‌ها خوب است، ولی کمی از جزئیات کم می‌کند.',
+    tradeoff: 'همه‌جایی است، ولی برای هر مگابایت جزئیاتش از قالب‌های تازه کمتر است.',
+    phoneNote: 'روی هر گوشی پخش می‌شود.',
     aka: ['MPEG-1 Layer 3'],
     chip: true,
   },
   atmos: {
     label: 'Atmos',
-    plain: 'Surround sound with height. On a phone it plays as normal stereo.',
-    tradeoff: 'Full 3D sound on a home system, but ordinary sound on a phone.',
-    phoneNote: 'Plays as ordinary stereo or surround on a phone.',
+    plain: 'صدای فراگیر با ارتفاع. روی گوشی مثل استریوی معمولی پخش می‌شود.',
+    tradeoff: 'روی دستگاه خانگی صدای سه‌بعدی کامل دارد، ولی روی گوشی صدای معمولی است.',
+    phoneNote: 'روی گوشی مثل استریو یا فراگیر معمولی پخش می‌شود.',
     aka: ['Dolby Atmos'],
     chip: true,
   },
   channels: {
-    label: 'Channels',
-    plain: 'How many speaker channels the sound has, such as 5.1 for five main speakers and a subwoofer, or 2.0 for stereo.',
-    phoneNote: 'Phones mix surround down to stereo, so 2.0 is enough.',
+    label: 'کانال‌های صدا',
+    plain: 'صدا چند کانال بلندگو دارد، مثل ۵٫۱ برای پنج بلندگوی اصلی و یک ساب‌ووفر، یا ۲٫۰ برای استریو.',
+    phoneNote: 'گوشی‌ها صدای فراگیر را به استریو پایین می‌آورند، پس ۲٫۰ کافی است.',
     chip: false,
   },
 
-  // Languages and subtitles.
+  // زبان‌ها و زیرنویس‌ها.
   multi: {
-    label: 'Multi-audio',
-    plain: 'The file has more than one audio language, such as English and French. Pick the one you want in your player.',
-    tradeoff: 'More language choice, usually with a slightly larger file.',
-    aka: ['MULTi'],
+    label: 'چندزبانه',
+    plain: 'فایل بیش از یک زبان صدا دارد، مثل انگلیسی و فرانسوی. آن را که می‌خواهید در پخش‌کننده انتخاب کنید.',
+    tradeoff: 'انتخاب زبان بیشتر است و معمولاً فایل کمی بزرگ‌تر است.',
+    aka: ['MULTi', 'Multi-audio'],
     chip: true,
   },
   hardsub: {
-    label: 'Burned-in subs',
-    plain: 'The subtitles are drawn into the picture, so they cannot be turned off or restyled. Fine if you need them; otherwise a copy with separate subtitle files is better.',
-    tradeoff: 'Subtitles always show, but you lose the choice to turn them off.',
-    aka: ['HC'],
+    label: 'زیرنویس چسبیده',
+    plain: 'زیرنویس روی تصویر کشیده شده، پس نمی‌شود خاموشش کرد یا شکلش را عوض کرد. اگر لازمش دارید خوب است؛ وگرنه نسخهٔ دارای فایل زیرنویس جدا بهتر است.',
+    tradeoff: 'زیرنویس همیشه نشان داده می‌شود، ولی انتخاب خاموش‌کردنش را از دست می‌دهید.',
+    aka: ['HC', 'Hardsub'],
     chip: true,
   },
 
-  // Release flags and editions: not quality chips.
+  // نشانه‌ها و ویرایش‌های انتشار: برچسب کیفیت نیستند.
   proper: {
     label: 'PROPER',
-    plain: 'A new release by another group that fixes a fault in an earlier copy. Usually the better of the two.',
+    plain: 'انتشار تازهٔ گروه دیگری که ایراد نسخهٔ قبلی را درست می‌کند. معمولاً از آن دو بهتر است.',
     chip: false,
   },
   repack: {
     label: 'REPACK',
-    plain: 'The same group releasing the copy again to fix a fault in its first version.',
+    plain: 'همان گروه نسخه را دوباره منتشر می‌کند تا ایراد نسخهٔ اولش را درست کند.',
     chip: false,
   },
   rerip: {
     label: 'RERIP',
-    plain: 'A new capture made to replace an earlier one, usually to fix a fault.',
+    plain: 'ضبط تازه‌ای که برای جایگزینی ضبط قبلی ساخته شده، معمولاً برای درست‌کردن یک ایراد.',
     chip: false,
   },
   internal: {
     label: 'iNTERNAL',
-    plain: 'A copy shared first inside one release group, or tagged so it is not treated as a duplicate. It is not a warning.',
+    plain: 'نسخه‌ای که اول داخل یک گروه انتشار به اشتراک گذاشته شده، یا نشانه خورده تا تکراری حساب نشود. هشدار نیست.',
     chip: false,
   },
   extended: {
     label: 'EXTENDED',
-    plain: 'A longer cut of the film, with scenes that the cinema release left out.',
+    plain: 'برش بلندتر فیلم با صحنه‌هایی که انتشار سینمایی کنارشان گذاشته بود.',
     chip: false,
   },
   remastered: {
     label: 'REMASTERED',
-    plain: 'Cleaned up from the original film. Colours may look different from older copies.',
+    plain: 'از فیلم اصلی پاک‌سازی شده است. رنگ‌ها شاید با نسخه‌های قدیمی فرق کنند.',
     chip: false,
   },
   hybrid: {
     label: 'HYBRID',
-    plain: 'Built from more than one source, so parts may come from different releases.',
+    plain: 'از بیش از یک منبع ساخته شده، پس بخش‌ها شاید از انتشارهای گوناگون آمده باشند.',
     chip: false,
   },
   '3d': {
     label: '3D',
-    plain: 'A version with depth for 3D screens. It is rarely useful on a phone.',
+    plain: 'نسخه‌ای با عمق برای صفحه‌های سه‌بعدی. روی گوشی به‌ندرت سود دارد.',
     chip: false,
   },
 
-  // Non-quality name parts: hidden from the UI.
+  // بخش‌های غیرکیفی نام: از رابط پنهان‌اند.
   service: {
-    label: 'Service',
-    plain: 'The streaming service the copy was taken from, such as Amazon or Netflix.',
+    label: 'سرویس پخش',
+    plain: 'سرویس پخش آنلاینی که نسخه از آن گرفته شده، مثل آمازون یا نتفلیکس.',
     chip: false,
   },
   year: {
-    label: 'Year',
-    plain: 'The year the film or show was released. It helps tell apart remakes and sequels.',
+    label: 'سال',
+    plain: 'سالی که فیلم یا برنامه منتشر شده است. برای جدا کردن بازسازی‌ها و دنباله‌ها کمک می‌کند.',
     chip: false,
   },
   season: {
-    label: 'Season',
-    plain: 'The season number of a TV show, shown as S02 in the name.',
+    label: 'فصل',
+    plain: 'شمارهٔ فصل برنامهٔ تلویزیونی که در نام به‌صورت S02 نشان داده می‌شود.',
     chip: false,
   },
   episode: {
-    label: 'Episode',
-    plain: 'The episode number inside a season, shown as E05 in the name.',
+    label: 'قسمت',
+    plain: 'شمارهٔ قسمت درون فصل که در نام به‌صورت E05 نشان داده می‌شود.',
     chip: false,
   },
   complete: {
-    label: 'Complete pack',
-    plain: 'The whole season is in one download, not a single episode.',
+    label: 'پک کامل فصل',
+    plain: 'همهٔ فصل در یک دانلود است، نه یک قسمت تنها.',
     chip: false,
   },
   group: {
-    label: 'Group',
-    plain: 'The name of the team that made the release. It does not say how good the copy is.',
+    label: 'گروه انتشار',
+    plain: 'نام تیمی که انتشار را ساخته است. نمی‌گوید نسخه چقدر خوب است.',
     chip: false,
   },
   extension: {
-    label: 'File type',
-    plain: 'The last part of the file name, such as mkv for video or exe for programs.',
+    label: 'نوع فایل',
+    plain: 'بخش پایانی نام فایل، مثل mkv برای ویدیو یا exe برای برنامه‌ها.',
     chip: false,
   },
 };
 
-/** The glossary entry for one token key, or undefined for a key it does not know. */
+/** مدخل واژه‌نامه برای یک کلید نشانه، یا undefined برای کلیدی که نمی‌شناسد. */
 export function explain(key: string): GlossaryEntry | undefined {
   return Object.prototype.hasOwnProperty.call(GLOSSARY, key) ? GLOSSARY[key as TokenKey] : undefined;
 }
 
 /**
- * Ordered chips for a parsed release: quality tokens only, in the order they
- * appear in the name, one chip per key. Never throws.
+ * برچسب‌های مرتب برای انتشار تجزیه‌شده: فقط نشانه‌های کیفیت، به ترتیب آمدنشان
+ * در نام، یک برچسب برای هر کلید. هرگز خطا نمی‌اندازد.
  */
 export function chipsFor(parsed: Pick<ParsedRelease, 'tokens'>): Chip[] {
   const seen = new Set<string>();

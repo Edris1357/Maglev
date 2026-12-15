@@ -65,7 +65,7 @@ function Row({
         onLongPress={onLongPress}
         accessibilityRole="button"
         accessibilityLabel={`${item.name}, ${meta}${inTransfers ? `, ${foundTray.inTransfers}` : ''}`}
-        accessibilityHint={selecting ? undefined : 'Long-press to select several files'}
+        accessibilityHint={selecting ? undefined : 'برای انتخاب چند فایل نگه دارید'}
         accessibilityState={selecting ? { checked } : undefined}
         style={styles.row}
         containerStyle={styles.rowMain}

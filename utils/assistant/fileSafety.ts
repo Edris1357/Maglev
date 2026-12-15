@@ -13,6 +13,7 @@
  * The file list cannot prove that a RAR is encrypted; the password rule only
  * looks at file names.
  */
+import { faDigits } from '../faDigits.ts';
 import { fileKind } from '../fileKind.ts';
 import { formatBytes } from '../../constants/format.ts';
 import { parseRelease } from './releaseName.ts';
@@ -240,7 +241,7 @@ function checkFiles(input: SafetyInput, files: readonly Normalised[], category: 
   if (unchecked) {
     findings.push({
       code: 'programs_unchecked', level: 'amber', name_untrusted: basename(unchecked.p),
-      detail: uncheckedCount > 1 ? `${uncheckedCount} programs or scripts` : undefined,
+      detail: uncheckedCount > 1 ? `${faDigits(uncheckedCount)} برنامه یا اسکریپت` : undefined,
     });
   }
 
@@ -277,7 +278,7 @@ function checkFiles(input: SafetyInput, files: readonly Normalised[], category: 
     if (diff / Math.max(input.claimedSizeBytes, total) > SIZE_MISMATCH_FRACTION) {
       findings.push({
         code: 'size_mismatch', level: 'amber',
-        detail: `${formatBytes(input.claimedSizeBytes)} listed, ${formatBytes(total)} in the files`,
+        detail: `${formatBytes(input.claimedSizeBytes)} در فهرست، ${formatBytes(total)} در فایل‌ها`,
       });
     }
   }
@@ -296,7 +297,7 @@ function checkFiles(input: SafetyInput, files: readonly Normalised[], category: 
     }
     const yearIn = /\b(19|20)\d{2}\b/.exec(stemOf(v.p));
     if (yearIn && input.queryYear !== undefined && Math.abs(Number(yearIn[0]) - input.queryYear) > 1) {
-      findings.push({ code: 'year_mismatch', level: 'amber', detail: `${yearIn[0]} and ${input.queryYear}` });
+      findings.push({ code: 'year_mismatch', level: 'amber', detail: `${faDigits(yearIn[0])} و ${faDigits(input.queryYear)}` });
     }
   }
 
@@ -307,7 +308,7 @@ function checkFiles(input: SafetyInput, files: readonly Normalised[], category: 
       if (v.sizeBytes >= SAMPLE_FRACTION * total && v.sizeBytes <= DIFFERENT_SIZE_FRACTION * largestVideo.sizeBytes) {
         findings.push({
           code: 'different_video_sizes', level: 'amber', name_untrusted: basename(v.p),
-          detail: `${formatBytes(v.sizeBytes)} and ${formatBytes(largestVideo.sizeBytes)}`,
+          detail: `${formatBytes(v.sizeBytes)} و ${formatBytes(largestVideo.sizeBytes)}`,
         });
         break;
       }
@@ -326,7 +327,7 @@ function checkFiles(input: SafetyInput, files: readonly Normalised[], category: 
     if (band && runtime > 0) {
       const expectedLow = band.low * GB * (runtime / 60);
       const label = `${res}p ${cls === 'remux' ? 'REMUX' : cls === 'avc' ? 'H.264' : 'H.265'}`;
-      const detail = `${formatBytes(largestVideo.sizeBytes)}; ${label} is usually at least ${formatBytes(expectedLow)}`;
+      const detail = `${formatBytes(largestVideo.sizeBytes)}؛ ${label} معمولاً دست‌کم ${formatBytes(expectedLow)} است`;
       if (largestVideo.sizeBytes < TOO_SMALL_FRACTION * expectedLow) {
         findings.push({ code: 'video_too_small', level: 'red', name_untrusted: basename(largestVideo.p), detail });
       } else if (largestVideo.sizeBytes < SMALL_FRACTION * expectedLow) {
@@ -399,7 +400,7 @@ export function safetyForShortlist(
 }
 
 /** Fixed green wording. Never "safe", never first person. */
-export const GREEN_TEXT = "No warning signs in the file list. That isn't a guarantee.";
+export const GREEN_TEXT = "در فهرست فایل‌ها نشانهٔ هشداری نیست. این تضمین نیست.";
 
 /**
  * Plain English for one finding. The only place that turns a finding into a sentence, so the UI and the
@@ -411,35 +412,35 @@ export function describeFinding(f: SafetyFinding, opts: { includeNames?: boolean
   const d = f.detail ?? '';
   switch (f.code) {
     case 'no_warning_signs': return GREEN_TEXT;
-    case 'empty_file_list': return 'The file list is empty, so nothing could be checked.';
+    case 'empty_file_list': return 'فهرست فایل‌ها خالی است، پس چیزی بررسی نشد.';
     case 'hidden_program':
-      return `${n ?? 'A file'} hides a program behind a media file name. Double extensions like this are how fake files trick people.`;
+      return `${n ?? 'یک فایل'} برنامه‌ای را پشت نام فایل رسانه‌ای پنهان کرده است. پسوندهای دوتایی مثل این راه فریب فایل‌های جعلی است.`;
     case 'program_in_media':
-      return `${n ? `Contains ${n}, a` : 'Contains a'} program or script. Video and music torrents never need one.`;
+      return `${n ? `${n} را دارد، یک` : 'یک'} برنامه یا اسکریپت دارد. تورنت‌های ویدیو و موسیقی هرگز به آن نیاز ندارند.`;
     case 'android_app_in_media':
-      return `${n ? `Contains ${n}, an` : 'Contains an'} Android app. Video and music torrents never need one.`;
+      return `${n ? `${n} را دارد، یک` : 'یک'} برنامهٔ اندروید دارد. تورنت‌های ویدیو و موسیقی هرگز به آن نیاز ندارند.`;
     case 'programs_unchecked':
-      return `Programs can't be checked. ${d ? `This torrent has ${d}` : n ? `This torrent has ${n}` : 'This torrent has a program'}, and nothing here can confirm what it does.`;
+      return `برنامه‌ها را نمی‌شود بررسی کرد. ${d ? `این تورنت ${d} دارد` : n ? `این تورنت ${n} دارد` : 'این تورنت یک برنامه دارد'} و هیچ چیز اینجا نمی‌تواند تأیید کند چه کار می‌کند.`;
     case 'install_note':
-      return `${n ?? 'A note'} tells you to install something (a codec, player or downloader). Real films don't need one.`;
-    case 'no_video': return 'No video file in this torrent. There is nothing here to watch.';
+      return `${n ?? 'یک یادداشت'} به شما می‌گوید چیزی نصب کنید (کدک، پخش‌کننده یا دانلودر). فیلم‌های واقعی به آن نیاز ندارند.`;
+    case 'no_video': return 'در این تورنت فایل ویدیویی نیست. چیزی برای دیدن اینجا نیست.';
     case 'archive_main':
-      return `The main file is an archive${n ? ` (${n})` : ''}. Its contents can't be checked before you download it.`;
+      return `فایل اصلی یک بایگانی است${n ? ` (${n})` : ''}. محتوایش را پیش از دانلود نمی‌شود بررسی کرد.`;
     case 'password_note_with_link':
-      return `Has a RAR archive and a note${n ? ` named ${n}` : ''} about passwords, plus a link or download-site name. This is a common lure.`;
+      return `یک بایگانی RAR و یادداشتی${n ? ` به نام ${n}` : ''} دربارهٔ گذرواژه‌ها دارد، به‌علاوهٔ یک پیوند یا نام سایت دانلود. این طعمهٔ رایجی است.`;
     case 'password_note':
-      return `Has a RAR archive and a note${n ? ` named ${n}` : ''} about passwords. Password-protected archives are a common lure.`;
-    case 'cam_source': return 'The name suggests a camera recording made inside a cinema. Picture and sound are poor.';
-    case 'size_mismatch': return `The search listed a different size than the files add up to (${d}).`;
+      return `یک بایگانی RAR و یادداشتی${n ? ` به نام ${n}` : ''} دربارهٔ گذرواژه‌ها دارد. بایگانی‌های گذرواژه‌دار طعمهٔ رایجی‌اند.`;
+    case 'cam_source': return 'نام نشان می‌دهد ضبط دوربینی داخل سینماست. تصویر و صدا ضعیف‌اند.';
+    case 'size_mismatch': return `جست‌وجو حجمی متفاوت از مجموع فایل‌ها نشان داد (${d}).`;
     case 'title_mismatch':
-      return `The only video${n ? ` is named ${n}, which` : ''} doesn't match the title you searched for.`;
-    case 'year_mismatch': return `The only video is from a different year than the title you searched for (${d}).`;
+      return `تنها ویدیو${n ? ` ${n} نام دارد و` : ''} با عنوانی که جست‌وجو کردید جور نیست.`;
+    case 'year_mismatch': return `تنها ویدیو از سال دیگری نسبت به عنوانی است که جست‌وجو کردید (${d}).`;
     case 'different_video_sizes':
-      return `This film torrent has two very different video sizes${d ? ` (${d})` : ''}${n ? `, including ${n}` : ''}. That is unusual.`;
+      return `این تورنت فیلم دو حجم ویدیویی خیلی متفاوت دارد${d ? ` (${d})` : ''}${n ? `، از جمله ${n}` : ''}. این غیرمعمول است.`;
     case 'video_too_small':
-      return `${n ?? 'The video'} is far smaller than a real copy should be${d ? ` (${d})` : ''}. It is probably not what the name says.`;
+      return `${n ?? 'ویدیو'} خیلی کوچک‌تر از نسخهٔ واقعی است${d ? ` (${d})` : ''}. احتمالاً چیزی نیست که نام می‌گوید.`;
     case 'video_small':
-      return `${n ?? 'The video'} is smaller than usual${d ? ` (${d})` : ''}, so expect lower quality.`;
-    default: return 'Something about this file list looks off.';
+      return `${n ?? 'ویدیو'} کوچک‌تر از معمول است${d ? ` (${d})` : ''}، پس کیفیت پایین‌تری انتظار داشته باشید.`;
+    default: return 'چیزی در این فهرست فایل‌ها ناجور به نظر می‌رسد.';
   }
 }

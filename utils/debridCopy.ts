@@ -4,6 +4,7 @@
  * Every code has a way out, and every stopped job can fall back to Download directly.
  */
 import type { DebridCode, DebridService } from 'maglev-engine';
+import { faDigits } from './faDigits.ts';
 
 export type DebridErrorAction =
   | 'signInAgain'
@@ -53,60 +54,60 @@ export function debridErrorCopy(code: string, service: DebridService, opts: { vp
   const c: DebridCode = isDebridCode(code) ? code : 'DEBRID_UNKNOWN';
   switch (c) {
     case 'DEBRID_SIGN_IN':
-      return { title: `${n} signed you out`, body: 'Sign in again to keep going.', actions: ['signInAgain', 'downloadWithMaglev'] };
+      return { title: `${n} شما را خارج کرد`, body: 'برای ادامه دوباره وارد شوید.', actions: ['signInAgain', 'downloadWithMaglev'] };
     case 'DEBRID_CONFIRM':
       return {
-        title: `${n} wants to confirm this sign-in`,
-        body: `Open the email ${n} sent you, then try again.`,
+        title: `${n} می‌خواهد این ورود را تأیید کند`,
+        body: `ایمیلی را که ${n} برایتان فرستاد باز کنید، بعد دوباره تلاش کنید.`,
         actions: ['tryAgain', 'downloadWithMaglev'],
       };
     case 'DEBRID_ACCOUNT_CLOSED':
-      return { title: `${n} has closed this account`, body: 'Disconnect it, or download it directly instead.', actions: ['disconnect', 'downloadWithMaglev'] };
+      return { title: `${n} این حساب را بسته است`, body: 'آن را قطع کنید، یا به‌جایش مستقیم دانلود کنید.', actions: ['disconnect', 'downloadWithMaglev'] };
     case 'DEBRID_PLAN':
-      return { title: `Your ${n} plan doesn't allow this`, body: 'Download it directly instead.', actions: ['downloadWithMaglev', 'remove'] };
+      return { title: `طرح ${n} شما این را اجازه نمی‌دهد`, body: 'به‌جایش مستقیم دانلودش کنید.', actions: ['downloadWithMaglev', 'remove'] };
     case 'DEBRID_PLAN_NO_APPS':
       return {
-        title: `Your ${n} plan can't be used from apps`,
-        body: `Download it directly, or switch to a paid ${n} plan.`,
+        title: `طرح ${n} شما از برنامه‌ها استفاده نمی‌شود`,
+        body: `مستقیم دانلودش کنید، یا به طرح پولی ${n} بروید.`,
         actions: ['downloadWithMaglev', 'remove'],
       };
     case 'DEBRID_TOO_LARGE':
       return {
-        title: `Too big for your ${n} plan`,
+        title: `برای طرح ${n} شما خیلی بزرگ است`,
         body: opts.freePlan
-          ? `${n} Free accounts take torrents up to 10 GB. Download it directly, or use a paid ${n} plan.`
-          : `This torrent is over your ${n} plan's size limit. Download it directly instead.`,
+          ? `حساب‌های رایگان ${n} تورنت تا ۱۰ GB می‌گیرند. مستقیم دانلودش کنید، یا از طرح پولی ${n} استفاده کنید.`
+          : `این تورنت از سقف حجم طرح ${n} شما بزرگ‌تر است. به‌جایش مستقیم دانلودش کنید.`,
         actions: ['downloadWithMaglev', 'remove'],
       };
     case 'DEBRID_LIMIT':
       return {
-        title: `Your ${n} account is full`,
-        body: 'All its active downloads are in use. Try again when one finishes.',
+        title: `حساب ${n} شما پر است`,
+        body: 'همهٔ دانلودهای فعالش در حال استفاده‌اند. وقتی یکی تمام شد دوباره تلاش کنید.',
         actions: ['tryAgain', 'downloadWithMaglev'],
       };
     case 'DEBRID_QUOTA':
-      return { title: `You've used today's ${n} download allowance`, body: 'Try again later, or download it directly.', actions: ['tryAgain', 'downloadWithMaglev'] };
+      return { title: `سهمیهٔ دانلود امروز ${n} را استفاده کرده‌اید`, body: 'بعداً دوباره تلاش کنید، یا مستقیم دانلودش کنید.', actions: ['tryAgain', 'downloadWithMaglev'] };
     case 'DEBRID_UNAVAILABLE':
-      return { title: `${n} isn't answering`, body: 'Maglev will try again by itself.', actions: ['downloadWithMaglev'] };
+      return { title: `${n} جواب نمی‌دهد`, body: 'برنامه خودش دوباره تلاش می‌کند.', actions: ['downloadWithMaglev'] };
     case 'DEBRID_FAILED':
-      return { title: `${n} couldn't fetch this torrent`, body: 'It may have no one sharing it.', actions: ['downloadWithMaglev', 'remove'] };
+      return { title: `${n} نتوانست این تورنت را بگیرد`, body: 'ممکن است هیچ‌کس آن را به اشتراک نگذاشته باشد.', actions: ['downloadWithMaglev', 'remove'] };
     case 'DEBRID_REFUSED':
-      return { title: `${n} refused this torrent`, body: 'Download it directly instead.', actions: ['downloadWithMaglev', 'remove'] };
+      return { title: `${n} این تورنت را رد کرد`, body: 'به‌جایش مستقیم دانلودش کنید.', actions: ['downloadWithMaglev', 'remove'] };
     case 'DEBRID_NETWORK_REFUSED':
       return {
-        title: `${n} doesn't allow this network`,
+        title: `${n} این شبکه را اجازه نمی‌دهد`,
         body: opts.vpnOnly
-          ? "Maglev's VPN only setting keeps you on a VPN. Download it directly instead."
-          : 'Turn off your VPN or try another network.',
+          ? "تنظیم «فقط VPN» برنامه شما را روی VPN نگه می‌دارد. به‌جایش مستقیم دانلودش کنید."
+          : 'VPN را خاموش کنید یا شبکهٔ دیگری را امتحان کنید.',
         actions: ['tryAgain', 'downloadWithMaglev'],
       };
     case 'DEBRID_GONE':
-      return { title: `This torrent is no longer on ${n}`, body: 'It was removed there.', actions: ['sendAgain', 'downloadWithMaglev', 'remove'] };
+      return { title: `این تورنت دیگر در ${n} نیست`, body: 'آنجا حذف شده است.', actions: ['sendAgain', 'downloadWithMaglev', 'remove'] };
     case 'DEBRID_OTHER_ACCOUNT':
-      return { title: `This was sent with another ${n} account`, body: 'Send it again with the account you use now.', actions: ['sendAgain', 'remove'] };
+      return { title: `این با حساب دیگری از ${n} فرستاده شده بود`, body: 'آن را با حسابی که الان استفاده می‌کنید دوباره بفرستید.', actions: ['sendAgain', 'remove'] };
     case 'DEBRID_UNKNOWN':
     default:
-      return { title: `${n} had a problem`, body: 'Something went wrong. Try again, or download it directly.', actions: ['tryAgain', 'downloadWithMaglev'] };
+      return { title: `${n} مشکلی داشت`, body: 'مشکلی پیش آمد. دوباره تلاش کنید، یا مستقیم دانلودش کنید.', actions: ['tryAgain', 'downloadWithMaglev'] };
   }
 }
 
@@ -144,97 +145,97 @@ export const ERROR_ACTION_KIND: Record<DebridErrorAction, DebridRowActionKind> =
 export function debridActionLabel(kind: DebridRowActionKind, service: DebridService): string {
   switch (kind) {
     case 'fetch':
-      return `Fetch it on ${DEBRID_NAMES[service]}`;
+      return `در ${DEBRID_NAMES[service]} بگیرش`;
     case 'maglev':
-      return 'Download directly';
+      return 'دانلود مستقیم';
     case 'remove':
-      return 'Remove';
+      return 'حذف';
     case 'retry':
-      return 'Try again';
+      return 'تلاش دوباره';
     case 'chooseFiles':
-      return 'Choose files';
+      return 'انتخاب فایل‌ها';
     case 'downloadAll':
-      return 'Download all';
+      return 'دانلود همه';
     case 'pause':
-      return 'Pause';
+      return 'توقف';
     case 'resume':
-      return 'Resume';
+      return 'ادامه';
     case 'signIn':
-      return 'Sign in again';
+      return 'ورود دوباره';
     case 'resend':
-      return 'Send again';
+      return 'ارسال دوباره';
     case 'disconnect':
-      return 'Disconnect';
+      return 'قطع اتصال';
     case 'open':
-      return 'Open';
+      return 'باز کردن';
     case 'openFolder':
-      return 'Open folder';
+      return 'باز کردن پوشه';
     case 'share':
-      return 'Share';
+      return 'اشتراک‌گذاری';
   }
 }
 
 /** The status line of a row, one phrase per phase (the error table has the rest). */
 export const debridRowCopy = {
-  via: (service: DebridService) => `via ${DEBRID_NAMES[service]}`,
-  checking: (service: DebridService) => `Checking ${DEBRID_NAMES[service]}`,
-  adding: (service: DebridService) => `Sending to ${DEBRID_NAMES[service]}`,
-  ask: (service: DebridService) => `${DEBRID_NAMES[service]} doesn't have this yet`,
-  limit: (service: DebridService) => `Your ${DEBRID_NAMES[service]} account is full`,
-  fetching: (service: DebridService) => `${DEBRID_NAMES[service]} is fetching it`,
-  noPeers: (service: DebridService) => `${DEBRID_NAMES[service]} can't find anyone sharing this yet`,
+  via: (service: DebridService) => `از راه ${DEBRID_NAMES[service]}`,
+  checking: (service: DebridService) => `در حال بررسی ${DEBRID_NAMES[service]}`,
+  adding: (service: DebridService) => `در حال ارسال به ${DEBRID_NAMES[service]}`,
+  ask: (service: DebridService) => `${DEBRID_NAMES[service]} هنوز این را ندارد`,
+  limit: (service: DebridService) => `حساب ${DEBRID_NAMES[service]} شما پر است`,
+  fetching: (service: DebridService) => `${DEBRID_NAMES[service]} در حال گرفتن آن است`,
+  noPeers: (service: DebridService) => `${DEBRID_NAMES[service]} هنوز کسی را که این را به اشتراک بگذارد پیدا نکرده است`,
   /** A torrent that was already on the account waits for its owner to pick the files there. Maglev doesn't pick for them. */
-  chooseOnService: (service: DebridService) => `Choose the files on ${DEBRID_NAMES[service]} first`,
-  choose: (service: DebridService) => `Ready on ${DEBRID_NAMES[service]} · Choose files`,
-  ready: (service: DebridService) => `Getting a link from ${DEBRID_NAMES[service]}`,
-  freshLink: (service: DebridService | null) => (service ? `Getting a fresh link from ${DEBRID_NAMES[service]}` : 'Getting a fresh link'),
-  signIn: (service: DebridService) => `Sign in to ${DEBRID_NAMES[service]} again`,
-  failed: (service: DebridService) => `${DEBRID_NAMES[service]} couldn't fetch this`,
-  removing: (service: DebridService) => `Removing from ${DEBRID_NAMES[service]}`,
-  done: 'Downloaded',
-  paused: 'Paused',
+  chooseOnService: (service: DebridService) => `اول فایل‌ها را در ${DEBRID_NAMES[service]} انتخاب کنید`,
+  choose: (service: DebridService) => `در ${DEBRID_NAMES[service]} آماده است · فایل‌ها را انتخاب کنید`,
+  ready: (service: DebridService) => `در حال گرفتن پیوند از ${DEBRID_NAMES[service]}`,
+  freshLink: (service: DebridService | null) => (service ? `در حال گرفتن پیوند تازه از ${DEBRID_NAMES[service]}` : 'در حال گرفتن پیوند تازه'),
+  signIn: (service: DebridService) => `دوباره وارد ${DEBRID_NAMES[service]} شوید`,
+  failed: (service: DebridService) => `${DEBRID_NAMES[service]} نتوانست این را بگیرد`,
+  removing: (service: DebridService) => `در حال حذف از ${DEBRID_NAMES[service]}`,
+  done: 'دانلود شد',
+  paused: 'متوقف شد',
   /** The phone is offline: the transfer waits for its link to come back, nothing is wrong. */
-  offline: 'Waiting for a connection',
+  offline: 'منتظر اتصال است',
   /** "TorBox isn't answering. Trying again in 2 min." `retryAtMs` is the next try; whole minutes, at least 1. */
   notAnswering: (service: DebridService, retryAtMs: number | null, nowMs: number) => {
     const n = DEBRID_NAMES[service];
-    if (retryAtMs == null) return `${n} isn't answering`;
+    if (retryAtMs == null) return `${n} جواب نمی‌دهد`;
     const mins = Math.max(1, Math.ceil((retryAtMs - nowMs) / 60_000));
-    return `${n} isn't answering. Trying again in ${mins} min.`;
+    return `${n} جواب نمی‌دهد. ${faDigits(mins)} دقیقهٔ دیگر دوباره تلاش می‌کند.`;
   },
 };
 
 /** The detail screen. */
 export const debridDetailCopy = {
   /** Before the engine's first list after a cold start (a notification tap): the job may well be there. */
-  loading: 'Loading…',
-  missingTitle: 'This transfer is gone',
-  missingBody: 'It may have been removed.',
-  back: 'Back to transfers',
-  filesHeading: 'Files',
-  noFiles: 'The file list shows up once the service has the torrent.',
-  askBody: (service: DebridService) => `${DEBRID_NAMES[service]} can fetch it for you, which uses one of your active downloads there. Or download it directly from people sharing it.`,
-  chooseTitle: 'Choose files',
-  chooseHint: 'Pick what to download. The rest stays on the service.',
-  chooseStart: (count: number, bytes: string) => (count === 0 ? 'Select a file to start' : `Start download · ${bytes}`),
-  allNone: { all: 'All', none: 'None' },
-  copyMagnet: 'Copy magnet link',
-  magnetCopied: 'Magnet link copied',
-  magnetFailed: "Couldn't copy the magnet link",
-  removeTitle: 'Remove this transfer?',
-  removeAlso: (service: DebridService) => `It's also removed from ${DEBRID_NAMES[service]}.`,
+  loading: 'در حال بارگذاری…',
+  missingTitle: 'این انتقال دیگر نیست',
+  missingBody: 'ممکن است حذف شده باشد.',
+  back: 'بازگشت به دانلودها',
+  filesHeading: 'فایل‌ها',
+  noFiles: 'فهرست فایل‌ها وقتی سرویس تورنت را گرفت نشان داده می‌شود.',
+  askBody: (service: DebridService) => `${DEBRID_NAMES[service]} می‌تواند آن را برایتان بگیرد، که یکی از دانلودهای فعالتان آنجا را استفاده می‌کند. یا مستقیم از کسانی که به اشتراک گذاشته‌اند دانلودش کنید.`,
+  chooseTitle: 'انتخاب فایل‌ها',
+  chooseHint: 'انتخاب کنید چه چیزی دانلود شود. بقیه در سرویس می‌ماند.',
+  chooseStart: (count: number, bytes: string) => (count === 0 ? 'برای شروع فایلی انتخاب کنید' : `شروع دانلود · ${bytes}`),
+  allNone: { all: 'همه', none: 'هیچ‌کدام' },
+  copyMagnet: 'کپی پیوند مگنت',
+  magnetCopied: 'پیوند مگنت کپی شد',
+  magnetFailed: "پیوند مگنت کپی نشد",
+  removeTitle: 'این انتقال حذف شود؟',
+  removeAlso: (service: DebridService) => `از ${DEBRID_NAMES[service]} هم حذف می‌شود.`,
   /** The torrent was already on the service before Maglev sent it, so Remove leaves that copy alone. */
-  removeStays: (service: DebridService) => `It stays on ${DEBRID_NAMES[service]}, because it was there before you sent it.`,
-  removeKeep: 'Remove (keep files)',
-  removeDelete: 'Remove and delete files',
-  stillOnService: (service: DebridService) => `It's still on ${DEBRID_NAMES[service]}.`,
-  openService: (service: DebridService) => `Open ${DEBRID_NAMES[service]}`,
-  archives: (n: number, ext: string) => `Saved as they came: ${n} ${ext} ${n === 1 ? 'file' : 'files'}.`,
-  fileSkipped: 'Not downloading',
-  fileWaiting: 'Waiting for a link',
-  handedToMaglev: 'Downloading directly.',
-  actionFailed: "Couldn't do that. Try again.",
-  viaLine: (service: DebridService) => `via ${DEBRID_NAMES[service]}`,
+  removeStays: (service: DebridService) => `در ${DEBRID_NAMES[service]} می‌ماند، چون پیش از فرستادن شما آنجا بود.`,
+  removeKeep: 'حذف (فایل‌ها بمانند)',
+  removeDelete: 'حذف و پاک کردن فایل‌ها',
+  stillOnService: (service: DebridService) => `هنوز در ${DEBRID_NAMES[service]} هست.`,
+  openService: (service: DebridService) => `باز کردن ${DEBRID_NAMES[service]}`,
+  archives: (n: number, ext: string) => `همان‌طور که آمدند ذخیره شدند: ${faDigits(n)} فایل ${ext}.`,
+  fileSkipped: 'دانلود نمی‌شود',
+  fileWaiting: 'منتظر پیوند است',
+  handedToMaglev: 'در حال دانلود مستقیم است.',
+  actionFailed: "انجام نشد. دوباره تلاش کنید.",
+  viaLine: (service: DebridService) => `از راه ${DEBRID_NAMES[service]}`,
 };
 
 /**

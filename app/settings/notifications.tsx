@@ -23,7 +23,7 @@ export default function NotificationSettings() {
   const mode = (downloads: DownloadNoticeMode) => () => setNotices({ downloads });
 
   return (
-    <SettingsPage title="Notifications">
+    <SettingsPage title="اعلان‌ها">
       <Stack.Screen options={{ headerShown: false }} />
       {Platform.OS === 'android' ? (
         <Section title={copy.downloadsTitle}>
@@ -47,21 +47,21 @@ export default function NotificationSettings() {
       {Platform.OS === 'android' ? (
         <Card>
           <ListRow
-            title="Finished-download alerts"
-            subtitle="Choose sound and banners in Android settings."
+            title="هشدار دانلودهای تمام‌شده"
+            subtitle="صدا و بنرها را در تنظیمات اندروید انتخاب کنید."
             onPress={() => void maglevEngine.openNotificationSettings('completed')}
-            accessibilityHint="Opens Android settings"
+            accessibilityHint="تنظیمات اندروید را باز می‌کند"
           />
         </Card>
       ) : null}
       {showLiveUpdates ? (
         <Card>
           <ListRow
-            title="Live progress in status bar"
-            subtitle="Shows download progress at the top of your screen."
-            value={liveUpdatesOn ? 'On' : 'Off'}
+            title="پیشرفت زنده در نوار وضعیت"
+            subtitle="پیشرفت دانلود را بالای صفحهٔ شما نشان می‌دهد."
+            value={liveUpdatesOn ? 'روشن' : 'خاموش'}
             onPress={() => void openLiveUpdateSettings()}
-            accessibilityHint="Opens Android settings"
+            accessibilityHint="تنظیمات اندروید را باز می‌کند"
           />
         </Card>
       ) : null}

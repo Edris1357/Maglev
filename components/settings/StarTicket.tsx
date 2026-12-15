@@ -10,12 +10,12 @@ import { useReduceMotion } from '../motion';
 export const REPO_URL = 'https://github.com/Edris1357/Maglev';
 
 const starTicketCopy = {
-  top: 'FREE · NO ADS · OPEN SOURCE',
-  title: 'Like Maglev? Give it a star',
-  body: 'It takes a second on GitHub and helps others find the app.',
-  stub: 'STAR',
-  label: 'Like Maglev? Give it a star on GitHub',
-  hint: 'Opens Maglev on GitHub',
+  top: 'رایگان · بدون تبلیغ · متن‌باز',
+  title: 'از این برنامه خوشتان آمد؟ ستاره بدهید',
+  body: 'در GitHub یک ثانیه طول می‌کشد و کمک می‌کند دیگران برنامه را پیدا کنند.',
+  stub: 'ستاره',
+  label: 'از این برنامه خوشتان آمد؟ در GitHub ستاره بدهید',
+  hint: 'صفحهٔ برنامه را در GitHub باز می‌کند',
 } as const;
 
 const BURST_STEPS = 4;

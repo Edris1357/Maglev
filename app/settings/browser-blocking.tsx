@@ -20,16 +20,16 @@ const POPUP_CHOICES: { value: PopupPolicy; title: string; line: string; icon: Pi
   { value: 'allow', title: browserTabs.settings.allow, line: browserSettingsCopy.popupLines.allow, icon: 'external' },
 ];
 
-/** Trailing text for a site list row: the count, or None. */
-const countText = (n: number) => (n === 0 ? 'None' : String(n));
+/** Trailing text for a site list row: «هیچ», «۱ سایت» or «N سایت». */
+const countText = (n: number) => browserSettingsCopy.blocking.sitesCount(n);
 
 /** Rows under a main switch that is off: dimmed, and still there to open. */
 function Dim({ off, children }: { off: boolean; children: React.ReactNode }) {
   return <View style={off ? styles.dim : undefined}>{children}</View>;
 }
 
-/** Subtitle of the Blocked pop-ups row: "None", "1 site" or "N sites". */
-const siteCountText = (n: number) => (n === 0 ? browserSettingsCopy.blockedPopups.none : n === 1 ? '1 site' : `${n} sites`);
+/** Subtitle of the Blocked pop-ups row: «هیچ», «۱ سایت» or «N سایت». */
+const siteCountText = (n: number) => browserSettingsCopy.blocking.sitesCount(n);
 
 export default function BrowserBlockingSettings() {
   const router = useRouter();

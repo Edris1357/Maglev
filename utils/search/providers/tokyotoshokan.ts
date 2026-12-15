@@ -44,7 +44,7 @@ function parseDate(s: string | undefined): number | undefined {
  * magnet and name (`desc-top`), the second the size, date and S/L/C counts (`desc-bot`).
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<table|<div/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table|<div/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const out: SearchResult[] = [];
   const rows = body.split(/<tr class="category_/i).slice(1);

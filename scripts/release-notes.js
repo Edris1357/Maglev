@@ -7,6 +7,8 @@
  *   node scripts/release-notes.js draft              list commits since the last tag, sorted into the sections
  *
  * A release shows only the sections its file has: What's new, What's changed, What's fixed.
+ * The Persian headings چه چیزی تازه است / چه چیزی تغییر کرده است / چه چیزی درست شده است mean the same
+ * three sections (the fork's notes are Persian from 1.5.3); the heading is kept as written.
  * An optional release-notes/<version>.thanks.md (one "- " line per person) adds a Thanks section to the GitHub
  * release only. The app's own notes leave it out, because an @handle means nothing there.
  */
@@ -17,6 +19,13 @@ const { execFileSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const NOTES_DIR = path.join(root, 'release-notes');
 const SECTIONS = ["What's new", "What's changed", "What's fixed"];
+/** Persian heading -> the canonical section it stands for (order and duplicates are checked on that). */
+const SECTION_ALIASES = {
+  'چه چیزی تازه است': "What's new",
+  'چه چیزی تغییر کرده است': "What's changed",
+  'چه چیزی درست شده است': "What's fixed",
+};
+const canonical = (title) => SECTION_ALIASES[title] ?? title;
 const TAGLINE = 'Download almost any link on Android: video pages, files and torrents.';
 
 const appVersion = () => JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).expo.version;
@@ -34,8 +43,8 @@ function parse(text) {
     const h = line.match(/^(#+)\s+(.*)$/);
     if (h) {
       if (h[1] !== '##') return errors.push(`line ${n}: use "## " headings only`);
-      if (!SECTIONS.includes(h[2])) return errors.push(`line ${n}: unknown section "${h[2]}" (use ${SECTIONS.join(', ')})`);
-      if (sections.some((s) => s.title === h[2])) return errors.push(`line ${n}: "${h[2]}" appears twice`);
+      if (!SECTIONS.includes(canonical(h[2]))) return errors.push(`line ${n}: unknown section "${h[2]}" (use ${SECTIONS.join(', ')}, or the Persian headings)`);
+      if (sections.some((s) => canonical(s.title) === canonical(h[2]))) return errors.push(`line ${n}: "${h[2]}" appears twice`);
       current = { title: h[2], items: [] };
       sections.push(current);
       return;
@@ -47,7 +56,7 @@ function parse(text) {
   });
   if (!sections.length) errors.push('no sections: add at least one of ' + SECTIONS.join(', '));
   sections.forEach((s) => { if (!s.items.length) errors.push(`"${s.title}" has no entries; leave the section out instead`); });
-  const order = sections.map((s) => SECTIONS.indexOf(s.title));
+  const order = sections.map((s) => SECTIONS.indexOf(canonical(s.title)));
   if (order.some((v, i) => i > 0 && v < order[i - 1])) errors.push(`sections must be in this order: ${SECTIONS.join(', ')}`);
   return { sections, errors };
 }
@@ -135,4 +144,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { parse, build, thanks, SECTIONS };
+module.exports = { parse, build, thanks, SECTIONS, SECTION_ALIASES };

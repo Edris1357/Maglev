@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::error::{EngineError, ErrorCode};
+use crate::error::{EngineError, ErrorCode, fa_digits};
 use crate::meta::write_atomic;
 
 pub const TRACKERS_FILE: &str = "maglev-trackers.json";
@@ -71,35 +71,35 @@ pub fn tracker_key(url: &str) -> String {
 pub fn validate_tracker_url(raw: &str) -> Result<String, String> {
     let t = raw.trim();
     if t.is_empty() {
-        return Err("it is empty".to_string());
+        return Err("خالی است".to_string());
     }
     if t.len() > MAX_URL_LEN {
-        return Err("it is too long".to_string());
+        return Err("زیادی بلند است".to_string());
     }
     if t.chars().any(|c| c.is_whitespace() || c.is_control()) {
-        return Err("it has spaces in it".to_string());
+        return Err("در آن فاصله هست".to_string());
     }
     let (scheme, authority, _tail) = split_url(t)
-        .ok_or_else(|| "it must start with http://, https:// or udp://".to_string())?;
+        .ok_or_else(|| "باید با http:// یا https:// یا udp:// شروع شود".to_string())?;
     if !matches!(scheme.as_str(), "http" | "https" | "udp") {
-        return Err("only http://, https:// and udp:// trackers work".to_string());
+        return Err("فقط ردیاب‌های http:// و https:// و udp:// کار می‌کنند".to_string());
     }
     if authority.is_empty() {
-        return Err("it has no host name".to_string());
+        return Err("نام میزبان ندارد".to_string());
     }
     if authority.contains('@') {
-        return Err("it must not contain a user name or password".to_string());
+        return Err("نباید نام کاربری یا گذرواژه داشته باشد".to_string());
     }
     let (host, port): (&str, Option<&str>) = if let Some(inner) = authority.strip_prefix('[') {
         let (host, after) = inner
             .split_once(']')
-            .ok_or_else(|| "its IPv6 address is not closed with ]".to_string())?;
+            .ok_or_else(|| "نشانی IPv6 آن با ] بسته نشده است".to_string())?;
         if !host.chars().all(|c| c.is_ascii_hexdigit() || c == ':' || c == '.') {
-            return Err("its IPv6 address is not valid".to_string());
+            return Err("نشانی IPv6 آن معتبر نیست".to_string());
         }
         match after {
             "" => (host, None),
-            a => (host, Some(a.strip_prefix(':').ok_or_else(|| "its port is not valid".to_string())?)),
+            a => (host, Some(a.strip_prefix(':').ok_or_else(|| "درگاهش معتبر نیست".to_string())?)),
         }
     } else {
         match authority.rsplit_once(':') {
@@ -108,21 +108,21 @@ pub fn validate_tracker_url(raw: &str) -> Result<String, String> {
         }
     };
     if host.is_empty() {
-        return Err("it has no host name".to_string());
+        return Err("نام میزبان ندارد".to_string());
     }
     if !authority.starts_with('[')
         && !host
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.' || c == '_')
     {
-        return Err("its host name is not valid".to_string());
+        return Err("نام میزبانش معتبر نیست".to_string());
     }
     match port {
         Some(p) => match p.parse::<u16>() {
             Ok(n) if n > 0 => {}
-            _ => return Err("its port is not valid".to_string()),
+            _ => return Err("درگاهش معتبر نیست".to_string()),
         },
-        None if scheme == "udp" => return Err("a udp:// tracker needs a port".to_string()),
+        None if scheme == "udp" => return Err("ردیاب udp:// درگاه می‌خواهد".to_string()),
         None => {}
     }
     Ok(tracker_key(t))
@@ -134,7 +134,7 @@ pub fn validate_tracker_url(raw: &str) -> Result<String, String> {
 /// every non-blank entry is valid, so a failed call changes nothing. Error code `INVALID_ARGUMENT`.
 pub fn parse_url_list(json: &str) -> Result<Vec<String>, EngineError> {
     let raw: Vec<String> = serde_json::from_str(json)
-        .map_err(|_| invalid("The tracker list couldn't be read"))?;
+        .map_err(|_| invalid("فهرست ردیاب خوانده نشد"))?;
     let mut out: Vec<String> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
     let mut count = 0usize;
@@ -142,7 +142,8 @@ pub fn parse_url_list(json: &str) -> Result<Vec<String>, EngineError> {
         count += 1;
         if count > MAX_URLS_PER_CALL {
             return Err(invalid(format!(
-                "Add up to {MAX_URLS_PER_CALL} trackers at a time"
+                "هر بار تا {} ردیاب اضافه کنید",
+                fa_digits(MAX_URLS_PER_CALL)
             )));
         }
         match validate_tracker_url(line) {
@@ -153,12 +154,12 @@ pub fn parse_url_list(json: &str) -> Result<Vec<String>, EngineError> {
             }
             Err(reason) => {
                 let shown: String = line.chars().take(60).collect();
-                return Err(invalid(format!("\"{shown}\" isn't a tracker address: {reason}")));
+                return Err(invalid(format!("«{shown}» نشانی ردیاب نیست: {reason}")));
             }
         }
     }
     if out.is_empty() {
-        return Err(invalid("Enter at least one tracker address"));
+        return Err(invalid("دست‌کم یک نشانی ردیاب وارد کنید"));
     }
     Ok(out)
 }
@@ -412,7 +413,7 @@ pub fn check_export_path(dest: &str) -> Result<PathBuf, EngineError> {
         .map(|e| e.eq_ignore_ascii_case("torrent"))
         .unwrap_or(false);
     if !p.is_absolute() || !is_torrent || p.file_name().is_none() {
-        return Err(invalid("The export path must be an absolute .torrent file path"));
+        return Err(invalid("مسیر برون‌بری باید مسیر مطلق فایل .torrent باشد"));
     }
     Ok(p)
 }

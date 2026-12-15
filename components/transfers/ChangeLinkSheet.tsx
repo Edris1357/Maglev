@@ -11,7 +11,7 @@ import { RELINK } from './relink';
 
 /**
  * The Change link sheet on a download's page. One sheet for the whole job, so the page never grows: the current
- * link with Copy link, then the paste form, and when the engine says the new link is another file (or can't continue)
+ * link with کپی لینک, then the paste form, and when the engine says the new link is another file (or can't continue)
  * the choice takes the form's place. `pausedWhile` says Maglev paused the download for this, and that closing the
  * sheet runs it again.
  */
@@ -79,7 +79,7 @@ export function ChangeLinkSheet({
         ) : (
           <>
             <LinkFields onSurface value={value} error={error} busy={busy} canFromPage={canFromPage} onChangeText={onChangeText} onPaste={onPaste} onUse={onUse} onFromPage={onFromPage} />
-            <Button label="Cancel" variant="ghost" fullWidth disabled={busy} onPress={onClose} />
+            <Button label="لغو" variant="ghost" fullWidth disabled={busy} onPress={onClose} />
           </>
         )}
       </View>
@@ -98,8 +98,8 @@ const makeStyles = (c: ThemeColors) =>
       borderWidth: 1,
       borderColor: c.border,
       borderRadius: radius.md,
-      paddingLeft: spacing.md,
-      paddingRight: spacing.sm,
+      paddingStart: spacing.md,
+      paddingEnd: spacing.sm,
       paddingVertical: spacing.sm,
     },
     currentText: { flex: 1, minWidth: 0 },

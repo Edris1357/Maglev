@@ -137,7 +137,7 @@ export const tvsubtitles: SubtitleProvider = {
     const page = absUrl(ctx.baseUrl, `/download-${encodeURIComponent(c.id)}.html`);
     const html = await httpPage(page, { signal: ctx.signal, referer: absUrl(ctx.baseUrl, `/subtitle-${encodeURIComponent(c.id)}.html`) });
     const path = parseFilePath(html);
-    if (!path) throw new ProviderError('parse', 'Unexpected response');
+    if (!path) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
     return toPayload((await httpBytes(absUrl(ctx.baseUrl, safePath(path.replace(/^\/+/, ''))), { signal: ctx.signal, referer: page })).bytes, c.language);
   },
 };

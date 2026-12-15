@@ -5,6 +5,7 @@ import { ThemeColors, motion, radius, spacing, touch, type } from '../../constan
 import { PixelIcon, PixelIconName, PixelIconSize } from '../PixelIcon';
 import { animateTo, useReduceMotion, useSnapOnActivate } from '../motion';
 import { PressableScale } from './PressableScale';
+import { faDigits } from '../../utils/faDigits';
 
 export interface IconButtonProps {
   icon: PixelIconName;
@@ -92,7 +93,7 @@ export function IconButton({
       </Animated.View>
       {showBadge ? (
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
+          <Text style={styles.badgeText}>{faDigits(badge > 99 ? '99+' : badge)}</Text>
         </View>
       ) : null}
       {dot ? <View style={styles.dot} /> : null}

@@ -41,7 +41,7 @@ export function parseDate(s: string, now = Date.now()): number | undefined {
  * `infoHash` is a stand-in key (`x1337:<torrent id>`) until then, so rows never merge with other sources.
  */
 export function parse(body: string, ctx: ParseContext, now = Date.now()): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   for (const row of body.split(/<tr[\s>]/i).slice(1)) {
@@ -76,7 +76,7 @@ export function parseMagnet(body: string): { magnet: string; infoHash: string } 
   const m = /href="(magnet:\?[^"]+)"/i.exec(body);
   const magnet = m ? decodeEntities(m[1]) : '';
   const hash = infoHashFromMagnet(magnet);
-  if (!hash) throw new ProviderError('parse', 'No magnet link on the page');
+  if (!hash) throw new ProviderError('parse', 'پیوند مگنتی در صفحه نیست');
   return { magnet, infoHash: hash };
 }
 
@@ -95,7 +95,7 @@ export const x1337: SearchProvider = {
   mirrors: ['https://1337x.to', 'https://1337x.st', 'https://x1337x.ws'],
   categories: ['movies', 'tv', 'anime', 'music', 'apps', 'games', 'books', 'other'],
   nsfw: false,
-  unsafeReason: 'Some uploads are fake or carry malware. Check the comments and the file list before opening anything.',
+  unsafeReason: 'بعضی بارگذاری‌ها جعلی‌اند یا بدافزار دارند. پیش از باز کردن هر چیز نظرها و فهرست فایل‌ها را بررسی کنید.',
   enabledByDefault: false,
   method: 'html',
   canPage: true,

@@ -36,7 +36,7 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
   const busiest = useMemo(() => busiestBucket(buckets), [buckets]);
   const minIndex = useMemo(() => firstBucketIndex(buckets, slice.firstDay), [buckets, slice.firstDay]);
   const inert = off || cards.empty;
-  const unit = kind === 'year' ? 'week' : kind === 'all' ? 'month' : 'day';
+  const unit = kind === 'year' ? 'هفته' : kind === 'all' ? 'ماه' : 'روز';
 
   const [sel, setSel] = useState(-1);
   // Live counts refresh the buckets about twice a second while something downloads, so the pick is only redone when the range
@@ -69,13 +69,13 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
     r1 = C.off.title;
     r2 = C.off.body;
   } else if (cards.empty) {
-    r1 = kind === 'all' ? empty.statsAll.title : `Nothing downloaded in ${title}`;
-    r2 = kind === 'all' ? empty.statsAll.body : 'When a download finishes, its building goes up';
+    r1 = kind === 'all' ? empty.statsAll.title : `در ${title} چیزی دانلود نشده است`;
+    r2 = kind === 'all' ? empty.statsAll.body : 'وقتی دانلودی تمام شود، ساختمانش بالا می‌رود';
   } else if (b) {
-    r1 = `${b.label}${b.current ? ' · so far' : ''}${sel === busiest ? ` · busiest ${b.noun}` : ''}`;
+    r1 = `${b.label}${b.current ? ' · تا کنون' : ''}${sel === busiest ? ` · شلوغ‌ترین ${b.noun}` : ''}`;
     r2 = bucketReadout(b);
   }
-  const hint = !inert && b ? `Drag the train to read each ${unit}` : '';
+  const hint = !inert && b ? `برای خواندن هر ${unit} قطار را بکشید` : '';
 
   const vs = useMemo(() => {
     if (off || !range) return null;
@@ -99,11 +99,11 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
           </Text>
           <View style={h.lblRow}>
             <Text style={h.lbl}>{caption}</Text>
-            <IconButton icon="about" size={16} color={colors.textMuted} accessibilityLabel="What is this?" onPress={() => setInfo((v) => !v)} />
+            <IconButton icon="about" size={16} color={colors.textMuted} accessibilityLabel="این چیست؟" onPress={() => setInfo((v) => !v)} />
           </View>
           {vs ? <Text style={h.vs}>{vs}</Text> : null}
           {kind === 'all' && slice.firstDay != null ? <Text style={h.vs}>{C.hero.since(shortDate(slice.firstDay))}</Text> : null}
-          {info ? <Text style={h.cap}>{`Each building is one ${unit}. Taller means more downloaded. The train shows the ${unit}: drag it along the rail.`}</Text> : null}
+          {info ? <Text style={h.cap}>{`هر ساختمان یک ${unit} است. بلندتر یعنی دانلود بیشتر. قطار ${unit} را نشان می‌دهد: آن را روی ریل بکشید.`}</Text> : null}
         </View>
         <PixelCity
           kind={kind === 'all' ? 'year' : kind}
@@ -116,15 +116,13 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
           live={live.running && (range ? rangeHolds(range, today) : true)}
           inert={inert}
           onPick={setSel}
-          busiestLabel={`Busiest ${unit}`}
-          accessibilityLabel={`Pixel city for ${title}. Each building is one ${unit}.`}
+          busiestLabel={`شلوغ‌ترین ${unit}`}
+          accessibilityLabel={`شهر پیکسلی برای ${title}. هر ساختمان یک ${unit} است.`}
           valueText={[r1, r2].filter(Boolean).join(', ')}
         />
         <View style={h.readRow}>
           {inert ? null : (
-            <View style={h.flip}>
-              <IconButton icon="chevron-right" size={24} accessibilityLabel={`Previous ${unit}`} disabled={sel <= minIndex} onPress={() => nudge(-1)} />
-            </View>
+            <IconButton icon="chevron-right" size={24} accessibilityLabel={`${unit} قبلی`} disabled={sel <= minIndex} onPress={() => nudge(-1)} />
           )}
           <View style={h.readout} accessibilityLiveRegion="polite">
             <Text style={h.r1}>{r1}</Text>
@@ -132,7 +130,9 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
             {hint ? <Text style={h.hint}>{hint}</Text> : null}
           </View>
           {inert ? null : (
-            <IconButton icon="chevron-right" size={24} accessibilityLabel={`Next ${unit}`} disabled={sel >= buckets.length - 1} onPress={() => nudge(1)} />
+            <View style={h.flip}>
+              <IconButton icon="chevron-right" size={24} accessibilityLabel={`${unit} بعدی`} disabled={sel >= buckets.length - 1} onPress={() => nudge(1)} />
+            </View>
           )}
         </View>
       </View>
@@ -144,15 +144,15 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
             sub={cards.finished > 0 ? (cards.failed > 0 ? C.tiles.failed(fmtCount(cards.failed)) : C.tiles.noneFailed) : ''}
             picture={<Crates finished={cards.finished} ink={ink} />}
             onPress={() => onGo('saved')}
-            accessibilityLabel={`Finished: ${cards.finished}${cards.failed ? `, ${cards.failed} failed` : ''}`}
+            accessibilityLabel={`تمام‌شده: ${cards.finished}${cards.failed ? `، ${cards.failed} ناموفق` : ''}`}
           />
           <StatCard
             title={C.tiles.time}
-            value={cards.activeSecs > 0 ? <BigValue parts={durationParts(cards.activeSecs)} /> : <BigValue text="0 min" tone="dim" />}
+            value={cards.activeSecs > 0 ? <BigValue parts={durationParts(cards.activeSecs)} /> : <BigValue text="۰ دقیقه" tone="dim" />}
             sub={C.tiles.timeSub}
             picture={<Hourglass fraction={mostSecs > 0 ? Math.min(1, cards.activeSecs / mostSecs) : 0} ink={ink} />}
             onPress={() => onGo('speed')}
-            accessibilityLabel={`Time spent downloading: ${cards.activeSecs > 0 ? fmtDuration(cards.activeSecs) : '0 min'}`}
+            accessibilityLabel={`زمان صرف‌شده برای دانلود: ${cards.activeSecs > 0 ? fmtDuration(cards.activeSecs) : '۰ دقیقه'}`}
           />
           <StatCard
             title={C.tiles.topSource}
@@ -162,7 +162,7 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
             icon="download"
             iconColor={places ? ink.data : ink.lineStrong}
             onPress={() => onGo('cargo')}
-            accessibilityLabel={places ? `Top place: ${C.viaShort[places.via as keyof typeof C.viaShort]}, ${C.tiles.ofBytes(places.pct)}` : `Top place: ${C.tiles.notEnough}`}
+            accessibilityLabel={places ? `مکان برتر: ${C.viaShort[places.via as keyof typeof C.viaShort]}، ${C.tiles.ofBytes(places.pct)}` : `مکان برتر: ${C.tiles.notEnough}`}
           />
           <StatCard
             title={C.tiles.blocked}
@@ -172,7 +172,7 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
             icon="shield"
             iconColor={cards.blocker.blocked ? ink.data : ink.lineStrong}
             onPress={() => onGo('blocker')}
-            accessibilityLabel={`Blocked: ${cards.blocker.blocked}, ${C.tiles.blockedSub}`}
+            accessibilityLabel={`مسدودشده: ${cards.blocker.blocked}، ${C.tiles.blockedSub}`}
           />
       </View>
     </View>
@@ -183,7 +183,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     hero: { paddingTop: 14, paddingHorizontal: 14, paddingBottom: 10, gap: 2 }, // design-exception: hero padding is tuned to the 37 px big-number line height
     big: { ...type.heading, fontSize: type.size.display, lineHeight: 37, color: c.text, fontVariant: ['tabular-nums'] },
-    lblRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginRight: -10, minHeight: 28 }, // design-exception: pulls the info button to the card edge
+    lblRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginEnd: -10, minHeight: 28 }, // design-exception: pulls the info button to the card edge
     lbl: { ...type.body, fontSize: type.size.md, color: c.textMuted, flex: 1 },
     cap: { ...type.body, fontSize: type.size.md, color: c.text, marginTop: spacing.xs },
     vs: { ...type.body, fontSize: type.size.md, color: c.textMuted, fontVariant: ['tabular-nums'] },

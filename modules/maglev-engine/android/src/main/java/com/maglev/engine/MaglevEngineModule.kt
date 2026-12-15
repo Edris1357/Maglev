@@ -79,7 +79,7 @@ class MaglevEngineModule : Module() {
             val result = try {
                 block()
             } catch (t: Throwable) {
-                Json.failure("INTERNAL", t.message ?: "Engine call failed")
+                Json.failure("INTERNAL", t.message ?: "تماس با موتور ناموفق بود")
             }
             promise.resolve(Json.camelize(result))
         }
@@ -91,7 +91,7 @@ class MaglevEngineModule : Module() {
             val result = try {
                 block()
             } catch (t: Throwable) {
-                Json.failure("INTERNAL", t.message ?: "Engine call failed")
+                Json.failure("INTERNAL", t.message ?: "تماس با موتور ناموفق بود")
             }
             promise.resolve(Json.camelize(result))
         }
@@ -111,7 +111,7 @@ class MaglevEngineModule : Module() {
                 promise.reject(e.code, e.message ?: e.code, null)
                 return@launch
             } catch (t: Throwable) {
-                promise.reject("IO", t.message ?: "The subtitle call failed", null)
+                promise.reject("IO", t.message ?: "تماس زیرنویس ناموفق بود", null)
                 return@launch
             }
             promise.resolve(result)
@@ -123,14 +123,14 @@ class MaglevEngineModule : Module() {
     private fun videoWork(promise: Promise, block: (android.content.Context) -> Map<String, Any?>) {
         val c = context
         if (c == null) {
-            promise.resolve(Json.failure(VideoSites.UNAVAILABLE, "Video sites aren't available in this build."))
+            promise.resolve(Json.failure(VideoSites.UNAVAILABLE, "سایت‌های ویدیویی در این نسخه در دسترس نیستند."))
             return
         }
         EngineHost.ioScope.launch {
             val result = try {
                 block(c)
             } catch (t: Throwable) {
-                Json.failure("INTERNAL", t.message ?: "Video work failed")
+                Json.failure("INTERNAL", t.message ?: "کار ویدیو ناموفق بود")
             }
             promise.resolve(Json.camelize(result))
         }
@@ -143,7 +143,7 @@ class MaglevEngineModule : Module() {
     private fun videoSitesLookup(promise: Promise, readAtOf: String? = null, lookup: (android.content.Context) -> VideoSites.Answer) {
         val c = context
         if (c == null) {
-            promise.resolve(Json.failure(VideoSites.UNAVAILABLE, "Video sites aren't available in this build."))
+            promise.resolve(Json.failure(VideoSites.UNAVAILABLE, "سایت‌های ویدیویی در این نسخه در دسترس نیستند."))
             return
         }
         EngineHost.ioScope.launch {
@@ -174,7 +174,7 @@ class MaglevEngineModule : Module() {
     private fun signInWork(promise: Promise, block: (android.content.Context) -> Map<String, Any?>) {
         val c = context
         if (c == null) {
-            promise.resolve(Json.failure(VideoSites.UNAVAILABLE, "Video sites aren't available in this build."))
+            promise.resolve(Json.failure(VideoSites.UNAVAILABLE, "سایت‌های ویدیویی در این نسخه در دسترس نیستند."))
             return
         }
         EngineHost.ioScope.launch {
@@ -198,7 +198,7 @@ class MaglevEngineModule : Module() {
             val result: Map<String, Any?> = try {
                 StreamLinkRefresh.resolve(frameUrl, foundUrl, userAgent, cookie, referer, timeoutMs)
             } catch (t: Throwable) {
-                Json.failure("NETWORK", "Couldn't read the page.")
+                Json.failure("NETWORK", "صفحه خوانده نشد.")
             }
             promise.resolve(result)
         }
@@ -210,7 +210,7 @@ class MaglevEngineModule : Module() {
         throw SubtitleException("CANT_WRITE", "The subtitle data is not valid")
     }
 
-    private fun requireContext(): Context = context ?: throw SubtitleException("IO", "Module is not attached")
+    private fun requireContext(): Context = context ?: throw SubtitleException("IO", "ماژول متصل نیست")
 
     override fun definition() = ModuleDefinition {
         Name("MaglevEngine")
@@ -476,7 +476,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("shareViewPng") { viewTag: Int, widthPx: Int, fileName: String, promise: Promise ->
             val ctx = context
             if (ctx == null) {
-                promise.resolve(Json.camelize(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")))
+                promise.resolve(Json.camelize(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")))
                 return@AsyncFunction
             }
             appContext.mainQueue.launch {
@@ -484,13 +484,13 @@ class MaglevEngineModule : Module() {
                     val view = appContext.findView<android.view.View>(viewTag)
                     val file = if (view == null) null else com.maglev.engine.storage.ViewPng.write(ctx, view, widthPx, fileName)
                     if (file == null) {
-                        Json.failure("NOT_FOUND", "The ticket couldn't be drawn.")
+                        Json.failure("NOT_FOUND", "بلیت کشیده نشد.")
                     } else {
                         val err = com.maglev.engine.storage.FileActions.shareLocalFile(ctx, file, "image/png")
                         if (err == null) linkedMapOf<String, Any?>("ok" to true) else Json.failure("UNSUPPORTED", err)
                     }
                 } catch (t: Throwable) {
-                    Json.failure("INTERNAL", t.message ?: "The ticket couldn't be drawn.")
+                    Json.failure("INTERNAL", t.message ?: "بلیت کشیده نشد.")
                 }
                 promise.resolve(Json.camelize(result))
             }
@@ -569,7 +569,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("getScheduleStatus") { promise: Promise ->
             io(promise) {
                 val c = context
-                if (c == null) Json.failure("ENGINE_UNAVAILABLE", "Module is not attached") else ScheduleManager.status(c)
+                if (c == null) Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست") else ScheduleManager.status(c)
             }
         }
         AsyncFunction("setFeedAutomation") { cfg: Map<String, Any?>, promise: Promise ->
@@ -637,7 +637,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("getPermissionStatus") { promise: Promise ->
             val c = context
             promise.resolve(
-                if (c == null) Json.failure("ENGINE_UNAVAILABLE", "Module is not attached") else PermissionHelper.status(c),
+                if (c == null) Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست") else PermissionHelper.status(c),
             )
         }
         AsyncFunction("requestNotifications") { promise: Promise ->
@@ -646,7 +646,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("getAppIcon") { promise: Promise ->
             val c = context
             promise.resolve(
-                if (c == null) Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
+                if (c == null) Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست")
                 else mapOf("ok" to true, "id" to AppIconManager.current(c)),
             )
         }
@@ -659,17 +659,17 @@ class MaglevEngineModule : Module() {
         }
         AsyncFunction("openBatterySettings") { promise: Promise ->
             val c = context
-            val err = if (c == null) "Module is not attached" else PermissionHelper.openBatterySettings(c)
+            val err = if (c == null) "ماژول متصل نیست" else PermissionHelper.openBatterySettings(c)
             promise.resolve(if (err == null) mapOf("ok" to true) else Json.failure("INTERNAL", err))
         }
         AsyncFunction("openLiveUpdateSettings") { promise: Promise ->
             val c = context
-            val err = if (c == null) "Module is not attached" else PermissionHelper.openLiveUpdateSettings(c)
+            val err = if (c == null) "ماژول متصل نیست" else PermissionHelper.openLiveUpdateSettings(c)
             promise.resolve(if (err == null) mapOf("ok" to true) else Json.failure("INTERNAL", err))
         }
         AsyncFunction("openNotificationSettings") { channel: String?, promise: Promise ->
             val c = context
-            val err = if (c == null) "Module is not attached" else if (channel == "problems") {
+            val err = if (c == null) "ماژول متصل نیست" else if (channel == "problems") {
                 // The channel is made on first use; the settings page for one that doesn't exist yet would be empty.
                 com.maglev.engine.videosites.VideoNotices.ensureChannel(c)
                 Notifications.openChannelSettings(c, com.maglev.engine.videosites.VideoNotices.CH_PROBLEMS)
@@ -793,7 +793,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("clearBrowserData") { options: Map<String, Any?>, promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 BrowserData.clear(c, null, options["cookies"] == true, options["cache"] == true) { promise.resolve(mapOf("ok" to true)) }
             }
@@ -803,7 +803,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("setHistoryWipeOnClose") { enabled: Boolean, promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 HistoryWipe.setArmed(c, enabled)
                 promise.resolve(mapOf("ok" to true))
@@ -1140,7 +1140,7 @@ class MaglevEngineModule : Module() {
                 if (running && com.maglev.engine.videosites.signin.SignInGrants.revokeQueue(c, id)) {
                     mapOf("ok" to true)
                 } else {
-                    Json.failure("INVALID_STATE", "That list isn't using your account.")
+                    Json.failure("INVALID_STATE", "آن فهرست از حساب شما استفاده نمی‌کند.")
                 }
             }
         }
@@ -1149,7 +1149,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("videoSitesUpdate") { promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure(VideoSites.UNAVAILABLE, "Video sites aren't available in this build."))
+                promise.resolve(Json.failure(VideoSites.UNAVAILABLE, "سایت‌های ویدیویی در این نسخه در دسترس نیستند."))
             } else {
                 EngineHost.ioScope.launch {
                     val r = VideoSites.update(c, true)
@@ -1188,7 +1188,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("getInstallSource") { promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 EngineHost.ioScope.launch {
                     val installer = InstallSource.installer(c)
@@ -1201,14 +1201,14 @@ class MaglevEngineModule : Module() {
         AsyncFunction("downloadUpdate") { url: String, sha256: String, size: Double, requireVpn: Boolean, promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 EngineHost.ioScope.launch { promise.resolve(Json.camelize(AppUpdater.download(c, url, sha256, size.toLong(), requireVpn))) }
             }
         }
         AsyncFunction("getUpdateNetwork") { promise: Promise ->
             val c = context
-            promise.resolve(if (c == null) Json.failure("ENGINE_UNAVAILABLE", "Module is not attached") else AppUpdater.network(c))
+            promise.resolve(if (c == null) Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست") else AppUpdater.network(c))
         }
         AsyncFunction("cancelUpdateDownload") { promise: Promise ->
             AppUpdater.cancelDownload()
@@ -1217,20 +1217,20 @@ class MaglevEngineModule : Module() {
         AsyncFunction("installUpdate") { path: String, silent: Boolean, sha256: String, promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 EngineHost.ioScope.launch { promise.resolve(Json.camelize(AppUpdater.install(c, path, silent, sha256))) }
             }
         }
         AsyncFunction("openInstallPermissionSettings") { promise: Promise ->
             val c = context
-            val err = if (c == null) "Module is not attached" else AppUpdater.openInstallPermissionSettings(c)
+            val err = if (c == null) "ماژول متصل نیست" else AppUpdater.openInstallPermissionSettings(c)
             promise.resolve(if (err == null) mapOf("ok" to true) else Json.failure("INTERNAL", err))
         }
         AsyncFunction("cleanupUpdates") { keepPath: String?, keepSha: String?, promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 EngineHost.ioScope.launch {
                     AppUpdater.cleanup(c, keepPath, keepSha)
@@ -1244,14 +1244,14 @@ class MaglevEngineModule : Module() {
             val c = context
             val known = kind == "available" || kind == "ready"
             if (c != null && known && UpdateSchedule.claimNotice(c, kind, version)) UpdateNotices.show(c, kind, version, path, sha256)
-            promise.resolve(if (c != null && known) mapOf("ok" to true) else Json.failure("INVALID_ARGUMENT", "Unknown notice"))
+            promise.resolve(if (c != null && known) mapOf("ok" to true) else Json.failure("INVALID_ARGUMENT", "اعلان ناشناخته است"))
         }
         // The settings the background check follows: `{ autoCheck, mode, skippedVersion, wifiOnly, vpnOnly }`, and
         // `waitForWifi` while the app waits for Wi-Fi to download. Schedules or cancels the daily check.
         AsyncFunction("configureUpdates") { config: Map<String, Any?>, waitForWifi: Boolean, promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 EngineHost.ioScope.launch {
                     UpdateSchedule.apply(c, UpdateSchedule.Config.from(config), waitForWifi)
@@ -1264,7 +1264,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("fetchReleases") { appVersion: String, promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 EngineHost.ioScope.launch {
                     when (val r = ReleaseFeed.fetch(c, appVersion)) {
@@ -1281,7 +1281,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("checkUpdate") { appVersion: String, promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 // The installed versionName, not the JS app version: a dev build adds -dev.<run>, which the unsigned list reader must see.
                 EngineHost.ioScope.launch { promise.resolve(with(UpdatePicker) { check(c, versionName(c)).toMap() }) }
@@ -1292,7 +1292,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("checkUpdateUnsigned") { appVersion: String, promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 EngineHost.ioScope.launch {
                     val r = try { UpdatePicker.checkUnsigned(c, UpdatePicker.versionName(c), UpdatePicker.MODE_MANUAL) } catch (t: Throwable) { UpdatePicker.Result.Failed("NETWORK") }
@@ -1304,7 +1304,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("updateMemory") { promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 EngineHost.ioScope.launch {
                     UpdateStore.clearIfUpdated(c)
@@ -1316,7 +1316,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("takeBackgroundUpdate") { promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 EngineHost.ioScope.launch { promise.resolve(UpdateSchedule.takeFound(c)) }
             }
@@ -1326,7 +1326,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("installStatus") { consumeId: Double?, promise: Promise ->
             val c = context
             if (c == null) {
-                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+                promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             } else {
                 EngineHost.ioScope.launch { promise.resolve(AppUpdater.installStatus(c, consumeId?.toLong())) }
             }
@@ -1356,7 +1356,7 @@ class MaglevEngineModule : Module() {
     ) {
         val c = context
         if (c == null) {
-            promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "Module is not attached"))
+            promise.resolve(Json.failure("ENGINE_UNAVAILABLE", "ماژول متصل نیست"))
             return
         }
         val applicable = Build.VERSION.SDK_INT >= minSdk && Build.VERSION.SDK_INT <= maxSdk
@@ -1371,12 +1371,12 @@ class MaglevEngineModule : Module() {
 
     private fun startFolderPicker(promise: Promise, saveAsDefault: Boolean, initialPath: String? = null) {
         if (pendingPick != null) {
-            promise.resolve(Json.failure("INTERNAL", "A folder picker is already open"))
+            promise.resolve(Json.failure("INTERNAL", "یک انتخاب‌گر پوشه از قبل باز است"))
             return
         }
         val activity: Activity? = appContext.currentActivity
         if (activity == null) {
-            promise.resolve(Json.failure("INTERNAL", "No visible screen to show the folder picker"))
+            promise.resolve(Json.failure("INTERNAL", "صفحهٔ نمایانی برای نشان دادن انتخاب‌گر پوشه نیست"))
             return
         }
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
@@ -1396,7 +1396,7 @@ class MaglevEngineModule : Module() {
             activity.startActivityForResult(intent, REQ_PICK_FOLDER)
         } catch (e: Exception) {
             pendingPick = null
-            promise.resolve(Json.failure("INTERNAL", e.message ?: "No folder picker available"))
+            promise.resolve(Json.failure("INTERNAL", e.message ?: "انتخاب‌گر پوشه‌ای در دسترس نیست"))
         }
     }
 

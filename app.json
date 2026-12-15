@@ -5,7 +5,7 @@
     },
     "name": "Edris Downloader",
     "slug": "edris-downloader",
-    "version": "1.5.2",
+    "version": "1.5.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "edrisdownloader",
@@ -112,7 +112,7 @@
           ]
         }
       ],
-      "versionCode": 10502
+      "versionCode": 10503
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -197,6 +197,24 @@
                 "fontDefinitions": [
                   {
                     "path": "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "Vazirmatn",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/Vazirmatn-Regular.ttf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "VazirmatnBold",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/Vazirmatn-Bold.ttf",
                     "weight": 400
                   }
                 ]

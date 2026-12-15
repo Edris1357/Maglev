@@ -217,7 +217,7 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', onC
                 <RadioCard
                   key={v.id}
                   title={qualityLabel(v, probe.variants)}
-                  description={v.audio === 'none' ? 'No sound' : `${(v.bandwidth / 1_000_000).toFixed(1)} Mbps`}
+                  description={v.audio === 'none' ? 'بدون صدا' : `${(v.bandwidth / 1_000_000).toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} مگابیت بر ثانیه`}
                   icon="file"
                   selected={v.id === variantId}
                   onPress={() => {
@@ -260,7 +260,7 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', onC
               minLines={1}
               size="lg"
               editable={!adding}
-              accessibilityLabel="File name"
+              accessibilityLabel="نام فایل"
             />
             <SaveToChoice value={sub} onChange={setSub} root={root} previewFolder={previewFolder} disabled={adding} />
           </>
@@ -272,7 +272,7 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', onC
 
         <View style={styles.actions}>
           <Button
-            label="Copy link"
+            label="رونوشت پیوند"
             icon={copiedNow ? 'check' : 'copy'}
             variant="ghost"
             onPress={() => {
@@ -281,10 +281,10 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', onC
             disabled={adding}
           />
           {phase === 'error' ? (
-            canRetry ? <Button label="Try again" onPress={() => setTries((n) => n + 1)} /> : <Button label="Close" onPress={onClose} />
+            canRetry ? <Button label="دوباره امتحان کن" onPress={() => setTries((n) => n + 1)} /> : <Button label="بستن" onPress={onClose} />
           ) : (
             <View style={styles.startCell}>
-              <MorphButton label="Start" morphed={adding} disabled={phase !== 'ready' || !variant || doesntFit || folderMissing} onPress={() => void start()} />
+              <MorphButton label="آغاز" morphed={adding} disabled={phase !== 'ready' || !variant || doesntFit || folderMissing} onPress={() => void start()} />
             </View>
           )}
         </View>

@@ -94,7 +94,7 @@ impl MaglevEngine {
         if missing {
             Some(ErrorInfo {
                 code: ErrorCode::FilesMissing,
-                message: "Some downloaded files are missing. Recheck to download them again."
+                message: "بعضی فایل‌های دانلودشده نیستند. بررسی دوباره کنید تا دوباره دانلود شوند."
                     .to_string(),
             })
         } else {

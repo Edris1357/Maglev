@@ -28,7 +28,7 @@ function categoryFromIds(ids: unknown): Category | undefined {
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
   const hits = json?.hits;
-  if (!Array.isArray(hits)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(hits)) throw new ProviderError('parse', 'پاسخ غیرمنتظره');
   const out: SearchResult[] = [];
   for (const h of hits) {
     const name = typeof h?.title === 'string' ? h.title : undefined;

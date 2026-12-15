@@ -2,6 +2,7 @@
  * Downloads without a tap, Back-button hijacking, HTTPS-first and the found-files hint: pure logic.
  * Mirrored in Kotlin (BrowserHardening.kt). No React, no native imports.
  */
+import { faDigits } from '../faDigits.ts';
 import { TAP_MS } from './popups.ts';
 
 // ---- downloads ----
@@ -18,8 +19,8 @@ export function downloadTapped(tapAgeMs: number | null, usesSoFar: number, userL
 const DOWNLOAD_VOUCH_MS = 30_000;
 
 /** Shown when a download is held. A download is never held silently, and the view still lists it in Files. */
-export const DOWNLOAD_HELD_NOTICE = 'A download was held. Open Files to save it.';
-export const DOWNLOAD_HELD_ACTION = 'Open';
+export const DOWNLOAD_HELD_NOTICE = 'یک دانلود نگه داشته شد. برای ذخیره‌اش «فایل‌ها» را باز کنید.';
+export const DOWNLOAD_HELD_ACTION = 'باز کردن';
 
 /** The save sheet opens only for a download the user asked for. An event with no `tapped` (an old build) counts as asked for. */
 export const opensSaveSheet = (tapped: boolean | undefined): boolean => tapped !== false;
@@ -140,4 +141,4 @@ export type FoundHintState = 'idle' | 'shown' | 'done';
 /** The hint is due once per page: files found, the tray not opened, not shown yet. */
 export const foundHintDue = (count: number, state: FoundHintState, trayOpen: boolean): boolean => count > 0 && state === 'idle' && !trayOpen;
 
-export const foundHintText = (count: number): string => `Maglev found ${count} ${count === 1 ? 'file' : 'files'} on this page`;
+export const foundHintText = (count: number): string => `برنامه ${faDigits(count)} فایل در این صفحه پیدا کرد`;

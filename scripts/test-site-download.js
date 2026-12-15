@@ -89,7 +89,7 @@ check('dialog: 4 files, only the pick is marked "Picked for your phone"', dAnd.f
 check('dialog: rows carry plain name, technical name and size', dAnd.files.every((f) => f.name && f.tech && /MB$/.test(f.size) && /^https:\/\//.test(f.url)));
 check('dialog: no QR on a phone', dAnd.qr === null && dAnd.desktop === false);
 check('dialog: older versions exclude the latest, 4 of them, 4 files each', dAnd.older.length === 4 && dAnd.older[0].version === '0.24' && dAnd.older.every((o) => o.files.length === 4));
-check('dialog: All releases link and next-step line', dAnd.allReleasesUrl === 'https://github.com/Kaos599/Maglev/releases' && /Step 2 below/.test(dAnd.next));
+check('dialog: All releases link and next-step line', dAnd.allReleasesUrl === 'https://github.com/Edris1357/Maglev/releases' && /Step 2 below/.test(dAnd.next));
 const dDesk = dl.buildDialog(latest, { userAgent: MAC, platform: 'MacIntel' }, all);
 check('dialog desktop: heading says get it on your phone', dDesk.heading === 'Get Maglev on your phone');
 check('dialog desktop: no "started", "Download again" or "tap the file" lines', dDesk.retryUrl === '' && dDesk.next === '' && dDesk.summary === '');
@@ -113,17 +113,17 @@ check('index.html: no link to releases/latest outside the FAQ prose', latestLink
 const dlButtons = anchors.filter((a) => /data-dl=/.test(a));
 check('index.html: at least 4 smart Download buttons', dlButtons.length >= 4);
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8')).expo.version;
-const baked = `https://github.com/Kaos599/Maglev/releases/download/v${version}/Maglev-v${version}-universal.apk`;
+const baked = `https://github.com/Edris1357/Maglev/releases/download/v${version}/Maglev-v${version}-universal.apk`;
 check('index.html: every smart button bakes the universal APK of the app.json version', dlButtons.length > 0 && dlButtons.every((a) => a.includes(`href="${baked}"`)));
 check('index.html: no button text says arm64 any more', !dlButtons.some((a) => /arm64/.test(a)));
-check('index.html: "All releases on GitHub" link exists', /<a[^>]*href="https:\/\/github\.com\/Kaos599\/Maglev\/releases"[^>]*>[^<]*All releases on GitHub/.test(html));
+check('index.html: "All releases on GitHub" link exists', /<a[^>]*href="https:\/\/github\.com\/Edris1357\/Maglev\/releases"[^>]*>[^<]*All releases on GitHub/.test(html));
 check('index.html: static fallback lists the baked version\'s four APKs', ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'universal'].every((k) => html.includes(`/download/v${version}/Maglev-v${version}-${k}.apk"`)));
 check('index.html: main button label is "Download latest"', /data-dl="main"[^>]*>[\s\S]*?<span data-dl-label>Download latest<\/span>/.test(html));
 check('index.html: includes download.js with defer', /<script src="\/maglev\/assets\/download\.js" defer><\/script>/.test(html));
 check('QR svg is committed and download.js uses it', fs.existsSync(path.join(ROOT, 'site/assets/qr-maglev.svg')) && fs.readFileSync(path.join(ROOT, 'site/assets/download.js'), 'utf8').includes('qr-maglev.svg'));
 check('index.html: no Other-files block left in the install section', !html.includes('id="other-files"') && !html.includes('data-dl-versions'));
 check('index.html: files and All releases still reachable without JS (noscript)', /<noscript>[\s\S]*All releases on GitHub[\s\S]*<\/noscript>/.test(html));
-check('index.html: JSON-LD downloadUrl unchanged', html.includes('"downloadUrl":"https://github.com/Kaos599/Maglev/releases/latest"') || html.includes('"downloadUrl": "https://github.com/Kaos599/Maglev/releases/latest"'));
+check('index.html: JSON-LD downloadUrl unchanged', html.includes('"downloadUrl":"https://github.com/Edris1357/Maglev/releases/latest"') || html.includes('"downloadUrl": "https://github.com/Edris1357/Maglev/releases/latest"'));
 
 if (failed) { console.log(`\n${failed} check(s) failed`); process.exit(1); }
 console.log('\nall checks passed');

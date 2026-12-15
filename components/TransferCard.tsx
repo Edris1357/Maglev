@@ -25,7 +25,7 @@ import { DEFAULT_NAME_LINES, type NameLines } from "../utils/prefs/transfers";
 import { useSettings } from "../context/SettingsContext";
 import { friendlySavePath, rootFolderLeaf } from "../utils/sortDestination";
 
-const PAUSE_ACTION: TorrentCardAction = { icon: "pause", label: "Pause", kind: "pause" };
+const PAUSE_ACTION: TorrentCardAction = { icon: "pause", label: "توقف موقت", kind: "pause" };
 
 /**
  * Name (two lines by default), one bar, one status line. At the default font size the height never changes
@@ -167,10 +167,10 @@ function TransferCardImpl({
   const canAct = !!action && !selectionMode && !buttonBusy;
   const playRight = spacing.sm + (action ? touch.min : 0);
   const a11yActions = [
-    { name: "activate", label: selectionMode ? (selected ? "Deselect" : "Select") : "Open" },
+    { name: "activate", label: selectionMode ? (selected ? "لغو انتخاب" : "انتخاب") : "باز کردن" },
     ...(canAct && action ? [{ name: action.kind, label: action.label }] : []),
     // Remove from the list (files kept, Undo) is always offered to screen readers, whatever the swipe setting says.
-    ...(onRemove && !selectionMode && !actionBusy && !moving ? [{ name: "remove", label: "Remove" }] : []),
+    ...(onRemove && !selectionMode && !actionBusy && !moving ? [{ name: "remove", label: "حذف" }] : []),
   ];
   const swipe = swipePlan({ action, busy: actionBusy, moving, selectionMode, enabled: swipeEnabled });
   const onSwipeRight = useCallback((kind: "pause" | "resume") => (kind === "pause" ? onPause(t.id) : onResume(t.id)), [onPause, onResume, t.id]);
@@ -223,7 +223,7 @@ function TransferCardImpl({
           }
         }}
         accessibilityState={{ selected: selectionMode ? selected : undefined }}
-        style={[styles.press, showPlay && { paddingRight: touch.min + playRight }]}
+        style={[styles.press, showPlay && { paddingEnd: touch.min + playRight }]}
       >
         {selectionMode ? (
           <View style={styles.rail}>
@@ -257,7 +257,7 @@ function TransferCardImpl({
         </View>
       ) : null}
       {showPlay ? (
-        <View style={[styles.actionAnchor, { right: playRight }]}>
+        <View style={[styles.actionAnchor, { end: playRight }]}>
           <IconButton icon="file-video" disabled={actionBusy} accessibilityLabel={playCopy.a11y(t.name)} onPress={() => onPlay?.(t.id)} />
         </View>
       ) : null}
@@ -381,22 +381,22 @@ const makeStyles = (c: ThemeColors) =>
       flexGrow: 1,
       flexDirection: "row",
       gap: spacing.md,
-      paddingLeft: spacing.lg,
-      paddingRight: touch.min + spacing.sm,
+      paddingStart: spacing.lg,
+      paddingEnd: touch.min + spacing.sm,
       paddingVertical: spacing.md,
     },
     rail: { width: 24, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
     body: { flex: 1, gap: spacing.sm, justifyContent: "space-between" },
     actionAnchor: {
       position: "absolute",
-      right: spacing.sm,
+      end: spacing.sm,
       top: "50%",
       marginTop: -22,
       width: touch.min,
       height: touch.min,
     },
     // Over the top of the action column (44 wide, right spacing.sm), above the button's own area.
-    subtitleAnchor: { position: "absolute", right: spacing.sm + 8, top: 4, width: 28, height: 28 },
+    subtitleAnchor: { position: "absolute", end: spacing.sm + 8, top: 4, width: 28, height: 28 },
     cardSelected: {
       borderColor: c.accent,
       backgroundColor: alpha(c.accent, 0.08),

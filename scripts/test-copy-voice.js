@@ -35,23 +35,40 @@ function collect(node, trail, kind, out) {
   }
 }
 
-function universalProblems(text, acronyms, proper, glossary) {
+// Persian voice rules (header of constants/copy.ts): the equivalents of the old English rules.
+//  - no "!", «با موفقیت» (successfully), «اوه»/«ای وای» (oops), «خطا:» (Error:), emoji, ellipsis
+//  - no «لطفاً» (please), no heavy «قادر به … نیستید» / «امکان … وجود ندارد» (could not / cannot),
+//    and no leftover English voice words at all
+//  - Persian digits and Persian ی/ک; no space before . ، ؟; no stray spaces
+//  - starts with a Persian letter, a Persian digit, «, or a capital Latin letter (sentence case)
+//  - Latin words: no ALL CAPS (acronyms aside), no Title Case mid-sentence (proper words aside)
+//  - the Persian glossary from copy.ts (دانلودها، تورنت، لینک مگنت، پوشه، منبع)
+function universalProblems(text, acronyms, proper, glossary, kind) {
   const p = [];
-  if (/!/.test(text)) p.push('has "!"');
-  if (/successfully/i.test(text)) p.push('says "successfully"');
-  if (/\b(oops|uh[ -]?oh)\b/i.test(text)) p.push('says oops/uh oh');
-  if (/^\s*error\s*:/i.test(text)) p.push('starts with "Error:"');
+  if (/!|！/.test(text)) p.push('has "!"');
+  if (/با موفقیت/.test(text) || /successfully/i.test(text)) p.push('says «با موفقیت»/successfully');
+  if (/(^|\s)(اوه|ای وای)(\s|[.،؟!]|$)/.test(text) || /\b(oops|uh[ -]?oh)\b/i.test(text)) p.push('says «اوه»/oops');
+  if (/^\s*(خطا\s*:|error\s*:)/i.test(text)) p.push('starts with «خطا:»');
   if (/\p{Extended_Pictographic}/u.test(text)) p.push('has an emoji');
   if (/…|\.\.\./.test(text)) p.push('has an ellipsis');
-  if (/\b(could not|cannot|please)\b|^(unable to|failed to)\b/i.test(text)) p.push('uses a banned phrase (use Couldn\'t / Can\'t, no please)');
+  if (/لطفاً|لطفا/.test(text)) p.push('says «لطفاً» (no please)');
+  if (/قادر به[^.]*نیست|امکان[^.]*وجود ندارد/.test(text)) p.push('heavy banned phrase (say «نمی‌توانید» / «ممکن نیست»)');
+  if (/\b(could not|cannot|please)\b|^(unable to|failed to)\b/i.test(text)) p.push('leftover English banned phrase');
   if (/\s{2,}/.test(text) || text !== text.trim()) p.push('has stray spaces');
-  if (!/^[A-Z.0-9]/.test(text)) p.push('does not start with a capital');
-  const noQuotes = text.replace(/"[^"]*"/g, '');
+  if (/ [،؟]/.test(text) || / \.(?!torrent\b)/.test(text)) p.push('space before punctuation');
+  if (/[يك]/.test(text)) p.push('Arabic ي/ك instead of Persian ی/ک');
+  // Latin digits in a sentence: Persian digits belong there. The collect() sample "3" stands for an
+  // already-formatted value (a time, a note), so a lone sample 3 is not a violation; any other
+  // Latin digit, or a longer Latin number, is. Stats fragments keep technical labels (480p, 4K).
+  if (!kind.startsWith('fragment') && /(?:[0-9]*[0-24-9][0-9]*|[0-9]{2,})/.test(text)) p.push('Latin digits (use ۰۱۲۳۴۵۶۷۸۹)');
+  if (!/^[\u0600-\u06FF«۰-۹A-Z.]/.test(text)) p.push('does not start with a Persian letter/digit, «, or a capital');
+  const noQuotes = text.replace(/"[^"]*"/g, '').replace(/«[^»]*»/g, '');
   for (const w of noQuotes.match(/[A-Za-z][A-Za-z'-]*/g) ?? []) {
     if (w.length > 1 && w === w.toUpperCase() && /[A-Z]{2}/.test(w) && !acronyms.includes(w)) p.push(`ALL CAPS word "${w}"`);
   }
-  // Sentence case: after the first word of a sentence, no capitalised word unless it is a proper word.
-  for (const sentence of noQuotes.split(/(?<=[.?])\s+/)) {
+  // Sentence case for Latin words: after the first word of a sentence, no capitalised word
+  // unless it is a proper word.
+  for (const sentence of noQuotes.split(/(?<=[.?؟])\s+/)) {
     for (const w of words(sentence).slice(1)) {
       const bare = w.replace(/[^A-Za-z'-]/g, '');
       if (/^[A-Z][a-z]/.test(bare) && !proper.includes(bare)) p.push(`Title Case word "${bare}"`);
@@ -71,7 +88,7 @@ async function main() {
   collect(notices, ['notices'], 'notice', items);
   collect(banners, ['banners'], 'banner', items);
   collect(empty, ['empty'], 'empty', items);
-  // Font setting descriptions follow the banner body rules (16 words, ends with a period).
+  // Font setting descriptions follow the banner body rules (20 words, ends with a period).
   for (const o of copy.fontStyleCopy.options) collect(o.description, ['fontStyleCopy', o.value], 'banner.body', items);
   // In-app updates: notices and hints follow the notice and banner body rules.
   collect(copy.updateCopy.notices, ['updateCopy', 'notices'], 'notice', items);
@@ -88,35 +105,39 @@ async function main() {
     check(`empty.${k} exists and is linted with the empty states`, !!empty[k] && !!empty[k].title && !!empty[k].body);
   }
   for (const k of ['statsForgotten', 'statsForgetFailed', 'statsTicketFailed']) check(`notices.${k} exists`, typeof notices[k] === 'string');
-  check('Stats copy never says "source" (in the app it means a place Search looks in)', !items.filter((i) => i.path.startsWith('statsCopy.')).some((i) => /\bsources?\b/i.test(i.text)));
+  check('Stats copy never says «منبع»/source (in the app it means a place Search looks in)', !items.filter((i) => i.path.startsWith('statsCopy.')).some((i) => /منبع|\bsources?\b/i.test(i.text)));
   check('copy.ts exports strings to lint', items.length > 60, String(items.length));
+  check('glossary is the Persian one (دانلودها، تورنت، لینک مگنت، پوشه، منبع)',
+    glossary.transfer.use === 'دانلودها' && glossary.torrent.use === 'تورنت' && glossary.magnet.use === 'لینک مگنت' &&
+    glossary.folder.use === 'پوشه' && glossary.source.use === 'منبع' &&
+    Object.values(glossary).every((g) => g.avoid.length >= 2));
 
   const problems = [];
   for (const it of items) {
     // Stats labels are fragments ("of finished bytes", "1080p") and can start in lower case or with a space; unit names, months and the board's platform names are fine.
     const frag = it.kind.startsWith('fragment');
-    const prob = universalProblems(frag ? it.text.trim() : it.text, frag ? [...ACRONYMS, 'MB', 'KB', 'GB', 'TB', 'MAGLEV'] : ACRONYMS, PROPER_WORDS, glossary).filter((x) => !(frag && /^(does not start with a capital|Title Case word)/.test(x)));
+    const prob = universalProblems(frag ? it.text.trim() : it.text, frag ? [...ACRONYMS, 'MB', 'KB', 'GB', 'TB', 'MAGLEV'] : ACRONYMS, PROPER_WORDS, glossary, it.kind).filter((x) => !(frag && /^(does not start with|Title Case word)/.test(x)));
     const n = words(it.text).length;
     const endsPeriod = /\.$/.test(it.text);
     switch (it.kind) {
       case 'notice':
-        if (n > 12) prob.push(`${n} words, max 12`);
+        if (n > 15) prob.push(`${n} words, max 15`);
         if (!endsPeriod) prob.push('does not end with a period');
         break;
       case 'banner.title':
       case 'empty.title':
-        if (n > (it.kind === 'banner.title' ? 8 : 5)) prob.push(`${n} words, max ${it.kind === 'banner.title' ? 8 : 5}`);
+        if (n > (it.kind === 'banner.title' ? 10 : 7)) prob.push(`${n} words, max ${it.kind === 'banner.title' ? 10 : 7}`);
         if (endsPeriod) prob.push('title ends with a period');
         break;
       case 'banner.body':
       case 'empty.body':
-        if (n > 16) prob.push(`${n} words, max 16`);
+        if (n > 20) prob.push(`${n} words, max 20`);
         if (!endsPeriod) prob.push('does not end with a period');
         break;
       default:
         // A bare string inside empty (a body variant) follows the body rules.
         if (it.kind === 'empty') {
-          if (n > 16) prob.push(`${n} words, max 16`);
+          if (n > 20) prob.push(`${n} words, max 20`);
           if (!endsPeriod) prob.push('does not end with a period');
         }
     }

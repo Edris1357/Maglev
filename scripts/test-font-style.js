@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Font style setting (Settings > Interface > Font): Clean (default), Retro, Mono.
+// Font style setting (Settings > Interface > Font): Clean (default), Retro, Mono. Persian text is
+// Vazirmatn (heading/body) in every style; the brand wordmark is InterBold; mono slots stay Latin.
 // Checks the persisted pref, that every style maps every semantic font slot to a font loaded in
-// app/_layout.tsx, that the MAGLEV wordmark is always Silkscreen, that switching is live through the
+// app/_layout.tsx, that the wordmark is always InterBold, that switching is live through the
 // shared `type` tokens, mono slot widths, and the copy.
 // Needs Node 22.18+ (runs the TypeScript source directly via type stripping).
 
@@ -78,22 +79,22 @@ async function main() {
     check(`${style}: the wordmark is InterBold`, map.brand === 'InterBold');
   }
   const F = FS.fontFamilies;
-  check('clean: headings are Inter Bold', F.clean.heading === 'InterBold');
+  check('clean: headings are Vazirmatn Bold', F.clean.heading === 'VazirmatnBold');
   check('clean: names and numbers are Inter Medium, not Space Mono', F.clean.mono === 'InterMedium' && F.clean.monoBold === 'InterSemiBold');
   check('clean: no Silkscreen in the clean style', !FS.FONT_SLOTS.some((s) => F.clean[s] === 'Silkscreen'));
-  check('retro: today\'s look', F.retro.heading === 'Silkscreen' && F.retro.mono === 'SpaceMono' && F.retro.monoBold === 'SpaceMonoBold' && F.retro.body === 'Inter' && F.retro.bodyStrong === 'InterSemiBold');
-  check('mono: Space Mono Bold headings, Space Mono numbers', F.mono.heading === 'SpaceMonoBold' && F.mono.mono === 'SpaceMono' && F.mono.monoBold === 'SpaceMonoBold');
-  check('body copy is Inter in every style', FS.FONT_STYLES.every((s) => F[s].body === 'Inter' && F[s].bodyStrong === 'InterSemiBold'));
+  check('retro: Vazirmatn text, Space Mono numbers (Latin mono kept)', F.retro.heading === 'VazirmatnBold' && F.retro.mono === 'SpaceMono' && F.retro.monoBold === 'SpaceMonoBold' && F.retro.body === 'Vazirmatn' && F.retro.bodyStrong === 'VazirmatnBold');
+  check('mono: Vazirmatn Bold headings, Space Mono numbers', F.mono.heading === 'VazirmatnBold' && F.mono.mono === 'SpaceMono' && F.mono.monoBold === 'SpaceMonoBold');
+  check('body copy is Vazirmatn in every style, brand stays InterBold, mono stays Latin', FS.FONT_STYLES.every((s) => F[s].body === 'Vazirmatn' && F[s].bodyStrong === 'VazirmatnBold' && F[s].heading === 'VazirmatnBold' && F[s].brand === 'InterBold' && ['InterMedium', 'SpaceMono'].includes(F[s].mono)));
 
   // ---- live switching through the shared tokens
   check('theme starts on clean', T.getActiveFontStyle() === 'clean' && T.type.mono.fontFamily === 'InterMedium');
   T.setActiveFontStyle('retro');
-  check('retro switches type.mono', T.type.mono.fontFamily === 'SpaceMono' && T.type.heading.fontFamily === 'Silkscreen' && T.fontFamily.monoBold === 'SpaceMonoBold');
+  check('retro switches type.mono', T.type.mono.fontFamily === 'SpaceMono' && T.type.heading.fontFamily === 'VazirmatnBold' && T.fontFamily.monoBold === 'SpaceMonoBold');
   check('type.mono keeps tabular-nums', T.type.mono.fontVariant[0] === 'tabular-nums' && T.type.monoBold.fontVariant[0] === 'tabular-nums');
   T.setActiveFontStyle('mono');
-  check('mono switches type.heading', T.type.heading.fontFamily === 'SpaceMonoBold' && T.type.brand.fontFamily === 'InterBold');
+  check('mono switches type.mono, heading stays Vazirmatn Bold', T.type.mono.fontFamily === 'SpaceMono' && T.type.heading.fontFamily === 'VazirmatnBold' && T.type.brand.fontFamily === 'InterBold');
   T.setActiveFontStyle('nonsense');
-  check('a bad style value leaves clean', T.getActiveFontStyle() === 'clean' && T.type.heading.fontFamily === 'InterBold');
+  check('a bad style value leaves clean', T.getActiveFontStyle() === 'clean' && T.type.heading.fontFamily === 'VazirmatnBold');
   check('the wordmark token is InterBold in every style', FS.FONT_STYLES.every((s) => { T.setActiveFontStyle(s); return T.type.brand.fontFamily === 'InterBold'; }));
   T.setActiveFontStyle('clean');
 
@@ -133,8 +134,8 @@ async function main() {
 
   // ---- copy (same voice rules as scripts/test-copy-voice.js, which also lints these strings)
   const c = copy.fontStyleCopy;
-  check('copy: section label is Font', c.label === 'Font');
-  check('copy: options are Clean, Retro, Mono', JSON.stringify(c.options.map((o) => o.title)) === JSON.stringify(['Clean', 'Retro', 'Mono']));
+  check('copy: section label is فونت', c.label === 'فونت');
+  check('copy: options are ساده، قدیمی، تک‌عرض', JSON.stringify(c.options.map((o) => o.title)) === JSON.stringify(['ساده', 'قدیمی', 'تک‌عرض']));
   check('copy: one option per style', c.options.map((o) => o.value).join() === FS.FONT_STYLES.join());
   const bad = [];
   for (const o of c.options) {
@@ -144,7 +145,7 @@ async function main() {
     if (/[!…]|\.\.\./.test(o.description)) bad.push(`${o.value}: ! or ellipsis`);
   }
   check('copy: descriptions are short sentences', bad.length === 0, bad.join('; '));
-  check('copy: preview sample is a filename and a size', /^Big Buck Bunny 1080p/.test(c.sampleName) && /\d+(\.\d)? MB$/.test(c.sampleSize));
+  check('copy: preview sample is a filename and a Persian-digit size', /^Big Buck Bunny 1080p/.test(c.sampleName) && /^[۰-۹]+ مگابایت$/.test(c.sampleSize));
 
   // ---- AGENTS.md
   const agents = read('AGENTS.md');

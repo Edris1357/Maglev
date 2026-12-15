@@ -16,7 +16,7 @@ export interface WhyHeldProps {
   onNavigate?: () => void;
 }
 
-/** "Why it's paused": every rule that holds this item, each with the setting that changes it. */
+/** "چرا متوقف شده است": every rule that holds this item, each with the setting that changes it. */
 export function WhyHeld({ item, blocks, queueLimit, onNavigate }: WhyHeldProps) {
   const router = useRouter();
   const { colors } = useTheme();
@@ -27,7 +27,7 @@ export function WhyHeld({ item, blocks, queueLimit, onNavigate }: WhyHeldProps) 
   return (
     <View style={styles.wrap} testID="why-held">
       <Text style={styles.heading} accessibilityRole="header">
-        Why it's paused
+        چرا متوقف شده است
       </Text>
       {reasons.map((r) => (
         <View key={r.key} style={styles.item}>

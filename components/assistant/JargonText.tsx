@@ -45,7 +45,7 @@ export const JargonText = memo(function JargonText({ text, spans, style, onTerm 
     }
     return out;
   }, [segments]);
-  const actions = useMemo(() => terms.map((t) => ({ name: t.key as string, label: `${t.label}, what is this?` })), [terms]);
+  const actions = useMemo(() => terms.map((t) => ({ name: t.key as string, label: `${t.label}، این چیست؟` })), [terms]);
   const onAction = (e: AccessibilityActionEvent) => {
     const hit = terms.find((t) => t.key === e.nativeEvent.actionName);
     if (hit) onTerm(hit.key);
@@ -65,7 +65,7 @@ export const JargonText = memo(function JargonText({ text, spans, style, onTerm 
             style={s.bold ? [term, bold] : term}
             onPress={() => onTerm(s.key as TokenKey)}
             accessibilityRole="button"
-            accessibilityLabel={`${s.text}, what is this?`}
+            accessibilityLabel={`${s.text}، این چیست؟`}
           >
             {s.text}
           </Text>
