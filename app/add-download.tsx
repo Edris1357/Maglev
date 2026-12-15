@@ -37,9 +37,11 @@ import { joinTrayIfShowing } from '../components/search/AddedTray';
 import {
   applySoundQuality, baseNameProblem, buildVideoSiteInfo, defaultSoundQuality, defaultVideoOption, engineHeaders, errorEndsHere, errorOffersBrowser,
   isNoVideoError, videoSiteErrorAction, isPostLink, isVideoLink, offersReaderUpdate, partsOption, suggestedBaseName, videoSiteErrorMessage,
+  VIDEO_READ_OVERALL_MS,
   type SoundQuality, type VideoSiteErrorDetails, type VideoSiteInfo,
 } from '../utils/videoSites';
 import { startVideoSiteStream } from '../utils/videoSiteStream';
+import { VideoReadProgress } from '../components/add/VideoReadProgress';
 import { useBrowserPrefs } from '../utils/prefs/browser';
 import { audioFormatOf, statsOption, videoFormat } from '../utils/stats/tag';
 import { useDebugControls } from '../utils/debug/debugControls';
@@ -90,6 +92,9 @@ export default function AddDownloadScreen() {
   // The read is a guess on a link that isn't on the video-site list (the check called it a page): it says so while it
   // works and gives up after PAGE_READ_MS.
   const [pageRead, setPageRead] = useState(false);
+  // The reader update (Update now) is running instead of a read: the reading screen says so, and its Cancel
+  // stops the update's download, not a read.
+  const [updating, setUpdating] = useState(false);
   // The video-site read's error code, for the second action of its error screen (بازکردن در مرورگر دانلودر ادریس).
   const [siteCode, setSiteCode] = useState<string | null>(null);
   // The site (and where an account would have come from) the read's error names, for the sign-in block.
@@ -147,10 +152,13 @@ export default function AddDownloadScreen() {
 
   const close = useCallback(() => {
     leftRef.current = true;
+    token.current++;
     cancelRead();
+    // Only this screen's own Update now is stopped; a background daily update is left alone.
+    if (updating) void maglevEngine.videoSitesCancelUpdate();
     if (router.canGoBack()) router.back();
     else router.dismissTo('/');
-  }, [router, cancelRead]);
+  }, [router, cancelRead, updating]);
 
   // Back to a blank slate for a new link, so nothing from the last one (an error, a quality list, a picked name) shows through.
   const resetState = useCallback(() => {
@@ -171,6 +179,7 @@ export default function AddDownloadScreen() {
     setNoVideo(false);
     setReaderOld(false);
     setPageRead(false);
+    setUpdating(false);
     setAddError(null);
     setAddStopped(false);
     setStreamItem(null);
@@ -187,25 +196,40 @@ export default function AddDownloadScreen() {
     const readId = `add-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
     readIdRef.current = readId;
     // A guess on an unlisted page gets a short time: past it this screen stops waiting and the page's own ending shows.
+    // A known video link gets the read's overall cap plus a grace: the native read ends by the cap itself
+    // (READ_TIMEOUT), so this timer only fires when the native side never answers at all — and then this screen
+    // stops waiting, kills its hold on the read and shows the timeout error with a retry instead of spinning.
     // The cancel only lets go of this screen's hold on the read. When another caller (a background job) is reading
     // the same link the read joins that one and keeps running for it, so the wait must end here, not on the answer.
     let timedOut = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const deadline = quiet
-      ? new Promise<null>((resolve) => {
-          timer = setTimeout(() => {
-            timedOut = true;
-            if (readIdRef.current === readId) void maglevEngine.videoSitesCancel(readId);
-            resolve(null);
-          }, PAGE_READ_MS);
-        })
-      : null;
+    const deadline = new Promise<null>((resolve) => {
+      timer = setTimeout(
+        () => {
+          timedOut = true;
+          if (readIdRef.current === readId) void maglevEngine.videoSitesCancel(readId);
+          resolve(null);
+        },
+        quiet ? PAGE_READ_MS : VIDEO_READ_OVERALL_MS + 15_000,
+      );
+    });
     const answer = maglevEngine.videoSitesResolve(input, readId, fresh, signIn);
-    const res = deadline ? await Promise.race([answer, deadline]) : await answer;
+    const res = await Promise.race([answer, deadline]);
     if (timer) clearTimeout(timer);
     if (readIdRef.current === readId) readIdRef.current = null;
     if (mine !== token.current) return true;
-    if (!res || (quiet && timedOut)) return false;
+    if (!res || (quiet && timedOut)) {
+      if (quiet) return false;
+      // The native read never answered: a timeout the person can retry, never an endless spinner.
+      setSiteCode('READ_TIMEOUT');
+      setSiteDetails(null);
+      setNoVideo(false);
+      setNotAFile(false);
+      setReaderOld(false);
+      setErrorView({ body: videoSiteErrorMessage('READ_TIMEOUT', null, isPostLink(input)), primary: 'retry' });
+      setPhase('error');
+      return true;
+    }
     if (res.ok) {
       let raw: { formats?: unknown } | null = null;
       let info: VideoSiteInfo | null = null;
@@ -356,10 +380,20 @@ export default function AddDownloadScreen() {
   // link is read again with the new copy.
   const updateReaderAndRetry = useCallback(async () => {
     const mine = ++token.current;
+    setUpdating(true);
     setPhase('reading');
-    const res = await maglevEngine.videoSitesUpdate();
+    // Every native step of the update is bounded; this backstop only fires when the native side never answers,
+    // and then the update is cancelled and the failure is shown with a retry instead of spinning for ever.
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const backstop = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), 210_000);
+    });
+    const res = await Promise.race([maglevEngine.videoSitesUpdate(), backstop]);
+    if (timer) clearTimeout(timer);
     if (mine !== token.current) return;
-    if (res.ok && res.status !== 'failed') {
+    setUpdating(false);
+    if (!res) void maglevEngine.videoSitesCancelUpdate();
+    if (res && res.ok && res.status !== 'failed') {
       void submit(urlRef.current);
       return;
     }
@@ -643,13 +677,20 @@ export default function AddDownloadScreen() {
   if (phase === 'reading') {
     return (
       <Screen title="افزودن لینک" onBack={close}>
-        <View style={styles.centered}>
-          <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityLiveRegion="polite">{pageRead ? 'در حال جستجوی ویدیو در این صفحه…' : 'در حال خواندن ویدیو…'}</Text>
-          <View style={styles.loadingBar}>
-            <ProgressBar indeterminate decorative />
-          </View>
-          <Button label="لغو" variant="ghost" onPress={() => { token.current++; cancelRead(); setPhase('input'); }} />
-        </View>
+        <VideoReadProgress
+          kind={updating ? 'update' : pageRead ? 'page' : 'video'}
+          onCancel={() => {
+            token.current++;
+            // Cancel stops the work itself: the update's download, or the read's reader process.
+            if (updating) {
+              void maglevEngine.videoSitesCancelUpdate();
+              setUpdating(false);
+            } else {
+              cancelRead();
+            }
+            setPhase('input');
+          }}
+        />
       </Screen>
     );
   }

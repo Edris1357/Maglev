@@ -224,7 +224,7 @@ export interface VideoSitePhoto {
 export type VideoSiteErrorCode =
   | 'SITE_NOT_SUPPORTED' | 'SITE_NEEDS_LOGIN' | 'SITE_FAILED' | 'SITE_NO_VIDEO' | 'SITE_NO_FORMAT' | 'VIDEO_SITES_UNAVAILABLE'
   | 'VIDEO_SITES_OUTDATED' | 'SITE_STREAM_ONLY' | 'SITE_PROTECTED' | 'SITE_UNAVAILABLE' | 'SITE_UPCOMING' | 'STREAM_LIVE'
-  | 'PLAYLIST_EMPTY' | 'READ_TIMEOUT' | 'LAN_ADDRESS' | 'SITE_SNAPCHAT_DOWN' | 'SITE_SNAPCHAT_STORY'
+  | 'PLAYLIST_EMPTY' | 'READ_TIMEOUT' | 'NETWORK' | 'LAN_ADDRESS' | 'SITE_SNAPCHAT_DOWN' | 'SITE_SNAPCHAT_STORY'
   | 'SITE_SIGN_IN_REFUSED' | 'SITE_BLOCKED_WITH_SIGN_IN' | 'SITE_RATE_LIMITED' | 'SIGN_IN_PRIVATE'
   | 'SIGN_IN_BROWSER_UNSUPPORTED' | 'SIGN_IN_MISSING' | 'SIGN_IN_FILE_UNREADABLE' | 'SIGN_IN_UNAVAILABLE';
 
@@ -267,7 +267,8 @@ export const VIDEO_SITE_MESSAGES: Record<VideoSiteErrorCode, string> = {
   SITE_UPCOMING: "وقتی منتشر شد دوباره تلاش کنید.",
   STREAM_LIVE: 'وقتی پخش زنده تمام شد برنامه می‌تواند آن را ذخیره کند.',
   PLAYLIST_EMPTY: "خالی است، یا همهٔ ویدیوهایش خصوصی یا حذف‌شده‌اند.",
-  READ_TIMEOUT: "سایت به‌موقع جواب نداد. دوباره تلاش کنید.",
+  READ_TIMEOUT: "سایت به‌موقع جواب نداد. اتصال یا VPN را بررسی کنید و دوباره تلاش کنید.",
+  NETWORK: "به اینترنت وصل شوید، بعد دوباره تلاش کنید.",
   LAN_ADDRESS: "برنامه از نشانی‌های شبکهٔ خودتان ویدیو نمی‌خواند.",
   /** Snapchat's reader is broken until it updates itself: nothing to retry now, and the browser can't save it either. */
   SITE_SNAPCHAT_DOWN: snapchatCopy.down,
@@ -287,6 +288,35 @@ export const VIDEO_SITE_MESSAGES: Record<VideoSiteErrorCode, string> = {
 /** The read failed because video support still runs the copy that came with the app: offer Update now. */
 export function offersReaderUpdate(code: string | undefined): boolean {
   return code === 'VIDEO_SITES_OUTDATED';
+}
+
+/**
+ * The native read's caps (`VideoSites.ATTEMPT_TIMEOUT_MS` / `READ_OVERALL_MS`): one yt-dlp run, then the whole
+ * read with its fallback run. The reading screens show the stage by these windows and stop waiting just after
+ * the overall cap, so a read can never spin for ever with no word.
+ */
+export const VIDEO_READ_ATTEMPT_MS = 45_000;
+export const VIDEO_READ_OVERALL_MS = 135_000;
+
+export type VideoReadKind = 'video' | 'page' | 'playlist' | 'update';
+
+/** What the reading screen says at [elapsedMs]: the stage the read is in, in plain Persian. */
+export function videoReadStage(elapsedMs: number, kind: VideoReadKind = 'video'): string {
+  if (kind === 'page') return 'در حال جستجوی ویدیو در این صفحه…';
+  if (kind === 'update') {
+    if (elapsedMs < 10_000) return 'در حال به‌روزرسانی خوانندهٔ ویدیو…';
+    if (elapsedMs < VIDEO_READ_ATTEMPT_MS) return 'هنوز در حال به‌روزرسانی خوانندهٔ ویدیو است…';
+    return 'به‌روزرسانی طول کشید؛ اگر تمام نشود، خطا نشان داده می‌شود…';
+  }
+  if (kind === 'playlist') {
+    if (elapsedMs < 10_000) return 'در حال خواندن فهرست پخش…';
+    if (elapsedMs < VIDEO_READ_ATTEMPT_MS) return 'هنوز در حال خواندن فهرست پخش است؛ این سایت کند جواب می‌دهد…';
+    return 'خواندن فهرست پخش طول کشید؛ تلاش دوباره در حال انجام است…';
+  }
+  if (elapsedMs < 10_000) return 'در حال خواندن ویدیو…';
+  if (elapsedMs < VIDEO_READ_ATTEMPT_MS) return 'هنوز در حال خواندن است؛ این سایت کند جواب می‌دهد…';
+  if (elapsedMs < VIDEO_READ_ATTEMPT_MS * 2) return 'تلاش دوباره با روش دیگر… (۲ از ۳)';
+  return 'تلاش آخر… (۳ از ۳)';
 }
 
 /** What an error screen offers: open the page in Maglev's browser, read again, close, or update video support. */

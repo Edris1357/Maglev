@@ -36,6 +36,54 @@ class VideoSitesTest {
         assertEquals(VideoSites.FAILED, VideoSites.classify(null).code)
     }
 
+    @Test fun aStalledSocketIsATimeoutNotAPlainFailure() {
+        assertEquals(VideoSites.READ_TIMEOUT, VideoSites.classify("ERROR: [youtube] x: The read operation timed out").code)
+        assertEquals(VideoSites.READ_TIMEOUT, VideoSites.classify("ERROR: HTTPSConnectionPool: Read timed out.").code)
+    }
+
+    @Test fun anUnreachableSiteIsANetworkFailure() {
+        assertEquals(VideoSites.NETWORK, VideoSites.classify("ERROR: Unable to download webpage: <urlopen error [Errno -2] Name or service not known>").code)
+        assertEquals(VideoSites.NETWORK, VideoSites.classify("ERROR: [youtube] x: Connection reset by peer").code)
+        assertEquals(VideoSites.NETWORK, VideoSites.classify("ERROR: SSL: CERTIFICATE_VERIFY_FAILED").code)
+    }
+
+    @Test fun privateAndGeoBlockedVideosKeepTheirOwnAnswer() {
+        assertEquals(VideoSites.VIDEO_UNAVAILABLE, VideoSites.classify("ERROR: [youtube] x: Private video. Sign in if you've been granted access").code)
+        assertEquals(VideoSites.VIDEO_UNAVAILABLE, VideoSites.classify("ERROR: [youtube] x: This video is not available in your country").code)
+    }
+
+    @Test fun aSecondRunOnlyWhereItCanChangeTheAnswer() {
+        for (code in listOf(VideoSites.FAILED, VideoSites.READ_TIMEOUT, VideoSites.NETWORK, VideoSites.NO_VIDEO, VideoSites.STREAM_ONLY)) {
+            assertTrue(code, VideoSites.fallbackWorth(code))
+        }
+        for (code in listOf(
+            VideoSites.NEEDS_LOGIN, VideoSites.VIDEO_UNAVAILABLE, VideoSites.RATE_LIMITED, VideoSites.OUTDATED,
+            VideoSites.PROTECTED, VideoSites.LIVE, VideoSites.UPCOMING, VideoSites.NOT_SUPPORTED, VideoSites.CANCELLED,
+        )) {
+            assertFalse(code, VideoSites.fallbackWorth(code))
+        }
+    }
+
+    @Test fun aRunsBudgetIsCutToWhatIsLeftOfTheWholeRead() {
+        val start = 1_000_000L
+        // A fresh read gets the run's own cap.
+        assertEquals(45_000L, VideoSites.attemptBudgetMs(start, start, VideoSites.ATTEMPT_TIMEOUT_MS))
+        // A fallback run at 100 s gets only what is left of the 135 s overall cap.
+        assertEquals(35_000L, VideoSites.attemptBudgetMs(start + 100_000, start, VideoSites.ATTEMPT_TIMEOUT_MS))
+        // Past the overall cap there is no budget at all: the read answers READ_TIMEOUT instead of spinning.
+        assertTrue(VideoSites.attemptBudgetMs(start + VideoSites.READ_OVERALL_MS, start, VideoSites.ATTEMPT_TIMEOUT_MS) <= 0)
+        assertTrue(VideoSites.attemptBudgetMs(start + 10 * 60_000, start, VideoSites.ATTEMPT_TIMEOUT_MS) < 0)
+    }
+
+    @Test fun youTubeLinksAreKnownByTheirHost() {
+        assertTrue(VideoHosts.isYouTube("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertTrue(VideoHosts.isYouTube("https://youtu.be/dQw4w9WgXcQ"))
+        assertTrue(VideoHosts.isYouTube("https://music.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertFalse(VideoHosts.isYouTube("https://notyoutube.com/watch?v=x"))
+        assertFalse(VideoHosts.isYouTube("https://youtube.com.evil.test/watch?v=x"))
+        assertFalse(VideoHosts.isYouTube(null))
+    }
+
     @Test fun trimKeepsOnlyWhatTheAppNeeds() {
         val raw = JSONObject(
             """{"title":"T","thumbnail":null,"duration":5,"uploader":"x","description":"long text",

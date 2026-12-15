@@ -7,7 +7,7 @@ import { ThemeColors, lineHeightFor, radius, spacing, touch, type } from '../con
 import { haptic } from '../constants/haptics';
 import { PLAYLIST_COPY as C, linkBatchCopy as BC, signInCopy } from '../constants/copy';
 import { ArrivalSlide, useArrival } from '../components/ui/ArrivalSlide';
-import { Button, EmptyBlock, ListRow, MorphButton, ProgressBar, Screen, Sheet, TextField, Toggle, useMorphSettle } from '../components/ui';
+import { Button, EmptyBlock, ListRow, MorphButton, Screen, Sheet, TextField, Toggle, useMorphSettle } from '../components/ui';
 import { SignInErrorBlock } from '../components/videoSites/SignInBlock';
 import { isSignInCode } from '../utils/signIn';
 import { ChipGroup } from '../components/settings/SettingsParts';
@@ -19,6 +19,7 @@ import {
   rangeIndexes, retryableEntries, type PlaylistQuality, type VideoPlaylistEntry,
 } from '../utils/videoPlaylist';
 import { batchDone, listStoppedLine } from '../components/transfers/VideoWorkBanners';
+import { VideoReadProgress } from '../components/add/VideoReadProgress';
 
 /** The playlist's own page size: Kotlin reads 100 entries from `start`. */
 const PAGE = 100;
@@ -295,13 +296,7 @@ function PickerView({ url, onClose }: { url: string; onClose: () => void }) {
   if (phase === 'reading') {
     return (
       <Screen title={C.title} onBack={onClose}>
-        <View style={styles.centered}>
-          <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityLiveRegion="polite">{C.reading}</Text>
-          <View style={styles.loadingBar}>
-            <ProgressBar indeterminate decorative />
-          </View>
-          <Button label="لغو" variant="ghost" onPress={onClose} />
-        </View>
+        <VideoReadProgress kind="playlist" onCancel={onClose} />
       </Screen>
     );
   }

@@ -10,7 +10,7 @@ import { haptic } from '../constants/haptics';
 import { audioCopy, banners, empty, mobileDataLine, notices, photoCopy, videoReadErrorTitle } from '../constants/copy';
 import { hostOf } from '../utils/browserUrl';
 import { ArrivalSlide, useArrival } from '../components/ui/ArrivalSlide';
-import { Banner, Button, EmptyBlock, ExperimentalTag, ListRow, MorphButton, ProgressBar, RadioCard, Screen, SegmentedControl, Sheet, TextField, Toggle, useMorphSettle } from '../components/ui';
+import { Banner, Button, EmptyBlock, ExperimentalTag, ListRow, MorphButton, RadioCard, Screen, SegmentedControl, Sheet, TextField, Toggle, useMorphSettle } from '../components/ui';
 import { Checkbox } from '../components/detail/Checkbox';
 import { ChipGroup } from '../components/settings/SettingsParts';
 import { pickFolderForThisDownload } from '../utils/downloadFolder';
@@ -42,6 +42,7 @@ import {
   type VideoSiteOption, type VideoSitePhoto, type VideoSitePostVideo,
 } from '../utils/videoSites';
 import { startVideoSiteStream } from '../utils/videoSiteStream';
+import { VideoReadProgress } from '../components/add/VideoReadProgress';
 import { partsSegments } from '../utils/prefs/linkDownloads';
 
 /** `ask`: a link nothing vouched for waits for a tap. `reading`: a read is running. `open`: the choices. `error`: the read failed. */
@@ -638,13 +639,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   if (phase === 'reading') {
     return (
       <Screen title={C.title} onBack={close}>
-        <View style={styles.centered}>
-          <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityLiveRegion="polite">{raw ? C.readAgain : C.reading}</Text>
-          <View style={styles.loadingBar}>
-            <ProgressBar indeterminate decorative />
-          </View>
-          <Button label="لغو" variant="ghost" onPress={close} />
-        </View>
+        <VideoReadProgress kind="video" onCancel={close} />
       </Screen>
     );
   }

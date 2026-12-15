@@ -23,8 +23,14 @@ import java.security.MessageDigest
 object YtDlpRelease {
     private const val LATEST_SUMS = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS"
     private const val TAG_BASE = "https://github.com/yt-dlp/yt-dlp/releases/download/"
-    private const val CONNECT_MS = 15_000
-    private const val READ_MS = 30_000
+    private const val CONNECT_MS = 10_000
+    private const val READ_MS = 20_000
+
+    /**
+     * The whole download (about 3 MB) may take this long. The read timeout alone bounds one stall, not a
+     * trickle: a connection that sends a few bytes every 19 s would otherwise hold the update for ever.
+     */
+    const val DOWNLOAD_LIMIT_MS = 75_000L
     private const val MAX_SUMS_BYTES = 64 * 1024
     /** The file is about 3 MB. Anything far bigger is not it. */
     const val MAX_FILE_BYTES = 64L * 1024 * 1024
@@ -40,19 +46,19 @@ object YtDlpRelease {
         val first = open(LATEST_SUMS, follow = false)
         val location = try {
             val code = first.responseCode
-            if (code !in 300..399) throw ReleaseException("HTTP", "GitHub answered $code.")
-            first.getHeaderField("Location") ?: throw ReleaseException("HTTP", "GitHub didn't name the newest release.")
+            if (code !in 300..399) throw ReleaseException("HTTP", "GitHub پاسخ $code داد. دوباره تلاش کنید.")
+            first.getHeaderField("Location") ?: throw ReleaseException("HTTP", "GitHub تازه‌ترین نسخه را مشخص نکرد. دوباره تلاش کنید.")
         } catch (e: IOException) {
-            throw ReleaseException("NETWORK", "Couldn't reach GitHub.")
+            throw ReleaseException("NETWORK", "به GitHub نمی‌رسد. اتصال یا VPN را بررسی کنید و دوباره تلاش کنید.")
         } finally {
             first.disconnect()
         }
         val resolved = URL(URL(LATEST_SUMS), location).toString()
         val tag = Regex("""/releases/download/([^/]+)/SHA2-256SUMS$""").find(resolved)?.groupValues?.get(1)
-        if (tag == null || !TAG_OK.matches(tag)) throw ReleaseException("HTTP", "GitHub named a release Maglev can't read.")
+        if (tag == null || !TAG_OK.matches(tag)) throw ReleaseException("HTTP", "GitHub نسخه‌ای را نام برد که برنامه نمی‌تواند بخواند. دوباره تلاش کنید.")
         val text = readText("$TAG_BASE$tag/SHA2-256SUMS", MAX_SUMS_BYTES)
         val sum = text.lineSequence().map { it.trim() }.mapNotNull { SUM_LINE.find(it)?.groupValues?.get(1) }.firstOrNull()
-            ?: throw ReleaseException("NO_FILE", "The newest release has no yt-dlp file.")
+            ?: throw ReleaseException("NO_FILE", "تازه‌ترین نسخه فایل yt-dlp ندارد. دوباره تلاش کنید.")
         return Latest(tag, sum.lowercase())
     }
 
@@ -60,27 +66,32 @@ object YtDlpRelease {
      * Downloads `yt-dlp` of [tag] into [to] (synced to disk) and returns its SHA-256. The caller compares it with the
      * published sum before anything runs it. Throws [ReleaseException] (NETWORK, HTTP, TOO_BIG, NO_SPACE).
      */
-    fun download(tag: String, to: File): String {
-        if (!TAG_OK.matches(tag)) throw ReleaseException("HTTP", "GitHub named a release Maglev can't read.")
+    fun download(tag: String, to: File, cancelled: () -> Boolean = { false }): String {
+        if (!TAG_OK.matches(tag)) throw ReleaseException("HTTP", "GitHub نسخه‌ای را نام برد که برنامه نمی‌تواند بخواند. دوباره تلاش کنید.")
         val conn = open("$TAG_BASE$tag/yt-dlp", follow = true)
         try {
             val code = conn.responseCode
-            if (code != 200) throw ReleaseException("HTTP", "GitHub answered $code.")
+            if (code != 200) throw ReleaseException("HTTP", "GitHub پاسخ $code داد. دوباره تلاش کنید.")
             val length = conn.contentLengthLong
-            if (length > MAX_FILE_BYTES) throw ReleaseException("TOO_BIG", "The download is far bigger than yt-dlp.")
+            if (length > MAX_FILE_BYTES) throw ReleaseException("TOO_BIG", "دانلود خیلی بزرگ‌تر از yt-dlp است و پذیرفته نشد.")
             val free = to.parentFile?.usableSpace ?: Long.MAX_VALUE
             // The new copy, plus the copy kept to roll back to, need room next to the one in use.
-            if (length > 0 && free < length * 3) throw ReleaseException("NO_SPACE", "Storage full.")
+            if (length > 0 && free < length * 3) throw ReleaseException("NO_SPACE", "حافظهٔ گوشی پر است.")
             val md = MessageDigest.getInstance("SHA-256")
             var total = 0L
+            val deadlineMs = System.currentTimeMillis() + DOWNLOAD_LIMIT_MS
             conn.inputStream.use { input ->
                 FileOutputStream(to).use { out ->
                     val buf = ByteArray(64 * 1024)
                     while (true) {
+                        if (cancelled()) throw ReleaseException("CANCELLED", "به‌روزرسانی لغو شد.")
+                        if (System.currentTimeMillis() > deadlineMs) {
+                            throw ReleaseException("NETWORK", "دانلود خوانندهٔ ویدیو بیش از حد طول کشید. اتصال یا VPN را بررسی کنید و دوباره تلاش کنید.")
+                        }
                         val n = input.read(buf)
                         if (n < 0) break
                         total += n
-                        if (total > MAX_FILE_BYTES) throw ReleaseException("TOO_BIG", "The download is far bigger than yt-dlp.")
+                        if (total > MAX_FILE_BYTES) throw ReleaseException("TOO_BIG", "دانلود خیلی بزرگ‌تر از yt-dlp است و پذیرفته نشد.")
                         md.update(buf, 0, n)
                         out.write(buf, 0, n)
                     }
@@ -95,7 +106,7 @@ object YtDlpRelease {
         } catch (e: IOException) {
             to.delete()
             val full = (e.message ?: "").contains("ENOSPC")
-            throw ReleaseException(if (full) "NO_SPACE" else "NETWORK", if (full) "Storage full." else "Couldn't reach GitHub.")
+            throw ReleaseException(if (full) "NO_SPACE" else "NETWORK", if (full) "حافظهٔ گوشی پر است." else "به GitHub نمی‌رسد. اتصال یا VPN را بررسی کنید و دوباره تلاش کنید.")
         } finally {
             conn.disconnect()
         }
@@ -105,7 +116,7 @@ object YtDlpRelease {
         val conn = open(url, follow = true)
         try {
             val code = conn.responseCode
-            if (code != 200) throw ReleaseException("HTTP", "GitHub answered $code.")
+            if (code != 200) throw ReleaseException("HTTP", "GitHub پاسخ $code داد. دوباره تلاش کنید.")
             val bytes = conn.inputStream.use { input ->
                 val out = java.io.ByteArrayOutputStream()
                 val buf = ByteArray(8192)
@@ -113,7 +124,7 @@ object YtDlpRelease {
                     val n = input.read(buf)
                     if (n < 0) break
                     out.write(buf, 0, n)
-                    if (out.size() > max) throw ReleaseException("HTTP", "GitHub sent something that isn't the sums file.")
+                    if (out.size() > max) throw ReleaseException("HTTP", "GitHub چیزی فرستاد که فایل مجموع‌های کنترلی نیست. دوباره تلاش کنید.")
                 }
                 out.toByteArray()
             }
@@ -121,7 +132,7 @@ object YtDlpRelease {
         } catch (e: ReleaseException) {
             throw e
         } catch (e: IOException) {
-            throw ReleaseException("NETWORK", "Couldn't reach GitHub.")
+            throw ReleaseException("NETWORK", "به GitHub نمی‌رسد. اتصال یا VPN را بررسی کنید و دوباره تلاش کنید.")
         } finally {
             conn.disconnect()
         }
@@ -135,7 +146,7 @@ object YtDlpRelease {
         val conn = try {
             URL(url).openConnection() as HttpURLConnection
         } catch (e: IOException) {
-            throw ReleaseException("NETWORK", "Couldn't reach GitHub.")
+            throw ReleaseException("NETWORK", "به GitHub نمی‌رسد. اتصال یا VPN را بررسی کنید و دوباره تلاش کنید.")
         }
         conn.connectTimeout = CONNECT_MS
         conn.readTimeout = READ_MS

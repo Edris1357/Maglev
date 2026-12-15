@@ -1240,6 +1240,9 @@ export class MaglevMockEngine implements MaglevEngineApi {
   public videoSitesUpdate(): Promise<EngineResult<{ status: 'updated' | 'current' | 'failed'; version: string | null }>> {
     return Promise.resolve({ ok: true, status: 'current', version: '2026.10.26' });
   }
+  public videoSitesCancelUpdate(): Promise<EngineResult<{ cancelled: boolean }>> {
+    return Promise.resolve({ ok: true, cancelled: false });
+  }
   public async pauseDownload(id: string): Promise<EngineResult> {
     return this.downloads.pause(id);
   }

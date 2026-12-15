@@ -1157,6 +1157,10 @@ class MaglevEngineModule : Module() {
                 }
             }
         }
+        // Stops a yt-dlp update that is checking or downloading (the swap itself always finishes safely).
+        AsyncFunction("videoSitesCancelUpdate") {
+            mapOf("ok" to true, "cancelled" to VideoSites.cancelUpdate())
+        }
         // The version of the yt-dlp that runs (read from the file), or null before the first read put one in place.
         AsyncFunction("videoSitesVersion") { promise: Promise ->
             val c = context

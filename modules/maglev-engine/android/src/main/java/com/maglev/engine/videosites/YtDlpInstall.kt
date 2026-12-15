@@ -40,11 +40,15 @@ object YtDlpInstall {
     private const val PREV = ".prev"
     private const val STATUS = "maglev-video-sites.json"
 
-    /** A swap waits this long for running reads to finish, then gives up until the next check. */
-    private const val SWAP_WAIT_MS = 120_000L
+    /**
+     * A swap waits this long for running reads to finish, then gives up until the next check. Reads are capped
+     * (45 s a run, 135 s a read), so a longer wait only made an update look stuck behind a slow read; the next
+     * check, or a tap on Update now, tries again.
+     */
+    private const val SWAP_WAIT_MS = 20_000L
 
     /** `yt-dlp --version` takes a few seconds on a slow phone; one that hangs counts as broken. */
-    private const val TEST_RUN_MS = 60_000L
+    private const val TEST_RUN_MS = 30_000L
 
     private val lock = ReentrantReadWriteLock()
     private val killer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "maglev-ytdlp-test").apply { isDaemon = true } }

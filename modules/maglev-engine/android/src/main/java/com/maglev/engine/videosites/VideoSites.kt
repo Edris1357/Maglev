@@ -192,11 +192,30 @@ object VideoSites {
     /** The newest release failed its test run on this phone's Python, so the previous copy stayed. */
     const val RESULT_ROLLED_BACK = "rolledBack"
 
-    private val updateLock = Any()
+    private val updateLock = java.util.concurrent.locks.ReentrantLock()
+
+    /** How long one update waits for another (the daily job, a Check now) before it answers `failed` instead of hanging. */
+    private const val UPDATE_LOCK_WAIT_MS = 60_000L
+
+    /**
+     * Bumped by [cancelUpdate]. An update remembers the value it started with and stops at its next checkpoint
+     * (before the check, after it, while downloading, before the swap) when the value has moved.
+     */
+    private val updateGeneration = java.util.concurrent.atomic.AtomicLong()
+
+    /** Stops the update that is checking or downloading, if any. True when one was asked to stop. */
+    fun cancelUpdate(): Boolean {
+        updateGeneration.incrementAndGet()
+        return updateLock.isLocked
+    }
+
+    private fun updateCancelled(generation: Long): Boolean = updateGeneration.get() != generation
 
     /**
      * Replaces yt-dlp with its newest stable release, or finds it already in place. Never throws: any failure is
-     * `failed`, and the copy in use stays. Two calls never run at once; the second waits and then finds it current.
+     * `failed`, and the copy in use stays. Two calls never run at once; the second waits at most
+     * [UPDATE_LOCK_WAIT_MS] for the first, then answers `failed` instead of hanging behind it. [cancelUpdate]
+     * stops a call that is checking or downloading.
      *
      * Steps (see the self-updating-parts model): check the newest release's SHA-256 against the file in use, download
      * next to it, check the download's SHA-256, read its version, then swap and test-run under the write lock
@@ -205,10 +224,27 @@ object VideoSites {
      * [manual] is "Check now" or an Update button. It may use mobile data even with "Update on mobile data" off,
      * because the person asked for it now. Both kinds honour Wi-Fi only and VPN only, as every other download does.
      */
-    fun update(context: Context, manual: Boolean): UpdateResult = synchronized(updateLock) { updateLocked(context, manual) }
+    fun update(context: Context, manual: Boolean): UpdateResult {
+        val generation = updateGeneration.get()
+        val locked = try {
+            updateLock.tryLock(UPDATE_LOCK_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            false
+        }
+        // Another update is still running after a minute: say so instead of queueing behind it for ever. The
+        // running one records its own outcome, so this one writes no status of its own.
+        if (!locked) return UpdateResult(UPDATE_FAILED, versionLabel(context))
+        try {
+            if (updateCancelled(generation)) return UpdateResult(UPDATE_FAILED, versionLabel(context))
+            return updateLocked(context, manual, generation)
+        } finally {
+            updateLock.unlock()
+        }
+    }
 
     @Suppress("UNUSED_PARAMETER")
-    private fun updateLocked(context: Context, manual: Boolean): UpdateResult {
+    private fun updateLocked(context: Context, manual: Boolean, generation: Long): UpdateResult {
         return try {
             ensureInit(context)
             if (com.maglev.engine.browser.BrowserGovernance.blockedReason(context) != null) {
@@ -216,6 +252,7 @@ object VideoSites {
                 return UpdateResult(UPDATE_FAILED, versionLabel(context))
             }
             val latest = YtDlpRelease.latest()
+            if (updateCancelled(generation)) return UpdateResult(UPDATE_FAILED, versionLabel(context))
             val running = YtDlpInstall.runningSha256(context)
             if (running == latest.sha256) {
                 // In place already, and its bytes are the published ones: from now on it counts as checked.
@@ -229,7 +266,11 @@ object VideoSites {
                 return UpdateResult(UPDATE_FAILED, versionLabel(context))
             }
             val tmp = YtDlpInstall.downloadFile(context)
-            val got = YtDlpRelease.download(latest.tag, tmp)
+            val got = YtDlpRelease.download(latest.tag, tmp) { updateCancelled(generation) }
+            if (updateCancelled(generation)) {
+                tmp.delete()
+                return UpdateResult(UPDATE_FAILED, versionLabel(context))
+            }
             if (got != latest.sha256) {
                 tmp.delete()
                 Log.w(TAG, "yt-dlp ${latest.tag}: the download's SHA-256 doesn't match SHA2-256SUMS; deleted")
@@ -250,17 +291,17 @@ object VideoSites {
                 }
                 YtDlpInstall.Outcome.ROLLED_BACK -> {
                     YtDlpInstall.writeStatus(context) { it.put("badSha", latest.sha256) }
-                    note(context, RESULT_ROLLED_BACK, "yt-dlp ${version ?: latest.tag} didn't run on this phone.", checked = true)
+                    note(context, RESULT_ROLLED_BACK, "yt-dlp ${version ?: latest.tag} روی این گوشی اجرا نشد و نسخهٔ قبلی ماند.", checked = true)
                     UpdateResult(UPDATE_FAILED, versionLabel(context))
                 }
                 YtDlpInstall.Outcome.BUSY -> {
                     tmp.delete()
-                    note(context, RESULT_FAILED, "A video was being read the whole time. It tries again later.", checked = true)
+                    note(context, RESULT_FAILED, "ویدیویی در حال خواندن بود و به‌روزرسانی انجام نشد. دوباره تلاش کنید.", checked = true)
                     UpdateResult(UPDATE_FAILED, versionLabel(context))
                 }
                 YtDlpInstall.Outcome.FAILED -> {
                     tmp.delete()
-                    note(context, RESULT_FAILED, "Couldn't save the new copy.", checked = true)
+                    note(context, RESULT_FAILED, "نسخهٔ تازه ذخیره نشد. دوباره تلاش کنید.", checked = true)
                     UpdateResult(UPDATE_FAILED, versionLabel(context))
                 }
             }
@@ -354,10 +395,17 @@ object VideoSites {
     ) {
         val holders = HashSet<String>()
         val done = java.util.concurrent.CountDownLatch(1)
+        /** When this read began; the overall cap ([READ_OVERALL_MS]) counts from here, whoever joins it later. */
+        val startedAtMs = System.currentTimeMillis()
         @Volatile var answer: Answer? = null
         @Volatile var error: VideoSitesException? = null
         @Volatile var finished = false
         @Volatile var killing = false
+        /** The overall cap ended this read: its error is [READ_TIMEOUT], not [CANCELLED]. */
+        @Volatile var timedOut = false
+        /** The process id of the run in flight (each run gets its own, so one run's cap can never kill the next). */
+        @Volatile var currentProcessId: String = processId
+        val runSeq = java.util.concurrent.atomic.AtomicLong()
         /** Breaks the photo lookup of this read (a Stop must not wait for it). */
         val photoStop = PhotoReader.Stop()
         /** The page yt-dlp is given when it isn't [url]: where a Snapchat short link leads. Null reads [url]. */
@@ -404,6 +452,33 @@ object VideoSites {
     /** How often a kill is repeated until the read's `execute` returns. */
     private const val KILL_RETRY_MS = 200L
 
+    /**
+     * One yt-dlp run of a video read may take this long. yt-dlp's own `--socket-timeout` bounds one socket, not the
+     * run: a site that keeps answering slowly (or a VPN that stalls each request) could hold a read for many
+     * minutes with no error. The run's process is killed at the cap and the read tries once more another way
+     * ([videoOnce]) or answers [READ_TIMEOUT].
+     */
+    const val ATTEMPT_TIMEOUT_MS = 45_000L
+
+    /** One yt-dlp run of a playlist page (100 entries, flat) may take this long. */
+    const val PLAYLIST_ATTEMPT_TIMEOUT_MS = 60_000L
+
+    /**
+     * The whole read — every run of it (the plain run, the fallback run, a run with your account, the photo
+     * lookup) — ends by here. The card's, the job's and Download options' 3-minute limits stay as backstops.
+     */
+    const val READ_OVERALL_MS = 135_000L
+
+    /** A run that would get less than this before the overall cap is not started; the read answers [READ_TIMEOUT]. */
+    private const val MIN_ATTEMPT_MS = 5_000L
+
+    /**
+     * How long the run that starts at [nowMs] may take: its own cap, cut to what is left of the read's overall
+     * cap. Zero or less when the overall cap is already used up.
+     */
+    internal fun attemptBudgetMs(nowMs: Long, startedAtMs: Long, attemptMs: Long, overallMs: Long = READ_OVERALL_MS): Long =
+        minOf(attemptMs, startedAtMs + overallMs - nowMs)
+
     const val CANCELLED = "CANCELLED"
     const val STREAM_ONLY = "SITE_STREAM_ONLY"
     const val PROTECTED = "SITE_PROTECTED"
@@ -412,6 +487,8 @@ object VideoSites {
     const val LIVE = "STREAM_LIVE"
     const val PLAYLIST_EMPTY = "PLAYLIST_EMPTY"
     const val READ_TIMEOUT = "READ_TIMEOUT"
+    /** The site could not be reached at all (DNS, connection, TLS): the connection's fault, not the reader's. */
+    const val NETWORK = "NETWORK"
     const val LAN_ADDRESS = "LAN_ADDRESS"
     /** Snapchat's reader failed: Snapchat changes its pages often and the reader catches up on its own. */
     const val SNAPCHAT_DOWN = "SITE_SNAPCHAT_DOWN"
@@ -547,6 +624,7 @@ object VideoSites {
 
     /** The read itself, on the caller's thread. Records the answer on [read] and wakes every holder. */
     private fun run(context: Context, read: Read) {
+        armOverallDeadline(read)
         try {
             ensureInit(context) // never downloads here: a read must not wait on yt-dlp's download (VideoSitesUpdater does that)
             if (VideoHosts.isSnapchat(read.url)) read.target = snapchatTarget(read)
@@ -767,26 +845,69 @@ object VideoSites {
      */
     private fun <T> runRequest(
         context: Context, read: Read, acct: Account?, build: (YoutubeDLRequest) -> Unit, finish: (YoutubeDLResponse, Account?) -> T,
+        attemptMs: Long = ATTEMPT_TIMEOUT_MS,
     ): T {
         // A kill that landed before the process started: don't start it. The kill loop covers the gap after this check.
-        if (read.killing) throw VideoSitesException(CANCELLED, "Stopped.")
+        if (read.killing || read.timedOut) throw stopError(read)
+        // This run's budget: its own cap, cut to what is left of the read's overall cap. A run with almost no
+        // time left is not started at all, so the read answers READ_TIMEOUT instead of spinning.
+        val budgetMs = attemptBudgetMs(System.currentTimeMillis(), read.startedAtMs, attemptMs)
+        if (budgetMs < MIN_ATTEMPT_MS) {
+            read.timedOut = true
+            throw stopError(read)
+        }
         val request = YoutubeDLRequest(read.target ?: read.url)
         build(request)
         if (acct == null) request.addOption("--no-warnings") else request.addOption("--cookies", acct.path)
-        request.addOption("--socket-timeout", 20)
+        // One socket may stall 10 s, and the extractor retries once: the run's own cap above is the real bound,
+        // and a failure should reach the fallback run (or the person) quickly instead of burning the cap inside
+        // yt-dlp's own retries.
+        request.addOption("--socket-timeout", 10)
+        request.addOption("--extractor-retries", 1)
+        // At the budget the process is killed (repeatedly, in case it hadn't started yet) and this run ends as
+        // READ_TIMEOUT. `runOver` stops the kill loop the moment the run returns, so a later run of the same
+        // read under the same process id is never killed by this run's timer.
+        val processId = read.processId + "-" + read.runSeq.incrementAndGet()
+        read.currentProcessId = processId
+        val runOver = java.util.concurrent.atomic.AtomicBoolean(false)
+        // This run's cap only: the read itself is not timed out yet, so a fallback run may still follow. The
+        // overall cap ([armOverallDeadline]) is what sets [Read.timedOut].
+        val attemptTimedOut = java.util.concurrent.atomic.AtomicBoolean(false)
+        val cap = limitTimer.schedule({
+            if (!runOver.get() && !read.killing) {
+                attemptTimedOut.set(true)
+                killProcessUntil(read, processId) { runOver.get() || read.done.count == 0L }
+            }
+        }, budgetMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        fun stopped(): VideoSitesException =
+            if (attemptTimedOut.get() && !read.killing) {
+                VideoSitesException(READ_TIMEOUT, "سایت به‌موقع جواب نداد. اتصال یا VPN را بررسی کنید و دوباره تلاش کنید.")
+            } else {
+                stopError(read)
+            }
         val resp = try {
-            // The read lock keeps a swap of the yt-dlp file away while this runs.
-            YtDlpInstall.reading { YoutubeDL.execute(request, read.processId, null) }
+            // The read lock keeps a swap of the yt-dlp file away while this runs. The stop check is repeated
+            // inside it: a cancel or a cap that landed while this run waited for the lock must not start it.
+            YtDlpInstall.reading {
+                if (read.killing || read.timedOut || attemptTimedOut.get()) throw stopped()
+                YoutubeDL.execute(request, processId, null)
+            }
+        } catch (e: VideoSitesException) {
+            throw e
         } catch (e: YoutubeDL.CanceledException) {
-            throw VideoSitesException(CANCELLED, "Stopped.")
+            throw stopped()
         } catch (t: Throwable) {
-            if (read.killing) throw VideoSitesException(CANCELLED, "Stopped.")
+            if (read.killing || read.timedOut || attemptTimedOut.get()) throw stopped()
             val e = classify(t.message, acct?.use, SignInSites.siteOf(read.url))
             // A plain failure on the built-in copy is almost always that copy's age, so say so instead of "Try again".
+            // A timeout or a connection failure is not the copy's age, so those keep their own words.
             if (e.code == FAILED && !YtDlpInstall.runsCheckedDownload(context)) throw VideoSitesException(OUTDATED, OUTDATED_MESSAGE)
             throw e
+        } finally {
+            runOver.set(true)
+            cap.cancel(false)
         }
-        if (read.killing) throw VideoSitesException(CANCELLED, "Stopped.")
+        if (read.killing) throw stopped()
         return finish(resp, acct)
     }
 
@@ -806,10 +927,10 @@ object VideoSites {
         val answer = try {
             ytdlp()
         } catch (e: VideoSitesException) {
-            if (e.code !in PHOTO_FALLBACK || read.killing) throw e
+            if (e.code !in PHOTO_FALLBACK || read.killing || read.timedOut) throw e
             val photos = PhotoReader.read(VideoHosts.postLink(read.url), read.photoStop)
             // The lookup is its own request, which a Stop or the time limit can't break: check after it, even when it found nothing.
-            if (read.killing) throw VideoSitesException(CANCELLED, "Stopped.")
+            if (read.killing || read.timedOut) throw stopError(read)
             if (photos == null) throw e
             val text = photos.toString()
             store(context, read.url, text)
@@ -818,7 +939,7 @@ object VideoSites {
         // A video picked by its place is that video alone.
         if (!PhotoReader.mixes(read.url) || VideoHosts.photoPosition(read.url) != null) return answer
         val photos = PhotoReader.read(VideoHosts.postLink(read.url), read.photoStop)
-        if (read.killing) throw VideoSitesException(CANCELLED, "Stopped.")
+        if (read.killing || read.timedOut) throw stopError(read)
         if (photos == null) {
             // The video-only answer was held back from the cache until the photos were looked for.
             if (!answer.signIn.used) store(context, read.url, answer.json)
@@ -833,17 +954,48 @@ object VideoSites {
     private fun holdsForPhotos(url: String): Boolean =
         PhotoReader.mixes(url) && VideoHosts.photoPosition(url) == null
 
-    /** One video read, without your account ([acct] null) or with it. */
-    private fun videoOnce(context: Context, read: Read, acct: Account?): Answer = runRequest(
-        context, read, acct,
-        build = {
-            it.addOption("--dump-single-json")
-            it.addOption("--no-playlist")
-            // A photo post has no video: without this yt-dlp stops on "There is no video in this post" and its photos are lost.
-            if (keepsPhotos(read.url)) it.addOption("--ignore-no-formats-error")
-        },
-        finish = { resp, a -> finishVideo(context, read, resp, a) },
-    )
+    /**
+     * Whether a second run can change the answer after [code]: a plain failure, a timeout, a connection failure,
+     * no formats or a stream-only answer may be the first way in (for YouTube, the player clients yt-dlp picked
+     * first) rather than the video. A sign-in, private, geo-blocked, rate-limited, locked, live or
+     * outdated-reader answer is the video's own answer, so it is reported at once.
+     */
+    internal fun fallbackWorth(code: String): Boolean =
+        code == FAILED || code == READ_TIMEOUT || code == NETWORK || code == NO_VIDEO || code == STREAM_ONLY
+
+    /**
+     * One video read, without your account ([acct] null) or with it. When the first run ends on a code
+     * [fallbackWorth] allows and time is left in the read's overall cap, it runs once more: for YouTube without
+     * an account that run names other player clients (`android_vr,ios,mweb` — long-lived client names, not the
+     * current defaults), because one client being refused or stalling must not lose the video; every other site
+     * simply runs again, which is what a stalled connection needs. The second run's answer, good or bad, is the
+     * read's answer.
+     */
+    private fun videoOnce(context: Context, read: Read, acct: Account?): Answer {
+        fun once(fallback: Boolean): Answer = runRequest(
+            context, read, acct,
+            build = {
+                it.addOption("--dump-single-json")
+                it.addOption("--no-playlist")
+                // A photo post has no video: without this yt-dlp stops on "There is no video in this post" and its photos are lost.
+                if (keepsPhotos(read.url)) it.addOption("--ignore-no-formats-error")
+                if (fallback && acct == null && VideoHosts.isYouTube(read.url)) {
+                    it.addOption("--extractor-args", "youtube:player_client=android_vr,ios,mweb")
+                }
+            },
+            finish = { resp, a -> finishVideo(context, read, resp, a) },
+        )
+        return try {
+            once(fallback = false)
+        } catch (e: VideoSitesException) {
+            if (read.killing || read.timedOut || !fallbackWorth(e.code)) throw e
+            // A photo post's "no video" is its own answer: the photo lookup follows at once, not a second run.
+            if (e.code == NO_VIDEO && keepsPhotos(read.url)) throw e
+            // No time for a real second run: the first error stands (a timeout stays a timeout).
+            if (attemptBudgetMs(System.currentTimeMillis(), read.startedAtMs, ATTEMPT_TIMEOUT_MS) < MIN_ATTEMPT_MS) throw e
+            once(fallback = true)
+        }
+    }
 
     private fun finishVideo(context: Context, read: Read, resp: YoutubeDLResponse, acct: Account?): Answer {
         val raw = try {
@@ -884,6 +1036,48 @@ object VideoSites {
     private fun cachedAnswer(context: Context, url: String): Answer? =
         cached(context, url)?.let { Answer(it, SignInUse(false, SignInSites.siteOf(url) ?: "", null, false)) }
 
+    /** The error a stopped read ends on: [READ_TIMEOUT] when a cap ended it, [CANCELLED] when a person did. */
+    private fun stopError(read: Read): VideoSitesException =
+        if (read.timedOut && !read.killing) {
+            VideoSitesException(READ_TIMEOUT, "سایت به‌موقع جواب نداد. اتصال یا VPN را بررسی کنید و دوباره تلاش کنید.")
+        } else {
+            VideoSitesException(CANCELLED, "Stopped.")
+        }
+
+    /**
+     * Kills [read]'s yt-dlp process, repeating every [KILL_RETRY_MS] until [until] says the run is over: a call
+     * made before the process started finds nothing to kill, so one call is not enough.
+     */
+    private fun killProcessUntil(read: Read, processId: String = read.currentProcessId, until: () -> Boolean) {
+        Thread({
+            while (!until()) {
+                try {
+                    YoutubeDL.destroyProcessById(processId)
+                } catch (t: Throwable) {
+                    // The library isn't up yet: the read hasn't started, and the next round tries again.
+                }
+                try { Thread.sleep(KILL_RETRY_MS) } catch (e: InterruptedException) { return@Thread }
+            }
+        }, "maglev-read-kill").start()
+    }
+
+    /**
+     * The read's overall cap ([READ_OVERALL_MS] from when it began): at the cap the photo lookup is stopped and
+     * the yt-dlp process is killed until the read ends, so no part of a read can spin for ever — not a run, not
+     * the photo lookup after it, and not a caller that joined the read late. A read a person already cancelled
+     * keeps its [CANCELLED].
+     */
+    private fun armOverallDeadline(read: Read) {
+        val wait = (read.startedAtMs + READ_OVERALL_MS - System.currentTimeMillis()).coerceAtLeast(0)
+        limitTimer.schedule({
+            if (!read.finished && !read.killing) {
+                read.timedOut = true
+                read.photoStop.stop()
+                killProcessUntil(read) { read.done.count == 0L }
+            }
+        }, wait, java.util.concurrent.TimeUnit.MILLISECONDS)
+    }
+
     /**
      * Lets go of [holder]'s hold on its read. When no other holder waits, the read is killed: `destroyProcessById` is
      * called every [KILL_RETRY_MS] until the read's `execute` returns, because a call made before the process started
@@ -908,16 +1102,7 @@ object VideoSites {
             read.photoStop.stop()
             if (readsByKey[read.key] === read) readsByKey.remove(read.key)
         }
-        Thread({
-            while (read.done.count > 0) {
-                try {
-                    YoutubeDL.destroyProcessById(read.processId)
-                } catch (t: Throwable) {
-                    // The library isn't up yet: the read hasn't started, and the next round tries again.
-                }
-                try { read.done.await(KILL_RETRY_MS, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: InterruptedException) { return@Thread }
-            }
-        }, "maglev-read-kill").start()
+        killProcessUntil(read) { read.done.count == 0L }
         return true
     }
 
@@ -1132,6 +1317,10 @@ object VideoSites {
             UNAVAILABLE_HINTS.any { m.contains(it) } -> failed(VIDEO_UNAVAILABLE, "ممکن است خصوصی باشد، حذف شده باشد یا در محل شما مسدود باشد.")
             UPCOMING_HINTS.any { m.contains(it) } -> failed(UPCOMING, "وقتی منتشر شد دوباره تلاش کنید.")
             LOGIN_HINTS.any { m.contains(it) } -> signIn { line -> LOGIN_HINTS.any { line.contains(it) } }
+            TIMEOUT_HINTS.any { m.contains(it) } ->
+                failed(READ_TIMEOUT, "سایت به‌موقع جواب نداد. اتصال یا VPN را بررسی کنید و دوباره تلاش کنید.")
+            NETWORK_HINTS.any { m.contains(it) } ->
+                failed(NETWORK, "به اینترنت وصل شوید، بعد دوباره تلاش کنید.")
             else -> failed(FAILED, "این ویدیو خوانده نشد. دوباره تلاش کنید.")
         }
     }
@@ -1159,6 +1348,17 @@ object VideoSites {
     )
 
     private val UPCOMING_HINTS = listOf("premieres in", "this live event will begin", "is upcoming")
+
+    /** What yt-dlp says when a socket simply ran out of time. */
+    private val TIMEOUT_HINTS = listOf("timed out", "timeout", "read timed out")
+
+    /** What yt-dlp and Python say when the site could not be reached at all. */
+    private val NETWORK_HINTS = listOf(
+        "urlopen error", "connection reset", "connection refused", "connection aborted", "network is unreachable",
+        "name or service not known", "temporary failure in name resolution", "nodename nor servname",
+        "eof occurred in violation of protocol", "certificate verify failed", "ssl: ", "getaddrinfo failed",
+        "failed to establish a new connection", "max retries exceeded",
+    )
 
     /** The bare word "cookies" is not here: a `WARNING:` that mentions them says nothing about this read's error. */
     private val LOGIN_HINTS = listOf(
@@ -1420,6 +1620,7 @@ object VideoSites {
             read.holders += holder
             readsByHolder[holder] = read
         }
+        armOverallDeadline(read)
         try {
             ensureInit(context)
             val once = { acct: Account? ->
@@ -1444,6 +1645,7 @@ object VideoSites {
                         }
                         Answer(out.toString(), use)
                     },
+                    attemptMs = PLAYLIST_ATTEMPT_TIMEOUT_MS,
                 )
             }
             return withPolicy(
@@ -1590,6 +1792,7 @@ object VideoSites {
         }
         // A second short call: it never takes more than the read limit, or the staged subtitles end as failed.
         limitRead(holder, null)
+        armOverallDeadline(read)
         try {
             ensureInit(context)
             val once = { acct: Account? ->

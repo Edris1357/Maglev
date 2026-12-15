@@ -60,11 +60,19 @@ export function VideoSiteUpdates() {
   }, []);
   const check = useCallback(async () => {
     setChecking(true);
-    const res = await maglevEngine.videoSitesUpdate();
+    // Every native step of the update is bounded; this backstop only fires when the native side never answers,
+    // and then the update is cancelled and the failure is shown instead of a spinner for ever.
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const backstop = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), 210_000);
+    });
+    const res = await Promise.race([maglevEngine.videoSitesUpdate(), backstop]);
+    if (timer) clearTimeout(timer);
+    if (!res) void maglevEngine.videoSitesCancelUpdate();
     const next = await readReport();
     setChecking(false);
     setStatus(next);
-    showNotice({ message: readerNotice(res.ok ? res.status : 'failed', res.ok ? res.version : null, next) }, 3000);
+    showNotice({ message: readerNotice(res && res.ok ? res.status : 'failed', res && res.ok ? res.version : null, next) }, 3000);
   }, [showNotice]);
   const subtitle = status
     ? [videoSitesCopy.readerLine(bareVersion(status.version), status.lastCheckAt ? relativeTime(status.lastCheckAt) : null), readerResult(status)]

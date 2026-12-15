@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, radius, spacing, touch, type } from '../../constants/theme';
 import { PixelIcon, type PixelIconName } from '../PixelIcon';
@@ -43,7 +43,12 @@ export function TeachingEmptyState({ onAdd, onOpenFile, onSearch, onBrowse, sear
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const hint = empty.transfers.shareHint;
   return (
-    <View style={styles.root} testID="transfers-empty">
+    // Scrollable, not a fixed centred column: with the clipboard card above and a large
+    // system font the content is taller than the space left, and a centred column then
+    // overflows both ways — the icon tile rides up over the clipboard card's buttons and
+    // the share hint slides under the floating add button and tab bar. flexGrow keeps it
+    // centred when it fits and lets it scroll when it does not.
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.root} testID="transfers-empty" showsVerticalScrollIndicator={false}>
       <View style={styles.tile}>
         <PixelIcon name="transfers" size={24} color={colors.textMuted} />
       </View>
@@ -73,7 +78,7 @@ export function TeachingEmptyState({ onAdd, onOpenFile, onSearch, onBrowse, sear
           )}
         </Text>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -81,7 +86,8 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     // paddingBottom also clears the floating add button (56 tall, spacing.lg above the tab
     // bar) so the finder tiles and hint never slide under it at a large font scale.
-    root: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xxl, paddingTop: spacing.xxxl, paddingBottom: spacing.xxxl + 56 + spacing.lg },
+    scroll: { flex: 1 },
+    root: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xxl, paddingTop: spacing.xl, paddingBottom: spacing.xl + 56 + spacing.lg },
     tile: {
       width: 56,
       height: 56,
@@ -92,12 +98,12 @@ const makeStyles = (c: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    title: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, marginTop: spacing.lg, textAlign: 'center' },
-    body: { ...type.body, fontSize: type.size.md, lineHeight: 22, color: c.textMuted, marginTop: spacing.sm, textAlign: 'center', maxWidth: 300 },
+    title: { ...type.bodyStrong, fontSize: type.size.xl, lineHeight: type.lineHeight.xl, color: c.text, marginTop: spacing.lg, textAlign: 'center' },
+    body: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted, marginTop: spacing.sm, textAlign: 'center', maxWidth: 300 },
     actions: { marginTop: spacing.xl, alignSelf: 'stretch', gap: spacing.sm },
     divider: { marginTop: spacing.xl, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: spacing.md },
     rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: c.border },
-    dividerLabel: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
+    dividerLabel: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted },
     finders: { marginTop: spacing.lg, alignSelf: 'stretch', flexDirection: 'row', gap: spacing.md },
     tileOuter: { flex: 1 },
     finder: {
@@ -112,9 +118,9 @@ const makeStyles = (c: ThemeColors) =>
       borderWidth: 1,
       borderColor: c.border,
     },
-    finderTitle: { ...type.bodyStrong, fontSize: type.size.base, color: c.text, textAlign: 'center' },
+    finderTitle: { ...type.bodyStrong, fontSize: type.size.base, lineHeight: type.lineHeight.base, color: c.text, textAlign: 'center' },
     hint: { marginTop: spacing.xxl, minHeight: touch.min, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-    hintText: { ...type.body, fontSize: type.size.sm, lineHeight: 19, color: c.textMuted, textAlign: 'center', flexShrink: 1 },
+    hintText: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, textAlign: 'center', flexShrink: 1 },
     hintStrong: { ...type.bodyStrong, color: c.text },
-    finderSub: { ...type.body, fontSize: type.size.sm, lineHeight: 19, color: c.textMuted, textAlign: 'center' },
+    finderSub: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, textAlign: 'center' },
   });

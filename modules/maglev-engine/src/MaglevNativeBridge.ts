@@ -917,6 +917,12 @@ export class MaglevEngineBridge implements MaglevEngineApi {
     }
     return this.callNative<R>('videoSitesUpdate');
   }
+  public videoSitesCancelUpdate(): Promise<EngineResult<{ cancelled: boolean }>> {
+    if (NativeModule && typeof NativeModule.videoSitesCancelUpdate === 'function') {
+      return this.callNative('videoSitesCancelUpdate');
+    }
+    return Promise.resolve({ ok: true, cancelled: false });
+  }
   public pauseDownload(id: string): Promise<EngineResult> {
     return this.route('pauseDownload', id);
   }

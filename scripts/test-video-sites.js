@@ -297,6 +297,22 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   check('every sign-in code has copy and a Close or Open step', V.SIGN_IN_ERROR_CODES.every((c) => typeof M[c] === 'string' && ['open', 'close'].includes(V.videoSiteErrorAction(c).primary)));
   check('no jargon in any message', Object.values(M).every((m) => !/yt-dlp|python|codec|format|extractor|ffmpeg/i.test(m)));
 
+  // ---- read caps and stages: a read never spins for ever with no word
+  check('read caps: 45 s a run, 135 s the whole read', V.VIDEO_READ_ATTEMPT_MS === 45_000 && V.VIDEO_READ_OVERALL_MS === 135_000);
+  check('stage: reading, then slow, then the fallback run, then the last try',
+    V.videoReadStage(0) === 'در حال خواندن ویدیو…' &&
+    V.videoReadStage(20_000) === 'هنوز در حال خواندن است؛ این سایت کند جواب می‌دهد…' &&
+    V.videoReadStage(50_000) === 'تلاش دوباره با روش دیگر… (۲ از ۳)' &&
+    V.videoReadStage(100_000) === 'تلاش آخر… (۳ از ۳)');
+  check('stage: the update and the playlist say their own stage',
+    V.videoReadStage(0, 'update') === 'در حال به‌روزرسانی خوانندهٔ ویدیو…' &&
+    /به‌روزرسانی طول کشید/.test(V.videoReadStage(60_000, 'update')) &&
+    V.videoReadStage(0, 'playlist') === 'در حال خواندن فهرست پخش…' &&
+    V.videoReadStage(0, 'page') === 'در حال جستجوی ویدیو در این صفحه…');
+  check('a timeout and a network failure offer Try again with plain Persian',
+    V.videoSiteErrorAction('READ_TIMEOUT').primary === 'retry' && /VPN/.test(M.READ_TIMEOUT) &&
+    V.videoSiteErrorAction('NETWORK').primary === 'retry' && M.NETWORK === 'به اینترنت وصل شوید، بعد دوباره تلاش کنید.');
+
   // ---- wiring (source checks)
   const kt = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/videosites/VideoSites.kt');
   const ktAll = ktUnder('modules/maglev-engine/android/src/main/java/com/maglev/engine/videosites');
@@ -402,7 +418,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       cv.includes('videoSitesResolvePlaylist(url, 1, readId, mode)') && cv.includes('videoSitesResolvePlaylist(url, nextStart.current, readId, modeRef.current)'));
     check('Choose videos cancels its read when it is left or starts another', cv.includes('videoSitesCancel(id)') && /return \(\) => \{\s*token\.current\+\+;\s*stopRead\(\);/.test(cv));
   }
-  check('kotlin kills a read by its process id until execute returns', /YoutubeDL\.execute\(request, read\.processId, null\)/.test(kt) && /while \(read\.done\.count > 0\)[\s\S]{0,200}destroyProcessById\(read\.processId\)/.test(kt));
+  check('kotlin kills a read by its process id until execute returns', /YoutubeDL\.execute\(request, processId, null\)/.test(kt) && /while \(!until\(\)\)[\s\S]{0,200}destroyProcessById\(processId\)/.test(kt) && kt.includes('killProcessUntil(read) { read.done.count == 0L }'));
   check('the host list is generated from constants/videoHosts.json', read('constants/videoHosts.generated.ts') === require('./gen-video-hosts.js').render());
   {
     // Instagram photos: the trimmed read keeps each photo's sizes; both builders pick the largest, by place in the post.
@@ -460,7 +476,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       check('photo sites: pin.it is Pinterest, a Tumblr video page gives no photos, a Bluesky original is offered only when it answers', /h == "pin\.it"/.test(read(`${KTR}VideoHosts.kt`)) && /if \(isVideoPage\(html\)\) return null/.test(pr) && /usable = original\?\.takeIf \{ reachable\(/.test(pr) && /Size\(usable \?: img\.optString\("fullsize"\), w, h\)/.test(pr) && /try \{ pdsOf\(did\) \} catch/.test(pr));
       check('photo sites: a Bluesky server on the local network, by name or by where its name points, is refused, and a redirect from it counts as not reachable', /isLanHost\(host\) && !resolvesLocally\(host\)/.test(pr) && /getAllByName\(host\)/.test(pr) && /instanceFollowRedirects = false/.test(pr));
       check('photo sites: the photo fallback wraps the read with your account too', /viaAccount\(context, read, site, need\) \{ acct -> photosOr\(context, read\) \{ videoOnce\(context, read, acct\) \} \}/.test(read(`${KTR}VideoSites.kt`)));
-      check('photo sites: the lookup is checked for a Stop after it returns, found or not', (vs2.match(/PhotoReader\.read\(VideoHosts\.postLink\(read\.url\), read\.photoStop\)\n\s*(?:\/\/[^\n]*\n\s*)?if \(read\.killing\)/g) || []).length === 2 && /read\.photoStop\.stop\(\)/.test(vs2) && /holdsForPhotos\(read\.url\)/.test(vs2));
+      check('photo sites: the lookup is checked for a Stop after it returns, found or not', (vs2.match(/PhotoReader\.read\(VideoHosts\.postLink\(read\.url\), read\.photoStop\)\n\s*(?:\/\/[^\n]*\n\s*)?if \(read\.killing \|\| read\.timedOut\)/g) || []).length === 2 && /read\.photoStop\.stop\(\)/.test(vs2) && /holdsForPhotos\(read\.url\)/.test(vs2));
     }
     check('photo type from X\'s query', V.photoExtOf('https://pbs.twimg.com/media/A?format=png&name=orig') === 'png' && V.photoExtOf('https://cdn.bsky.app/img/feed_fullsize/plain/did/cid@jpeg') === 'jpg');
     check('photo sites are on the host list', V.videoSiteName('https://www.pinterest.com/pin/123/') === 'Pinterest' && V.videoSiteName('https://bsky.app/profile/a.bsky.social/post/3abc') === 'Bluesky' && V.videoSiteName('https://www.flickr.com/photos/me/123/') === 'Flickr' && V.isVideoLink('https://pin.it/abc12') && !V.isVideoLink('https://www.pinterest.com/me/boards/'));
@@ -538,10 +554,40 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   const mock = read('modules/maglev-engine/src/MaglevMockEngine.ts');
   check('mock engine never invents video qualities', /videoSitesResolve[\s\S]{0,200}VIDEO_SITES_UNAVAILABLE/.test(mock));
   const screen = read('app/add-download.tsx');
-  check('screen reads video pages and shows the reading state', screen.includes('videoSitesResolve') && screen.includes('در حال خواندن ویدیو…') && screen.includes('isVideoLink'));
+  check('screen reads video pages and shows the reading state', screen.includes('videoSitesResolve') && screen.includes('VideoReadProgress') && screen.includes('isVideoLink'));
   check('screen exposes Sound chips and forwards extractAudio', screen.includes('label="صدا"') && screen.includes('extractAudio: true') && screen.includes('applySoundQuality'));
   check('screen: Open in browser for login and unsupported errors', screen.includes('errorOffersBrowser') && screen.includes("label: 'بازکردن در مرورگر'"));
   check('screen: never says yt-dlp', !/yt-dlp|ytdlp/i.test(screen));
+  check('native: one run capped at 45 s, the whole read at 135 s, the process killed at the cap',
+    kt.includes('const val ATTEMPT_TIMEOUT_MS = 45_000L') && kt.includes('const val READ_OVERALL_MS = 135_000L') &&
+    kt.includes('armOverallDeadline(read)') && /killProcessUntil\(read, processId\)/.test(kt) && kt.includes('attemptBudgetMs'));
+  check('native: a stalled socket and yt-dlp retries cannot burn the whole cap',
+    kt.includes('addOption("--socket-timeout", 10)') && kt.includes('addOption("--extractor-retries", 1)'));
+  check('native: YouTube gets one more run with other player clients, never for a sign-in or private answer',
+    kt.includes('youtube:player_client=android_vr,ios,mweb') && kt.includes('fun fallbackWorth') &&
+    /fallbackWorth[\s\S]{0,200}READ_TIMEOUT/.test(kt));
+  check('native: timeout and network failures are told apart from a plain failure',
+    kt.includes('const val NETWORK = "NETWORK"') && kt.includes('TIMEOUT_HINTS') && kt.includes('NETWORK_HINTS'));
+  check('screen: a known video link stops waiting at the overall cap and shows the timeout error',
+    screen.includes('VIDEO_READ_OVERALL_MS + 15_000') && screen.includes("setSiteCode('READ_TIMEOUT')"));
+  check('screen: Cancel stops the work itself, the read or the update download',
+    screen.includes('cancelRead()') && screen.includes('videoSitesCancelUpdate()'));
+  {
+    const progress = read('components/add/VideoReadProgress.tsx');
+    check('reading block: stage, clock, cap note and Cancel, with the central line height',
+      progress.includes('videoReadStage') && progress.includes('lineHeightFor') && progress.includes('maxFontSizeMultiplier') &&
+      progress.includes('label="لغو"') && read('app/download-options.tsx').includes('VideoReadProgress') &&
+      read('app/choose-videos.tsx').includes('VideoReadProgress'));
+    const release = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/videosites/YtDlpRelease.kt');
+    const install = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/videosites/YtDlpInstall.kt');
+    check('update: bounded download, cancellable, short swap wait and test run',
+      release.includes('DOWNLOAD_LIMIT_MS = 75_000L') && release.includes('cancelled()') &&
+      install.includes('SWAP_WAIT_MS = 20_000L') && install.includes('TEST_RUN_MS = 30_000L') &&
+      kt.includes('UPDATE_LOCK_WAIT_MS = 60_000L') && kt.includes('fun cancelUpdate()'));
+    check('bridge: cancel update reaches Kotlin, the mock answers honestly',
+      bridge.includes('videoSitesCancelUpdate') && mock.includes('videoSitesCancelUpdate') &&
+      read('modules/maglev-engine/android/src/main/java/com/maglev/engine/MaglevEngineModule.kt').includes('AsyncFunction("videoSitesCancelUpdate")'));
+  }
   const mh = await import('../utils/browser/mediaHit.ts');
   const ytHit = { kind: 'video', url: null, unusable: 'blob', videoClass: 'blob', poster: null, linkHref: null, alt: '', pageUrl: 'https://m.youtube.com/watch?v=jNQXAC9IVRw' };
   const ytMenu = mh.buildMediaMenu(ytHit);
@@ -622,7 +668,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     rel.includes('https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS') && /got != latest\.sha256/.test(kt) && !kt.includes('updateYoutubeDL'));
   const resolveBody = kt.slice(kt.indexOf('fun resolve'), kt.indexOf('fun classify'));
   check('kotlin: resolve never updates or waits on an update', !/update|autoUpdate/i.test(resolveBody.replace(/\/\/.*$/gm, '')) && !kt.includes('shouldAutoUpdate'));
-  check('kotlin: one update at a time', /synchronized\(updateLock\)/.test(kt) && kt.includes('"checkedAt"'));
+  check('kotlin: one update at a time, with a bounded wait for the other', /updateLock\.tryLock\(UPDATE_LOCK_WAIT_MS/.test(kt) && kt.includes('"checkedAt"'));
   const upd = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/videosites/VideoSitesUpdater.kt');
   check('kotlin: daily unique periodic work, unmetered unless mobile data is allowed, cancelled when off',
     /PeriodicWorkRequest\.Builder\(VideoSitesUpdateWorker::class\.java, 1, TimeUnit\.DAYS\)/.test(upd) && upd.includes('ExistingPeriodicWorkPolicy.KEEP') && /if \(mobileData\) NetworkType\.CONNECTED else NetworkType\.UNMETERED/.test(upd) && upd.includes('cancelUniqueWork(UNIQUE_PERIODIC)'));

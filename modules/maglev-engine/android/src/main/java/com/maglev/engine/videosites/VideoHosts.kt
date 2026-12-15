@@ -137,6 +137,12 @@ object VideoHosts {
         return list.isNotEmpty() && !list.startsWith("RD", ignoreCase = true)
     }
 
+    /** True for a YouTube link (youtube.com and its subdomains, and youtu.be). */
+    fun isYouTube(url: String?): Boolean {
+        val h = hostOf(url) ?: return false
+        return h == "youtu.be" || h == "youtube.com" || h.endsWith(".youtube.com")
+    }
+
     /** True for instagram.com and its subdomains. */
     fun isInstagram(url: String?): Boolean {
         val h = hostOf(url) ?: return false
