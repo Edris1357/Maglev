@@ -4,10 +4,11 @@ import { useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEngineActions, useEngineNotice } from '../../context/EngineContext';
 import { spacing } from '../../constants/theme';
+import { TAB_BAR_HEIGHT } from '../tabBarStyle';
 import { Banner } from './Banner';
 
-/** Bottom of the tab bar (56) plus a gap. Matches where Transfers used to place its own notice. */
-const TAB_BAR_CLEARANCE = 56 + spacing.sm;
+/** The tab bar's height: the notice sits one gap above it (the bottom inset is added on top). */
+const TAB_BAR_CLEARANCE = TAB_BAR_HEIGHT;
 
 /** Full-screen lists that have no tab bar under them: the notice sits at the bottom edge instead of floating over a row. */
 const NO_TAB_BAR_SCREENS = new Set(['browser-history', 'browser-bookmarks']);

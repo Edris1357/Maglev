@@ -89,8 +89,8 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     root: { ...StyleSheet.absoluteFill, backgroundColor: c.bg },
     content: { flexGrow: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
-    title: { ...type.heading, fontSize: type.size.xl, color: c.text },
-    body: { ...type.body, fontSize: type.size.md, lineHeight: 21, color: c.textMuted },
+    title: { ...type.heading, fontSize: type.size.xl, lineHeight: type.lineHeight.xl, color: c.text },
+    body: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted },
     urlBox: {
       borderWidth: 1,
       borderColor: c.border,

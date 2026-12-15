@@ -295,14 +295,14 @@ function PickerView({ url, onClose }: { url: string; onClose: () => void }) {
 
   if (phase === 'reading') {
     return (
-      <Screen title={C.title} onBack={onClose}>
+      <Screen title={C.title} onBack={onClose} edges={['top', 'left', 'right', 'bottom']}>
         <VideoReadProgress kind="playlist" onCancel={onClose} />
       </Screen>
     );
   }
   if (phase === 'error' && errorCode && isSignInCode(errorCode)) {
     return (
-      <Screen title={C.title} onBack={onClose} scroll>
+      <Screen title={C.title} onBack={onClose} scroll edges={['top', 'left', 'right', 'bottom']}>
         <SignInErrorBlock
           code={errorCode}
           details={errorDetails}
@@ -316,7 +316,7 @@ function PickerView({ url, onClose }: { url: string; onClose: () => void }) {
   }
   if (phase === 'error') {
     return (
-      <Screen title={C.title} onBack={onClose}>
+      <Screen title={C.title} onBack={onClose} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -351,7 +351,7 @@ function PickerView({ url, onClose }: { url: string; onClose: () => void }) {
   ) : undefined;
 
   return (
-    <Screen title={C.title} onBack={onClose}>
+    <Screen title={C.title} onBack={onClose} edges={['top', 'left', 'right', 'bottom']}>
       <FlatList
         data={entries}
         keyExtractor={(e) => e.url}
@@ -552,14 +552,14 @@ function QueueView({ id, onClose }: { id: string; onClose: () => void }) {
 
   if (gone && !queue) {
     return (
-      <Screen title={C.title} onBack={onClose}>
+      <Screen title={C.title} onBack={onClose} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock icon="warning" title={C.gone} primary={{ label: C.done, onPress: onClose }} />
       </Screen>
     );
   }
   if (!queue) {
     return (
-      <Screen title={C.title} onBack={onClose}>
+      <Screen title={C.title} onBack={onClose} edges={['top', 'left', 'right', 'bottom']}>
         <View style={styles.centered}>
           <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityLiveRegion="polite">{C.reading}</Text>
         </View>
@@ -591,7 +591,7 @@ function QueueView({ id, onClose }: { id: string; onClose: () => void }) {
           : C.summary.done(added, queue.total, retryable);
 
   return (
-    <Screen title={isBatch ? BC.detailsTitle : queue.title || C.title} onBack={onClose}>
+    <Screen title={isBatch ? BC.detailsTitle : queue.title || C.title} onBack={onClose} edges={['top', 'left', 'right', 'bottom']}>
       <FlatList
         data={queue.entries}
         keyExtractor={(e, i) => `${e.id}-${i}`}
@@ -674,8 +674,8 @@ const makeStyles = (c: ThemeColors, fontScale = 1) =>
       borderRadius: radius.md,
     },
     moreWrap: { padding: spacing.lg, gap: spacing.sm },
-    // Screen pads the top/left/right safe areas; the bottom action bar clears the gesture bar itself.
-    bottom: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.sm, borderTopWidth: 1, borderTopColor: c.border },
+    // Screen's bottom edge clears the phone's navigation bar; the bar itself keeps one step of air.
+    bottom: { padding: spacing.lg, gap: spacing.sm, borderTopWidth: 1, borderTopColor: c.border },
     error: { ...type.body, fontSize: type.size.md, lineHeight: lineHeightFor(type.size.md, fontScale), color: c.danger },
     sheetBody: { gap: spacing.md, paddingBottom: spacing.lg },
   });

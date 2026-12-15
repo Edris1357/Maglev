@@ -1064,6 +1064,8 @@ export default function AddTorrentScreen() {
     );
 
     return (
+      // No bottom edge here, unlike the other states: the action bar below pads itself by the
+      // bottom inset (and drops it while the keyboard is up), so Screen must not pad it twice.
       <Screen title="افزودن تورنت" onBack={close}>
         <View ref={kbRef} style={{ flex: 1, paddingBottom: kbInset }}>
         <FlatList
@@ -1143,7 +1145,7 @@ export default function AddTorrentScreen() {
     const waitingAccount = accounts.find((a) => a.service === view.service);
     const freePlan = view.state === 'blocked' && waitingAccount && isFreeTorBox(waitingAccount) ? debridErrorCopy('DEBRID_PLAN_NO_APPS', view.service) : null;
     return (
-      <Screen title="افزودن تورنت" onBack={close} scroll contentStyle={styles.inputContent}>
+      <Screen title="افزودن تورنت" onBack={close} scroll contentStyle={styles.inputContent} edges={['top', 'left', 'right', 'bottom']}>
         {riskyBanner}
         <Text style={styles.name} numberOfLines={3}>
           {view.state === 'fileOnly' ? text || 'فایل تورنت' : magnetName(sourceRef.current)}
@@ -1203,7 +1205,7 @@ export default function AddTorrentScreen() {
   // ---------- Resolving ----------
   if (phase === 'resolving' || phase === 'validating') {
     return (
-      <Screen title="افزودن تورنت" onBack={close}>
+      <Screen title="افزودن تورنت" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         {riskyBanner ? <View style={styles.riskTop}>{riskyBanner}</View> : null}
         <ResolveProgress
           infoHash={isMagnetSource ? parseSource(sourceRef.current)?.infoHash ?? null : null}
@@ -1222,7 +1224,7 @@ export default function AddTorrentScreen() {
   // ---------- Terminal states with their own block ----------
   if (phase === 'duplicate') {
     return (
-      <Screen title="افزودن تورنت" onBack={close}>
+      <Screen title="افزودن تورنت" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock
           icon="check"
           title={empty.addTorrent.duplicate.title}
@@ -1243,7 +1245,7 @@ export default function AddTorrentScreen() {
 
   if (phase === 'timeout') {
     return (
-      <Screen title="افزودن تورنت" onBack={close}>
+      <Screen title="افزودن تورنت" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         {riskyBanner ? <View style={styles.riskTop}>{riskyBanner}</View> : null}
         <EmptyBlock
           icon="clock"
@@ -1267,7 +1269,7 @@ export default function AddTorrentScreen() {
 
   if (phase === 'error') {
     return (
-      <Screen title="افزودن تورنت" onBack={close}>
+      <Screen title="افزودن تورنت" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -1288,7 +1290,7 @@ export default function AddTorrentScreen() {
   const canSubmit = text.trim().length > 0 && phase !== 'added';
   const recognised = recognisedLink(text);
   return (
-    <Screen title={params.multiple ? addMenu.multipleTitle : 'افزودن لینک'} onBack={close} scroll contentStyle={styles.inputContent}>
+    <Screen title={params.multiple ? addMenu.multipleTitle : 'افزودن لینک'} onBack={close} scroll contentStyle={styles.inputContent} edges={['top', 'left', 'right', 'bottom']}>
       <TextField
         ref={linkRef}
         label="لینک"

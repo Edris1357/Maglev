@@ -52,7 +52,7 @@ export function RuleEditorSheet({ visible, rule, isNew, feeds, itemsByFeed, onCl
 
   return (
     <Sheet visible={visible} onClose={onClose} title={isNew ? 'قاعدهٔ تازه' : 'ویرایش قاعده'} scroll={false}>
-      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.field}>
           <TextField
             onSurface
@@ -165,6 +165,8 @@ export function RuleEditorSheet({ visible, rule, isNew, feeds, itemsByFeed, onCl
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
+    // flexShrink: the sheet caps its height below the status bar; the form scrolls inside it.
+    scroll: { flexGrow: 0, flexShrink: 1 },
     label: { ...type.body, fontSize: type.size.md, color: c.textMuted, marginTop: spacing.md, marginBottom: spacing.sm },
     wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     field: { marginTop: spacing.md },

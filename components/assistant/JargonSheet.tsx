@@ -31,7 +31,7 @@ export function JargonSheet({ termKey, onClose }: JargonSheetProps) {
         {entry ? (
           <View
             accessibilityViewIsModal
-            style={[styles.sheet, { maxHeight: height * 0.85, paddingBottom: Math.max(insets.bottom, spacing.lg) }]}
+            style={[styles.sheet, { maxHeight: Math.min(height * 0.85, height - insets.top - spacing.lg), paddingBottom: Math.max(insets.bottom, spacing.lg) }]}
           >
             <View style={styles.grabber} />
             <Text style={styles.term} accessibilityRole="header">
@@ -71,9 +71,11 @@ const makeStyles = (c: ThemeColors) =>
       paddingTop: spacing.sm,
     },
     grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: c.borderStrong, marginBottom: spacing.lg },
-    term: { ...type.monoBold, fontSize: type.size.xxl, color: c.text },
-    aka: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, marginTop: spacing.xs },
-    scroll: { flexGrow: 0, marginTop: spacing.lg },
+    term: { ...type.monoBold, fontSize: type.size.xxl, lineHeight: type.lineHeight.xxl, color: c.text },
+    aka: { ...type.mono, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, marginTop: spacing.xs },
+    // flexShrink: the sheet is capped below the status bar, so the copy scrolls instead of
+    // pushing the close button past the bottom edge at a large font.
+    scroll: { flexGrow: 0, flexShrink: 1, marginTop: spacing.lg },
     body: { gap: spacing.md, paddingBottom: spacing.lg },
     copy: { ...type.body, fontSize: type.size.base, lineHeight: type.lineHeight.base, color: c.text },
     phoneLabel: { ...type.bodyStrong, color: c.accentText },

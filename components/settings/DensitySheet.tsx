@@ -43,7 +43,7 @@ export function DensitySheet({ visible, onClose, value, onChange }: DensitySheet
       testID="density-sheet"
       scroll={false}
     >
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+      <ScrollView style={s.scroll} showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
         <View style={s.previewRow}>
           <Text style={s.previewLabel}>پیش‌نمایش</Text>
           <View style={s.kindSwitch}>
@@ -94,6 +94,7 @@ export function DensitySheet({ visible, onClose, value, onChange }: DensitySheet
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
+    scroll: { flexGrow: 0, flexShrink: 1 },
     content: { gap: spacing.md, paddingBottom: spacing.sm },
     previewRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     previewLabel: { ...type.body, fontSize: type.size.base, color: c.textMuted },

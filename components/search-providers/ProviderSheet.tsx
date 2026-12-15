@@ -98,7 +98,7 @@ export function ProviderSheet({
 
   return (
     <Sheet visible onClose={done} title={provider.name} subtitle={methodLine(provider.method)} scroll={false}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {provider.unsafeReason ? <Banner tone="warning" title={banners.sources.unsafe.title} body={provider.unsafeReason} /> : null}
 
         <View style={styles.headRow}>
@@ -177,6 +177,8 @@ export function ProviderSheet({
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
+    // flexShrink: the sheet caps its height below the status bar; the form scrolls inside it.
+    scroll: { flexGrow: 0, flexShrink: 1 },
     content: { gap: spacing.lg, paddingBottom: spacing.sm },
     headRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
     headText: { ...type.body, flex: 1, fontSize: type.size.md, color: c.textMuted },

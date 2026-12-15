@@ -5,7 +5,7 @@
     },
     "name": "Edris Downloader",
     "slug": "edris-downloader",
-    "version": "1.5.5",
+    "version": "1.5.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "edrisdownloader",
@@ -112,7 +112,7 @@
           ]
         }
       ],
-      "versionCode": 10505
+      "versionCode": 10506
     },
     "web": {
       "favicon": "./assets/favicon.png",

@@ -20,6 +20,7 @@ export function Wordmark() {
       style={{
         ...type.heading,
         fontSize: type.size.xxl,
+        lineHeight: type.lineHeight.xxl,
         color: dark ? colors.accent : colors.text,
         textAlign: 'center',
       }}

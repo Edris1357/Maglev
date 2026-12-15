@@ -298,7 +298,7 @@ export function MultiSubtitleSheet({ visible, asks, mode, onConfirm, onClose, no
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    stack: { gap: spacing.sm },
+    stack: { gap: spacing.sm, flexShrink: 1 },
     langLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     hint: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted, flexShrink: 1 },
     summaryRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.sm },
@@ -306,7 +306,7 @@ const makeStyles = (c: ThemeColors) =>
     summary: { ...type.bodyStrong, fontSize: type.size.md, color: c.text },
     change: { minHeight: touch.min, minWidth: touch.min, justifyContent: 'center', alignItems: 'center', paddingHorizontal: spacing.sm },
     changeText: { ...type.bodyStrong, fontSize: type.size.md, color: c.accentText },
-    list: { maxHeight: 360 },
+    list: { maxHeight: 360, flexShrink: 1 },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 56, paddingVertical: spacing.xs, borderBottomWidth: 1, borderBottomColor: c.border },
     check: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },
     main: { flex: 1, justifyContent: 'center' },

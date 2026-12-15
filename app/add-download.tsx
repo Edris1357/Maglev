@@ -676,7 +676,7 @@ export default function AddDownloadScreen() {
   // ---------- Reading a video page ----------
   if (phase === 'reading') {
     return (
-      <Screen title="افزودن لینک" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <VideoReadProgress
           kind={updating ? 'update' : pageRead ? 'page' : 'video'}
           onCancel={() => {
@@ -698,7 +698,7 @@ export default function AddDownloadScreen() {
   // ---------- Probing ----------
   if (phase === 'probing') {
     return (
-      <Screen title="افزودن لینک" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <View style={styles.centered}>
           <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityLiveRegion="polite">در حال بررسی لینک…</Text>
           <View style={styles.loadingBar}>
@@ -713,7 +713,7 @@ export default function AddDownloadScreen() {
   // ---------- Error ----------
   if (phase === 'error' && errorView?.primary === 'blocked') {
     return (
-      <Screen title="افزودن لینک" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -728,7 +728,7 @@ export default function AddDownloadScreen() {
   }
   if (phase === 'error' && errorView?.primary === 'allowDevice') {
     return (
-      <Screen title="افزودن لینک" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -742,7 +742,7 @@ export default function AddDownloadScreen() {
   }
   if (phase === 'error' && siteCode && isSignInCode(siteCode)) {
     return (
-      <Screen title="افزودن لینک" onBack={close} scroll>
+      <Screen title="افزودن لینک" onBack={close} scroll edges={['top', 'left', 'right', 'bottom']}>
         <SignInErrorBlock
           code={siteCode}
           details={siteDetails}
@@ -757,7 +757,7 @@ export default function AddDownloadScreen() {
   }
   if (phase === 'error' && readerOld) {
     return (
-      <Screen title="افزودن لینک" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -771,7 +771,7 @@ export default function AddDownloadScreen() {
   }
   if (phase === 'error' && noVideo) {
     return (
-      <Screen title="افزودن لینک" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -789,7 +789,7 @@ export default function AddDownloadScreen() {
   }
   if (phase === 'error') {
     return (
-      <Screen title="افزودن لینک" onBack={close}>
+      <Screen title="افزودن لینک" onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -821,7 +821,7 @@ export default function AddDownloadScreen() {
     const fullPlaylistUrl = extractYouTubePlaylistUrl(urlRef.current);
     const mobileNote = mobileDataLine(onMeteredNetwork, settings.network.wifiOnly, picked.estBytes, picked.sizeExact);
     return (
-      <Screen title="افزودن لینک" onBack={close} scroll contentStyle={styles.content}>
+      <Screen title="افزودن لینک" onBack={close} scroll contentStyle={styles.content} edges={['top', 'left', 'right', 'bottom']}>
         {alreadyNote}
         <TextField
           value={baseName}
@@ -928,7 +928,7 @@ export default function AddDownloadScreen() {
     const size = probe.size;
     const mobileNote = mobileDataLine(onMeteredNetwork, settings.network.wifiOnly, size);
     return (
-      <Screen title="افزودن لینک" onBack={close} scroll contentStyle={styles.content}>
+      <Screen title="افزودن لینک" onBack={close} scroll contentStyle={styles.content} edges={['top', 'left', 'right', 'bottom']}>
         {alreadyNote}
         <TextField
           value={baseName}
@@ -987,7 +987,7 @@ export default function AddDownloadScreen() {
   const canSubmit = text.trim().length > 0;
   const recognised = recognisedLink(text);
   return (
-    <Screen title="افزودن لینک" onBack={close} scroll contentStyle={styles.content}>
+    <Screen title="افزودن لینک" onBack={close} scroll contentStyle={styles.content} edges={['top', 'left', 'right', 'bottom']}>
       <TextField
         label="لینک فایل"
         value={text}
@@ -1015,8 +1015,8 @@ export default function AddDownloadScreen() {
 
 const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
-    // Extra bottom padding: Screen pads the top/left/right safe areas, so the last button needs
-    // its own clearance above the gesture bar when the form is scrolled to the end.
+    // Extra bottom padding on top of Screen's bottom safe-area edge, so the last button keeps
+    // clear air above the phone's navigation bar when the form is scrolled to the end.
     content: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     gap: { marginTop: spacing.sm },

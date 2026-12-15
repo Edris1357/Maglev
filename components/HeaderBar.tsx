@@ -30,7 +30,7 @@ export function HeaderBar({ actions, selection }: HeaderBarProps) {
     return (
       <View style={styles.bar}>
         <IconButton icon="close" accessibilityLabel="خروج از انتخاب" onPress={selection.onClose} />
-        <Text style={styles.selectedText} accessibilityLiveRegion="polite">
+        <Text style={styles.selectedText} numberOfLines={1} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityLiveRegion="polite">
           {`${toFaDigits(selection.count)} انتخاب شده`}
         </Text>
         <IconButton
@@ -71,20 +71,23 @@ export function HeaderBar({ actions, selection }: HeaderBarProps) {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
+    // minHeight + vertical padding, like Screen's header: at a large system font the two
+    // brand lines grow and the bar must grow with them, never spill over the content below.
     bar: {
       minHeight: 56,
       flexDirection: 'row',
       alignItems: 'center',
       paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
       backgroundColor: c.bg,
       borderBottomWidth: 1,
       borderBottomColor: c.border,
     },
     // zIndex: the mark flies over the action buttons when tapped.
     brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingStart: spacing.sm, zIndex: 1 },
-    brandText: { flex: 1, flexShrink: 1, justifyContent: 'center' },
-    brandTitle: { ...type.brand, fontSize: type.size.xl, letterSpacing: 0.2, color: c.text, flexShrink: 1, textAlign: 'right' },
-    brandSubtitle: { ...type.body, fontSize: type.size.xs, color: c.textMuted, flexShrink: 1, textAlign: 'right' },
+    brandText: { flex: 1, flexShrink: 1, minWidth: 0, justifyContent: 'center' },
+    brandTitle: { ...type.brand, fontSize: type.size.xl, lineHeight: type.lineHeight.xl, letterSpacing: 0.2, color: c.text, flexShrink: 1, textAlign: 'right' },
+    brandSubtitle: { ...type.body, fontSize: type.size.xs, lineHeight: type.lineHeight.xs, color: c.textMuted, flexShrink: 1, textAlign: 'right' },
     actions: { flexDirection: 'row', alignItems: 'center' },
-    selectedText: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, flex: 1, marginStart: spacing.xs },
+    selectedText: { ...type.bodyStrong, fontSize: type.size.xl, lineHeight: type.lineHeight.xl, color: c.text, flex: 1, minWidth: 0, marginStart: spacing.xs },
   });

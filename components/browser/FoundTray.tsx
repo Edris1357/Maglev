@@ -269,7 +269,7 @@ export function FoundTray({ visible, items, onClose, onPick, onPickStream, onRem
             data={shown}
             extraData={picked}
             keyExtractor={(i) => i.id}
-            style={{ maxHeight: height * 0.55 }}
+            style={{ maxHeight: height * 0.55, flexShrink: 1 }}
             renderItem={({ item }) => (
               <Row
                 item={item}

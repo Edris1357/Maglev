@@ -88,7 +88,7 @@ export function StepsSheet({
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    list: { flexGrow: 0 },
+    list: { flexGrow: 0, flexShrink: 1 },
     listContent: { gap: spacing.xs },
     topicRow: {
       flexDirection: 'row',

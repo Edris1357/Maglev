@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, Linking, RefreshControl, StyleSheet, View } from 'react-native';
+import { AppState, BackHandler, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -690,7 +690,7 @@ export default function TransfersScreen() {
             </View>
           ) : null}
           {visible.length === 0 && shownDownloads.length === 0 && shownDebrid.length === 0 ? (
-            <View style={styles.noMatch}>
+            <ScrollView style={styles.noMatchScroll} contentContainerStyle={styles.noMatch} showsVerticalScrollIndicator={false}>
               <EmptyBlock icon="filter" title={emptyFilter.title} body={emptyFilter.body} />
               {filtering ? (
                 // Not EmptyBlock's primary action: that button shrink-wraps inside a centred
@@ -709,7 +709,7 @@ export default function TransfersScreen() {
                   />
                 </View>
               ) : null}
-            </View>
+            </ScrollView>
           ) : (
             <>
             <RefreshTrain refreshing={refreshing} />
@@ -822,9 +822,11 @@ const makeStyles = (c: ThemeColors) =>
     clearRow: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
     searchWrap: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
     fileError: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-    // paddingBottom clears the floating add button (56 tall, spacing.lg above the tab bar),
-    // so the centred empty state never slides under it at a large font scale.
-    noMatch: { flex: 1, justifyContent: 'center', paddingBottom: 56 + spacing.lg + spacing.sm },
+    noMatchScroll: { flex: 1 },
+    // Scrollable, centred while it fits: at a large font the block outgrows the space and a
+    // fixed centred column would ride up over the filter pills. paddingBottom clears the
+    // floating add button (56 tall, spacing.lg above the tab bar).
+    noMatch: { flexGrow: 1, justifyContent: 'center', paddingTop: spacing.xl, paddingBottom: 56 + spacing.lg + spacing.sm },
     // Definite width (see the button above); the negative margin takes back part of
     // EmptyBlock's bottom padding so the gap under its text stays one step.
     noMatchAction: { alignSelf: 'center', width: '100%', maxWidth: 340, paddingHorizontal: spacing.xxl, marginTop: -spacing.md },

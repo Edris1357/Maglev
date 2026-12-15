@@ -629,7 +629,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   // ---------- Waiting for a tap ----------
   if (phase === 'ask') {
     return (
-      <Screen title={C.title} onBack={close}>
+      <Screen title={C.title} onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock icon="file-video" title={C.readThisFrom(hostOf(url) || url)} body={C.readThisBody} primary={{ label: C.readThis, onPress: () => void startRead(false, null) }} />
       </Screen>
     );
@@ -638,7 +638,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   // ---------- Reading ----------
   if (phase === 'reading') {
     return (
-      <Screen title={C.title} onBack={close}>
+      <Screen title={C.title} onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <VideoReadProgress kind="video" onCancel={close} />
       </Screen>
     );
@@ -647,7 +647,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
   // ---------- Error ----------
   if (phase === 'error' && errorCode && isSignInCode(errorCode)) {
     return (
-      <Screen title={C.title} onBack={close} scroll>
+      <Screen title={C.title} onBack={close} scroll edges={['top', 'left', 'right', 'bottom']}>
         <SignInErrorBlock
           code={errorCode}
           details={errorDetails}
@@ -664,7 +664,7 @@ function DownloadOptions({ url, holder, since, handoff, account, privateOpen }: 
     const canRetry = action.primary === 'retry' || action.secondary === 'retry';
     const toBrowser = action.primary === 'browser' || action.secondary === 'browser';
     return (
-      <Screen title={C.title} onBack={close}>
+      <Screen title={C.title} onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -1091,7 +1091,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     fill: { flex: 1 },
     content: { padding: spacing.lg, gap: spacing.md },
-    centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, paddingHorizontal: spacing.xxxl },
+    centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, paddingHorizontal: spacing.xxxl, paddingVertical: spacing.xl },
     heading: { ...type.bodyStrong, fontSize: type.size.xl, lineHeight: type.lineHeight.xl, color: c.text, textAlign: 'center', alignSelf: 'stretch' },
     loadingBar: { width: '70%' },
     head: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },

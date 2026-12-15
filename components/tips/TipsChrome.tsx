@@ -109,7 +109,8 @@ const makeStyles = (c: ThemeColors) =>
     topicButton: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, borderRadius: radius.md },
     topicName: { ...type.heading, fontSize: 20, lineHeight: 34, color: c.text, flexShrink: 1 }, // design-exception: the topic title is set at 20, between the 17 and 22 steps
     count: { ...type.mono, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted, marginStart: 'auto', flexShrink: 1 },
-    bar: { height: 88, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
+    // minHeight, not height: at a large font the counter line grows and the bar grows with it.
+    bar: { minHeight: 88, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
     nav: {
       width: touch.min + 4,
       height: touch.min + 4,
@@ -123,7 +124,7 @@ const makeStyles = (c: ThemeColors) =>
     navOff: { opacity: 0.35 },
     mirror: { transform: [{ scaleX: -1 }] },
     position: { alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
-    counter: { ...type.mono, fontSize: type.size.md, color: c.text },
+    counter: { ...type.mono, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.text, textAlign: 'center' },
     ticks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.xs, maxWidth: 200 },
     tick: { width: 8, height: 8 },
   });

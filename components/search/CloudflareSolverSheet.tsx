@@ -163,11 +163,11 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: c.bg },
     head: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.xs },
-    title: { ...type.heading, fontSize: type.size.xl, color: c.text },
-    caption: { ...type.body, fontSize: type.size.md, color: c.textMuted },
+    title: { ...type.heading, fontSize: type.size.xl, lineHeight: type.lineHeight.xl, color: c.text },
+    caption: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted },
     web: { flex: 1, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border },
     webview: { flex: 1, backgroundColor: c.bg },
     foot: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.sm },
-    error: { ...type.body, fontSize: type.size.md, color: c.danger },
+    error: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.danger },
     actions: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'flex-end' },
   });

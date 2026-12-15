@@ -64,7 +64,7 @@ export function RuleSheet({ visible, rule, isNew, onClose, onSave, onDelete }: R
 
   return (
     <Sheet visible={visible} onClose={onClose} title={isNew ? 'قانون تازه' : 'ویرایش قانون'} scroll={false}>
-      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <Text style={styles.label}>روزها</Text>
         <View style={styles.wrap}>
           {DAY_LABELS.map((label, d) => (
@@ -132,6 +132,8 @@ export function RuleSheet({ visible, rule, isNew, onClose, onSave, onDelete }: R
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
+    // flexShrink: the sheet caps its height below the status bar; the form scrolls inside it.
+    scroll: { flexGrow: 0, flexShrink: 1 },
     label: { ...type.body, fontSize: type.size.md, color: c.textMuted, marginTop: spacing.md, marginBottom: spacing.sm },
     wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     timeRow: { flexDirection: 'row', gap: spacing.md },

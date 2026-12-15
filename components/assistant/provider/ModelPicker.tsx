@@ -111,7 +111,7 @@ export function ModelPicker({
             testID="assistant-model-tabs"
           />
           <FlatList
-            style={{ maxHeight: height * 0.4 }}
+            style={{ maxHeight: height * 0.4, flexShrink: 1 }}
             data={rows}
             keyExtractor={(r) => r.id}
             keyboardShouldPersistTaps="handled"

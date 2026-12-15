@@ -119,7 +119,7 @@ export function FindBar({ result, onSearch, onStep, onClose }: FindBarProps) {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.xs, minHeight: 56 },
+    bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.xs, paddingVertical: spacing.xs, minHeight: 56 },
     field: {
       flex: 1,
       minWidth: touch.min,

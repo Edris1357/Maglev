@@ -1,10 +1,10 @@
 import React, { useCallback, useMemo } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Screen, EmptyBlock } from '../components/ui';
 import { useMaglevEngine } from '../context/EngineContext';
 import { useTheme } from '../context/ThemeContext';
-import { ThemeColors } from '../constants/theme';
+import { ThemeColors, spacing } from '../constants/theme';
 import { empty } from '../constants/copy';
 import { maglevEngine } from 'maglev-engine';
 import { START_ENGINE_LABEL, engineFailureAction } from '../utils/addErrorNotice';
@@ -45,7 +45,9 @@ export default function EngineErrorScreen() {
 
   return (
     <Screen edges={['top', 'bottom', 'left', 'right']} testID="engine-error">
-      <View style={styles.center}>
+      {/* Scrollable: a long failure message at a large font outgrows the screen, and a fixed
+          centred column would spill into the status bar above and the navigation bar below. */}
+      <ScrollView contentContainerStyle={styles.center} showsVerticalScrollIndicator={false}>
         <EmptyBlock
           icon="warning"
           error
@@ -58,9 +60,10 @@ export default function EngineErrorScreen() {
               : { label: 'کپی جزئیات', onPress: copyDetails }
           }
         />
-      </View>
+      </ScrollView>
     </Screen>
   );
 }
 
-const makeStyles = (_c: ThemeColors) => StyleSheet.create({ center: { flex: 1, justifyContent: 'center' } });
+const makeStyles = (_c: ThemeColors) =>
+  StyleSheet.create({ center: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.lg } });

@@ -8,7 +8,6 @@ import { useEngineActions, useTapView } from '../../context/EngineContext';
 import { ThemeColors, radius, spacing, type } from '../../constants/theme';
 import { formatProgressPercent, formatSpeed, toFaDigits } from '../../constants/format';
 import { haptic } from '../../constants/haptics';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PixelIcon } from '../../components/PixelIcon';
 import { SubtitleSheet } from '../../components/subtitles/SubtitleSheet';
 import { MultiSubtitleSheet } from '../../components/subtitles/MultiSubtitleSheet';
@@ -167,7 +166,6 @@ export default function TorrentDetailScreen() {
   const [resumesAt, setResumesAt] = useState<string | null>(null);
   const [retryUntil, setRetryUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
-  const insets = useSafeAreaInsets();
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showNotice = useCallback((n: Notice) => {
@@ -1350,14 +1348,16 @@ export default function TorrentDetailScreen() {
 
       {/* Outside the list so it is on screen wherever the list is scrolled: a result of a tap in the selection bar
           (a refusal, "Freed 2 GB") would otherwise land in the header, far above the files. */}
+      {/* Screen's bottom edge already clears the navigation bar, so these bars keep only
+          their own air; padding by the inset again floated them a second bar-height up. */}
       {notice ? (
-        <View style={[styles.noticeDock, { paddingBottom: selection ? spacing.sm : Math.max(insets.bottom, spacing.md) }]}>
+        <View style={[styles.noticeDock, { paddingBottom: selection ? spacing.sm : spacing.md }]}>
           <Banner tone={notice.tone} title={notice.text} onDismiss={() => setNotice(null)} />
         </View>
       ) : null}
 
       {selection ? (
-        <View style={[styles.selectBar, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+        <View style={[styles.selectBar, { paddingBottom: spacing.md }]}>
           <View style={styles.selectHead}>
             <IconButton icon="close" accessibilityLabel="توقف انتخاب" onPress={() => setSelection(null)} />
             <Text style={styles.selectCount}>{`${toFaDigits(selection.size)} انتخاب شده`}</Text>

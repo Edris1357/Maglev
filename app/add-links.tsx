@@ -330,10 +330,10 @@ export default function AddLinksScreen() {
     add: () => void add(),
   });
 
-  if (links === null) return <Screen title={C.title} onBack={close} />;
+  if (links === null) return <Screen title={C.title} onBack={close} edges={['top', 'left', 'right', 'bottom']} />;
   if (!links.length) {
     return (
-      <Screen title={C.title} onBack={close}>
+      <Screen title={C.title} onBack={close} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock icon="link" title={emptyWhy ?? C.noneFound} />
       </Screen>
     );

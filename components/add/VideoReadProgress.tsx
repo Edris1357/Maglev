@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lineHeightFor, spacing, type } from '../../constants/theme';
 import { toFaDigits } from '../../constants/format';
@@ -44,7 +44,12 @@ export function VideoReadProgress({ kind = 'video', onCancel }: Props) {
         : null;
 
   return (
-    <View style={styles.centered} accessibilityLiveRegion="polite">
+    // A ScrollView, not a centred View: a flex column with justifyContent 'center' splits any overflow
+    // evenly above and below its container, so at a large system font the stage heading climbed over
+    // the header and into the status bar. Here the content is at least as tall as the viewport
+    // (flexGrow) and centred inside that, and anything taller simply scrolls down from below the
+    // header — it can never paint above its own top edge.
+    <ScrollView style={styles.fill} contentContainerStyle={styles.centered} showsVerticalScrollIndicator={false} accessibilityLiveRegion="polite">
       <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>
         {stage}
       </Text>
@@ -59,22 +64,25 @@ export function VideoReadProgress({ kind = 'video', onCancel }: Props) {
       </View>
       {capNote ? <Text style={styles.body}>{capNote}</Text> : null}
       <Button label="لغو" variant="ghost" onPress={onCancel} />
-    </View>
+    </ScrollView>
   );
 }
 
 const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
-    // Vertical padding keeps the heading clear of the header title above and the cancel button clear of the
-    // bottom inset, however large the system font makes the centred block. The heading wraps inside the
+    fill: { flex: 1 },
+    // flexGrow, not flex: the content fills the viewport when it fits (so justifyContent centres it)
+    // and grows past it when it does not, scrolling instead of overflowing over the header. The
+    // vertical padding is the closest the heading ever gets to the header and the cancel button to
+    // the bottom edge, however large the system font makes the block. The heading wraps inside the
     // padding instead of spilling: it is centred, stretched, and capped like the other status headings.
     centered: {
-      flex: 1,
+      flexGrow: 1,
       alignItems: 'center',
       justifyContent: 'center',
       gap: spacing.lg,
-      paddingHorizontal: spacing.lg,
-      paddingVertical: spacing.xl,
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.xxxl,
     },
     heading: {
       ...type.bodyStrong,
@@ -84,7 +92,8 @@ const makeStyles = (c: ThemeColors, fontScale = 1) =>
       textAlign: 'center',
       alignSelf: 'stretch',
     },
-    loadingBar: { width: '70%' },
+    // Capped so the bar stays a bar on a wide screen instead of stretching edge to edge.
+    loadingBar: { width: '70%', maxWidth: 340 },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     body: {
       ...type.body,

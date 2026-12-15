@@ -33,7 +33,7 @@ export function TabSwitcher({ tabs, activeId, onSelect, onClose, onNewTab, onClo
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.header}>
         <View style={{ transform: [{ scaleX: -1 }] }}><IconButton icon="back" accessibilityLabel="بستن" onPress={onDismiss} /></View>
-        <Text style={styles.heading} numberOfLines={1} accessibilityRole="header">
+        <Text style={styles.heading} numberOfLines={1} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityRole="header">
           {browserTabs.switcher.title}
         </Text>
         <Button label={browserTabs.switcher.newTab} icon="plus" variant="secondary" onPress={onNewTab} />
@@ -100,8 +100,8 @@ export function TabSwitcher({ tabs, activeId, onSelect, onClose, onNewTab, onClo
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     root: { ...StyleSheet.absoluteFill, backgroundColor: c.bg, zIndex: 10 },
-    header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xs, minHeight: 56 },
-    heading: { ...type.heading, flex: 1, fontSize: type.size.lg, color: c.text },
+    header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xs, paddingVertical: spacing.xs, minHeight: 56 },
+    heading: { ...type.heading, flex: 1, minWidth: 0, fontSize: type.size.lg, lineHeight: type.lineHeight.lg, color: c.text },
     list: { padding: spacing.md, gap: spacing.sm },
     row: {
       flexDirection: 'row',
@@ -116,6 +116,6 @@ const makeStyles = (c: ThemeColors) =>
     },
     rowActive: { borderColor: c.accent },
     rowMain: { flex: 1, minHeight: 56, justifyContent: 'center', paddingVertical: spacing.sm },
-    title: { ...type.mono, fontSize: type.size.md, color: c.text },
-    host: { ...type.body, fontSize: type.size.sm, color: c.textMuted, marginTop: 2, textAlign: 'left', writingDirection: 'ltr' },
+    title: { ...type.mono, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.text },
+    host: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, marginTop: 2, textAlign: 'left', writingDirection: 'ltr' },
   });

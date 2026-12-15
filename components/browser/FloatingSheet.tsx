@@ -24,7 +24,7 @@ const RISE = 24;
 
 /**
  * A compact card that floats above the bottom edge, inset from the sides, over a dimmed scrim. Its height
- * follows its content (the content scrolls when it would not fit). Tapping the scrim ("Close") or pressing
+ * follows its content (the content scrolls when it would not fit), capped below the status bar. Tapping the scrim ("Close") or pressing
  * Back closes it. It fades and rises in (the Sheet's duration and easing) and the same on the way out; with
  * reduce motion it appears and disappears at once. TalkBack focus moves to the title once it has settled.
  *
@@ -103,10 +103,10 @@ export function FloatingSheet({ visible, onClose, title, subtitle, children, tes
         <Animated.View
           testID={testID}
           accessibilityViewIsModal
-          style={[styles.card, { maxHeight: height * 0.8, marginBottom: Math.max(insets.bottom, spacing.lg) }, cardStyle]}
+          style={[styles.card, { maxHeight: Math.min(height * 0.8, height - insets.top - spacing.lg - Math.max(insets.bottom, spacing.lg)), marginBottom: Math.max(insets.bottom, spacing.lg) }, cardStyle]}
         >
           <View style={styles.header}>
-            <Text ref={titleRef} style={styles.title} accessibilityRole="header">
+            <Text ref={titleRef} style={styles.title} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityRole="header">
               {title}
             </Text>
             {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
@@ -146,8 +146,8 @@ const makeStyles = (c: ThemeColors) =>
       overflow: 'hidden',
     },
     header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
-    title: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text },
-    subtitle: { ...type.body, fontSize: type.size.md, color: c.textMuted, marginTop: spacing.xs },
+    title: { ...type.bodyStrong, fontSize: type.size.xl, lineHeight: type.lineHeight.xl, color: c.text },
+    subtitle: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted, marginTop: spacing.xs },
     scroll: { flexGrow: 0, flexShrink: 1 },
     content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
     note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingVertical: spacing.xs },
