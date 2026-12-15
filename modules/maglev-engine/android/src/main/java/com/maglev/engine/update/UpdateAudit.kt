@@ -73,10 +73,10 @@ object UpdateAudit {
         val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
         val sb = StringBuilder()
         val last = UpdateStore.lastChecked(c)
-        sb.append(آخرین بررسی موفق: ").append(if (last == null) "هرگز" else fmt.format(Date(last))).append('\n')
-        sb.append(نسخه‌های پس‌گرفته‌شدهٔ شناخته‌شده: ").append(UpdateStore.pulled(c).size).append('\n')
+        sb.append("آخرین بررسی موفق: ").append(if (last == null) "هرگز" else fmt.format(Date(last))).append('\n')
+        sb.append("نسخه‌های پس‌گرفته‌شدهٔ شناخته‌شده: ").append(UpdateStore.pulled(c).size).append('\n')
         val list = synchronized(lock) { ArrayList(load(c)) }
-        if (list.isEmpty()) sb.append("(no update events yet)")
+        if (list.isEmpty()) sb.append("(هنوز رویداد به‌روزرسانی نیست)")
         for (e in list) {
             sb.append(fmt.format(Date(e.optLong("at"))))
                 .append(' ').append(e.optString("trigger")).append(' ').append(e.optString("event"))
