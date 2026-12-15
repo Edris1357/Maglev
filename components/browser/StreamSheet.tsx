@@ -300,6 +300,6 @@ const makeStyles = (c: ThemeColors) =>
     cards: { gap: spacing.sm },
     label: { ...type.bodyStrong, fontSize: type.size.md, color: c.textMuted },
     meta: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
-    actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
+    actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
     startCell: { flex: 1, minWidth: 120 },
   });

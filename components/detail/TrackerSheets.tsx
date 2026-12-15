@@ -70,7 +70,7 @@ export function RemoveTrackerSheet({ url, last, busy, onClose, onRemove }: Remov
   const s = useMemo(() => makeStyles(colors), [colors]);
   return (
     <Sheet visible={url !== null} onClose={() => !busy && onClose()} title="این ردیاب حذف شود؟">
-      <Text style={s.body}>{url ?? ''}</Text>
+      <Text style={s.url}>{url ?? ''}</Text>
       <Text style={s.body}>
         {last
           ? 'این آخرین ردیاب است. بدون آن هم می‌توان همتا پیدا کرد، اما ممکن است بیشتر طول بکشد.'
@@ -88,11 +88,13 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     actions: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       justifyContent: 'flex-end',
       gap: spacing.sm,
       marginTop: spacing.lg,
       minHeight: touch.min,
     },
     body: { ...type.body, fontSize: type.size.base, color: c.textMuted },
+    url: { ...type.mono, fontSize: type.size.base, color: c.textMuted, writingDirection: 'ltr', textAlign: 'left' },
     stack: { gap: spacing.sm, marginTop: spacing.lg },
   });

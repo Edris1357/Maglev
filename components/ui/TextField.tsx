@@ -1,7 +1,7 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { StyleSheet, Text, TextInput, TextInputProps, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, radius, selectionColor, spacing, touch, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, radius, selectionColor, spacing, touch, type } from '../../constants/theme';
 import { PixelIcon, PixelIconName } from '../PixelIcon';
 import { IconButton } from './IconButton';
 import { uiTrace, uiTraceOn } from '../../utils/debug/uiTrace';
@@ -42,7 +42,6 @@ export interface TextFieldProps extends TextInputProps {
 /** The TextInput instance a ref to a TextField points at. */
 export type TextFieldRef = React.ComponentRef<typeof TextInput>;
 
-const LINE_HEIGHT = 1.4;
 const DEFAULT_MIN_LINES = 3;
 const DEFAULT_MAX_LINES = 8;
 
@@ -94,8 +93,13 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(function TextF
   const disabled = editable === false;
   const invalid = Boolean(error);
   const showClear = clearable && editable && typeof value === 'string' && value.length > 0;
+  const { fontScale } = useWindowDimensions();
   const fontSize = size === 'lg' ? type.size.lg : type.size.base;
-  const lineHeight = Math.round(fontSize * LINE_HEIGHT);
+  // Persian glyphs need the central 1.72x line box (a fixed 1.4x box clipped
+  // ascenders/descenders). RN scales the style's lineHeight with the font scale natively, but
+  // the multiline height maths below is in dp, so it uses the scaled value explicitly.
+  const lineHeight = lineHeightFor(fontSize);
+  const scaledLineHeight = lineHeight * Math.max(1, fontScale);
 
   const traceLabel = accessibilityLabel ?? label ?? placeholder;
   const handleFocus = useCallback<NonNullable<TextInputProps['onFocus']>>(
@@ -121,9 +125,9 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(function TextF
   }, [onChangeText]);
 
   const borderColor = invalid ? colors.danger : focused && !disabled ? colors.accent : colors.borderStrong;
-  const minHeight = size === 'lg' ? touch.min + spacing.xs : touch.min;
+  const minHeight = Math.max(size === 'lg' ? touch.min + spacing.xs : touch.min, scaledLineHeight + spacing.sm * 2);
   const boxHeight = multiline
-    ? { minHeight: Math.max(minHeight, minLines * lineHeight + spacing.md * 2), maxHeight: maxLines * lineHeight + spacing.md * 2 }
+    ? { minHeight: Math.max(minHeight, minLines * scaledLineHeight + spacing.md * 2), maxHeight: maxLines * scaledLineHeight + spacing.md * 2 }
     : { minHeight };
 
   if (bare) {
@@ -148,7 +152,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(function TextF
         accessibilityLabel={accessibilityLabel ?? label ?? placeholder}
         accessibilityHint={accessibilityHint}
         testID={testID}
-        style={[mono ? styles.inputMono : styles.inputBody, { fontSize }, disabled && styles.inputDisabled, style]}
+        style={[mono ? styles.inputMono : styles.inputBody, { fontSize, lineHeight }, disabled && styles.inputDisabled, style]}
         {...rest}
       />
     );
@@ -159,7 +163,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(function TextF
 
   return (
     <View style={styles.wrap}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label ? <Text style={[styles.label, { lineHeight: lineHeightFor(type.size.sm, fontScale) }]}>{label}</Text> : null}
       <View style={[styles.box, boxHeight, multiline && styles.boxMulti, onSurface && styles.boxOnSurface, { borderColor }]}>
         {leadingIcon ? (
           <View style={[styles.lead, multiline && styles.leadMulti]}>
@@ -189,7 +193,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(function TextF
           testID={testID}
           style={[
             mono ? styles.inputMono : styles.inputBody,
-            { fontSize, lineHeight: multiline ? lineHeight : undefined },
+            { fontSize, lineHeight },
             multiline ? styles.inputMulti : styles.inputSingle,
             disabled && styles.inputDisabled,
             style,
@@ -204,10 +208,10 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(function TextF
       {invalid ? (
         <View style={styles.message} accessibilityRole="alert" accessibilityLiveRegion="polite">
           <PixelIcon name="warning" size={16} color={colors.danger} />
-          <Text style={styles.error}>{error}</Text>
+          <Text style={[styles.error, { lineHeight: lineHeightFor(type.size.sm, fontScale) }]}>{error}</Text>
         </View>
       ) : help ? (
-        <Text style={styles.help}>{help}</Text>
+        <Text style={[styles.help, { lineHeight: lineHeightFor(type.size.sm, fontScale) }]}>{help}</Text>
       ) : null}
     </View>
   );
@@ -220,14 +224,14 @@ const makeStyles = (c: ThemeColors) =>
     box: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingLeft: spacing.md,
-      paddingRight: spacing.xs,
+      paddingStart: spacing.md,
+      paddingEnd: spacing.xs,
       gap: spacing.sm,
       backgroundColor: c.surface,
       borderWidth: 1,
       borderRadius: radius.md,
     },
-    boxMulti: { alignItems: 'flex-start', paddingRight: spacing.md },
+    boxMulti: { alignItems: 'flex-start', paddingEnd: spacing.md },
     boxOnSurface: { backgroundColor: c.bg },
     lead: { justifyContent: 'center' },
     leadMulti: { paddingTop: spacing.md },

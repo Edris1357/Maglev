@@ -152,9 +152,9 @@ const makeStyles = (c: ThemeColors) =>
     headText: { flex: 1, minWidth: 0 },
     host: { ...type.mono, fontSize: type.size.md, color: c.text, textAlign: 'left', writingDirection: 'ltr' },
     status: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
-    sectionRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingEnd: spacing.lg },
+    sectionRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm, paddingEnd: spacing.lg },
     section: { ...type.heading, fontSize: type.size.sm, color: c.textMuted, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs },
-    count: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
+    count: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, flexShrink: 1, textAlign: 'left' },
     cards: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
     clear: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.sm },
   });

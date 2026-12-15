@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChipGroup, friendlyPath } from '../components/settings/SettingsParts';
 import { DownloadParts, PART_CHOICES, useLinkDownloadPrefs } from '../utils/prefs/linkDownloads';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { consumeTrustedShare, getLinkHeaders, maglevEngine, infoHashToMagnet, isDownloadLink, isShareOpen, isTorrentSource, normalizeIncoming, sanitizeFileName, type SignInMode, type SignInUse, type UrlProbe } from 'maglev-engine';
 import { useTheme } from '../context/ThemeContext';
 import { useMaglevEngine } from '../context/EngineContext';
-import { ThemeColors, radius, spacing, touch, type } from '../constants/theme';
+import { ThemeColors, lineHeightFor, radius, spacing, touch, type } from '../constants/theme';
 import { formatBytes, toFaDigits } from '../constants/format';
 import { haptic } from '../constants/haptics';
 import { StreamSheet } from '../components/browser/StreamSheet';
@@ -66,7 +66,8 @@ const PART_OPTIONS: { value: DownloadParts; label: string }[] = PART_CHOICES.map
 
 export default function AddDownloadScreen() {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const router = useRouter();
   const params = useLocalSearchParams<{ url?: string; source?: string; from?: string; private?: string }>();
   const { defaultStoragePath, storageStatus, downloads, probeUrl, probeStream, startDownload, showNotice, onMeteredNetwork, restartEngine } = useMaglevEngine();
@@ -643,7 +644,7 @@ export default function AddDownloadScreen() {
     return (
       <Screen title="افزودن لینک" onBack={close}>
         <View style={styles.centered}>
-          <Text style={styles.heading} accessibilityLiveRegion="polite">{pageRead ? 'در حال جستجوی ویدیو در این صفحه…' : 'در حال خواندن ویدیو…'}</Text>
+          <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityLiveRegion="polite">{pageRead ? 'در حال جستجوی ویدیو در این صفحه…' : 'در حال خواندن ویدیو…'}</Text>
           <View style={styles.loadingBar}>
             <ProgressBar indeterminate decorative />
           </View>
@@ -658,7 +659,7 @@ export default function AddDownloadScreen() {
     return (
       <Screen title="افزودن لینک" onBack={close}>
         <View style={styles.centered}>
-          <Text style={styles.heading} accessibilityLiveRegion="polite">در حال بررسی لینک…</Text>
+          <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityLiveRegion="polite">در حال بررسی لینک…</Text>
           <View style={styles.loadingBar}>
             <ProgressBar indeterminate decorative />
           </View>
@@ -789,7 +790,7 @@ export default function AddDownloadScreen() {
           multiline
           minLines={1}
           size="lg"
-          trailing={<Text style={styles.ext}>{`.${picked.ext}`}</Text>}
+          trailing={<Text style={styles.ext} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>{`.${picked.ext}`}</Text>}
           error={nameError ?? undefined}
           accessibilityLabel="نام فایل"
         />
@@ -850,7 +851,7 @@ export default function AddDownloadScreen() {
         <View style={styles.destRow}>
           <View style={styles.destText}>
             <Text style={styles.meta}>ذخیره در</Text>
-            <Text style={styles.dest} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`ذخیره در ${savePreview.destination}`}>
+            <Text style={styles.dest} maxFontSizeMultiplier={type.maxFontSizeMultiplier} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`ذخیره در ${savePreview.destination}`}>
               {savePreview.destination}
             </Text>
             {savePreview.note ? <Text style={styles.meta}>{savePreview.note}</Text> : null}
@@ -896,7 +897,7 @@ export default function AddDownloadScreen() {
           multiline
           minLines={1}
           size="lg"
-          trailing={splitName(probe.name).ext ? <Text style={styles.ext}>{splitName(probe.name).ext}</Text> : null}
+          trailing={splitName(probe.name).ext ? <Text style={styles.ext} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>{splitName(probe.name).ext}</Text> : null}
           error={nameError ?? undefined}
           accessibilityLabel="نام فایل"
         />
@@ -908,7 +909,7 @@ export default function AddDownloadScreen() {
         <View style={styles.destRow}>
           <View style={styles.destText}>
             <Text style={styles.meta}>ذخیره در</Text>
-            <Text style={styles.dest} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`ذخیره در ${savePreview.destination}`}>
+            <Text style={styles.dest} maxFontSizeMultiplier={type.maxFontSizeMultiplier} numberOfLines={1} ellipsizeMode="middle" accessibilityLabel={`ذخیره در ${savePreview.destination}`}>
               {savePreview.destination}
             </Text>
             {savePreview.note ? <Text style={styles.meta}>{savePreview.note}</Text> : null}
@@ -971,23 +972,55 @@ export default function AddDownloadScreen() {
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
-    content: { padding: spacing.lg, gap: spacing.md },
+    // Extra bottom padding: Screen pads the top/left/right safe areas, so the last button needs
+    // its own clearance above the gesture bar when the form is scrolled to the end.
+    content: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     gap: { marginTop: spacing.sm },
     cards: { gap: spacing.sm },
-    labelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    labelRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
     captionRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-    caption: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
-    captionLink: { ...type.bodyStrong, fontSize: type.size.sm, color: c.accentText, marginStart: 4 },
-    centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, paddingHorizontal: spacing.xxxl },
-    heading: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, textAlign: 'center' },
+    caption: { ...type.body, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted },
+    captionLink: {
+      ...type.bodyStrong,
+      fontSize: type.size.sm,
+      lineHeight: lineHeightFor(type.size.sm, fontScale),
+      color: c.accentText,
+      marginStart: 4,
+    },
+    // Vertical padding keeps the heading clear of the header title above and the cancel button
+    // clear of the bottom inset, however large the system font makes the centred block.
+    centered: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.lg,
+      paddingHorizontal: spacing.xxxl,
+      paddingVertical: spacing.xl,
+    },
+    heading: {
+      ...type.bodyStrong,
+      fontSize: type.size.xl,
+      // Capped in step with the Text's maxFontSizeMultiplier: the two-line Persian heading keeps a
+      // 1.72x line box at a large system font instead of spilling over the header title.
+      lineHeight: lineHeightFor(type.size.xl, fontScale, type.maxFontSizeMultiplier),
+      color: c.text,
+      textAlign: 'center',
+      alignSelf: 'stretch',
+    },
     loadingBar: { width: '70%' },
-    ext: { ...type.mono, fontSize: type.size.lg, lineHeight: Math.round(type.size.lg * 1.4), color: c.textMuted },
-    meta: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
+    ext: {
+      ...type.mono,
+      fontSize: type.size.lg,
+      lineHeight: lineHeightFor(type.size.lg, fontScale, type.maxFontSizeMultiplier),
+      color: c.textMuted,
+    },
+    meta: { ...type.mono, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted },
     destRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'center',
       gap: spacing.md,
       backgroundColor: c.surface,
@@ -997,6 +1030,13 @@ const makeStyles = (c: ThemeColors) =>
       padding: spacing.md,
       minHeight: touch.min,
     },
-    destText: { flex: 1 },
-    dest: { ...type.mono, fontSize: type.size.md, color: c.text, marginTop: 2 },
+    // A floor width so the destination wraps above the تغییر button instead of being squeezed to a sliver.
+    destText: { flex: 1, minWidth: 160 },
+    dest: {
+      ...type.mono,
+      fontSize: type.size.md,
+      lineHeight: lineHeightFor(type.size.md, fontScale, type.maxFontSizeMultiplier),
+      color: c.text,
+      marginTop: 2,
+    },
   });

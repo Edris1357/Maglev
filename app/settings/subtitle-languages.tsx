@@ -90,7 +90,7 @@ const makeStyles = (c: ThemeColors) =>
     section: { gap: spacing.sm },
     row: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: spacing.md, gap: spacing.xs },
     divider: { borderTopWidth: 1, borderTopColor: c.border },
-    position: { ...type.mono, width: 18, fontSize: type.size.sm, color: c.textMuted, textAlign: 'center' },
+    position: { ...type.mono, minWidth: 18, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, textAlign: 'center' },
     texts: { flex: 1, gap: 2, marginStart: spacing.xs },
     name: { ...type.bodyStrong, fontSize: type.size.lg, color: c.text },
     native: { ...type.body, fontSize: type.size.sm, color: c.textMuted },

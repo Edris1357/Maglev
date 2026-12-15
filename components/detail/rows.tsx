@@ -13,7 +13,7 @@ export function PeerRow({ peer }: { peer: DetailPeer }) {
   return (
     <View style={styles.listItem} accessible accessibilityLabel={`${peer.addr}, ${peer.client || 'برنامهٔ نامشخص'}`}>
       <Text style={styles.name} numberOfLines={1}>{peer.addr}</Text>
-      <Text style={styles.meta} numberOfLines={1}>{peer.client || 'برنامهٔ نامشخص'}</Text>
+      <Text style={[styles.meta, peer.client ? styles.metaLtr : styles.metaRtl]} numberOfLines={1}>{peer.client || 'برنامهٔ نامشخص'}</Text>
       <View style={styles.speeds}>
         <Text style={[styles.speed, { color: colors.download }]}>↓ {formatSpeed(peer.downBps)}</Text>
         <Text style={[styles.speed, { color: colors.upload }]}>↑ {formatSpeed(peer.upBps)}</Text>
@@ -54,9 +54,11 @@ const makeStyles = (c: ThemeColors) =>
     },
     press: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingEnd: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
     body: { flex: 1 },
-    name: { ...type.mono, fontSize: type.size.md, color: c.text },
+    name: { ...type.mono, fontSize: type.size.md, color: c.text, writingDirection: 'ltr', textAlign: 'left' },
     skipped: { color: c.textMuted },
     meta: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, marginTop: 2 },
+    metaLtr: { writingDirection: 'ltr', textAlign: 'left' },
+    metaRtl: { writingDirection: 'rtl', textAlign: 'right' },
     bar: { marginTop: spacing.sm },
     listItem: {
       backgroundColor: c.surface,
@@ -80,7 +82,7 @@ const makeStyles = (c: ThemeColors) =>
       paddingEnd: spacing.xs,
       minHeight: 56,
     },
-    trackerUrl: { ...type.mono, fontSize: type.size.md, color: c.text, flex: 1, paddingVertical: spacing.sm },
-    speeds: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.xs },
+    trackerUrl: { ...type.mono, fontSize: type.size.md, color: c.text, flex: 1, minWidth: 0, paddingVertical: spacing.sm, writingDirection: 'ltr', textAlign: 'left' },
+    speeds: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.xs, marginTop: spacing.xs },
     speed: { ...type.mono, fontSize: type.size.sm },
   });

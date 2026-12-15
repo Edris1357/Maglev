@@ -56,7 +56,7 @@ check(
 check('clear button keeps a 44x44 target (IconButton box)', /box: \{ width: (44|touch\.min), height: (44|touch\.min)/.test(read('components/ui/IconButton.tsx')));
 check(
   'error renders an icon and text, as an alert',
-  /<PixelIcon name="warning"[\s\S]{0,120}<Text style=\{styles\.error\}>\{error\}/.test(code) && /accessibilityRole="alert"/.test(code),
+  /<PixelIcon name="warning"[\s\S]{0,160}<Text style=\{\[styles\.error, \{ lineHeight: lineHeightFor\(type\.size\.sm, fontScale\) \}\]\}>\{error\}/.test(code) && /accessibilityRole="alert"/.test(code),
 );
 check('help and error are announced via accessibilityHint', /accessibilityHint=\{accessibilityHint \?\? hint\}/.test(code) && /Error: \$\{error\}/.test(code));
 check('label feeds accessibilityLabel', /accessibilityLabel \?\? label \?\? placeholder/.test(code));

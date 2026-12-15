@@ -64,14 +64,16 @@ export function ChangeLinkSheet({
                 {host}
               </Text>
             </View>
-            <Button
-              label={RELINK.copyLink}
-              icon={copied ? 'check' : 'copy'}
-              variant="secondary"
-              disabled={busy}
-              onPress={() => void onCopy().then((ok) => ok && flashCopied(copiedCopy.link))}
-              testID="link-copy"
-            />
+            <View style={styles.copyWrap}>
+              <Button
+                label={RELINK.copyLink}
+                icon={copied ? 'check' : 'copy'}
+                variant="secondary"
+                disabled={busy}
+                onPress={() => void onCopy().then((ok) => ok && flashCopied(copiedCopy.link))}
+                testID="link-copy"
+              />
+            </View>
           </View>
         )}
         {choice ? (
@@ -103,6 +105,8 @@ const makeStyles = (c: ThemeColors) =>
       paddingVertical: spacing.sm,
     },
     currentText: { flex: 1, minWidth: 0 },
+    // The host text gives way; the button keeps its natural width so its label never wraps.
+    copyWrap: { flexShrink: 0 },
     currentLabel: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
     currentHost: { ...type.body, fontSize: type.size.md, color: c.text },
   });

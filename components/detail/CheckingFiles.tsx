@@ -7,6 +7,7 @@ import { existingFilesCopy } from '../../constants/copy';
 import { PixelIcon } from '../PixelIcon';
 import { Button, ProgressBar } from '../ui';
 import type { CheckPage, CheckRowState } from './existingFiles';
+import { nameDirection } from './DetailName';
 
 interface Props {
   page: CheckPage;
@@ -41,7 +42,11 @@ export function CheckingFiles({ page, onCancel }: Props) {
         <View key={r.index} style={styles.row} accessible accessibilityLabel={`${r.name}, ${formatBytes(r.bytes)}, ${STATE_WORD[r.state]}`}>
           <PixelIcon name={STATE_ICON[r.state]} size={20} color={tint(r.state)} />
           <View style={styles.rowBody}>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text
+              style={[styles.name, nameDirection(r.name) === 'ltr' ? styles.nameLtr : styles.nameRtl]}
+              numberOfLines={1}
+              ellipsizeMode="middle"
+            >
               {r.name}
             </Text>
             {r.state === 'checking' ? <ProgressBar progress={r.fraction ?? 0} tone="download" decorative /> : null}
@@ -73,11 +78,14 @@ const makeStyles = (c: ThemeColors) =>
       alignItems: 'center',
       gap: spacing.sm,
       minHeight: 44,
+      paddingVertical: spacing.sm,
       paddingHorizontal: spacing.md,
       borderRadius: radius.md,
       backgroundColor: c.surfaceRaised,
     },
-    rowBody: { flex: 1, gap: spacing.xs },
+    rowBody: { flex: 1, minWidth: 0, gap: spacing.xs },
     name: { ...type.body, fontSize: type.size.base, color: c.text },
-    size: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
+    nameLtr: { writingDirection: 'ltr', textAlign: 'left' },
+    nameRtl: { writingDirection: 'rtl', textAlign: 'right' },
+    size: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, flexShrink: 0 },
   });

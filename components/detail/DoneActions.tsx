@@ -76,7 +76,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     wrap: { marginBottom: spacing.md, gap: spacing.sm },
     row: { flexDirection: 'row', gap: spacing.sm },
-    half: { flex: 1 },
+    half: { flex: 1, minWidth: 0 },
     hint: { ...type.body, fontSize: type.size.md, color: c.textMuted, paddingVertical: spacing.sm },
   });
 

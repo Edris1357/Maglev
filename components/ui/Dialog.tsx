@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { SharedValue, cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, motion, radius, spacing, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, motion, radius, spacing, type } from '../../constants/theme';
 import { PixelIcon, PixelIconName } from '../PixelIcon';
 import { useMotion } from './useMotion';
 import { useOverlayTracking } from '../../utils/overlayTracker';
@@ -58,11 +58,11 @@ const MAX_WIDTH = DIALOG_MAX_WIDTH;
  */
 export function Dialog({ visible, onClose, title, icon, children, actions, testID, hero, titleStyle, intro, exitMs = motion.duration.exit, onExited }: DialogProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { height: windowHeight, fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const m = useMotion();
   useOverlayTracking(visible, 'dialog', testID);
   // A tall dialog (large font on a small phone) scrolls inside itself; the hero stays on top.
-  const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const maxHeight = dialogMaxHeight(windowHeight, insets.top, insets.bottom, spacing.lg);
 
@@ -143,7 +143,7 @@ export function Dialog({ visible, onClose, title, icon, children, actions, testI
                 <PixelIcon name={icon} size={24} color={colors.accentText} />
               </View>
             ) : null}
-            <Animated.Text ref={titleRef} style={[styles.title, titleStyle]} accessibilityRole="header">
+            <Animated.Text ref={titleRef} style={[styles.title, titleStyle]} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityRole="header">
               {title}
             </Animated.Text>
             {children ? <View style={styles.content}>{children}</View> : null}
@@ -156,7 +156,7 @@ export function Dialog({ visible, onClose, title, icon, children, actions, testI
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     root: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg },
     backdrop: { ...StyleSheet.absoluteFill, backgroundColor: c.overlay },
@@ -181,7 +181,12 @@ const makeStyles = (c: ThemeColors) =>
       backgroundColor: c.surfaceRaised,
       marginBottom: spacing.md,
     },
-    title: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text },
+    title: {
+      ...type.bodyStrong,
+      fontSize: type.size.xl,
+      lineHeight: lineHeightFor(type.size.xl, fontScale, type.maxFontSizeMultiplier),
+      color: c.text,
+    },
     content: { marginTop: spacing.sm },
     actions: { marginTop: spacing.lg, gap: spacing.sm },
   });

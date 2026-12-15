@@ -6,7 +6,7 @@ import { maglevEngine, type DetailFile, type FilePriority, type TorrentLimits } 
 import { useTheme } from '../../context/ThemeContext';
 import { useEngineActions, useTapView } from '../../context/EngineContext';
 import { ThemeColors, radius, spacing, type } from '../../constants/theme';
-import { formatProgressPercent, formatSpeed } from '../../constants/format';
+import { formatProgressPercent, formatSpeed, toFaDigits } from '../../constants/format';
 import { haptic } from '../../constants/haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PixelIcon } from '../../components/PixelIcon';
@@ -849,7 +849,7 @@ export default function TorrentDetailScreen() {
 
   if (!id || status === 'missing') {
     return (
-      <Screen title="تورنت" onBack={goBack}>
+      <Screen title="تورنت" onBack={goBack} edges={['top','left','right','bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -863,7 +863,7 @@ export default function TorrentDetailScreen() {
 
   if (status === 'loading' && !detail) {
     return (
-      <Screen title="تورنت" onBack={goBack}>
+      <Screen title="تورنت" onBack={goBack} edges={['top','left','right','bottom']}>
         <View style={styles.centered} accessibilityLiveRegion="polite">
           <View style={styles.loadingBar}>
             <ProgressBar indeterminate accessibilityLabel="در حال بارگذاری تورنت" />
@@ -876,7 +876,7 @@ export default function TorrentDetailScreen() {
 
   if (status === 'error' && !detail) {
     return (
-      <Screen title="تورنت" onBack={goBack}>
+      <Screen title="تورنت" onBack={goBack} edges={['top','left','right','bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -1309,7 +1309,7 @@ export default function TorrentDetailScreen() {
   }
 
   return (
-    <Screen onBack={goBack} actions={headerActions}>
+    <Screen onBack={goBack} actions={headerActions} edges={['top','left','right','bottom']}>
       <FlatList
         data={data}
         keyExtractor={(item) => (tab === 'files' ? String((item as DetailFile).index) : (rowKeys.get(item) ?? String(item)))}
@@ -1360,7 +1360,7 @@ export default function TorrentDetailScreen() {
         <View style={[styles.selectBar, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
           <View style={styles.selectHead}>
             <IconButton icon="close" accessibilityLabel="توقف انتخاب" onPress={() => setSelection(null)} />
-            <Text style={styles.selectCount}>{selection.size} selected</Text>
+            <Text style={styles.selectCount}>{`${toFaDigits(selection.size)} انتخاب شده`}</Text>
             {(() => {
               // With a filter, انتخاب همه and انتخاب هیچ‌کدام act on the files that match, like on افزودن تورنت.
               const allShown = visibleSelectionFlags(selection, visibleFiles).allVisibleSelected;

@@ -26,15 +26,11 @@ export function TimingRow({ timing, onOpen }: { timing: TimingInput; onOpen?: ()
     <>
       <View style={s.cellBox}>
         <Text style={s.k}>{v.tookLabel}</Text>
-        <Text style={s.v} numberOfLines={1}>
-          {v.took ?? '—'}
-        </Text>
+        <Text style={s.v}>{v.took ?? '—'}</Text>
       </View>
       <View style={s.cellBox}>
         <Text style={s.k}>میانگین دانلود</Text>
-        <Text style={s.v} numberOfLines={1}>
-          {v.avg ?? '—'}
-        </Text>
+        <Text style={s.v}>{v.avg ?? '—'}</Text>
       </View>
     </>
   );
@@ -152,16 +148,16 @@ const makeStyles = (c: ThemeColors) =>
     v: { ...type.monoBold, fontSize: type.size.md, color: c.text },
     trow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.md, borderTopWidth: 1, borderTopColor: c.border },
     first: { borderTopWidth: 0 },
-    tl: { ...type.body, fontSize: type.size.md, color: c.textMuted },
-    tv: { ...type.mono, fontSize: type.size.base, color: c.text, flexShrink: 1, textAlign: 'left' },
+    tl: { ...type.body, fontSize: type.size.md, color: c.textMuted, flexShrink: 1, minWidth: 0 },
+    tv: { ...type.mono, fontSize: type.size.base, color: c.text, flexShrink: 1, minWidth: 0, textAlign: 'left' },
     strip: { paddingVertical: spacing.md, gap: spacing.md, borderTopWidth: 1, borderTopColor: c.border },
-    hd: { flexDirection: 'row', justifyContent: 'space-between' },
-    hv: { ...type.mono, fontSize: type.size.md, color: c.text },
+    hd: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
+    hv: { ...type.mono, fontSize: type.size.md, color: c.text, flexShrink: 1, minWidth: 0, textAlign: 'left' },
     lane: { height: 10, flexDirection: 'row', gap: 2 },
     seg: { height: 10, borderRadius: 2 },
     keys: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.sm },
     key: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     sw: { width: 8, height: 8, borderRadius: 2 },
-    kt: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
+    kt: { ...type.body, fontSize: type.size.sm, color: c.textMuted, flexShrink: 1, minWidth: 0 },
     kv: { ...type.mono, fontSize: type.size.sm, color: c.text },
   });

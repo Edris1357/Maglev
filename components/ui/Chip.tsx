@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, alpha, radius, spacing, type, touch } from '../../constants/theme';
+import { ThemeColors, alpha, lineHeightFor, radius, spacing, type, touch } from '../../constants/theme';
 import { PressableScale } from './PressableScale';
 
 export interface ChipProps {
@@ -17,7 +17,8 @@ export interface ChipProps {
 
 export function Chip({ label, selected = false, onPress, count, disabled = false, testID, role = 'button' }: ChipProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const hasCount = typeof count === 'number';
   return (
     <PressableScale
@@ -34,19 +35,19 @@ export function Chip({ label, selected = false, onPress, count, disabled = false
         disabled && styles.disabled,
       ]}
     >
-      <Text style={[styles.label, { color: selected ? colors.accentText : colors.text }]}>
+      <Text style={[styles.label, { color: selected ? colors.accentText : colors.text }]} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>
         {label}
       </Text>
       {hasCount ? (
         <View style={[styles.count, selected && styles.countSelected]}>
-          <Text style={[styles.countText, { color: selected ? colors.accentText : colors.textMuted }]}>{count}</Text>
+          <Text style={[styles.countText, { color: selected ? colors.accentText : colors.textMuted }]} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>{count}</Text>
         </View>
       ) : null}
     </PressableScale>
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     chip: {
       minHeight: touch.min,
@@ -54,7 +55,7 @@ const makeStyles = (c: ThemeColors) =>
       alignItems: 'center',
       gap: spacing.sm,
       paddingHorizontal: spacing.lg,
-      paddingVertical: spacing.xs,
+      paddingVertical: spacing.sm,
       borderRadius: radius.pill,
       borderWidth: 1,
     },
@@ -62,7 +63,12 @@ const makeStyles = (c: ThemeColors) =>
     pressed: { backgroundColor: c.surfaceRaised, borderColor: c.border },
     selected: { backgroundColor: alpha(c.accent, 0.15), borderColor: c.accent },
     disabled: { opacity: 0.4 },
-    label: { ...type.bodyStrong, fontSize: type.size.md, flexShrink: 1 },
+    label: {
+      ...type.bodyStrong,
+      fontSize: type.size.md,
+      lineHeight: lineHeightFor(type.size.md, fontScale, type.maxFontSizeMultiplier),
+      flexShrink: 1,
+    },
     count: {
       minWidth: 20,
       minHeight: 20, // grows with the text at a large font scale, so the number is never clipped
@@ -73,5 +79,5 @@ const makeStyles = (c: ThemeColors) =>
       justifyContent: 'center',
     },
     countSelected: { backgroundColor: alpha(c.accent, 0.2) },
-    countText: { ...type.mono, fontSize: type.size.xs },
+    countText: { ...type.mono, fontSize: type.size.xs, lineHeight: lineHeightFor(type.size.xs, fontScale, type.maxFontSizeMultiplier) },
   });

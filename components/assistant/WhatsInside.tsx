@@ -48,7 +48,7 @@ const makeStyles = (c: ThemeColors) =>
     summary: { ...type.body, flex: 1, fontSize: type.size.md, color: c.textMuted },
     rows: { gap: spacing.xs, paddingBottom: spacing.xs },
     row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-    name: { ...type.mono, flex: 1, fontSize: type.size.sm, lineHeight: 16, color: c.text },
-    size: { ...type.mono, fontSize: type.size.sm, lineHeight: 16, color: c.textMuted },
+    name: { ...type.mono, flex: 1, minWidth: 0, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.text },
+    size: { ...type.mono, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted },
     more: { ...type.body, fontSize: type.size.sm, color: c.textFaint, paddingStart: spacing.xxl },
   });

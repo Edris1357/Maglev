@@ -143,7 +143,7 @@ export default function DebridScreen() {
   // A cold start from a notification lands here before the engine's first list: wait for it rather than say "gone".
   if (id && !job && !listsLive) {
     return (
-      <Screen title="انتقال" onBack={goBack}>
+      <Screen title="انتقال" onBack={goBack} edges={['top','left','right','bottom']}>
         <Text style={[styles.hint, styles.content]}>{copy.loading}</Text>
       </Screen>
     );
@@ -151,7 +151,7 @@ export default function DebridScreen() {
 
   if (!id || !job || !row) {
     return (
-      <Screen title="انتقال" onBack={goBack}>
+      <Screen title="انتقال" onBack={goBack} edges={['top','left','right','bottom']}>
         <EmptyBlock icon="warning" error title={copy.missingTitle} body={copy.missingBody} primary={{ label: copy.back, onPress: goBack }} />
       </Screen>
     );
@@ -190,7 +190,7 @@ export default function DebridScreen() {
   );
 
   return (
-    <Screen onBack={goBack} actions={headerActions} testID="debrid-page">
+    <Screen onBack={goBack} actions={headerActions} testID="debrid-page" edges={['top','left','right','bottom']}>
       {/* The file list is virtualised: a torrent can hold thousands of files. Everything above it is the list's header. */}
       <FlatList
         data={job.files}

@@ -96,7 +96,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     wrap: { gap: spacing.sm },
     title: { ...type.bodyStrong, fontSize: type.size.lg, color: c.text },
-    caption: { ...type.body, fontSize: type.size.sm, lineHeight: 17, color: c.textMuted },
+    caption: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted },
     error: { ...type.body, fontSize: type.size.sm, color: c.danger },
     actions: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'flex-end' },
   });

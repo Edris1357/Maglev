@@ -133,5 +133,5 @@ const makeStyles = (c: ThemeColors) =>
     big: { ...type.heading, fontSize: type.size.xl, color: c.text, fontVariant: ['tabular-nums'] },
     sub: { ...type.bodyStrong, fontSize: type.size.md, color: c.text },
     boostBar: { flexDirection: 'row', height: 10, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: c.surfaceRaised },
-    legend: { flexDirection: 'row', justifyContent: 'space-between' },
+    legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: spacing.md, rowGap: spacing.xs },
   });

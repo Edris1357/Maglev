@@ -73,5 +73,5 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   // The grid's own gap.
   wrap: { gap: spacing.sm },
   note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  noteText: { ...type.body, flex: 1, fontSize: type.size.sm, lineHeight: 17, color: c.textMuted },
+  noteText: { ...type.body, flex: 1, fontSize: type.size.sm, lineHeight: 19, color: c.textMuted },
 });

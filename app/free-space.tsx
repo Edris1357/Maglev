@@ -104,7 +104,7 @@ export default function FreeSpaceScreen() {
   );
 
   return (
-    <Screen title={storageCopy.screenTitle} onBack={() => router.back()}>
+    <Screen title={storageCopy.screenTitle} onBack={() => router.back()} edges={['top', 'left', 'right', 'bottom']}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.summary}>
         <View style={styles.stat}>

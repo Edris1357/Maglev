@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { I18nManager, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, radius, spacing, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, radius, spacing, type } from '../../constants/theme';
 import { PixelIcon, PixelIconName } from '../PixelIcon';
 import { PressableScale } from './PressableScale';
 import { ExperimentalTag } from './ExperimentalTag';
@@ -61,7 +61,8 @@ function ListRowBody({
   pressableRef,
 }: ListRowProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const tint = destructive ? colors.danger : colors.text;
   useDebugButton(title, disabled ? undefined : onPress);
 
@@ -101,12 +102,12 @@ function ListRowBody({
       ) : (
         <>
           {value ? (
-            <Text style={styles.value} numberOfLines={1}>
+            <Text style={styles.value} numberOfLines={1} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>
               {value}
             </Text>
           ) : null}
           {onPress ? (
-            <View>
+            <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
               <PixelIcon name="chevron-right" size={16} color={colors.textFaint} />
             </View>
           ) : null}
@@ -144,7 +145,7 @@ function ListRowBody({
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     row: {
       minHeight: 56,
@@ -165,11 +166,18 @@ const makeStyles = (c: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    text: { flex: 1 },
+    text: { flex: 1, minWidth: 0 },
     check: { width: 20, height: 20 },
-    title: { ...type.body, fontSize: type.size.lg },
+    title: { ...type.body, fontSize: type.size.lg, lineHeight: lineHeightFor(type.size.lg, fontScale) },
     titleLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
     titleShrink: { flexShrink: 1 },
-    subtitle: { ...type.body, fontSize: type.size.sm, color: c.textMuted, marginTop: 2 },
-    value: { ...type.body, fontSize: type.size.md, color: c.textMuted, maxWidth: '45%' },
+    subtitle: { ...type.body, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted, marginTop: 2 },
+    value: {
+      ...type.body,
+      fontSize: type.size.md,
+      lineHeight: lineHeightFor(type.size.md, fontScale, type.maxFontSizeMultiplier),
+      color: c.textMuted,
+      maxWidth: '45%',
+      flexShrink: 1,
+    },
   });

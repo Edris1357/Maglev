@@ -330,7 +330,7 @@ const makeStyles = (c: ThemeColors) =>
     undoAction: { ...type.mono, fontSize: type.size.md, color: c.accent },
     scanAgain: { minHeight: touch.min, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.sm },
     scanAgainText: { ...type.mono, fontSize: type.size.md, color: c.accent },
-    smallRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingBottom: spacing.sm },
+    smallRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, paddingBottom: spacing.sm },
     hiddenButton: { minHeight: touch.min, paddingHorizontal: spacing.sm, justifyContent: 'center' },
     hiddenText: { ...type.mono, fontSize: type.size.sm, color: c.accent },
     rowWrap: { flexDirection: 'row', alignItems: 'center' },
@@ -353,5 +353,5 @@ const makeStyles = (c: ThemeColors) =>
     name: { ...type.mono, fontSize: type.size.md, color: c.text },
     meta: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, marginTop: 2 },
     tag: { ...type.mono, fontSize: type.size.sm, color: c.accent, marginTop: 2 },
-    warning: { ...type.body, fontSize: type.size.sm, lineHeight: 17, color: c.warning, marginTop: 2 },
+    warning: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.warning, marginTop: 2 },
   });

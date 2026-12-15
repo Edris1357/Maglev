@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, radius, type, touch } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, radius, spacing, type, touch } from '../../constants/theme';
 import { PixelIcon, type PixelIconName } from '../PixelIcon';
 import { PressableScale } from './PressableScale';
 
@@ -35,7 +35,8 @@ export function SegmentedControl<T extends string>({
   testID,
 }: SegmentedControlProps<T>) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   return (
     <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel} testID={testID}>
       {options.map((o) => {
@@ -44,7 +45,7 @@ export function SegmentedControl<T extends string>({
         const face = (
           <>
             {o.icon ? <PixelIcon name={o.icon} size={20} color={color} /> : null}
-            <Text style={[styles.label, { color }]} numberOfLines={1}>
+            <Text style={[styles.label, { color }]} numberOfLines={1} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>
               {o.label}
             </Text>
           </>
@@ -86,11 +87,11 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     wrap: {
       flexDirection: 'row',
-      height: touch.min,
+      minHeight: touch.min,
       padding: 3, // design-exception: track inset 3 gives the active segment an even optical border with its radius
       gap: 3, // design-exception: track inset 3 gives the active segment an even optical border with its radius
       borderRadius: radius.md,
@@ -98,12 +99,28 @@ const makeStyles = (c: ThemeColors) =>
       borderWidth: 1,
       borderColor: c.border,
     },
-    seg: { flex: 1, flexDirection: 'row', alignItems: 'center', borderRadius: radius.sm + 1, overflow: 'hidden', backgroundColor: 'transparent' },
-    segOuter: { flex: 1 },
-    mainOuter: { flex: 1, alignSelf: 'stretch' },
+    seg: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', borderRadius: radius.sm + 1, overflow: 'hidden', backgroundColor: 'transparent' },
+    segOuter: { flex: 1, minWidth: 0 },
+    mainOuter: { flex: 1, minWidth: 0, alignSelf: 'stretch' },
     trailingOuter: { width: touch.min, alignSelf: 'stretch' },
-    face: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: radius.sm + 1 }, // design-exception: icon-to-label gap tighter than spacing.sm so the Debrid segment fits a narrow phone
+    face: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6, // design-exception: icon-to-label gap tighter than spacing.sm so the Debrid segment fits a narrow phone
+      borderRadius: radius.sm + 1,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
+      minHeight: touch.min - spacing.sm,
+    },
     active: { backgroundColor: c.accent },
     pressed: { backgroundColor: c.surfaceRaised },
-    label: { ...type.bodyStrong, fontSize: type.size.md },
+    label: {
+      ...type.bodyStrong,
+      fontSize: type.size.md,
+      lineHeight: lineHeightFor(type.size.md, fontScale, type.maxFontSizeMultiplier),
+      flexShrink: 1,
+      minWidth: 0,
+      textAlign: 'center',
+    },
   });

@@ -93,12 +93,13 @@ export function TipsBar({
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     header: {
-      height: 64,
+      minHeight: 64,
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.xs,
-      paddingLeft: spacing.xs,
-      paddingRight: spacing.lg,
+      paddingStart: spacing.xs,
+      paddingEnd: spacing.lg,
+      paddingVertical: spacing.xs,
       backgroundColor: c.bg,
       borderBottomWidth: 1,
       borderBottomColor: c.border,
@@ -106,8 +107,8 @@ const makeStyles = (c: ThemeColors) =>
     back: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
     topicOuter: { flexShrink: 1 },
     topicButton: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, borderRadius: radius.md },
-    topicName: { ...type.heading, fontSize: 20, color: c.text, flexShrink: 1 }, // design-exception: the topic title is set at 20, between the 17 and 22 steps
-    count: { ...type.mono, fontSize: type.size.md, color: c.textMuted, marginLeft: 'auto' },
+    topicName: { ...type.heading, fontSize: 20, lineHeight: 34, color: c.text, flexShrink: 1 }, // design-exception: the topic title is set at 20, between the 17 and 22 steps
+    count: { ...type.mono, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted, marginStart: 'auto', flexShrink: 1 },
     bar: { height: 88, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
     nav: {
       width: touch.min + 4,

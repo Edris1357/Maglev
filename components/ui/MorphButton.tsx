@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, radius, spacing, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, radius, spacing, type } from '../../constants/theme';
 import { MORPH_MS, MORPH_STEPS, stepped } from '../../constants/touches';
 import { PressableScale } from './PressableScale';
 import { ProgressBar } from './ProgressBar';
@@ -31,7 +31,8 @@ const LABEL_PAD = 28;
  */
 export function MorphButton({ label, onPress, morphed, disabled = false, testID }: MorphButtonProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const m = useMotion();
   useDebugButton(label, disabled || morphed ? undefined : onPress);
   const t = useSharedValue(morphed ? 1 : 0);
@@ -61,7 +62,7 @@ export function MorphButton({ label, onPress, morphed, disabled = false, testID 
     >
       <Animated.View style={[styles.box, box, disabled && !morphed && styles.disabled]}>
         <Animated.View style={labelStyle} onLayout={(e) => { rest.value = Math.max(BUTTON_H, e.nativeEvent.layout.height + LABEL_PAD); }}>
-          <Text style={styles.label}>{label}</Text>
+          <Text style={styles.label} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>{label}</Text>
         </Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, styles.bar, barStyle]} pointerEvents="none">
           {morphed ? <ProgressBar indeterminate decorative /> : null}
@@ -71,12 +72,18 @@ export function MorphButton({ label, onPress, morphed, disabled = false, testID 
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     press: { alignSelf: 'stretch' },
     box: { backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', paddingHorizontal: spacing.xl },
     disabled: { opacity: 0.4 },
-    label: { ...type.bodyStrong, fontSize: type.size.lg, color: c.onAccent, textAlign: 'center' },
+    label: {
+      ...type.bodyStrong,
+      fontSize: type.size.lg,
+      lineHeight: lineHeightFor(type.size.lg, fontScale, type.maxFontSizeMultiplier),
+      color: c.onAccent,
+      textAlign: 'center',
+    },
     bar: { justifyContent: 'center', backgroundColor: c.surfaceRaised },
   });
 

@@ -39,5 +39,5 @@ const makeStyles = (c: ThemeColors) =>
     row: { minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     squares: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
     square: { width: 6, height: 6, backgroundColor: c.accent },
-    text: { ...type.body, fontSize: type.size.md, color: c.textMuted },
+    text: { ...type.body, flex: 1, minWidth: 0, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted },
   });

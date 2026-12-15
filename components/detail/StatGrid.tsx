@@ -38,13 +38,10 @@ export function StatGrid({ stats, columns = 3 }: { stats: Stat[]; columns?: 2 | 
     <View style={styles.grid} onLayout={large ? (e) => setGridWidth(e.nativeEvent.layout.width) : undefined}>
       {stats.map((s) => (
         <View key={s.label} style={[styles.cell, cols === 2 && styles.cellHalf]} accessible accessibilityLabel={`${s.label} ${s.value}${s.note ? ` ${s.note}` : ''}`}>
-          {/* A label never breaks inside a word: at a large scale it shrinks a little instead (never below 70%). */}
-          <Text style={styles.label} numberOfLines={large ? 1 : undefined} adjustsFontSizeToFit={large} minimumFontScale={0.7}>
-            {s.label}
-          </Text>
-          <Text style={[styles.value, s.tint ? { color: s.tint } : null]} numberOfLines={large ? 2 : 1}>
-            {s.value}
-          </Text>
+          {/* No line cap: at a large system font a Persian label/value wraps inside its cell
+              instead of being cut (adjustsFontSizeToFit does not shrink text on Android). */}
+          <Text style={styles.label}>{s.label}</Text>
+          <Text style={[styles.value, s.tint ? { color: s.tint } : null]}>{s.value}</Text>
           {s.note ? <Text style={styles.note}>{s.note}</Text> : null}
         </View>
       ))}
@@ -58,6 +55,7 @@ const makeStyles = (c: ThemeColors) =>
     cell: {
       flexBasis: '31%',
       flexGrow: 1,
+      minWidth: 0,
       backgroundColor: c.surface,
       borderWidth: 1,
       borderColor: c.border,

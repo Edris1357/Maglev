@@ -58,7 +58,7 @@ function Panel({
       <Animated.View style={[s.fill, { backgroundColor: fill, alignItems: align }, lit]}>
         <View style={s.content}>
           <PixelIcon name={icon} size={24} color={ink} />
-          <Text style={[s.label, { color: ink }]} numberOfLines={1}>
+          <Text style={[s.label, { color: ink }]} numberOfLines={2}>
             {label}
           </Text>
         </View>
@@ -166,5 +166,7 @@ const makeStyles = (_c: ThemeColors) =>
     panelRight: { paddingRight: spacing.lg },
     fill: { flex: 1, justifyContent: 'center', borderRadius: radius.lg, paddingHorizontal: spacing.lg },
     content: { alignItems: 'center', gap: 2, minWidth: touch.min },
-    label: { ...type.mono, fontSize: type.size.sm, lineHeight: 16 },
+    // Two centred lines at most: «توقف موقت» does not fit the panel on one line at a large
+    // font scale, and one line ellipsised it.
+    label: { ...type.mono, fontSize: type.size.sm, lineHeight: 18, textAlign: 'center' },
   });

@@ -5,7 +5,7 @@ import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, backdropOpacity, motion, radius, sheetDragOffset, shouldDismissSheet, spacing, type } from '../../constants/theme';
+import { ThemeColors, backdropOpacity, lineHeightFor, motion, radius, sheetDragOffset, shouldDismissSheet, spacing, type } from '../../constants/theme';
 import { useMotion } from './useMotion';
 import { useKeyboardInset } from '../assistant/useKeyboardInset';
 import { useOverlayTracking } from '../../utils/overlayTracker';
@@ -71,9 +71,9 @@ export function breakable(name: string): string {
  */
 export function Sheet({ visible, onClose, title, subtitle, subtitleBreakAnywhere, stableHeight, hideTitle, children, testID, returnFocusRef, scroll = true, onOpened }: SheetProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const m = useMotion();
   // Android with edge-to-edge does not resize the window for the keyboard, and KeyboardAvoidingView is unreliable
   // in a Modal: pad by how much the keyboard actually covers the sheet's window. iOS keeps KeyboardAvoidingView.
@@ -297,7 +297,7 @@ export function Sheet({ visible, onClose, title, subtitle, subtitleBreakAnywhere
                 ) : (
                   <>
                     <View style={styles.grabber} />
-                    <Text ref={titleRef} style={styles.title} accessibilityRole="header">
+                    <Text ref={titleRef} style={styles.title} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityRole="header">
                       {title}
                     </Text>
                     {subtitle ? (
@@ -339,7 +339,7 @@ export function Sheet({ visible, onClose, title, subtitle, subtitleBreakAnywhere
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     root: { flex: 1 },
     fill: { flex: 1, justifyContent: 'flex-end' },
@@ -362,8 +362,13 @@ const makeStyles = (c: ThemeColors) =>
     grabberOnly: { height: 20, justifyContent: 'center' },
     grabberNoMargin: { marginBottom: 0 },
     grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: c.borderStrong, marginBottom: spacing.lg },
-    title: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text },
-    subtitle: { ...type.body, fontSize: type.size.md, color: c.textMuted, marginTop: spacing.xs },
+    title: {
+      ...type.bodyStrong,
+      fontSize: type.size.xl,
+      lineHeight: lineHeightFor(type.size.xl, fontScale, type.maxFontSizeMultiplier),
+      color: c.text,
+    },
+    subtitle: { ...type.body, fontSize: type.size.md, lineHeight: lineHeightFor(type.size.md, fontScale), color: c.textMuted, marginTop: spacing.xs },
     content: { marginTop: spacing.lg, flexShrink: 1 },
     contentNoTitle: { marginTop: spacing.xs },
   });

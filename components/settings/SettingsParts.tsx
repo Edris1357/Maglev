@@ -261,7 +261,7 @@ const makeStyles = (c: ThemeColors) =>
       paddingVertical: spacing.xs,
       overflow: 'hidden',
     },
-    caption: { ...type.body, fontSize: type.size.sm, lineHeight: 17, color: c.textMuted },
+    caption: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted },
     group: { padding: spacing.lg, gap: spacing.sm },
     groupLabel: { ...type.bodyStrong, fontSize: type.size.base, color: c.text },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

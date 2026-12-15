@@ -69,7 +69,10 @@ export function AddressSwipe({
   const slideMs = reduceMotion ? 0 : motion.duration.base;
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const { width: screenW } = useWindowDimensions();
+  const { width: screenW, fontScale } = useWindowDimensions();
+  // The swipe hint is two lines of text inside the slot; at a large system font a fixed 44 dp
+  // slot clips it, so the slot grows with the hint's line boxes (the address bar fills it).
+  const slotHeight = Math.max(touch.min, Math.ceil((type.lineHeight.md + type.lineHeight.sm) * fontScale));
   const width = useSharedValue(0);
   const [hint, setHint] = useState<Tab | null>(null);
 
@@ -209,7 +212,7 @@ export function AddressSwipe({
   return (
     <GestureDetector gesture={gesture}>
       <View style={styles.bar}>
-        <View style={styles.slot} onLayout={(e: LayoutChangeEvent) => (width.value = e.nativeEvent.layout.width)}>
+        <View style={[styles.slot, { height: slotHeight }]} onLayout={(e: LayoutChangeEvent) => (width.value = e.nativeEvent.layout.width)}>
           <Animated.View style={[styles.fill, barStyle]}>
             <GestureDetector gesture={focusTap}>
               <View style={styles.fill}>{children}</View>
@@ -235,7 +238,7 @@ export function AddressSwipe({
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.xs, minHeight: 56 },
-    slot: { flex: 1, minWidth: touch.min, height: touch.min, overflow: 'hidden', borderRadius: radius.md },
+    slot: { flex: 1, minWidth: touch.min, minHeight: touch.min, overflow: 'hidden', borderRadius: radius.md },
     fill: { flex: 1, flexDirection: 'row' },
     hint: {
       ...StyleSheet.absoluteFill,

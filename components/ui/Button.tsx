@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, I18nManager, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, motion, radius, spacing, type, touch } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, motion, radius, spacing, type, touch } from '../../constants/theme';
 import { PixelIcon, PixelIconName } from '../PixelIcon';
 import { PressableScale } from './PressableScale';
 import { useReduceMotion } from '../motion';
@@ -75,7 +75,8 @@ export function Button({
   buttonRef,
 }: ButtonProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const inactive = disabled || loading;
   useDebugButton(label, inactive ? undefined : onPress);
 
@@ -107,15 +108,23 @@ export function Button({
         disabled && styles.disabled,
       ]}
     >
-      {loading ? (stacked ? <View style={styles.dotsBox}><LoadingDots color={fg} /></View> : <LoadingDots color={fg} />) : icon ? <PixelIcon name={icon} size={20} color={fg} /> : null}
-      <Text style={[styles.label, stacked && styles.stackedLabel, { color: fg }]} numberOfLines={stacked ? 1 : undefined}>
+      {loading ? (stacked ? <View style={styles.dotsBox}><LoadingDots color={fg} /></View> : <LoadingDots color={fg} />) : icon ? (
+        <View style={I18nManager.isRTL && (icon === 'back' || icon === 'chevron-right' || icon === 'forward') ? { transform: [{ scaleX: -1 }] } : undefined}>
+          <PixelIcon name={icon} size={20} color={fg} />
+        </View>
+      ) : null}
+      <Text
+        style={[styles.label, stacked && styles.stackedLabel, { color: fg }]}
+        numberOfLines={stacked ? 1 : undefined}
+        maxFontSizeMultiplier={type.maxFontSizeMultiplier}
+      >
         {label}
       </Text>
     </PressableScale>
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     base: {
       flexDirection: 'row',
@@ -126,15 +135,21 @@ const makeStyles = (c: ThemeColors) =>
       borderWidth: 1,
       borderColor: 'transparent',
       paddingHorizontal: spacing.xl,
-      paddingVertical: spacing.xs,
+      paddingVertical: spacing.sm,
     },
     md: { minHeight: touch.min },
     lg: { minHeight: 52 },
     full: { alignSelf: 'stretch' },
     stacked: { flexDirection: 'column', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
-    stackedLabel: { fontSize: type.size.base },
+    stackedLabel: { fontSize: type.size.base, lineHeight: lineHeightFor(type.size.base, fontScale, type.maxFontSizeMultiplier) },
     dotsBox: { height: 20, justifyContent: 'center' },
-    label: { ...type.bodyStrong, fontSize: type.size.lg, flexShrink: 1, textAlign: 'center' },
+    label: {
+      ...type.bodyStrong,
+      fontSize: type.size.lg,
+      lineHeight: lineHeightFor(type.size.lg, fontScale, type.maxFontSizeMultiplier),
+      flexShrink: 1,
+      textAlign: 'center',
+    },
     primary: { backgroundColor: c.accent, borderColor: c.accent },
     primaryPressed: { backgroundColor: c.accent, opacity: 0.88 },
     secondary: { backgroundColor: c.surface, borderColor: c.border },

@@ -64,7 +64,11 @@ export function BoostStrip({ oneConnection = false }: { oneConnection?: boolean 
             </Text>
           ) : null}
         </View>
-        {model.button ? <Button label={label} variant="ghost" onPress={onButton} /> : null}
+        {model.button ? (
+          <View style={styles.buttonWrap}>
+            <Button label={label} variant="ghost" onPress={onButton} />
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -87,7 +91,9 @@ const makeStyles = (col: ThemeColors) =>
       borderRadius: radius.lg,
     },
     text: { flex: 1, minWidth: 0 },
+    // The text column gives way; the button keeps its natural width so its label never wraps.
+    buttonWrap: { flexShrink: 0 },
     title: { ...type.bodyStrong, fontSize: type.size.base, color: col.text },
-    line: { ...type.body, fontSize: type.size.sm, lineHeight: 17, color: col.textMuted, marginTop: 2 },
+    line: { ...type.body, fontSize: type.size.sm, lineHeight: 19, color: col.textMuted, marginTop: 2 },
     mono: { ...type.mono },
   });

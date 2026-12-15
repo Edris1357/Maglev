@@ -63,7 +63,7 @@ export function CompactLine({ down, up, etaSecs, bolt = false }: CompactLineProp
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    line: { ...type.mono, fontSize: type.size.md, color: c.textMuted, flexShrink: 1 },
+    line: { ...type.mono, fontSize: type.size.md, color: c.textMuted, flexShrink: 1, minWidth: 0 },
     row: { flexDirection: 'row', alignItems: 'center' },
-    bolt: { marginEnd: spacing.xs },
+    bolt: { marginEnd: spacing.xs, flexShrink: 0 },
   });

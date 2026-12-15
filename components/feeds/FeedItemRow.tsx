@@ -68,8 +68,8 @@ const makeStyles = (c: ThemeColors) =>
       borderWidth: 1,
       borderColor: c.border,
     },
-    text: { flex: 1, gap: spacing.xs },
-    title: { ...type.bodyStrong, fontSize: type.size.base, lineHeight: 19, color: c.text },
+    text: { flex: 1, minWidth: 0, gap: spacing.xs },
+    title: { ...type.bodyStrong, fontSize: type.size.base, lineHeight: type.lineHeight.base, color: c.text },
     newTag: { ...type.bodyStrong, fontSize: type.size.xs, color: c.accentText },
     meta: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
   });

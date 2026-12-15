@@ -12,6 +12,7 @@ import { DEFAULT_FONT_STYLE, fontFamilies, resolveFontStyle, slotAdvance, type F
  * `alpha(colors.accent, 0.15)` for tints. Fonts come from `type`:
  *   spread `...type.mono` for numbers, filenames and telemetry (tabular-nums),
  *   `...type.body` / `...type.bodyStrong` for copy, `...type.heading` for titles,
+ *   Persian text always pairs its size with `lineHeightFor(size, fontScale)` (see LINE_HEIGHT_RATIO),
  *   `...type.brand` for the Edris Downloader wordmark only (Inter Bold in every font style). Custom faces have no synthetic bold on
  *   Android, so never pair fontWeight with them; use the Bold/SemiBold face.
  *
@@ -260,6 +261,35 @@ export const fontFamily = {
   get bodyStrong() { return fontFamilies[activeFontStyle].bodyStrong; },
 };
 
+/**
+ * Persian (Vazirmatn) line height. The glyphs carry tall ascenders and descenders, so a Latin-tight
+ * line box lets ink spill over the neighbouring line or the header title above it. Every Persian
+ * text style therefore gets a line height of about 1.72x its font size.
+ *
+ * React Native converts `lineHeight` through SP on Android (TextAttributeProps: toPixelFromSP
+ * when allowFontScaling), so a static line height already grows in step with the system font
+ * scale, exactly like `fontSize`. It must therefore NOT be multiplied by fontScale again in JS:
+ * doing so double-scales the line box on a phone with a large system font. Styles that render
+ * Persian text pair their size with `lineHeightFor(size)` (or the static `type.lineHeight`
+ * tokens). Single-line, space-critical text (screen titles, button/chip/segment labels, the
+ * centred status heading) also caps glyph growth with
+ * `maxFontSizeMultiplier={type.maxFontSizeMultiplier}`; body copy stays uncapped. Only layout
+ * maths done in dp outside a Text style (e.g. TextField's box height) multiplies by fontScale.
+ */
+export const LINE_HEIGHT_RATIO = 1.72;
+
+/** Cap for sensitive single-line text only; multi-line body copy keeps the full system font size. */
+export const MAX_FONT_SIZE_MULTIPLIER = 1.35;
+
+/**
+ * Line height for `fontSize`, keeping LINE_HEIGHT_RATIO against the glyphs actually drawn.
+ * `fontScale`/`cap` are accepted for call-site compatibility but deliberately unused: RN scales
+ * the line height natively (see above), so applying them here would double-scale the box.
+ */
+export function lineHeightFor(fontSize: number, _fontScale = 1, _cap: number = Number.POSITIVE_INFINITY): number {
+  return Math.round(fontSize * LINE_HEIGHT_RATIO);
+}
+
 export const type = {
   family: fontFamily,
   /**
@@ -267,6 +297,13 @@ export const type = {
    * A size off this scale needs a `// design-exception: <reason>` comment on its line (scripts/test-design-system.js).
    */
   size: { xs: 11, sm: 12, md: 13, base: 14, lg: 15, xl: 17, xxl: 22, display: 32 },
+  /**
+   * Line height per size (each about 1.72x its size; see LINE_HEIGHT_RATIO). RN scales these
+   * with the system font scale natively, so they stay correct at any font size.
+   */
+  lineHeight: { xs: 19, sm: 21, md: 22, base: 24, lg: 26, xl: 29, xxl: 38, display: 55 },
+  /** `maxFontSizeMultiplier` for sensitive single-line text (titles, labels, chips); body copy is uncapped. */
+  maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER,
   /** The Edris Downloader wordmark only. Inter Bold in every style. */
   get brand() { return { fontFamily: fontFamily.brand }; },
   /** Screen and sheet titles: Vazirmatn Bold in every style (Persian); mono/brand keep the Latin faces. */

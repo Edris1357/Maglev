@@ -1454,7 +1454,11 @@ export default function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
                 size={16}
                 color={page?.url && !page.secure ? colors.warning : colors.textMuted}
               />
-              {hasBlockedRedirect ? <Text style={styles.redirectLabel}>{siteSheetCopy.redirectBlocked}</Text> : null}
+              {hasBlockedRedirect ? (
+                <Text style={styles.redirectLabel} numberOfLines={1}>
+                  {siteSheetCopy.redirectBlocked}
+                </Text>
+              ) : null}
             </Pressable>
           ) : null}
           {/* Idle, the address is a plain label that can never take focus. AddressSwipe's tap calls startEditing. */}
@@ -1889,7 +1893,7 @@ const makeStyles = (c: ThemeColors) =>
     // A fixed 16×16 box centred in the bar, so the tappable icon lines up with the shield and lock beside it.
     padlock: { width: 24, height: touch.min, alignItems: 'center', justifyContent: 'center' },
     redirectControl: { width: 'auto', flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.xs },
-    redirectLabel: { ...type.body, fontSize: type.size.xs, color: c.warning },
+    redirectLabel: { ...type.body, fontSize: type.size.xs, lineHeight: type.lineHeight.xs, color: c.warning, flexShrink: 1 },
     savedIcon: { width: 16, height: 16, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
     addressEditing: { borderColor: c.borderStrong },
     // While editing the bar is Back arrow, field, Clear: no tab count, no menu.
@@ -1908,7 +1912,7 @@ const makeStyles = (c: ThemeColors) =>
       borderWidth: 2,
       borderColor: c.textMuted,
     },
-    tabCount: { ...type.monoBold, fontSize: type.size.xs, lineHeight: 16, color: c.text },
+    tabCount: { ...type.monoBold, fontSize: type.size.xs, lineHeight: type.lineHeight.xs, color: c.text },
     progress: { height: 3, overflow: 'hidden' },
     dialogBody: { ...type.body, color: c.textMuted },
     body: { flex: 1 },

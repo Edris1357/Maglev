@@ -238,7 +238,7 @@ const makeStyles = (c: ThemeColors) =>
     },
     copy: { alignItems: 'center', alignSelf: 'stretch' },
     title: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, marginTop: spacing.lg, textAlign: 'center' },
-    body: { ...type.body, fontSize: type.size.md, lineHeight: 19, color: c.textMuted, marginTop: spacing.sm, textAlign: 'center', maxWidth: 300 },
+    body: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted, marginTop: spacing.sm, textAlign: 'center', maxWidth: 300 },
     signedIn: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.lg },
     signedInText: { ...type.bodyStrong, fontSize: type.size.md, color: c.success },
     buttons: { alignSelf: 'stretch', marginTop: spacing.xl, gap: spacing.sm, maxWidth: 360, width: '100%' },

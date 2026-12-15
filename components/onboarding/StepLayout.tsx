@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Animated, Easing, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useReduceMotion } from '../motion/useReduceMotion';
 import { ThemeColors, motion, spacing, type } from '../../constants/theme';
@@ -51,7 +51,9 @@ export function StepLayout({ hero, title, body, detail, extra, actions }: StepLa
   const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={styles.wrap}>
-      <View style={styles.main}>
+      {/* Scrollable main: at a large system font the hero, title and body outgrow the space
+          above the actions and would spill over them; centred while they fit, scrolling when not. */}
+      <ScrollView style={styles.main} contentContainerStyle={styles.mainContent} showsVerticalScrollIndicator={false}>
         <Chunk delay={0}>
           <View style={styles.hero}>{hero}</View>
         </Chunk>
@@ -65,7 +67,7 @@ export function StepLayout({ hero, title, body, detail, extra, actions }: StepLa
         {/* The main column centres its children, so this wrapper must take the full width itself:
             otherwise it shrinks to its content and rows inside that stretch collapse to a sliver. */}
         {extra ? <Chunk delay={140} style={styles.extra}>{extra}</Chunk> : null}
-      </View>
+      </ScrollView>
       <Chunk delay={extra ? 210 : 140}>
         <View style={styles.actions}>{actions}</View>
       </Chunk>
@@ -76,7 +78,8 @@ export function StepLayout({ hero, title, body, detail, extra, actions }: StepLa
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     wrap: { flex: 1, justifyContent: 'space-between', paddingHorizontal: spacing.xxl, paddingBottom: spacing.xxl },
-    main: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+    main: { flex: 1 },
+    mainContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: spacing.lg },
     hero: { alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xxl },
     extra: { alignSelf: 'stretch' },
     title: { ...type.bodyStrong, fontSize: type.size.xxl, lineHeight: 36, color: c.text, textAlign: 'center' },

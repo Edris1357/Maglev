@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { maglevEngine, type SignInMode, type VideoQueue } from 'maglev-engine';
 import { useTheme } from '../context/ThemeContext';
-import { ThemeColors, radius, spacing, touch, type } from '../constants/theme';
+import { ThemeColors, lineHeightFor, radius, spacing, touch, type } from '../constants/theme';
 import { haptic } from '../constants/haptics';
 import { PLAYLIST_COPY as C, linkBatchCopy as BC, signInCopy } from '../constants/copy';
 import { ArrivalSlide, useArrival } from '../components/ui/ArrivalSlide';
@@ -70,7 +70,8 @@ const RowThumb = React.memo(function RowThumb({ uri, style }: { uri: string | nu
 
 function PickerView({ url, onClose }: { url: string; onClose: () => void }) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const router = useRouter();
   const [prefs] = useBrowserPrefs();
   const [phase, setPhase] = useState<'reading' | 'ready' | 'error'>('reading');
@@ -295,7 +296,7 @@ function PickerView({ url, onClose }: { url: string; onClose: () => void }) {
     return (
       <Screen title={C.title} onBack={onClose}>
         <View style={styles.centered}>
-          <Text style={styles.heading} accessibilityLiveRegion="polite">{C.reading}</Text>
+          <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityLiveRegion="polite">{C.reading}</Text>
           <View style={styles.loadingBar}>
             <ProgressBar indeterminate decorative />
           </View>
@@ -335,7 +336,7 @@ function PickerView({ url, onClose }: { url: string; onClose: () => void }) {
 
   const header = (
     <View style={styles.header}>
-      <Text style={styles.listTitle} numberOfLines={2}>{title}</Text>
+      <Text style={styles.listTitle} maxFontSizeMultiplier={type.maxFontSizeMultiplier} numberOfLines={2}>{title}</Text>
       {more && total ? <Text style={styles.meta}>{C.showingFirst(entries.length, total)}</Text> : null}
       <Text style={styles.count} accessibilityLiveRegion="polite">{C.picked(count, entries.length)}</Text>
       <View style={styles.actions}>
@@ -435,7 +436,8 @@ function PickerView({ url, onClose }: { url: string; onClose: () => void }) {
 
 function QueueView({ id, onClose }: { id: string; onClose: () => void }) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const router = useRouter();
   const [prefs] = useBrowserPrefs();
   const [queue, setQueue] = useState<VideoQueue | null>(null);
@@ -564,7 +566,7 @@ function QueueView({ id, onClose }: { id: string; onClose: () => void }) {
     return (
       <Screen title={C.title} onBack={onClose}>
         <View style={styles.centered}>
-          <Text style={styles.heading} accessibilityLiveRegion="polite">{C.reading}</Text>
+          <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityLiveRegion="polite">{C.reading}</Text>
         </View>
       </Screen>
     );
@@ -629,23 +631,43 @@ function QueueView({ id, onClose }: { id: string; onClose: () => void }) {
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
-    centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, paddingHorizontal: spacing.xxxl },
-    heading: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, textAlign: 'center' },
+    centered: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.lg,
+      paddingHorizontal: spacing.xxxl,
+      paddingVertical: spacing.xl,
+    },
+    heading: {
+      ...type.bodyStrong,
+      fontSize: type.size.xl,
+      lineHeight: lineHeightFor(type.size.xl, fontScale, type.maxFontSizeMultiplier),
+      color: c.text,
+      textAlign: 'center',
+      alignSelf: 'stretch',
+    },
     loadingBar: { width: '70%' },
-    header: { padding: spacing.lg, gap: spacing.md, alignItems: 'flex-start' },
-    listTitle: { ...type.heading, fontSize: type.size.xl, color: c.text },
-    meta: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
-    count: { ...type.bodyStrong, fontSize: type.size.lg, color: c.text },
+    header: { padding: spacing.lg, gap: spacing.md, alignItems: 'stretch' },
+    listTitle: {
+      ...type.heading,
+      fontSize: type.size.xl,
+      lineHeight: lineHeightFor(type.size.xl, fontScale, type.maxFontSizeMultiplier),
+      color: c.text,
+    },
+    meta: { ...type.body, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted },
+    count: { ...type.bodyStrong, fontSize: type.size.lg, lineHeight: lineHeightFor(type.size.lg, fontScale), color: c.text },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, minHeight: touch.min },
-    rowPress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, paddingEnd: spacing.lg, minHeight: touch.min },
-    rowText: { flex: 1, justifyContent: 'center' },
-    thumb: { width: 96, height: 54, borderRadius: radius.sm, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border },
-    rowTitle: { ...type.mono, fontSize: type.size.md, color: c.text },
+    rowPress: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, paddingEnd: spacing.lg, minHeight: touch.min },
+    rowText: { flex: 1, minWidth: 0, justifyContent: 'center' },
+    // The thumbnail gives way before the title does on a narrow phone at a large font.
+    thumb: { width: 96, minWidth: 64, flexShrink: 1, height: 54, borderRadius: radius.sm, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border },
+    rowTitle: { ...type.mono, fontSize: type.size.md, lineHeight: lineHeightFor(type.size.md, fontScale), color: c.text },
     rowMuted: { color: c.textMuted },
-    rowMeta: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, marginTop: 2 },
+    rowMeta: { ...type.mono, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted, marginTop: 2 },
     failed: { color: c.danger },
     resultRow: {
       marginHorizontal: spacing.lg,
@@ -657,7 +679,8 @@ const makeStyles = (c: ThemeColors) =>
       borderRadius: radius.md,
     },
     moreWrap: { padding: spacing.lg, gap: spacing.sm },
-    bottom: { padding: spacing.lg, gap: spacing.sm, borderTopWidth: 1, borderTopColor: c.border },
-    error: { ...type.body, fontSize: type.size.md, color: c.danger },
+    // Screen pads the top/left/right safe areas; the bottom action bar clears the gesture bar itself.
+    bottom: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.sm, borderTopWidth: 1, borderTopColor: c.border },
+    error: { ...type.body, fontSize: type.size.md, lineHeight: lineHeightFor(type.size.md, fontScale), color: c.danger },
     sheetBody: { gap: spacing.md, paddingBottom: spacing.lg },
   });

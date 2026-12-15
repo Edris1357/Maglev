@@ -155,5 +155,5 @@ const makeStyles = (c: ThemeColors) =>
     grpRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     grp: { ...type.bodyStrong, fontSize: type.size.sm, color: c.textMuted, paddingTop: spacing.md },
     brow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, minHeight: 36, borderBottomWidth: 1, borderBottomColor: c.border },
-    bk: { ...type.bodyStrong, fontSize: type.size.base, color: c.text },
+    bk: { ...type.bodyStrong, flex: 1, minWidth: 0, fontSize: type.size.base, lineHeight: type.lineHeight.base, color: c.text },
   });

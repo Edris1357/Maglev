@@ -35,8 +35,11 @@ const makeStyles = (_c: ThemeColors) =>
   StyleSheet.create({
     badge: {
       alignSelf: 'flex-start',
+      flexShrink: 1,
+      minWidth: 0,
+      maxWidth: '100%',
       paddingHorizontal: spacing.sm,
-      paddingVertical: 2,
+      paddingVertical: spacing.xs,
       borderRadius: radius.sm,
       borderWidth: 1,
     },

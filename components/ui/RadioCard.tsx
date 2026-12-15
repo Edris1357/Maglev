@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, radius, spacing, touch, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, radius, spacing, touch, type } from '../../constants/theme';
 import { PixelIcon, PixelIconName } from '../PixelIcon';
 import { PressableScale } from './PressableScale';
 
@@ -38,7 +38,8 @@ export function RadioCard({
   testID,
 }: RadioCardProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   return (
     <PressableScale
       onPress={onPress}
@@ -65,7 +66,7 @@ export function RadioCard({
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     card: {
       flexDirection: 'row',
@@ -90,11 +91,11 @@ const makeStyles = (c: ThemeColors) =>
       borderColor: c.border,
       borderRadius: radius.sm,
     },
-    main: { flex: 1, minWidth: touch.min, minHeight: touch.min - 20 },
+    main: { flex: 1, minWidth: 0, minHeight: touch.min - 20 },
     faded: { opacity: 0.7 },
     titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
-    title: { ...type.monoBold, fontSize: type.size.md, color: c.text },
-    desc: { ...type.body, fontSize: type.size.sm, lineHeight: 17, color: c.textMuted, marginTop: spacing.xs },
+    title: { ...type.monoBold, fontSize: type.size.md, lineHeight: lineHeightFor(type.size.md, fontScale), color: c.text, flexShrink: 1 },
+    desc: { ...type.body, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted, marginTop: spacing.xs },
     radio: {
       width: 18,
       height: 18,

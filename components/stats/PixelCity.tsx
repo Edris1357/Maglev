@@ -403,7 +403,7 @@ export function PixelCity({ kind, buckets, busiest, selected, minIndex, peakHour
       </GestureDetector>
       <View style={s.axis} pointerEvents="none" importantForAccessibility="no-hide-descendants">
         {axis.map((a) => (
-          <Text key={a.key} style={[s.axisText, a.centre ? [s.centre, { left: offsetX + a.left - 16 }] : { left: offsetX + a.left }]}>
+          <Text key={a.key} maxFontSizeMultiplier={1.15} style={[s.axisText, a.centre ? [s.centre, { left: offsetX + a.left - 20 }] : { left: offsetX + a.left }]}>
             {a.text}
           </Text>
         ))}
@@ -415,7 +415,7 @@ export function PixelCity({ kind, buckets, busiest, selected, minIndex, peakHour
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     train: { position: 'absolute', left: 0 },
-    axis: { height: 16, marginTop: 2 },
-    axisText: { ...typeTokens.mono, position: 'absolute', top: 0, fontSize: type.size.xs, lineHeight: 14, color: c.textMuted },
-    centre: { width: 32, textAlign: 'center' },
+    axis: { height: 18, marginTop: 2 },
+    axisText: { ...typeTokens.mono, position: 'absolute', top: 0, fontSize: type.size.xs, lineHeight: 16, color: c.textMuted },
+    centre: { width: 40, textAlign: 'center' },
   });

@@ -94,6 +94,6 @@ const makeStyles = (c: ThemeColors) =>
     summary: { ...type.body, flex: 1, fontSize: type.size.md, color: c.textMuted },
     list: { paddingBottom: spacing.sm, gap: spacing.xs },
     stepRow: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    stepText: { ...type.body, fontSize: type.size.md, color: c.textMuted },
-    detail: { ...type.body, fontSize: type.size.md, lineHeight: 18, color: c.textFaint, paddingStart: spacing.xxl, paddingBottom: spacing.xs },
+    stepText: { ...type.body, flex: 1, minWidth: 0, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted },
+    detail: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textFaint, paddingStart: spacing.xxl, paddingBottom: spacing.xs },
   });

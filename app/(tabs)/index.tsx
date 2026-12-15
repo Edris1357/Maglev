@@ -691,22 +691,24 @@ export default function TransfersScreen() {
           ) : null}
           {visible.length === 0 && shownDownloads.length === 0 && shownDebrid.length === 0 ? (
             <View style={styles.noMatch}>
-              <EmptyBlock
-                icon="filter"
-                title={emptyFilter.title}
-                body={emptyFilter.body}
-                primary={
-                  filtering
-                    ? {
-                        label: 'پاک‌کردن فیلترها',
-                        onPress: () => {
-                          setFilter('all');
-                          setQuery('');
-                        },
-                      }
-                    : undefined
-                }
-              />
+              <EmptyBlock icon="filter" title={emptyFilter.title} body={emptyFilter.body} />
+              {filtering ? (
+                // Not EmptyBlock's primary action: that button shrink-wraps inside a centred
+                // column, and on Android at a large font scale its label measures as if wrapped
+                // one word per line, stretching the button into a tall column that pushes the
+                // empty state's icon up over the filter chips. A definite width here keeps the
+                // button its natural height with the label centred on one line.
+                <View style={styles.noMatchAction}>
+                  <Button
+                    label="پاک‌کردن فیلترها"
+                    fullWidth
+                    onPress={() => {
+                      setFilter('all');
+                      setQuery('');
+                    }}
+                  />
+                </View>
+              ) : null}
             </View>
           ) : (
             <>
@@ -820,7 +822,12 @@ const makeStyles = (c: ThemeColors) =>
     clearRow: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
     searchWrap: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
     fileError: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-    noMatch: { flex: 1, justifyContent: 'center' },
+    // paddingBottom clears the floating add button (56 tall, spacing.lg above the tab bar),
+    // so the centred empty state never slides under it at a large font scale.
+    noMatch: { flex: 1, justifyContent: 'center', paddingBottom: 56 + spacing.lg + spacing.sm },
+    // Definite width (see the button above); the negative margin takes back part of
+    // EmptyBlock's bottom padding so the gap under its text stays one step.
+    noMatchAction: { alignSelf: 'center', width: '100%', maxWidth: 340, paddingHorizontal: spacing.xxl, marginTop: -spacing.md },
     listContent: { paddingTop: spacing.xs, paddingBottom: LIST_END },
   });
 

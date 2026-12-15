@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { FreeSpace } from 'maglev-engine';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, radius, spacing, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, radius, spacing, type } from '../../constants/theme';
 import { addTorrentFilterCopy, addTorrentSpaceCopy } from '../../constants/copy';
 import { formatBytes } from '../../constants/format';
 import type { AdmissionOutcome } from '../../utils/admission';
@@ -53,7 +53,8 @@ export function SelectionCard({
   onBiggestFirst,
 }: Props) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const c = addTorrentFilterCopy;
   const t = addTorrentSpaceCopy;
   const staging = free?.mode === 'staging';
@@ -159,7 +160,8 @@ interface BarProps {
  * nothing about it moves while downloading, and the unpicked part stays empty.
  */
 function LimitBar({ colors, totalBytes, selectedBytes, room, label, left, right }: BarProps) {
-  const styles = useMemo(() => makeBarStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeBarStyles(colors, fontScale), [colors, fontScale]);
   const pct = (bytes: number) => `${Math.max(0, Math.min(1, totalBytes > 0 ? bytes / totalBytes : 0)) * 100}%` as const;
   const within = Math.min(selectedBytes, room);
   return (
@@ -188,7 +190,7 @@ function LimitBar({ colors, totalBytes, selectedBytes, room, label, left, right 
   );
 }
 
-const makeBarStyles = (c: ThemeColors) =>
+const makeBarStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     wrap: { gap: spacing.xs, paddingTop: spacing.xs, paddingEnd: spacing.sm },
     // design-exception: the bar and flag are drawn on the 2 px pixel grid, so their sizes are raw numbers
@@ -204,14 +206,14 @@ const makeBarStyles = (c: ThemeColors) =>
     fill: { position: 'absolute', left: 0, top: 0, bottom: 0 },
     pole: { position: 'absolute', top: -6, bottom: -4, width: 2, marginLeft: -1, backgroundColor: c.text },
     pennant: { position: 'absolute', left: 2, top: 0, width: 6, height: 6, backgroundColor: c.text },
-    labels: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
-    label: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
+    labels: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
+    label: { ...type.mono, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted, flexShrink: 1 },
     roomLabel: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
     glyphPole: { width: 8, height: 10, borderLeftWidth: 2, borderLeftColor: c.text },
     glyphPennant: { position: 'absolute', left: 0, top: 0, width: 6, height: 6, backgroundColor: c.text },
   });
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     card: {
       backgroundColor: c.surface,
@@ -225,14 +227,14 @@ const makeStyles = (c: ThemeColors) =>
     },
     selectRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm },
     summary: { flexShrink: 1, gap: spacing.xs, paddingTop: spacing.sm },
-    count: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
+    count: { ...type.mono, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted },
     actions: { flexDirection: 'row' },
     verdictRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.xs, paddingEnd: spacing.sm },
     verdict: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, minWidth: 160 },
-    verdictText: { ...type.body, flex: 1, fontSize: type.size.md },
+    verdictText: { ...type.body, flex: 1, minWidth: 0, fontSize: type.size.md, lineHeight: lineHeightFor(type.size.md, fontScale) },
     staging: { gap: spacing.xs, paddingEnd: spacing.sm },
-    stagingRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
-    stagingLabel: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
-    stagingValue: { ...type.mono, fontSize: type.size.sm, color: c.text },
-    note: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
+    stagingRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.md },
+    stagingLabel: { ...type.mono, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted, flexShrink: 1 },
+    stagingValue: { ...type.mono, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.text, flexShrink: 1 },
+    note: { ...type.body, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted },
   });

@@ -33,7 +33,8 @@ import { friendlyPath, formatLimit } from '../../components/settings/SettingsPar
 import { useFollowToggle } from '../../utils/useFollowToggle';
 import { DownloadMoreSheet } from '../../components/detail/DownloadMoreSheet';
 import { SpeedLimitSheet } from '../../components/detail/SpeedLimitSheet';
-import { Banner, Button, EmptyBlock, IconButton, ListRow, LongName, Screen, Sheet, type ProgressTone } from '../../components/ui';
+import { Banner, Button, EmptyBlock, IconButton, ListRow, Screen, Sheet, type ProgressTone } from '../../components/ui';
+import { DetailName } from '../../components/detail/DetailName';
 import { toneColor } from '../../components/transfers/StatusLine';
 import { ProgressBadge, ProgressCard } from '../../components/detail/ProgressCard';
 import { CompactLine } from '../../components/detail/CompactLine';
@@ -331,7 +332,7 @@ export default function DownloadScreen() {
   if (!id || !d) {
     // The missing state: never a blank page or a crash.
     return (
-      <Screen title="دانلود" onBack={goBack}>
+      <Screen title="دانلود" onBack={goBack} edges={['top', 'left', 'right', 'bottom']}>
         <EmptyBlock
           icon="warning"
           error
@@ -414,12 +415,15 @@ export default function DownloadScreen() {
       onBack={goBack}
       actions={headerActions}
       scroll
+      // This page has no tab bar under it, so it owns the bottom inset itself:
+      // without the bottom edge the last buttons scroll under the phone's navigation bar.
+      edges={['top', 'left', 'right', 'bottom']}
       contentStyle={styles.content}
       testID="download-page"
     >
       {/* The whole name, under back and the actions. It is the page's heading, and says the state too, as the header did. */}
       <View style={styles.nameRow}>
-        <LongName name={d.name} heading accessibilityLabel={`${d.name}, ${status.text}`} testID="detail-name" />
+        <DetailName name={d.name} accessibilityLabel={`${d.name}, ${status.text}`} testID="detail-name" />
       </View>
 
       {/* Progress card: the state in the card's words and colour, the percent, then the bar. */}
@@ -716,7 +720,7 @@ const makeStyles = (c: ThemeColors) =>
     nameRow: { paddingTop: spacing.xs, marginBottom: spacing.md },
     stack: { gap: spacing.sm },
     row: { flexDirection: 'row', gap: spacing.sm },
-    half: { flex: 1 },
+    half: { flex: 1, minWidth: 0 },
     hint: { ...type.body, fontSize: type.size.md, color: c.textMuted },
     hintTight: { marginTop: -spacing.xs, marginBottom: spacing.md },
     // Same look as WhyHeld: a heading, then each reason's title and text. No side stripe.
@@ -724,7 +728,7 @@ const makeStyles = (c: ThemeColors) =>
     whyHeading: { ...type.heading, fontSize: type.size.xl, color: c.text },
     whyItem: { gap: 2 },
     whyTitle: { ...type.bodyStrong, fontSize: type.size.base, color: c.text },
-    whyBody: { ...type.body, fontSize: type.size.md, color: c.textMuted, lineHeight: 18 },
+    whyBody: { ...type.body, fontSize: type.size.md, color: c.textMuted },
     linkBox: { marginTop: spacing.md },
     heldReason: { ...type.body, fontSize: type.size.md, color: c.text, paddingHorizontal: spacing.lg },
   });

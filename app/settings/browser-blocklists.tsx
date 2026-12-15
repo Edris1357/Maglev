@@ -246,7 +246,7 @@ export default function FilterListsSettings() {
 
 const makeStyles = (col: ThemeColors) =>
   StyleSheet.create({
-    statusLine: { ...type.body, fontSize: type.size.sm, lineHeight: 18, color: col.textMuted },
+    statusLine: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: col.textMuted },
     statusBold: { ...type.body, fontSize: type.size.sm, color: col.text },
     footer: { gap: spacing.sm },
     result: { ...type.body, fontSize: type.size.sm, color: col.textMuted },

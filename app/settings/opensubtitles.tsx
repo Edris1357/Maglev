@@ -408,5 +408,5 @@ const makeStyles = (c: ThemeColors) =>
     meta: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
     quotaBody: { padding: spacing.lg, gap: spacing.sm, borderBottomWidth: 1, borderBottomColor: c.border },
     quotaHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm },
-    quotaCount: { ...type.monoBold, fontSize: type.size.md, color: c.text },
+    quotaCount: { ...type.monoBold, flex: 1, minWidth: 0, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.text },
   });

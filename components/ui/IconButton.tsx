@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, motion, radius, spacing, touch, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, motion, radius, spacing, touch, type } from '../../constants/theme';
 import { PixelIcon, PixelIconName, PixelIconSize } from '../PixelIcon';
 import { animateTo, useReduceMotion, useSnapOnActivate } from '../motion';
 import { PressableScale } from './PressableScale';
@@ -47,7 +47,8 @@ export function IconButton({
   pressableRef,
 }: IconButtonProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const reduce = useReduceMotion();
   const showBadge = typeof badge === 'number' && badge > 0;
   const on = selected === true;
@@ -93,7 +94,7 @@ export function IconButton({
       </Animated.View>
       {showBadge ? (
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>{faDigits(badge > 99 ? '99+' : badge)}</Text>
+          <Text style={styles.badgeText} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>{faDigits(badge > 99 ? '99+' : badge)}</Text>
         </View>
       ) : null}
       {dot ? <View style={styles.dot} /> : null}
@@ -101,7 +102,7 @@ export function IconButton({
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     box: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
     disabled: { opacity: 0.4 },
@@ -110,7 +111,7 @@ const makeStyles = (c: ThemeColors) =>
       top: 4,
       right: 2,
       minWidth: 16,
-      height: 16,
+      minHeight: 16,
       paddingHorizontal: spacing.xs,
       borderRadius: 4, // design-exception: badge corner radius 4 sits under half its fixed height
       backgroundColor: c.accent,
@@ -118,5 +119,10 @@ const makeStyles = (c: ThemeColors) =>
       justifyContent: 'center',
     },
     dot: { position: 'absolute', top: 8, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: c.accent }, // design-exception: dot is an 8 px circle, radius is half the size
-    badgeText: { ...type.monoBold, fontSize: 10, color: c.onAccent }, // design-exception: badge digit in a fixed-size badge, 11 would overflow
+    badgeText: {
+      ...type.monoBold,
+      fontSize: 10, // design-exception: badge digit in a small badge, 11 would overflow
+      lineHeight: lineHeightFor(10, fontScale, type.maxFontSizeMultiplier),
+      color: c.onAccent,
+    },
   });

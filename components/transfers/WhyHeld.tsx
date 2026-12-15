@@ -38,6 +38,7 @@ export function WhyHeld({ item, blocks, queueLimit, onNavigate }: WhyHeldProps) 
               <Button
                 label={r.setting.label}
                 variant="secondary"
+                fullWidth
                 onPress={() => {
                   onNavigate?.();
                   router.push(r.setting!.route as never);
@@ -57,6 +58,8 @@ const makeStyles = (c: ThemeColors) =>
     heading: { ...type.heading, fontSize: type.size.xl, color: c.text },
     item: { gap: 2 },
     title: { ...type.bodyStrong, fontSize: type.size.base, color: c.text },
-    body: { ...type.body, fontSize: type.size.md, color: c.textMuted, lineHeight: 18 },
-    action: { marginTop: spacing.sm, alignSelf: 'flex-start' },
+    body: { ...type.body, fontSize: type.size.md, color: c.textMuted, lineHeight: 21 },
+    // Definite width, not shrink-wrapped: a shrink-wrapped Button's label can measure as if
+    // wrapped one word per line on Android at a large font scale (see the transfers empty state).
+    action: { marginTop: spacing.sm, alignSelf: 'stretch' },
   });

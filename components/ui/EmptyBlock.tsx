@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, motion, radius, spacing, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, motion, radius, spacing, type } from '../../constants/theme';
 import { PixelIcon, PixelIconName } from '../PixelIcon';
 import { animateTo, useReduceMotion } from '../motion';
 import { Button } from './Button';
@@ -34,7 +34,8 @@ const RISE = 6;
  */
 export function EmptyBlock({ icon, title, body, primary, secondary, error, testID }: EmptyBlockProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const reduce = useReduceMotion();
   const enter = useRef(new Animated.Value(0)).current;
   const anim = useRef({
@@ -56,14 +57,14 @@ export function EmptyBlock({ icon, title, body, primary, secondary, error, testI
         <PixelIcon name={icon} size={24} color={error ? colors.danger : colors.textMuted} />
       </Animated.View>
       <Animated.View style={[styles.copy, { opacity: anim.copyOpacity, transform: [{ translateY: anim.copyY }] }]}>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text style={styles.title} maxFontSizeMultiplier={type.maxFontSizeMultiplier} accessibilityRole="header">
           {title}
         </Text>
         {body ? <Text style={styles.body}>{body}</Text> : null}
         {primary || secondary ? (
           <View style={styles.actions}>
-            {primary ? <Button label={primary.label} icon={primary.icon} onPress={primary.onPress} /> : null}
-            {secondary ? <Button label={secondary.label} icon={secondary.icon} onPress={secondary.onPress} variant="ghost" /> : null}
+            {primary ? <Button label={primary.label} icon={primary.icon} onPress={primary.onPress} fullWidth /> : null}
+            {secondary ? <Button label={secondary.label} icon={secondary.icon} onPress={secondary.onPress} variant="ghost" fullWidth /> : null}
           </View>
         ) : null}
       </Animated.View>
@@ -71,7 +72,7 @@ export function EmptyBlock({ icon, title, body, primary, secondary, error, testI
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     wrap: { alignItems: 'center', paddingHorizontal: spacing.xxl, paddingVertical: spacing.xxxl },
     tile: {
@@ -85,7 +86,23 @@ const makeStyles = (c: ThemeColors) =>
       justifyContent: 'center',
     },
     copy: { alignItems: 'center', alignSelf: 'stretch' },
-    title: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, marginTop: spacing.lg, textAlign: 'center' },
-    body: { ...type.body, fontSize: type.size.md, lineHeight: 19, color: c.textMuted, marginTop: spacing.sm, textAlign: 'center', maxWidth: 300 },
-    actions: { marginTop: spacing.xl, alignItems: 'center', gap: spacing.sm },
+    title: {
+      ...type.bodyStrong,
+      fontSize: type.size.xl,
+      lineHeight: lineHeightFor(type.size.xl, fontScale, type.maxFontSizeMultiplier),
+      color: c.text,
+      marginTop: spacing.lg,
+      textAlign: 'center',
+      alignSelf: 'stretch',
+    },
+    body: {
+      ...type.body,
+      fontSize: type.size.md,
+      lineHeight: lineHeightFor(type.size.md, fontScale),
+      color: c.textMuted,
+      marginTop: spacing.sm,
+      textAlign: 'center',
+      maxWidth: 320,
+    },
+    actions: { marginTop: spacing.xl, alignSelf: 'stretch', width: '100%', maxWidth: 340, gap: spacing.sm },
   });

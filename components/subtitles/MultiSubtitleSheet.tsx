@@ -300,7 +300,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     stack: { gap: spacing.sm },
     langLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    hint: { ...type.body, fontSize: type.size.md, lineHeight: 20, color: c.textMuted, flexShrink: 1 },
+    hint: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted, flexShrink: 1 },
     summaryRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.sm },
     offLine: { minHeight: touch.min, justifyContent: 'center', alignSelf: 'flex-start' },
     summary: { ...type.bodyStrong, fontSize: type.size.md, color: c.text },

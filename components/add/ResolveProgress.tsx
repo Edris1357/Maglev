@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { maglevEngine, type ResolveActivity } from 'maglev-engine';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, spacing, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, spacing, type } from '../../constants/theme';
 import { Button, ProgressBar } from '../ui';
 import { PixelIcon } from '../PixelIcon';
 import { toFaDigits } from '../../constants/format';
@@ -30,7 +30,8 @@ function clock(ms: number): string {
 /** Resolving block of the Add screen. Polls what the engine can see, never guesses. */
 export function ResolveProgress({ infoHash, starting, onStartNow, onCancel, sortNote }: Props) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const [activity, setActivity] = useState<ResolveActivity | null | undefined>(undefined);
   const [elapsed, setElapsed] = useState(0);
 
@@ -66,7 +67,7 @@ export function ResolveProgress({ infoHash, starting, onStartNow, onCancel, sort
 
   return (
     <View style={styles.centered} accessibilityLiveRegion="polite">
-      <Text style={styles.heading}>در حال گرفتن اطلاعات تورنت…</Text>
+      <Text style={styles.heading} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>در حال گرفتن اطلاعات تورنت…</Text>
       <View style={styles.loadingBar}>
         <ProgressBar indeterminate decorative />
       </View>
@@ -90,12 +91,33 @@ export function ResolveProgress({ infoHash, starting, onStartNow, onCancel, sort
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
-    centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, paddingHorizontal: spacing.xxxl },
-    heading: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, textAlign: 'center' },
+    centered: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.lg,
+      paddingHorizontal: spacing.xxxl,
+      paddingVertical: spacing.xl,
+    },
+    heading: {
+      ...type.bodyStrong,
+      fontSize: type.size.xl,
+      lineHeight: lineHeightFor(type.size.xl, fontScale, type.maxFontSizeMultiplier),
+      color: c.text,
+      textAlign: 'center',
+      alignSelf: 'stretch',
+    },
     loadingBar: { width: '70%' },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    body: { ...type.body, fontSize: type.size.md, color: c.textMuted, textAlign: 'center' },
-    timer: { ...type.mono, fontSize: type.size.sm, color: c.textMuted },
+    body: {
+      ...type.body,
+      fontSize: type.size.md,
+      lineHeight: lineHeightFor(type.size.md, fontScale),
+      color: c.textMuted,
+      textAlign: 'center',
+      alignSelf: 'stretch',
+    },
+    timer: { ...type.mono, fontSize: type.size.sm, lineHeight: lineHeightFor(type.size.sm, fontScale), color: c.textMuted },
   });

@@ -111,7 +111,7 @@ export function StartPage({ onOpen, privateMode = false, frequent }: StartPagePr
       {showBookmarks ? (
         <>
           <View style={styles.headerRow}>
-            <Text style={styles.heading} accessibilityRole="header">
+            <Text style={[styles.heading, styles.headingInRow]} accessibilityRole="header">
               {bookmarkCopy.section}
             </Text>
             {bookmarks.length > 0 ? (
@@ -151,7 +151,7 @@ export function StartPage({ onOpen, privateMode = false, frequent }: StartPagePr
       {recent.length > 0 ? (
         <>
           <View style={styles.headerRow}>
-            <Text style={styles.heading} accessibilityRole="header">
+            <Text style={[styles.heading, styles.headingInRow]} accessibilityRole="header">
               {bookmarkCopy.recent}
             </Text>
             <PressableScale
@@ -259,7 +259,7 @@ function Tile({
         <Text style={styles.glyphText}>{glyph}</Text>
       </View>
       <View style={styles.tileText}>
-        <Text style={styles.tileTitle} numberOfLines={1}>
+        <Text style={styles.tileTitle} numberOfLines={2}>
           {title}
         </Text>
         {sub ? (
@@ -277,9 +277,10 @@ const makeStyles = (c: ThemeColors) =>
     root: { flex: 1, backgroundColor: c.bg },
     content: { padding: spacing.lg, paddingBottom: spacing.xxxl },
     empty: { flex: 1, backgroundColor: c.bg },
-    heading: { ...type.heading, fontSize: type.size.md, color: c.text, paddingTop: spacing.lg, paddingBottom: spacing.sm },
-    hint: { ...type.body, fontSize: type.size.sm, color: c.textMuted, paddingBottom: spacing.sm },
-    headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    heading: { ...type.heading, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.text, paddingTop: spacing.lg, paddingBottom: spacing.sm },
+    hint: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, paddingBottom: spacing.sm },
+    headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+    headingInRow: { paddingTop: 0, paddingBottom: 0, flexShrink: 1 },
     seeAll: { minHeight: touch.min, minWidth: touch.min, justifyContent: 'center', alignItems: 'flex-end' },
     seeAllText: { ...type.body, fontSize: type.size.sm, color: c.accent },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -304,8 +305,8 @@ const makeStyles = (c: ThemeColors) =>
       borderRadius: radius.sm,
     },
     glyphText: { ...type.heading, fontSize: type.size.xl, color: c.accentText },
-    tileText: { flex: 1 },
-    tileTitle: { ...type.body, fontSize: type.size.base, color: c.text },
+    tileText: { flex: 1, minWidth: 0 },
+    tileTitle: { ...type.body, fontSize: type.size.base, lineHeight: type.lineHeight.base, color: c.text },
     tileSub: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, textAlign: 'left', writingDirection: 'ltr' },
     row: {
       minHeight: 56,

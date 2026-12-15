@@ -26,7 +26,7 @@ export function SizeFilterChip({ filter, onRemove }: SizeFilterChipProps) {
       accessibilityValue={{ text: label }}
       style={styles.chip}
     >
-      <Text style={styles.label} numberOfLines={1}>{label}</Text>
+      <Text style={styles.label} numberOfLines={2}>{label}</Text>
       <PixelIcon name="close" size={16} color={colors.text} />
     </PressableScale>
   );
@@ -36,6 +36,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     chip: {
       minHeight: touch.min,
+      maxWidth: '100%',
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.sm,
@@ -46,5 +47,5 @@ const makeStyles = (c: ThemeColors) =>
       backgroundColor: alpha(c.accent, 0.15),
       borderColor: c.accent,
     },
-    label: { ...type.bodyStrong, fontSize: type.size.md, color: c.text, flexShrink: 1 },
+    label: { ...type.bodyStrong, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.text, flexShrink: 1 },
   });

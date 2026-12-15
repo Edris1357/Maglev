@@ -8,6 +8,7 @@ import { fileGlyph } from '../../utils/fileKind';
 import { PixelIcon } from '../PixelIcon';
 import { PressableScale, ProgressBar } from '../ui';
 import { Checkbox } from './Checkbox';
+import { nameDirection } from './DetailName';
 
 interface Props {
   file: DetailFile;
@@ -60,10 +61,18 @@ function FileListRowBase({ file, selecting, selected, hasActions, paused = false
           </View>
         )}
         <View style={styles.main}>
-          <Text style={[styles.name, skipped && styles.nameSkipped]} numberOfLines={1} ellipsizeMode="middle">
+          <Text
+            style={[
+              styles.name,
+              skipped && styles.nameSkipped,
+              nameDirection(file.path) === 'ltr' ? styles.nameLtr : styles.nameRtl,
+            ]}
+            numberOfLines={1}
+            ellipsizeMode="middle"
+          >
             {file.path}
           </Text>
-          <Text style={styles.meta} numberOfLines={1}>
+          <Text style={styles.meta}>
             {skipped ? (
               `ردشده · ${size}`
             ) : missing ? (
@@ -128,13 +137,16 @@ const makeStyles = (c: ThemeColors) =>
     cardSelected: { borderColor: c.accent },
     top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: touch.min },
     glyph: { width: 28, alignItems: 'center', justifyContent: 'center' },
-    main: { flex: 1 },
+    main: { flex: 1, minWidth: 0 },
     name: { ...type.mono, fontSize: type.size.md, color: c.text },
+    nameLtr: { writingDirection: 'ltr', textAlign: 'left' },
+    nameRtl: { writingDirection: 'rtl', textAlign: 'right' },
     nameSkipped: { color: c.textMuted },
     meta: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, marginTop: 2 },
     metaDone: { color: c.success },
     metaPaused: { color: c.paused },
     chipFirst: {
+      flexShrink: 0,
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.xs,
@@ -143,7 +155,7 @@ const makeStyles = (c: ThemeColors) =>
       backgroundColor: c.firstBg,
       borderRadius: radius.sm,
       paddingHorizontal: spacing.sm,
-      paddingVertical: 2,
+      paddingVertical: spacing.xs,
     },
     chipFirstText: { ...type.mono, fontSize: type.size.xs, color: c.firstFg },
     kebab: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },

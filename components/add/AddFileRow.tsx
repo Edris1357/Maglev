@@ -1,8 +1,8 @@
 import React, { memo, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { MetadataFile } from 'maglev-engine';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, radius, spacing, touch, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, radius, spacing, touch, type } from '../../constants/theme';
 import { formatBytes } from '../../constants/format';
 import { addTorrentSpaceCopy } from '../../constants/copy';
 import { fileGlyph } from '../../utils/fileKind';
@@ -28,7 +28,8 @@ interface Props {
 
 function AddFileRowBase({ file, checked, first, onToggle, onLongPress, fitsIfUnticked = false, arrivalIndex }: Props) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   // Plays once, when the row mounts as the file list arrives: 3 hard steps, 150 ms, 20 ms after the row above.
   return (
     <ArrivalSlide index={arrivalIndex}>
@@ -58,7 +59,7 @@ function AddFileRowBase({ file, checked, first, onToggle, onLongPress, fitsIfUnt
         {first && checked ? (
           <View style={styles.chip}>
             <PixelIcon name="priority-first" size={16} color={colors.firstFg} />
-            <Text style={styles.chipText}>اول</Text>
+            <Text style={styles.chipText} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>اول</Text>
           </View>
         ) : null}
       </PressableScale>
@@ -69,7 +70,7 @@ function AddFileRowBase({ file, checked, first, onToggle, onLongPress, fitsIfUnt
 
 export const AddFileRow = memo(AddFileRowBase);
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     row: {
       flexDirection: 'row',
@@ -92,12 +93,13 @@ const makeStyles = (c: ThemeColors) =>
       paddingEnd: spacing.md,
       paddingVertical: spacing.sm,
     },
-    body: { flex: 1 },
-    name: { ...type.mono, fontSize: type.size.md, color: c.text },
+    body: { flex: 1, minWidth: 0 },
+    name: { ...type.mono, fontSize: type.size.md, lineHeight: lineHeightFor(type.size.md, fontScale), color: c.text },
     off: { color: c.textMuted },
-    size: { ...type.mono, fontSize: type.size.xs, color: c.textMuted, marginTop: 2 },
-    hint: { ...type.body, fontSize: type.size.xs, color: c.accentText, marginTop: 2 },
+    size: { ...type.mono, fontSize: type.size.xs, lineHeight: lineHeightFor(type.size.xs, fontScale), color: c.textMuted, marginTop: 2 },
+    hint: { ...type.body, fontSize: type.size.xs, lineHeight: lineHeightFor(type.size.xs, fontScale), color: c.accentText, marginTop: 2 },
     chip: {
+      flexShrink: 0,
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.xs,
@@ -106,7 +108,12 @@ const makeStyles = (c: ThemeColors) =>
       backgroundColor: c.firstBg,
       borderRadius: radius.sm,
       paddingHorizontal: spacing.sm,
-      paddingVertical: 2,
+      paddingVertical: spacing.xs,
     },
-    chipText: { ...type.mono, fontSize: type.size.xs, color: c.firstFg },
+    chipText: {
+      ...type.bodyStrong,
+      fontSize: type.size.xs,
+      lineHeight: lineHeightFor(type.size.xs, fontScale, type.maxFontSizeMultiplier),
+      color: c.firstFg,
+    },
   });

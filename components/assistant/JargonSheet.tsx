@@ -75,6 +75,6 @@ const makeStyles = (c: ThemeColors) =>
     aka: { ...type.mono, fontSize: type.size.sm, color: c.textMuted, marginTop: spacing.xs },
     scroll: { flexGrow: 0, marginTop: spacing.lg },
     body: { gap: spacing.md, paddingBottom: spacing.lg },
-    copy: { ...type.body, fontSize: type.size.base, lineHeight: 20, color: c.text },
+    copy: { ...type.body, fontSize: type.size.base, lineHeight: type.lineHeight.base, color: c.text },
     phoneLabel: { ...type.bodyStrong, color: c.accentText },
   });

@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, TextLayoutEvent, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, spacing, touch, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, touch, type } from '../../constants/theme';
 import { longNameCopy } from '../../constants/copy';
 import { PressableScale } from './PressableScale';
 
@@ -24,8 +24,8 @@ export interface LongNameProps {
  */
 export function LongName({ name, maxLines = 3, size = 'title', heading = false, accessibilityLabel, testID }: LongNameProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const [width, setWidth] = useState(0);
   const textStyle = size === 'title' ? styles.title : styles.line;
   // Everything that changes where the name wraps. A count measured for another key is stale and ignored.
@@ -85,12 +85,12 @@ export function LongName({ name, maxLines = 3, size = 'title', heading = false, 
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     // The bold file-name face follows the font style (Inter SemiBold, or Space Mono Bold), never Silkscreen.
-    title: { ...type.monoBold, fontSize: type.size.xl, lineHeight: 22, color: c.text },
-    line: { ...type.mono, fontSize: type.size.md, lineHeight: 18, color: c.text },
+    title: { ...type.monoBold, fontSize: type.size.xl, lineHeight: lineHeightFor(type.size.xl, fontScale), color: c.text },
+    line: { ...type.mono, fontSize: type.size.md, lineHeight: lineHeightFor(type.size.md, fontScale), color: c.text },
     measure: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0 },
     toggle: { alignSelf: 'flex-start', minHeight: touch.min, minWidth: touch.min, justifyContent: 'center' },
-    toggleText: { ...type.bodyStrong, fontSize: type.size.base, color: c.accentText },
+    toggleText: { ...type.bodyStrong, fontSize: type.size.base, lineHeight: lineHeightFor(type.size.base, fontScale), color: c.accentText },
   });

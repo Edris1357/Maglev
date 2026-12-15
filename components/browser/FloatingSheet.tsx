@@ -151,7 +151,7 @@ const makeStyles = (c: ThemeColors) =>
     scroll: { flexGrow: 0, flexShrink: 1 },
     content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
     note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingVertical: spacing.xs },
-    noteText: { ...type.body, fontSize: type.size.md, lineHeight: 18, color: c.textMuted, flex: 1 },
+    noteText: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted, flex: 1, minWidth: 0 },
   });
 
 /** A little longer than the fade out (motion `base`), so the Modal's window is gone before `fn` runs. */

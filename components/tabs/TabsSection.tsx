@@ -1,5 +1,5 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useTheme } from '../../context/ThemeContext';
@@ -14,8 +14,16 @@ import { Caption } from '../settings/SettingsParts';
 import { LOCKED_TABS, moveTab, reorderTabs, setTabShown, type TabId } from './tabPrefs';
 import { setTabPrefs, useTabPrefs } from './tabPrefsStore';
 
-/** Every row has this height, so a slot is a plain multiple of it. */
-const ROW_HEIGHT = 64;
+/**
+ * Every row has the same height, so a slot is a plain multiple of it. The height grows with the
+ * system font scale: the title and subtitle line boxes scale with it, and a fixed 64 dp row
+ * lets them spill over the neighbouring rows on a phone with a large system font.
+ */
+const BASE_ROW_HEIGHT = 64;
+function rowHeightFor(fontScale: number): number {
+  const scale = Number.isFinite(fontScale) && fontScale > 0 ? fontScale : 1;
+  return Math.max(BASE_ROW_HEIGHT, Math.ceil((type.lineHeight.lg + type.lineHeight.sm + 10) * scale));
+}
 const LONG_PRESS_MS = 250;
 const LIFT_SCALE = 1.03;
 
@@ -55,19 +63,20 @@ interface RowProps {
   name: string;
   locked: boolean;
   shown: boolean;
+  rowHeight: number;
   drag: DragState;
   onReorder: (from: number, to: number) => void;
   onShown: (v: boolean) => void;
   onStep: (dir: 'up' | 'down') => void;
 }
 
-function DraggableRow({ id, index, count, name, locked, shown, drag, onReorder, onShown, onStep }: RowProps) {
+function DraggableRow({ id, index, count, name, locked, shown, rowHeight, drag, onReorder, onShown, onStep }: RowProps) {
   const { colors } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
   const reduceMotion = useReduceMotion();
   // The pan callbacks run on the JS thread (runOnJS), so they read the latest props through a ref.
-  const live = useRef({ index, count, onReorder });
-  live.current = { index, count, onReorder };
+  const live = useRef({ index, count, onReorder, rowHeight });
+  live.current = { index, count, onReorder, rowHeight };
   const lifted = useRef(false);
 
   const pan = usePanGesture({
@@ -82,10 +91,10 @@ function DraggableRow({ id, index, count, name, locked, shown, drag, onReorder, 
     },
     onUpdate: (e) => {
       if (!lifted.current) return;
-      const { index: at, count: n } = live.current;
-      const y = Math.max(-at * ROW_HEIGHT, Math.min((n - 1 - at) * ROW_HEIGHT, e.translationY));
+      const { index: at, count: n, rowHeight: rh } = live.current;
+      const y = Math.max(-at * rh, Math.min((n - 1 - at) * rh, e.translationY));
       drag.dragY.value = y;
-      const slot = Math.max(0, Math.min(n - 1, Math.round(at + y / ROW_HEIGHT)));
+      const slot = Math.max(0, Math.min(n - 1, Math.round(at + y / rh)));
       if (slot !== drag.target.value) {
         drag.target.value = slot;
         haptic('select');
@@ -120,8 +129,8 @@ function DraggableRow({ id, index, count, name, locked, shown, drag, onReorder, 
     }
     let shift = 0;
     if (a >= 0) {
-      if (a < t && index > a && index <= t) shift = -ROW_HEIGHT;
-      else if (a > t && index >= t && index < a) shift = ROW_HEIGHT;
+      if (a < t && index > a && index <= t) shift = -rowHeight;
+      else if (a > t && index >= t && index < a) shift = rowHeight;
     }
     return {
       transform: [{ translateY: reduceMotion ? shift : withTiming(shift, { duration: motion.duration.fast }) }, { scale: 1 }],
@@ -133,7 +142,7 @@ function DraggableRow({ id, index, count, name, locked, shown, drag, onReorder, 
 
   return (
     <GestureDetector gesture={pan}>
-      <Animated.View style={[s.row, rowStyle]} testID={`tab-row-${id}`}>
+      <Animated.View style={[s.row, { height: rowHeight }, rowStyle]} testID={`tab-row-${id}`}>
         <View
           style={s.grip}
           accessible
@@ -200,6 +209,8 @@ export function TabsSection() {
 
   const { colors } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const rowHeight = rowHeightFor(fontScale);
   return (
     <>
       <View style={s.list}>
@@ -212,6 +223,7 @@ export function TabsSection() {
             name={tabsCopy.names[id]}
             locked={LOCKED_TABS.includes(id)}
             shown={!prefs.hidden.includes(id)}
+            rowHeight={rowHeight}
             drag={drag}
             onReorder={onReorder}
             onShown={(v) => setTabPrefs((p) => setTabShown(p, id, v))}
@@ -237,7 +249,6 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     list: { zIndex: 0 },
     row: {
-      height: ROW_HEIGHT,
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.sm,
@@ -247,8 +258,8 @@ const makeStyles = (c: ThemeColors) =>
       borderColor: 'transparent',
     },
     grip: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },
-    text: { flex: 1 },
-    title: { ...type.body, fontSize: type.size.lg, color: c.text },
-    subtitle: { ...type.body, fontSize: type.size.sm, color: c.textMuted, marginTop: 2 },
+    text: { flex: 1, minWidth: 0 },
+    title: { ...type.body, fontSize: type.size.lg, lineHeight: type.lineHeight.lg, color: c.text },
+    subtitle: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, marginTop: 2 },
     caption: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: spacing.xs },
   });

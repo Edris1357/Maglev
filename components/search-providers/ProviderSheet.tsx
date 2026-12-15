@@ -194,6 +194,6 @@ const makeStyles = (c: ThemeColors) =>
     group: { gap: spacing.sm },
     label: { ...type.bodyStrong, fontSize: type.size.sm, color: c.textMuted },
     hintRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    hint: { ...type.body, flex: 1, fontSize: type.size.sm, lineHeight: 17, color: c.textMuted },
+    hint: { ...type.body, flex: 1, minWidth: 0, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted },
     wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   });

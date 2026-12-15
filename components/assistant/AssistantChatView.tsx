@@ -245,11 +245,11 @@ const makeStyles = (c: ThemeColors) =>
     link: { alignSelf: 'stretch' },
     empty: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg, gap: spacing.lg },
     sheetActions: { gap: spacing.sm },
-    privacy: { ...type.body, fontSize: type.size.md, lineHeight: 18, color: c.textMuted },
+    privacy: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.textMuted },
     actions: { flexDirection: 'row', alignItems: 'center' },
     iconBtn: { minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' },
     clear: { minWidth: 56, minHeight: touch.min, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
     clearText: { ...type.bodyStrong, fontSize: type.size.base, color: c.textMuted },
     gate: { gap: spacing.md, padding: spacing.lg, borderTopWidth: 1, borderTopColor: c.border, alignItems: 'flex-start' },
-    gateText: { ...type.body, fontSize: type.size.base, lineHeight: 20, color: c.text },
+    gateText: { ...type.body, fontSize: type.size.base, lineHeight: type.lineHeight.base, color: c.text },
   });

@@ -33,8 +33,12 @@ const PAUSE_ACTION: TorrentCardAction = { icon: "pause", label: "توقف موق
  */
 export const CARD_HEIGHT = 104;
 export const CARD_GAP = 8;
-/** One line of a card's name (the name style's lineHeight). */
-export const NAME_LINE = 18;
+/**
+ * One line of a card's name (the name style's lineHeight). 20 for the 13 dp name: a Persian
+ * file name falls back to Vazirmatn, whose ascent+descent is about 1.56 em, and 18 clipped
+ * the dots of گ/چ/پ at a large font scale.
+ */
+export const NAME_LINE = 20;
 
 /**
  * Minimum heights for the name row and the card at a "Transfer name lines" value. A short name keeps the

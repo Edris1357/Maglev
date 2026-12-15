@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { ActiveBlock } from 'maglev-engine';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, radius, spacing, type } from '../../constants/theme';
+import { ThemeColors, spacing, type } from '../../constants/theme';
 import { moreCount, reasonForBlock, visibleBlocks } from '../../utils/blocks/reasons';
 import { useMinuteTick } from '../../utils/blocks/useMinuteTick';
 import { Banner, Button, Sheet } from '../ui';
@@ -102,6 +102,7 @@ export function BlockBanner({ blocks, hasUnfinished, hasSeedEligible, lowSpace, 
                 <Button
                   label={e.button.label}
                   variant="secondary"
+                  fullWidth
                   onPress={() => {
                     setOpen(false);
                     e.button?.onPress();
@@ -121,6 +122,8 @@ const makeStyles = (c: ThemeColors) =>
     wrap: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
     item: { paddingVertical: spacing.md, borderTopWidth: 1, borderColor: c.border },
     itemTitle: { ...type.bodyStrong, fontSize: type.size.base, color: c.text },
-    itemBody: { ...type.body, fontSize: type.size.md, color: c.textMuted, marginTop: 2, lineHeight: 18, borderRadius: radius.sm },
-    itemAction: { marginTop: spacing.md, alignSelf: 'flex-start' },
+    itemBody: { ...type.body, fontSize: type.size.md, color: c.textMuted, marginTop: 2, lineHeight: 21 },
+    // Definite width, not shrink-wrapped: a shrink-wrapped Button's label can measure as if
+    // wrapped one word per line on Android at a large font scale (see the transfers empty state).
+    itemAction: { marginTop: spacing.md, alignSelf: 'stretch' },
   });

@@ -76,7 +76,7 @@ export function Meter({ label, pct, valueText, top }: { label: string; pct: numb
   const on = Math.round((Math.max(0, Math.min(100, pct)) / 100) * CELLS);
   return (
     <View style={s.meter} accessible accessibilityLabel={`${label} ${valueText}`}>
-      <Text style={s.meterLabel} numberOfLines={1}>
+      <Text style={s.meterLabel} numberOfLines={2}>
         {label}
       </Text>
       <View style={s.cells}>
@@ -94,7 +94,7 @@ export function HBar({ label, fraction, valueText }: { label: string; fraction: 
   const { s, ink } = useStatsStyles();
   return (
     <View style={s.hbar} accessible accessibilityLabel={`${label} ${valueText}`}>
-      <Text style={s.meterLabel} numberOfLines={1}>
+      <Text style={s.meterLabel} numberOfLines={2}>
         {label}
       </Text>
       <View style={[s.track, { backgroundColor: ink.raised }]}>
@@ -111,8 +111,8 @@ const makeStyles = (c: ThemeColors) =>
     flush: { padding: 0, overflow: 'hidden' },
     gap: { gap: spacing.sm },
     head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, marginTop: spacing.xl, marginBottom: spacing.sm, marginHorizontal: 2, minHeight: 44 },
-    headTitle: { ...type.bodyStrong, fontSize: type.size.lg, color: c.text, flexShrink: 1 },
-    scope: { ...type.body, fontSize: type.size.sm, color: c.textMuted },
+    headTitle: { ...type.bodyStrong, fontSize: type.size.lg, lineHeight: type.lineHeight.lg, color: c.text, flexShrink: 1 },
+    scope: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, flexShrink: 1, textAlign: 'left' },
     tag: { minHeight: 22, paddingHorizontal: spacing.sm, borderRadius: radius.pill, borderWidth: 1, borderColor: c.border, justifyContent: 'center', alignSelf: 'flex-start' },
     tagStrong: { borderColor: c.borderStrong },
     tagText: { ...type.body, fontSize: type.size.xs, color: c.textMuted },
@@ -120,10 +120,10 @@ const makeStyles = (c: ThemeColors) =>
     emptyTitle: { ...type.bodyStrong, fontSize: type.size.base, color: c.text, marginBottom: spacing.xs },
     cap: { ...type.body, fontSize: type.size.md, color: c.textMuted },
     meter: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 30 },
-    meterLabel: { ...type.body, fontSize: type.size.md, color: c.text, width: 84 },
+    meterLabel: { ...type.body, fontSize: type.size.md, lineHeight: type.lineHeight.md, color: c.text, flexBasis: 84, flexShrink: 1 },
     cells: { flex: 1, flexDirection: 'row', gap: 2 },
     cell: { flex: 1, height: 10 },
-    meterValue: { ...type.body, fontSize: type.size.sm, color: c.textMuted, width: 78, textAlign: 'left', fontVariant: ['tabular-nums'] },
+    meterValue: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, minWidth: 78, textAlign: 'left', fontVariant: ['tabular-nums'] },
     hbar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 32 },
     track: { flex: 1, height: 8 },
   });

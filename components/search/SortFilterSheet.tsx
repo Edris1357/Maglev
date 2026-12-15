@@ -152,7 +152,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     scroll: { flexGrow: 0, flexShrink: 1 },
     section: { marginTop: spacing.md },
-    caption: { ...type.body, fontSize: type.size.sm, lineHeight: 17, color: c.textMuted, paddingHorizontal: spacing.lg, marginBottom: spacing.sm },
+    caption: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, paddingHorizontal: spacing.lg, marginBottom: spacing.sm },
     readout: { ...type.mono, fontSize: type.size.base, color: c.text, paddingHorizontal: spacing.lg, marginBottom: spacing.xs },
     slider: { paddingHorizontal: spacing.md },
     customRow: { flexDirection: 'row', paddingHorizontal: spacing.sm },

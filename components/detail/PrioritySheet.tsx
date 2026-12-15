@@ -88,8 +88,9 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     cards: { gap: spacing.sm },
     remove: { marginTop: spacing.md },
-    foot: { ...type.body, fontSize: type.size.sm, lineHeight: 18, color: c.textMuted, marginTop: spacing.md },
+    foot: { ...type.body, fontSize: type.size.sm, color: c.textMuted, marginTop: spacing.md },
     chip: {
+      flexShrink: 0,
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.xs,
@@ -98,7 +99,7 @@ const makeStyles = (c: ThemeColors) =>
       backgroundColor: c.firstBg,
       borderRadius: radius.sm,
       paddingHorizontal: spacing.sm,
-      paddingVertical: 2,
+      paddingVertical: spacing.xs,
     },
     chipText: { ...type.mono, fontSize: type.size.xs, color: c.firstFg },
   });

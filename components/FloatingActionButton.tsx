@@ -25,7 +25,10 @@ export function FloatingActionButton({ onPress, accessibilityLabel = 'افزود
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    anchor: { position: 'absolute', end: spacing.lg, bottom: spacing.lg },
+    // end is the left in RTL. bottom is measured from the screen's own bottom edge, which sits
+    // above the tab bar (the tab bar clears the system navigation bar), so spacing.lg of air
+    // is all it needs; the list and the empty states reserve the same clearance.
+    anchor: { position: 'absolute', end: spacing.lg, bottom: spacing.lg, zIndex: 2 },
     fab: {
       width: 56,
       height: 56,

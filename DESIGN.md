@@ -136,6 +136,8 @@ Design for all three. Clean has proportional letters with tabular digits; Space 
 
 Do not set `fontWeight` on text that uses a custom face. Android has no synthetic bold for them, so pick the Bold or SemiBold slot instead. The test fails on any `fontWeight` outside its allowlist.
 
+Persian text (Vazirmatn) always pairs its size with a line height of about 1.72x: the `lineHeight` tokens on the type scale hold the value per size (xs 19, sm 21, md 22, base 24, lg 26, xl 29, xxl 38, display 55) and `lineHeightFor(size)` computes it for any size. React Native scales `lineHeight` with the system font scale natively, so never multiply it by fontScale in JS; only dp layout maths outside a Text style (for example a field's box height) does that. Single-line, space-critical text (titles, button/chip/segment labels, status pills) also caps glyph growth with the type scale's `maxFontSizeMultiplier` cap (1.35); multi-line body copy stays uncapped so a large system font stays readable. A tighter line box lets Persian ascenders and descenders spill over the neighbouring line.
+
 ### Spacing and radius
 
 Use the scales, not numbers. Both live in `constants/theme.ts`.

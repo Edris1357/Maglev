@@ -130,5 +130,5 @@ const makeStyles = (c: ThemeColors) =>
     back: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
     tile: { alignSelf: 'center', backgroundColor: UPI_QR_TILE, borderRadius: radius.md, overflow: 'hidden' },
     id: { ...type.mono, fontSize: type.size.md, color: c.text, textAlign: 'center' },
-    note: { ...type.body, fontSize: type.size.sm, lineHeight: 17, color: c.textMuted, textAlign: 'center' },
+    note: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, textAlign: 'center' },
   });

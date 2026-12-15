@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DEFAULT_ACCENT, ThemeColors, buildColors, radius, spacing, touch, type } from '../constants/theme';
@@ -31,19 +31,23 @@ export function ErrorScreen({ error, retry }: { error: Error; retry: () => void 
 
   return (
     <SafeAreaView style={s.root} testID="error-screen">
-      <View style={s.tile}>
-        <Svg width={48} height={48} viewBox={`0 0 ${ICON_VIEWBOX} ${ICON_VIEWBOX}`} {...crisp}>
-          <Path d={ICON_PATHS.warning} fill={colors.danger} />
-        </Svg>
-      </View>
-      <Text style={s.title} accessibilityRole="header">{errorScreenCopy.title}</Text>
-      <Text style={s.body}>{errorScreenCopy.body}</Text>
-      <Button colors={colors} label={errorScreenCopy.reload} primary onPress={() => void retry()} />
-      <Button
-        colors={colors}
-        label={copied === 'done' ? errorScreenCopy.copied : copied === 'failed' ? errorScreenCopy.copyFailed : errorScreenCopy.copy}
-        onPress={onCopy}
-      />
+      {/* Scrollable: at a large system font the centred column is taller than the screen, and
+          without a scroll view the title and buttons spill past the top and bottom edges. */}
+      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+        <View style={s.tile}>
+          <Svg width={48} height={48} viewBox={`0 0 ${ICON_VIEWBOX} ${ICON_VIEWBOX}`} {...crisp}>
+            <Path d={ICON_PATHS.warning} fill={colors.danger} />
+          </Svg>
+        </View>
+        <Text style={s.title} accessibilityRole="header">{errorScreenCopy.title}</Text>
+        <Text style={s.body}>{errorScreenCopy.body}</Text>
+        <Button colors={colors} label={errorScreenCopy.reload} primary onPress={() => void retry()} />
+        <Button
+          colors={colors}
+          label={copied === 'done' ? errorScreenCopy.copied : copied === 'failed' ? errorScreenCopy.copyFailed : errorScreenCopy.copy}
+          onPress={onCopy}
+        />
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -57,6 +61,7 @@ function Button({ colors, label, onPress, primary }: { colors: ThemeColors; labe
       style={{
         minHeight: touch.min,
         minWidth: 200,
+        maxWidth: '100%',
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: spacing.xl,
@@ -66,17 +71,18 @@ function Button({ colors, label, onPress, primary }: { colors: ThemeColors; labe
         backgroundColor: primary ? colors.accent : colors.surface,
       }}
     >
-      <Text style={{ color: primary ? colors.onAccent : colors.text, fontSize: type.size.lg, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ ...type.bodyStrong, color: primary ? colors.onAccent : colors.text, fontSize: type.size.lg, lineHeight: type.lineHeight.lg, textAlign: 'center', flexShrink: 1 }}>{label}</Text>
     </Pressable>
   );
 }
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    root: { flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl, gap: spacing.md },
+    root: { flex: 1, backgroundColor: c.bg },
+    content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl, gap: spacing.md },
     tile: { width: 80, height: 80, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, borderRadius: radius.lg, marginBottom: spacing.sm },
-    title: { color: c.text, fontSize: type.size.xxl, fontWeight: '700', textAlign: 'center' },
-    body: { color: c.textMuted, fontSize: type.size.lg, lineHeight: 22, textAlign: 'center', marginBottom: spacing.md },
+    title: { ...type.heading, color: c.text, fontSize: type.size.xxl, lineHeight: type.lineHeight.xxl, textAlign: 'center' },
+    body: { ...type.body, color: c.textMuted, fontSize: type.size.lg, lineHeight: type.lineHeight.lg, textAlign: 'center', marginBottom: spacing.md },
   });
 
 /** The export expo-router looks for in a route file. */

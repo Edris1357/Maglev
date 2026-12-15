@@ -1341,7 +1341,7 @@ const makeStyles = (c: ThemeColors) =>
     askTitle: { ...type.bodyStrong, fontSize: type.size.lg, color: c.text },
     gap: { marginTop: spacing.sm },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, paddingHorizontal: spacing.xxxl },
-    heading: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, textAlign: 'center' },
+    heading: { ...type.bodyStrong, fontSize: type.size.xl, lineHeight: type.lineHeight.xl, color: c.text, textAlign: 'center', alignSelf: 'stretch' },
     loadingBar: { width: '70%' },
     metaCenter: { ...type.body, fontSize: type.size.md, color: c.textMuted, textAlign: 'center' },
     listContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },

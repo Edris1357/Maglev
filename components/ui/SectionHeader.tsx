@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, spacing, type, touch } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, spacing, type, touch } from '../../constants/theme';
 import { FocusAnchor, sectionKey } from '../settings/settingsFocus';
 
 export interface SectionHeaderProps {
@@ -14,11 +14,12 @@ export interface SectionHeaderProps {
 
 export function SectionHeader({ title, actionLabel, onAction, trailing }: SectionHeaderProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   return (
     <FocusAnchor anchorKey={sectionKey(title)}>
       <View style={styles.row}>
-        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+        <Text style={styles.title} accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>
           {title}
         </Text>
         {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
@@ -30,7 +31,7 @@ export function SectionHeader({ title, actionLabel, onAction, trailing }: Sectio
             accessibilityLabel={actionLabel}
             style={({ pressed }) => [styles.action, pressed && styles.pressed]}
           >
-            <Text style={styles.actionText}>{actionLabel}</Text>
+            <Text style={styles.actionText} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>{actionLabel}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -38,12 +39,12 @@ export function SectionHeader({ title, actionLabel, onAction, trailing }: Sectio
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     row: {
       minHeight: touch.min,
       flexDirection: 'row',
-      alignItems: 'flex-end',
+      alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: spacing.lg,
       paddingBottom: spacing.sm,
@@ -51,11 +52,18 @@ const makeStyles = (c: ThemeColors) =>
     title: {
       ...type.bodyStrong,
       fontSize: type.size.sm,
+      lineHeight: lineHeightFor(type.size.sm, fontScale, type.maxFontSizeMultiplier),
       color: c.textMuted,
       flexShrink: 1,
+      minWidth: 0,
     },
-    trailing: { marginLeft: spacing.sm, marginRight: 'auto' },
-    action: { minHeight: 20, justifyContent: 'center' },
+    trailing: { marginStart: spacing.sm, marginEnd: 'auto', flexShrink: 0 },
+    action: { minHeight: touch.min, justifyContent: 'center', flexShrink: 0 },
     pressed: { opacity: 0.6 },
-    actionText: { ...type.bodyStrong, fontSize: type.size.sm, color: c.accentText },
+    actionText: {
+      ...type.bodyStrong,
+      fontSize: type.size.sm,
+      lineHeight: lineHeightFor(type.size.sm, fontScale, type.maxFontSizeMultiplier),
+      color: c.accentText,
+    },
   });

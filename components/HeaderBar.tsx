@@ -53,12 +53,13 @@ export function HeaderBar({ actions, selection }: HeaderBarProps) {
             style={styles.brandTitle}
             accessibilityRole="header"
             numberOfLines={1}
+            maxFontSizeMultiplier={type.maxFontSizeMultiplier}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
           >
             Edris Downloader
           </Text>
-          <Text style={styles.brandSubtitle} numberOfLines={1}>
+          <Text style={styles.brandSubtitle} numberOfLines={1} maxFontSizeMultiplier={type.maxFontSizeMultiplier}>
             دانلودر ادریس
           </Text>
         </View>

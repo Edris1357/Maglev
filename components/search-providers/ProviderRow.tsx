@@ -92,13 +92,13 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingHorizontal: spacing.md, gap: spacing.sm },
     divider: { borderTopWidth: 1, borderTopColor: c.border },
-    position: { ...type.mono, width: 18, fontSize: type.size.sm, color: c.textMuted, textAlign: 'center' },
+    position: { ...type.mono, minWidth: 18, fontSize: type.size.sm, lineHeight: type.lineHeight.sm, color: c.textMuted, textAlign: 'center' },
     main: { flex: 1, minHeight: 56 },
     mainInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 56 },
-    texts: { flex: 1, gap: spacing.xs },
+    texts: { flex: 1, minWidth: 0, gap: spacing.xs },
     nameLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    name: { ...type.bodyStrong, fontSize: type.size.lg, color: c.text, flexShrink: 1 },
-    note: { ...type.body, fontSize: type.size.sm, lineHeight: 16 },
+    name: { ...type.bodyStrong, fontSize: type.size.lg, lineHeight: type.lineHeight.lg, color: c.text, flexShrink: 1 },
+    note: { ...type.body, fontSize: type.size.sm, lineHeight: type.lineHeight.sm },
     badge: {
       paddingHorizontal: spacing.sm - 2,
       paddingVertical: 1,

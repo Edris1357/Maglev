@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, alpha, radius, spacing, type } from '../../constants/theme';
+import { ThemeColors, alpha, lineHeightFor, radius, spacing, type } from '../../constants/theme';
 import { PixelIcon, PixelIconName } from '../PixelIcon';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
@@ -36,7 +36,8 @@ const ICONS: Record<BannerTone, PixelIconName> = {
 
 export function Banner({ tone = 'info', title, body, actionLabel, onAction, onDismiss, extraAction, floating, testID }: BannerProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const tint = { info: colors.download, warning: colors.warning, danger: colors.danger, success: colors.success, neutral: colors.textMuted }[tone];
   const surface = tone === 'neutral' ? { backgroundColor: colors.surface, borderColor: colors.border } : { backgroundColor: alpha(tint, 0.1), borderColor: alpha(tint, 0.4) };
   const banner = (
@@ -67,7 +68,7 @@ export function Banner({ tone = 'info', title, body, actionLabel, onAction, onDi
   return floating && tone !== 'neutral' ? <View style={styles.backing}>{banner}</View> : banner;
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     wrap: {
       flexDirection: 'row',
@@ -80,8 +81,8 @@ const makeStyles = (c: ThemeColors) =>
     // Same radius as the banner so the solid fill never peeks out at the corners.
     backing: { backgroundColor: c.surface, borderRadius: radius.md },
     icon: { paddingTop: 1 },
-    text: { flex: 1 },
-    title: { ...type.bodyStrong, fontSize: type.size.base, color: c.text },
-    body: { ...type.body, fontSize: type.size.md, color: c.textMuted, marginTop: 2, lineHeight: 18 },
+    text: { flex: 1, minWidth: 0 },
+    title: { ...type.bodyStrong, fontSize: type.size.base, lineHeight: lineHeightFor(type.size.base, fontScale), color: c.text },
+    body: { ...type.body, fontSize: type.size.md, color: c.textMuted, marginTop: 2, lineHeight: lineHeightFor(type.size.md, fontScale) },
     action: { marginTop: spacing.md, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   });

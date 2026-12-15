@@ -50,6 +50,6 @@ const makeStyles = (c: ThemeColors) =>
     divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
     // A small square in the accent colour, in keeping with the pixel style; centred on the first line of text.
     bullet: { width: 6, height: 6, marginTop: spacing.sm, backgroundColor: c.accent },
-    text: { ...type.body, flex: 1, fontSize: type.size.lg, lineHeight: 22, color: c.text },
+    text: { ...type.body, flex: 1, fontSize: type.size.lg, lineHeight: type.lineHeight.lg, color: c.text },
     empty: { padding: spacing.lg },
   });

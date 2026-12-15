@@ -425,7 +425,7 @@ export default function FeedsScreen() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     sub: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-    subText: { ...type.mono, fontSize: type.size.md, color: c.textMuted },
+    subText: { ...type.mono, flex: 1, minWidth: 0, fontSize: type.size.md, color: c.textMuted },
     autoRow: { paddingHorizontal: spacing.lg, alignItems: 'flex-start', paddingBottom: spacing.xs },
     // flexShrink 0: a horizontal ScrollView shrinks by default, and the long list below squeezed the chips to half height.
     chipScroll: { flexGrow: 0, flexShrink: 0, marginBottom: spacing.sm },

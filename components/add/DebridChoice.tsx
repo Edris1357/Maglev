@@ -1,8 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { DebridService } from 'maglev-engine';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, spacing, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, spacing, type } from '../../constants/theme';
 import { debridAddCopy as copy } from '../../constants/debridAddCopy';
 import { DEBRID_NAMES, isExperimentalService } from '../../utils/debridCopy';
 import type { DownloadChoice } from '../../utils/debridAdd';
@@ -32,7 +32,8 @@ interface LineProps {
  */
 export function DebridChoiceLine({ services, value, onChange, subtitles, caption = true }: LineProps) {
   const { colors } = useTheme();
-  const s = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const s = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const [open, setOpen] = useState(false);
   // The service the Debrid segment names while Direct is picked: the last one used, else the first connected.
   const [last, setLast] = useState<DebridService | null>(null);
@@ -103,7 +104,8 @@ interface Props extends Omit<LineProps, 'caption'> {
  */
 export function DebridChoice({ services, value, onChange, subtitles, status, service }: Props) {
   const { colors } = useTheme();
-  const s = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const s = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   if (services.length === 0) return null;
   const name = service ? DEBRID_NAMES[service] : '';
   const line =
@@ -131,10 +133,10 @@ export function DebridChoice({ services, value, onChange, subtitles, status, ser
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     wrap: { gap: spacing.sm },
-    status: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-    line: { ...type.body, fontSize: type.size.md, color: c.textMuted, flexShrink: 1 },
-    caption: { ...type.body, fontSize: type.size.md, color: c.textMuted },
+    status: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
+    line: { ...type.body, fontSize: type.size.md, lineHeight: lineHeightFor(type.size.md, fontScale), color: c.textMuted, flex: 1, minWidth: 0 },
+    caption: { ...type.body, fontSize: type.size.md, lineHeight: lineHeightFor(type.size.md, fontScale), color: c.textMuted },
   });

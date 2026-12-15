@@ -115,6 +115,6 @@ const makeStyles = (c: ThemeColors) =>
       justifyContent: 'center',
     },
     stepNumberText: { ...type.monoBold, fontSize: type.size.md, color: c.accentText },
-    stepText: { ...type.body, fontSize: type.size.lg, lineHeight: 22, color: c.text, flex: 1, paddingTop: spacing.xs },
+    stepText: { ...type.body, fontSize: type.size.lg, lineHeight: type.lineHeight.lg, color: c.text, flex: 1, minWidth: 0, paddingTop: spacing.xs },
     stepsActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, marginTop: spacing.lg, minHeight: touch.min },
   });

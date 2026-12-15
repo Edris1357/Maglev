@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View, ViewStyle, StyleProp } from 'react-native';
+import { I18nManager, ScrollView, StyleSheet, Text, View, ViewStyle, StyleProp, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, spacing, type } from '../../constants/theme';
+import { ThemeColors, lineHeightFor, spacing, type } from '../../constants/theme';
 import { IconButton } from './IconButton';
 import { ScreenTitleTrace } from '../debug/UiTraceHost';
 import { uiTraceOn } from '../../utils/debug/uiTrace';
@@ -35,16 +35,27 @@ export function Screen({
   testID,
 }: ScreenProps) {
   const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { fontScale } = useWindowDimensions();
+  const styles = useMemo(() => makeStyles(colors, fontScale), [colors, fontScale]);
   const hasHeader = !!title || !!onBack || !!actions;
   return (
     <SafeAreaView style={styles.root} edges={edges} testID={testID}>
       {uiTraceOn() ? <ScreenTitleTrace title={title} /> : null}
       {hasHeader ? (
         <View style={styles.header}>
-          {onBack ? <IconButton icon="back" onPress={onBack} accessibilityLabel="بازگشت" /> : null}
+          {onBack ? (
+            <View style={I18nManager.isRTL ? styles.mirror : undefined}>
+              <IconButton icon="back" onPress={onBack} accessibilityLabel="بازگشت" />
+            </View>
+          ) : null}
           {title ? (
-            <Text style={[styles.title, !onBack && styles.titleNoBack]} numberOfLines={1} accessibilityRole="header" accessibilityLabel={titleAccessibilityLabel}>
+            <Text
+              style={[styles.title, !onBack && styles.titleNoBack]}
+              numberOfLines={1}
+              maxFontSizeMultiplier={type.maxFontSizeMultiplier}
+              accessibilityRole="header"
+              accessibilityLabel={titleAccessibilityLabel}
+            >
               {title}
             </Text>
           ) : (
@@ -66,13 +77,24 @@ export function Screen({
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = (c: ThemeColors, fontScale = 1) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: c.bg },
+    mirror: { transform: [{ scaleX: -1 }] },
     fill: { flex: 1 },
-    header: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm },
-    title: { ...type.heading, fontSize: type.size.xl, color: c.text, flex: 1, marginLeft: spacing.xs },
-    titleNoBack: { marginLeft: spacing.sm },
+    // minHeight + vertical padding, never a fixed height: at a large system font the title's line
+    // box grows and the header must grow with it, or the Persian glyphs spill over the content below.
+    header: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
+    title: {
+      ...type.heading,
+      fontSize: type.size.xl,
+      lineHeight: lineHeightFor(type.size.xl, fontScale, type.maxFontSizeMultiplier),
+      color: c.text,
+      flex: 1,
+      minWidth: 0,
+      marginStart: spacing.xs,
+    },
+    titleNoBack: { marginStart: spacing.sm },
     spacer: { flex: 1 },
-    actions: { flexDirection: 'row', alignItems: 'center' },
+    actions: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
   });
